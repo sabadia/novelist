@@ -1,0 +1,33 @@
+schema_version: 1
+id: 01a2672c-536f-7a75-aa52-0193fa6259da
+status: draft
+created_at: '2026-12-11T22:14:47Z'
+updated_at: '2026-12-11T22:14:47Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Record the architecture decisions and threat model before building, salvaging the vetted parts of closed PR #2 and replacing its hand-rolled leased-step queue with DBOS durable execution.'
+constraints: []
+rejected:
+- option: LangGraph or Deep Agents as a second framework with a duplicate checkpointer
+  reason: ''
+- option: 'Temporal now: a server cluster is heavy for self-hosting'
+  reason: ''
+assumptions: []
+falsifier: An ADR states a library capability that the installed source or official docs do not support
+evidence: []
+links:
+- path: documentation/adr/0003-dbos-durable-execution.md
+  start_line: null
+  end_line: null
+- path: documentation/threat-model.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
