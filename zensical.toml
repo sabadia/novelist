@@ -1,0 +1,12 @@
+[project]
+site_name = "Novelist"
+site_description = "Open-source AI novelist backend for long, consistent novels in English and Bangla."
+site_url = "https://sabadia.github.io/novelist/"
+repo_url = "https://github.com/sabadia/novelist"
+docs_dir = "docs"
+nav = [
+  "index.md",
+  "getting-started.md",
+  "architecture.md",
+  { "Reference" = ["reference/configuration.md"] },
+]

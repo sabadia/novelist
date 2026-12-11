@@ -1,0 +1,36 @@
+schema_version: 1
+id: 01a26728-e6d8-74f3-ba90-acc371f41ce0
+status: draft
+created_at: '2026-12-11T22:11:03Z'
+updated_at: '2026-12-11T22:11:03Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Publish documentation through Zensical to GitHub Pages, with reference pages generated from the code into a git-ignored docs/ so they cannot drift.
+constraints: []
+rejected:
+- option: 'MkDocs/Material: the maintainer decided on Zensical because MkDocs is ending'
+  reason: ''
+- option: 'Hand-writing the configuration table: it would drift from the Settings model'
+  reason: ''
+assumptions: []
+falsifier: Adding a Settings field does not change the generated configuration page
+evidence: []
+links:
+- path: zensical.toml
+  start_line: null
+  end_line: null
+- path: scripts/build_docs.py
+  start_line: null
+  end_line: null
+- path: .github/workflows/docs.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
