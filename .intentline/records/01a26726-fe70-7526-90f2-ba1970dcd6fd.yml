@@ -1,0 +1,28 @@
+schema_version: 1
+id: 01a26726-fe70-7526-90f2-ba1970dcd6fd
+status: draft
+created_at: '2026-12-11T22:08:58Z'
+updated_at: '2026-12-11T22:08:58Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Run lint, type check, layering contract and tests on Python 3.12 and 3.13 for every pull request, with one stable 'CI passed' check to require.
+constraints: []
+rejected:
+- option: 'Matrix over every step: lint, types and layering are version-independent, so they run once'
+  reason: ''
+assumptions: []
+falsifier: A layering violation or a failing 3.13 test merges with a green CI passed check
+evidence: []
+links:
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
