@@ -1,11 +1,10 @@
-import logfire
+"""Novelist: an open-source AI novelist backend."""
 
+from importlib.metadata import PackageNotFoundError, version
 
-def main() -> None:
-    logfire.configure(
-        service_name="novelist-cli",
-        send_to_logfire="if-token-present",
-        console=False,
-    )
-    with logfire.span("novelist.greet"):
-        print("Hello from novelist!")
+try:
+    __version__ = version("novelist")
+except PackageNotFoundError:  # pragma: no cover - running from an unbuilt checkout
+    __version__ = "0.0.0"
+
+__all__ = ["__version__"]

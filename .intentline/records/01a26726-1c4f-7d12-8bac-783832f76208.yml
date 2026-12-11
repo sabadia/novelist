@@ -1,0 +1,36 @@
+schema_version: 1
+id: 01a26726-1c4f-7d12-8bac-783832f76208
+status: draft
+created_at: '2026-12-11T22:08:00Z'
+updated_at: '2026-12-11T22:08:00Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Replace the Hello-world stub with a hexagonal package skeleton, settings and CLI entry so later milestones have a layered home; the layering is enforced by an import-linter contract rather than convention.
+constraints: []
+rejected:
+- option: 'Single flat package with convention-only layering: nothing stops domain code importing infrastructure'
+  reason: ''
+- option: 'Adding DBOS and evals dependencies now: they are added by the issues that first use them'
+  reason: ''
+assumptions: []
+falsifier: A domain module can import novelist.api and lint-imports still passes
+evidence: []
+links:
+- path: pyproject.toml
+  start_line: null
+  end_line: null
+- path: src/novelist/config.py
+  start_line: null
+  end_line: null
+- path: src/novelist/cli/__init__.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
