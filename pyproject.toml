@@ -32,10 +32,12 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.7",
     "ty>=1.4.0",
+    "zensical>=0.1.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
@@ -66,3 +68,6 @@ layers = [
     "application",
     "domain",
 ]
+
+[tool.ty.environment]
+extra-paths = ["scripts"]

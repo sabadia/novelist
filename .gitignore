@@ -145,3 +145,6 @@ Desktop.ini
 
 # Keep lockfiles, migrations, source documentation, GitHub workflows,
 # project-management files, and shared agent/Intentline configuration tracked.
+
+# Generated documentation site sources (see scripts/build_docs.py)
+/docs/
