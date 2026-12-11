@@ -10,9 +10,10 @@ Both arms then answer the same impact question about an edited earlier event, *a
 final, so the edit cannot leak into the prose.
 
 ```sh
-uv run python -m evaluation run runs/pilot --model test        # mechanics only, no cost
-uv run python -m evaluation blind runs/pilot --seed 19         # after real outputs exist
-uv run python -m evaluation score runs/pilot                   # after two reviewers per sample
+uv run python -m evaluation run runs/pilot --model test          # mechanics only, no cost
+uv run python -m evaluation blind runs/pilot --seed 19           # after real outputs exist
+uv run python -m evaluation page runs/pilot                      # builds review.html to rate in a browser
+uv run python -m evaluation score runs/pilot --reviewers 2       # use --reviewers 1 for a single reviewer
 ```
 
 ## What is checked by code
@@ -25,7 +26,12 @@ reverses an injury is semantic; it is judged by blinded human reviewers.
 ## Blinded human review
 
 `blind` writes `review.json` (anonymous sample pairs), `ratings-template.json`, and `private-key.json`
-(which sample is which arm). Send reviewers only the first two. Use two fluent reviewers per language.
+(which sample is which arm). The reviewer gets only `review.json`, or the `review.html` page built
+from it by `page`: a single offline file that never contains the key, saves progress in the browser,
+and downloads `ratings.json` (scores, critical defects, and a preferred scene per pair). The protocol
+asks for two fluent reviewers per language. With one reviewer, pass `--reviewers 1`: `summary.json` is
+then marked `single_reviewer` because there is no inter-rater agreement, so read its medians as
+weaker evidence.
 
 | Dimension | Look for |
 |---|---|
@@ -42,13 +48,22 @@ reviewers per sample and writes per-language, per-arm medians to `summary.json`.
 
 ## Spending
 
-`run` accepts any Pydantic AI model id. For any model other than `test` it requires
-`--max-total-tokens`, a per-fixture token ceiling. The harness records requests and tokens; it does not
-compute prices, so `settled_usd` stays `null` until a provider receipt settles the charge. Record the
-approved USD ceiling and exact model snapshot outside the repository before a paid run.
+`run` accepts any Pydantic AI model id. For any model other than `test` it requires a run-level cap
+and a price reference:
+
+```sh
+uv run python -m evaluation run runs/pilot-sonnet \
+  --model openai-chat:cc/claude-sonnet-5-5 --max-usd 2.40 --price-ref anthropic:claude-sonnet-5-5
+```
+
+Before each call the guard reserves a worst-case cost (a deliberately high input estimate plus the
+call's output-token ceiling) and refuses the call if it would pass the cap. After the call it uses the
+tokens the provider reported. A call that fails ambiguously keeps its reservation as spent. Prices
+are list prices from `genai-prices`; a gateway can bill differently, so figures are **estimates, not
+receipts**, and `settled_usd` stays `null` until a provider receipt settles the charge. A run that
+hits the cap writes its partial `outputs.json` and `usage.json` and then fails.
 
 ## Status
 
-The harness is verified offline with a synthetic model. No paid generation has been run and no human
-ratings exist, so there is no quality result and no model selection yet. That needs a spending
-ceiling and reviewers (tracked in the evaluation issues).
+The harness is verified offline with a synthetic model. Results from paid runs and human ratings, when
+they exist, are recorded in the project's evaluation issues and ADRs, not in this file.
