@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local evaluation inputs and reviewer results
+/eval-runs/
