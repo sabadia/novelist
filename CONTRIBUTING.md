@@ -9,6 +9,7 @@ Thanks for helping. The project is in early development; see the
 2. Branch from `main`: `feat/...`, `fix/...`, `chore/...`, `docs/...`, `ci/...`.
 3. Use a [Conventional Commit](https://www.conventionalcommits.org/) title for the pull request
    (`feat(api): add job events`). It becomes the squash-merge commit and drives release notes.
+   Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, eval, revert.
 4. Run the checks below. CI runs the same commands.
 5. Pull requests are squash-merged once CI is green.
 

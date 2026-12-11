@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26731-2e29-79cc-b543-f08d39dba2b9
+status: draft
+created_at: '2026-12-11T22:20:06Z'
+updated_at: '2026-12-11T22:20:06Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Accept the eval commit type so PR titles for evaluation work, which the project's own issues use, pass the title check.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: 'An eval: title is rejected, or a title with no type is accepted'
+evidence: []
+links:
+- path: .github/workflows/pr-title.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
