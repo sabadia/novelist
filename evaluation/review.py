@@ -57,14 +57,18 @@ def blind(run_dir: Path, seed: int) -> None:
     """Create review.json, private-key.json and ratings-template.json from outputs.json."""
     fixtures = {fixture.id: fixture for fixture in load_fixtures()}
     rows = [OutputRow.model_validate(row) for row in _read(run_dir / "outputs.json")]
-    expected = {(case, arm) for case in fixtures for arm in ARMS}
+    cases = sorted({row.case for row in rows})
+    if not cases or set(cases) - fixtures.keys():
+        raise ValueError("Outputs must cover at least one known fixture.")
+    expected = {(case, arm) for case in cases for arm in ARMS}
     if {(row.case, row.arm) for row in rows} != expected or len(rows) != len(expected):
         raise ValueError("Expected exactly one output for each fixture and arm.")
     if any(not row.text.strip() or not row.impact.strip() for row in rows):
         raise ValueError("Every output requires final prose and an impact assessment.")
     rng = random.Random(seed)  # noqa: S311 - shuffling for blinding, not security
     pairs, key = [], {}
-    for case, fixture in fixtures.items():
+    for case in cases:
+        fixture = fixtures[case]
         matching = sorted((row for row in rows if row.case == case), key=lambda row: row.arm)
         rng.shuffle(matching)
         samples = {}

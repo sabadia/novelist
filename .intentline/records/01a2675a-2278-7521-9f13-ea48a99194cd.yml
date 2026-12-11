@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2675a-2278-7521-9f13-ea48a99194cd
+status: draft
+created_at: '2026-12-11T23:04:50Z'
+updated_at: '2026-12-11T23:04:50Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Let the paid pilot run and be reviewed on a chosen subset of fixtures, because a probe showed all 12 on a premium model would use most of the USD 5 cap and 48 scenes is too many for one reviewer.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: blind or score still demands all 12 fixtures, or an unknown fixture id is accepted
+evidence: []
+links:
+- path: evaluation/review.py
+  start_line: null
+  end_line: null
+- path: evaluation/__main__.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

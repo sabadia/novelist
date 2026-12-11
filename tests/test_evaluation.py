@@ -255,3 +255,41 @@ async def test_run_stops_at_the_cap_and_writes_partial_results(tmp_path: Path) -
     assert usage["failures"], "the cap must produce failures, not silent success"
     assert usage["estimated_usd_at_list_price"] <= usage["cap_usd"]
     assert (run_dir / "outputs.json").exists()
+
+
+async def test_subset_runs_blinds_and_scores(tmp_path: Path) -> None:
+    chosen = [f for f in load_fixtures() if f.id in {"en-01", "bn-01"}]
+    run_dir = tmp_path / "run"
+    await run_comparison(synthetic_model(), run_dir, fixtures=chosen)
+    blind(run_dir, seed=1)
+    key = json.loads((run_dir / "private-key.json").read_text("utf-8"))
+    assert sorted(key) == ["bn-01-A", "bn-01-B", "en-01-A", "en-01-B"]
+    ratings = [{"sample": s, "reviewer": "me", "scores": dict.fromkeys(DIMENSIONS, 4)} for s in key]
+    (run_dir / "ratings.json").write_text(json.dumps({"ratings": ratings}), encoding="utf-8")
+    result = score(run_dir, reviewers_per_sample=1)
+    assert {(g["language"], g["arm"]) for g in result["groups"]} == {
+        ("en", "direct"),
+        ("en", "structured"),
+        ("bn", "direct"),
+        ("bn", "structured"),
+    }
+
+
+def test_run_rejects_unknown_or_duplicate_fixture_ids(tmp_path: Path) -> None:
+    for bad in ("en-99", "en-01,en-01", ","):
+        with pytest.raises(SystemExit) as exit_info:
+            main(["run", str(tmp_path / "r"), "--model", "test", "--fixtures", bad])
+        assert exit_info.value.code == 2
+    assert not (tmp_path / "r").exists()
+
+
+def test_blind_rejects_outputs_for_unknown_fixture(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    rows = [
+        {"case": "zz-01", "arm": arm, "text": "x", "impact": "{}"}
+        for arm in ("direct", "structured")
+    ]
+    (run_dir / "outputs.json").write_text(json.dumps(rows), encoding="utf-8")
+    with pytest.raises(ValueError, match="known fixture"):
+        blind(run_dir, seed=1)

@@ -11,6 +11,7 @@ final, so the edit cannot leak into the prose.
 
 ```sh
 uv run python -m evaluation run runs/pilot --model test          # mechanics only, no cost
+#   add --fixtures en-01,bn-01 to run a subset; blind and score then cover just those
 uv run python -m evaluation blind runs/pilot --seed 19           # after real outputs exist
 uv run python -m evaluation page runs/pilot                      # builds review.html to rate in a browser
 uv run python -m evaluation score runs/pilot --reviewers 2       # use --reviewers 1 for a single reviewer

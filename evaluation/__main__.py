@@ -14,6 +14,7 @@ from pydantic_ai.usage import UsageLimits
 
 from evaluation.budget import Budget
 from evaluation.evals import run_comparison_sync
+from evaluation.fixtures import Fixture, load_fixtures
 from evaluation.review import blind, score
 from evaluation.review_page import build_review_page
 
@@ -29,6 +30,17 @@ def _budget(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Budget
     return Budget(max_usd=args.max_usd, provider=provider, model=model)
 
 
+def _fixtures(selected: str | None, parser: argparse.ArgumentParser) -> list[Fixture] | None:
+    if selected is None:
+        return None
+    known = {fixture.id: fixture for fixture in load_fixtures()}
+    ids = [item.strip() for item in selected.split(",") if item.strip()]
+    unknown = [item for item in ids if item not in known]
+    if unknown or not ids or len(set(ids)) != len(ids):
+        parser.error(f"--fixtures needs distinct known ids; got {selected!r}.")
+    return [known[item] for item in ids]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evaluation", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -42,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     run.add_argument("--max-total-tokens", type=int, help="Optional per-fixture token ceiling.")
     run.add_argument("--max-concurrency", type=int, default=2)
+    run.add_argument("--fixtures", help="Comma-separated fixture ids to run (default: all).")
     blind_cmd = sub.add_parser("blind", help="Pair the arms anonymously for review.")
     blind_cmd.add_argument("directory", type=Path)
     blind_cmd.add_argument("--seed", type=int, default=0)
@@ -54,10 +67,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.action == "run":
             budget = _budget(args, parser)
+            fixtures = _fixtures(args.fixtures, parser)
             limits = UsageLimits(total_tokens_limit=args.max_total_tokens)
             run_comparison_sync(
                 infer_model(args.model),
                 args.directory,
+                fixtures=fixtures,
                 limits=limits,
                 budget=budget,
                 max_concurrency=args.max_concurrency,
