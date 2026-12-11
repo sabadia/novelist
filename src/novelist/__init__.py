@@ -1,2 +1,11 @@
+import logfire
+
+
 def main() -> None:
-    print("Hello from novelist!")
+    logfire.configure(
+        service_name="novelist-cli",
+        send_to_logfire="if-token-present",
+        console=False,
+    )
+    with logfire.span("novelist.greet"):
+        print("Hello from novelist!")

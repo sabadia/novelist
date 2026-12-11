@@ -7,7 +7,11 @@ authors = [
     { name = "Mahamudul Hasan", email = "919.hasan@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "httpx2>=2.18.1",
+    "logfire-sdk>=6.2.0",
+    "pydantic-ai>=2.80.0",
+]
 
 [project.scripts]
 novelist = "novelist:main"
