@@ -1,8 +1,10 @@
 [project]
 name = "novelist"
 version = "0.1.0"
-description = "Add your description here"
+description = "Open-source AI novelist backend for long, consistent novels in English and Bangla."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "Mahamudul Hasan", email = "919.hasan@gmail.com" }
 ]
@@ -10,13 +12,57 @@ requires-python = ">=3.12"
 dependencies = [
     "httpx2>=2.18.1",
     "logfire-sdk>=6.2.0",
-    "pydantic-ai>=2.80.0",
+    "pydantic-ai-slim[anthropic,google,logfire,openai]>=2.80",
+    "pydantic-settings>=2.16",
     "pydantic[email,timezone]>=2.14.4",
+    "typer>=0.15",
 ]
 
 [project.scripts]
-novelist = "novelist:main"
+novelist = "novelist.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.12.16,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.importlinter]
+root_packages = ["novelist"]
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layering: outer layers may import inner layers, never the reverse"
+type = "layers"
+containers = ["novelist"]
+layers = [
+    "api | cli",
+    "adapters",
+    "workflows",
+    "agents | memory",
+    "application",
+    "domain",
+]
