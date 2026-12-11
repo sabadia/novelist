@@ -1,10 +1,147 @@
 # Python-generated files
-__pycache__/
 *.py[oc]
-build/
-dist/
 wheels/
-*.egg-info
 
-# Virtual environments
-.venv
+
+# Local evaluation inputs and reviewer results
+/eval-runs/
+
+
+
+# Python bytecode and native extensions
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# Python packaging and build outputs
+/build/
+/dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# Virtual environments and local Python tooling
+.venv/
+venv/
+.envrc
+.python-version.local
+__pypackages__/
+.pdm-python
+.pdm-build/
+.uv-cache/
+
+# Tests, coverage, linting and type checking
+.pytest_cache/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.junit.xml
+.cache/
+
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+!.env.*.template
+/secrets/
+/credentials/
+/credentials.json
+/service-account.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local AI novelist runtime data (keep intentional fixtures under tests/)
+/data/
+/storage/
+/workspace/
+/workspaces/
+/manuscripts/
+/exports/
+/checkpoints/
+/artifacts/
+/model-cache/
+/models/downloads/
+/embeddings-cache/
+*.gguf
+*.safetensors
+
+# Local databases and infrastructure state
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+/.volumes/
+/volumes/
+/postgres-data/
+/redis-data/
+/minio-data/
+/.docker/
+/compose.override.yaml
+/compose.override.yml
+/docker-compose.override.yaml
+/docker-compose.override.yml
+
+# Logs, telemetry and temporary files
+/logs/
+*.log
+*.pid
+*.sock
+/tmp/
+/temp/
+/.logfire/
+
+# Generated documentation (source and GitHub Pages workflows stay tracked)
+/site/
+/docs/_build/
+
+# Optional future web / Flutter tooling
+node_modules/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/frontend/build/
+/frontend/coverage/
+/frontend/.packages
+/frontend/android/local.properties
+/frontend/android/key.properties
+/frontend/**/Generated.xcconfig
+/frontend/**/flutter_export_environment.sh
+/frontend/**/ephemeral/
+/frontend/**/Pods/
+*.jks
+*.keystore
+
+# IDEs, editors and operating systems
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Keep lockfiles, migrations, source documentation, GitHub workflows,
+# project-management files, and shared agent/Intentline configuration tracked.
