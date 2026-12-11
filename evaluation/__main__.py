@@ -1,4 +1,4 @@
-"""Command line: ``python -m evaluation run|blind|score``."""
+"""Command line: ``python -m evaluation run|blind|page|score``."""
 
 import argparse
 import os
@@ -12,8 +12,21 @@ os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")
 from pydantic_ai.models import infer_model
 from pydantic_ai.usage import UsageLimits
 
+from evaluation.budget import Budget
 from evaluation.evals import run_comparison_sync
 from evaluation.review import blind, score
+from evaluation.review_page import build_review_page
+
+
+def _budget(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Budget | None:
+    if args.model == "test":
+        return None
+    if args.max_usd is None or args.price_ref is None:
+        parser.error("--max-usd and --price-ref are required for a model that can spend money.")
+    provider, _, model = args.price_ref.partition(":")
+    if not model:
+        parser.error("--price-ref must look like 'anthropic:claude-sonnet-5-5'.")
+    return Budget(max_usd=args.max_usd, provider=provider, model=model)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -22,28 +35,43 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="Run both arms on every fixture and record outputs.json.")
     run.add_argument("directory", type=Path)
     run.add_argument("--model", required=True, help="Pydantic AI model id, e.g. 'test'.")
+    run.add_argument("--max-usd", type=float, help="Run-level spending cap at list price.")
     run.add_argument(
-        "--max-total-tokens",
-        type=int,
-        help="Per-fixture token ceiling. Required for every model except 'test'.",
+        "--price-ref",
+        help="Price lookup as provider:model for genai-prices, e.g. anthropic:claude-sonnet-5-5.",
     )
-    for name in ("blind", "score"):
-        step = sub.add_parser(name)
-        step.add_argument("directory", type=Path)
-        if name == "blind":
-            step.add_argument("--seed", type=int, default=0)
+    run.add_argument("--max-total-tokens", type=int, help="Optional per-fixture token ceiling.")
+    run.add_argument("--max-concurrency", type=int, default=2)
+    blind_cmd = sub.add_parser("blind", help="Pair the arms anonymously for review.")
+    blind_cmd.add_argument("directory", type=Path)
+    blind_cmd.add_argument("--seed", type=int, default=0)
+    page = sub.add_parser("page", help="Build review.html for rating the blinded pairs.")
+    page.add_argument("directory", type=Path)
+    score_cmd = sub.add_parser("score", help="Validate ratings.json and write summary.json.")
+    score_cmd.add_argument("directory", type=Path)
+    score_cmd.add_argument("--reviewers", type=int, default=2, help="Reviews required per sample.")
     args = parser.parse_args(argv)
     try:
         if args.action == "run":
-            if args.model != "test" and args.max_total_tokens is None:
-                parser.error("--max-total-tokens is required for a model that can spend money.")
+            budget = _budget(args, parser)
             limits = UsageLimits(total_tokens_limit=args.max_total_tokens)
-            run_comparison_sync(infer_model(args.model), args.directory, limits=limits)
+            run_comparison_sync(
+                infer_model(args.model),
+                args.directory,
+                limits=limits,
+                budget=budget,
+                max_concurrency=args.max_concurrency,
+            )
+            if budget:
+                spent, cap = budget.spent_usd, budget.max_usd
+                print(f"Estimated spend at list price: ${spent:.4f} of ${cap:.2f}")
         elif args.action == "blind":
             blind(args.directory, args.seed)
+        elif args.action == "page":
+            print(build_review_page(args.directory))
         else:
-            score(args.directory)
-    except (OSError, ValueError, KeyError) as error:
+            score(args.directory, args.reviewers)
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
         print(f"Evaluation error: {error}", file=sys.stderr)
         return 1
     return 0

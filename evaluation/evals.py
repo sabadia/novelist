@@ -17,6 +17,7 @@ from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 from pydantic_evals.reporting import EvaluationReport
 
 from evaluation.arms import ARMS, ArmOutput
+from evaluation.budget import Budget
 from evaluation.fixtures import Fixture, load_fixtures
 
 BENGALI_RANGE = range(0x0980, 0x0A00)
@@ -75,12 +76,13 @@ async def run_arm(
     *,
     fixtures: list[Fixture] | None = None,
     limits: UsageLimits | None = None,
+    budget: Budget | None = None,
     max_concurrency: int = 2,
 ) -> EvaluationReport[Fixture, ArmOutput, dict[str, str]]:
     write = ARMS[arm]
 
     async def task(fixture: Fixture) -> ArmOutput:
-        return await write(fixture, model, limits)
+        return await write(fixture, model, limits, budget)
 
     return await build_dataset(fixtures).evaluate(
         task, name=arm, task_name=arm, max_concurrency=max_concurrency, progress=False
@@ -93,17 +95,28 @@ async def run_comparison(
     *,
     fixtures: list[Fixture] | None = None,
     limits: UsageLimits | None = None,
+    budget: Budget | None = None,
+    max_concurrency: int = 2,
 ) -> dict[str, EvaluationReport[Fixture, ArmOutput, dict[str, str]]]:
-    """Run both arms on every fixture and write ``outputs.json`` for blinding.
+    """Run both arms on every fixture and write ``outputs.json`` and ``usage.json``.
 
-    ``settled_usd`` stays null: this harness records tokens, not prices, and a charge counts only
-    once it is settled by the provider's receipt. The run directory is created once.
+    ``settled_usd`` stays null: this harness records tokens and a list-price estimate, and a charge
+    counts as settled only once a provider receipt says so. The run directory is created once.
+    Partial results are written before any failure (such as a spending cap) is raised.
     """
     await asyncio.to_thread(out_dir.mkdir, parents=True, exist_ok=False)
     reports = {}
     rows = []
+    failures = []
     for arm in ARMS:
-        reports[arm] = await run_arm(arm, model, fixtures=fixtures, limits=limits)
+        reports[arm] = await run_arm(
+            arm,
+            model,
+            fixtures=fixtures,
+            limits=limits,
+            budget=budget,
+            max_concurrency=max_concurrency,
+        )
         for case in reports[arm].cases:
             rows.append(
                 {
@@ -112,15 +125,26 @@ async def run_comparison(
                     "text": case.output.text,
                     "impact": case.output.impact,
                     "settled_usd": None,
+                    "estimated_usd": case.output.estimated_usd,
                     "requests": case.output.requests,
                     "input_tokens": case.output.input_tokens,
                     "output_tokens": case.output.output_tokens,
                 }
             )
-        for failure in reports[arm].failures:
-            raise RuntimeError(f"{arm} failed on {failure.name}: {failure.error_message}")
-    payload = json.dumps(rows, ensure_ascii=False, indent=2) + "\n"
-    await asyncio.to_thread((out_dir / "outputs.json").write_text, payload, encoding="utf-8")
+        failures += [
+            f"{arm} {failure.name}: {failure.error_message}" for failure in reports[arm].failures
+        ]
+    usage = {
+        "completed_rows": len(rows),
+        "failures": failures,
+        "estimated_usd_at_list_price": round(budget.spent_usd, 6) if budget else None,
+        "cap_usd": budget.max_usd if budget else None,
+    }
+    for name, value in (("outputs.json", rows), ("usage.json", usage)):
+        payload = json.dumps(value, ensure_ascii=False, indent=2) + "\n"
+        await asyncio.to_thread((out_dir / name).write_text, payload, encoding="utf-8")
+    if failures:
+        raise RuntimeError(f"{len(failures)} case(s) failed; first: {failures[0]}")
     return reports
 
 

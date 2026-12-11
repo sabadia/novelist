@@ -1,12 +1,12 @@
 """Blinded human review: pair the arms anonymously, then score the returned ratings.
 
-Reviewers receive only ``review.json`` and their own rows of ``ratings-template.json``. The
-coordinator keeps ``private-key.json`` (which sample is which arm) until ratings are in.
+Reviewers receive only ``review.json`` (or the ``review.html`` page built from it). The coordinator
+keeps ``private-key.json``, which says which sample is which arm, until ratings are in.
 """
 
 import json
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -17,6 +17,7 @@ from evaluation.arms import ARMS
 from evaluation.fixtures import load_fixtures
 
 DIMENSIONS = ("voice", "dialogue", "pacing", "emotion", "prose", "brief")
+PREFERENCES = ("A", "B", "tie")
 
 
 class OutputRow(BaseModel):
@@ -25,6 +26,7 @@ class OutputRow(BaseModel):
     text: str
     impact: str
     settled_usd: float | None = None
+    estimated_usd: float | None = None
 
 
 class Rating(BaseModel):
@@ -40,6 +42,7 @@ class KeyEntry(BaseModel):
     arm: str
     language: str
     settled_usd: float | None
+    estimated_usd: float | None = None
 
 
 def _read(path: Path) -> Any:
@@ -69,7 +72,10 @@ def blind(run_dir: Path, seed: int) -> None:
             sample_id = f"{case}-{letter}"
             samples[sample_id] = {"text": row.text, "impact": row.impact}
             key[sample_id] = KeyEntry(
-                arm=row.arm, language=fixture.language, settled_usd=row.settled_usd
+                arm=row.arm,
+                language=fixture.language,
+                settled_usd=row.settled_usd,
+                estimated_usd=row.estimated_usd,
             ).model_dump()
         pairs.append({"fixture": fixture.model_dump(), "samples": samples})
     _write(run_dir / "review.json", pairs)
@@ -91,15 +97,27 @@ def blind(run_dir: Path, seed: int) -> None:
     )
 
 
-def score(run_dir: Path) -> list[dict[str, Any]]:
-    """Validate ratings.json and write summary.json: per-language, per-arm medians and defects."""
+def _split_ratings(raw: Any) -> tuple[list[Any], dict[str, str]]:
+    """Accept a bare list of ratings, or ``{"ratings": [...], "preferences": {...}}``."""
+    if isinstance(raw, dict):
+        return raw.get("ratings", []), raw.get("preferences", {})
+    return raw, {}
+
+
+def score(run_dir: Path, reviewers_per_sample: int = 2) -> dict[str, Any]:
+    """Validate ratings.json and write summary.json.
+
+    The protocol asks for two independent reviewers per sample. With one reviewer there is no
+    inter-rater agreement, so the summary says so; treat its medians as weaker evidence.
+    """
     key = {
         name: KeyEntry.model_validate(value)
         for name, value in _read(run_dir / "private-key.json").items()
     }
+    raw_ratings, preferences = _split_ratings(_read(run_dir / "ratings.json"))
     seen: dict[str, set[str]] = defaultdict(set)
     groups: dict[tuple[str, str], list[Rating]] = defaultdict(list)
-    for raw in _read(run_dir / "ratings.json"):
+    for raw in raw_ratings:
         try:
             rating = Rating.model_validate(raw)
         except ValidationError as error:
@@ -114,11 +132,25 @@ def score(run_dir: Path) -> list[dict[str, Any]]:
         seen[rating.sample].add(reviewer)
         entry = key[rating.sample]
         groups[entry.language, entry.arm].append(rating)
-    if set(seen) != set(key) or any(len(reviewers) != 2 for reviewers in seen.values()):
-        raise ValueError("Exactly two independent reviews per sample are required.")
+    if set(seen) != set(key) or any(len(r) != reviewers_per_sample for r in seen.values()):
+        raise ValueError(
+            f"Exactly {reviewers_per_sample} independent review(s) per sample required."
+        )
+    wins: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    for case, choice in preferences.items():
+        if choice not in PREFERENCES or f"{case}-A" not in key:
+            raise ValueError(f"Unknown preference for {case!r}: {choice!r}.")
+        language = key[f"{case}-A"].language
+        if choice == "tie":
+            for arm in ARMS:
+                wins[language, arm]["tie"] += 1
+        else:
+            wins[language, key[f"{case}-{choice}"].arm]["win"] += 1
     report = []
     for (language, arm), ratings in sorted(groups.items()):
-        costs = [e.settled_usd for e in key.values() if (e.language, e.arm) == (language, arm)]
+        entries = [e for e in key.values() if (e.language, e.arm) == (language, arm)]
+        settled = [e.settled_usd for e in entries]
+        estimates = [e.estimated_usd for e in entries]
         report.append(
             {
                 "language": language,
@@ -127,8 +159,20 @@ def score(run_dir: Path) -> list[dict[str, Any]]:
                 "reviews_with_critical_defects": sum(
                     bool(r.critical_defect.strip()) for r in ratings
                 ),
-                "settled_usd": None if None in costs else sum(c for c in costs if c is not None),
+                "preferred": wins[language, arm]["win"],
+                "ties": wins[language, arm]["tie"],
+                "settled_usd": None
+                if None in settled
+                else sum(c for c in settled if c is not None),
+                "estimated_usd_at_list_price": None
+                if None in estimates
+                else round(sum(c for c in estimates if c is not None), 4),
             }
         )
-    _write(run_dir / "summary.json", report)
-    return report
+    summary = {
+        "reviewers_per_sample": reviewers_per_sample,
+        "single_reviewer": reviewers_per_sample == 1,
+        "groups": report,
+    }
+    _write(run_dir / "summary.json", summary)
+    return summary

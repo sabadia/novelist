@@ -7,6 +7,7 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCall
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from evaluation.__main__ import main
+from evaluation.budget import Budget, BudgetExceededError
 from evaluation.evals import (
     SceneLengthInRange,
     WritesInRequestedLanguage,
@@ -15,6 +16,7 @@ from evaluation.evals import (
 )
 from evaluation.fixtures import load_fixtures
 from evaluation.review import DIMENSIONS, blind, score
+from evaluation.review_page import build_review_page
 
 EN_SCENE = " ".join(["lantern"] * 600)
 BN_SCENE = " ".join(["আলো"] * 600)
@@ -112,7 +114,9 @@ async def test_offline_comparison_blind_and_score_end_to_end(tmp_path: Path) -> 
         for reviewer in ("r1", "r2")
     ]
     (run_dir / "ratings.json").write_text(json.dumps(ratings), encoding="utf-8")
-    summary = score(run_dir)
+    result = score(run_dir)
+    assert result["reviewers_per_sample"] == 2 and result["single_reviewer"] is False
+    summary = result["groups"]
     assert {(row["language"], row["arm"]) for row in summary} == {
         ("en", "direct"),
         ("en", "structured"),
@@ -139,7 +143,7 @@ def test_score_requires_two_distinct_reviewers(tmp_path: Path) -> None:
     )
     one_reviewer = [{"sample": "en-01-A", "reviewer": "r1", "scores": dict.fromkeys(DIMENSIONS, 3)}]
     (run_dir / "ratings.json").write_text(json.dumps(one_reviewer), encoding="utf-8")
-    with pytest.raises(ValueError, match="Exactly two"):
+    with pytest.raises(ValueError, match="Exactly 2"):
         score(run_dir)
     duplicate = one_reviewer * 2
     (run_dir / "ratings.json").write_text(json.dumps(duplicate), encoding="utf-8")
@@ -152,3 +156,102 @@ def test_paid_model_requires_a_token_ceiling(tmp_path: Path) -> None:
         main(["run", str(tmp_path / "run"), "--model", "anthropic:claude-sonnet-5-5"])
     assert exit_info.value.code == 2
     assert not (tmp_path / "run").exists()
+
+
+def _blinded_run(tmp_path: Path) -> tuple[Path, dict]:
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    rows = [
+        {
+            "case": fixture.id,
+            "arm": arm,
+            "text": f"{arm} scene for {fixture.id}",
+            "impact": '{"passages": []}',
+            "settled_usd": None,
+            "estimated_usd": 0.01 if arm == "direct" else 0.03,
+        }
+        for fixture in load_fixtures()
+        for arm in ("direct", "structured")
+    ]
+    (run_dir / "outputs.json").write_text(json.dumps(rows), encoding="utf-8")
+    blind(run_dir, seed=3)
+    return run_dir, json.loads((run_dir / "private-key.json").read_text("utf-8"))
+
+
+def test_single_reviewer_scoring_is_flagged_and_counts_preferences(tmp_path: Path) -> None:
+    run_dir, key = _blinded_run(tmp_path)
+    ratings = [
+        {
+            "sample": s,
+            "reviewer": "me",
+            "scores": dict.fromkeys(DIMENSIONS, 5 if "structured" in str(key[s]) else 3),
+        }
+        for s in key
+    ]
+    preferences = {}
+    for case in {sample.rsplit("-", 1)[0] for sample in key}:
+        structured = next(s for s in (f"{case}-A", f"{case}-B") if key[s]["arm"] == "structured")
+        preferences[case] = structured.rsplit("-", 1)[1]
+    (run_dir / "ratings.json").write_text(
+        json.dumps({"ratings": ratings, "preferences": preferences}), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="Exactly 2"):
+        score(run_dir)  # the protocol default still demands two reviewers
+    result = score(run_dir, reviewers_per_sample=1)
+    assert result["single_reviewer"] is True
+    by_arm = {(g["language"], g["arm"]): g for g in result["groups"]}
+    assert by_arm["en", "structured"]["preferred"] == 6
+    assert by_arm["en", "direct"]["preferred"] == 0
+    assert by_arm["bn", "structured"]["medians"]["voice"] == 5
+    assert by_arm["en", "direct"]["estimated_usd_at_list_price"] == pytest.approx(0.06)
+    assert by_arm["en", "direct"]["settled_usd"] is None
+
+
+def test_review_page_is_blind_and_offline(tmp_path: Path) -> None:
+    run_dir, _ = _blinded_run(tmp_path)
+    page = build_review_page(run_dir).read_text("utf-8")
+    # The synthetic sample text contains the arm names, so inspect only the page chrome:
+    chrome = page.split('<script id="data"')[0] + page.split("</script>", 1)[1]
+    assert "direct" not in chrome and "structured" not in chrome
+    assert "http://" not in page and "https://" not in page  # no network resources
+    assert "private-key" not in page
+
+
+def test_budget_reserves_before_the_call_and_blocks_overspend() -> None:
+    budget = Budget(max_usd=0.01, provider="anthropic", model="claude-sonnet-5-5")
+    with pytest.raises(BudgetExceededError):
+        budget.reserve(prompt_chars=2_000, max_output_tokens=4_500)
+    assert budget.reserved_usd == 0 and budget.spent_usd == 0  # nothing reserved when refused
+
+    roomy = Budget(max_usd=5.0, provider="anthropic", model="claude-sonnet-5-5")
+    reservation = roomy.reserve(prompt_chars=2_000, max_output_tokens=4_500)
+    assert reservation > 0
+    assert roomy.reserved_usd == pytest.approx(reservation)
+    cost = roomy.settle(reservation, input_tokens=3_000, output_tokens=1_000)
+    assert roomy.reserved_usd == pytest.approx(0)
+    assert roomy.spent_usd == pytest.approx(cost)
+    assert cost < reservation  # the reservation is a worst case; real spend is lower
+
+
+def test_failed_call_keeps_its_reservation_as_spent() -> None:
+    budget = Budget(max_usd=5.0, provider="anthropic", model="claude-sonnet-5-5")
+    reservation = budget.reserve(prompt_chars=1_000, max_output_tokens=1_000)
+    budget.keep_unsettled(reservation)
+    assert budget.reserved_usd == pytest.approx(0)
+    assert budget.spent_usd == pytest.approx(reservation)
+
+
+def test_unknown_price_fails_at_startup() -> None:
+    with pytest.raises(Exception):  # noqa: B017 - any lookup failure is acceptable here
+        Budget(max_usd=1.0, provider="anthropic", model="no-such-model-9000")
+
+
+async def test_run_stops_at_the_cap_and_writes_partial_results(tmp_path: Path) -> None:
+    budget = Budget(max_usd=0.05, provider="anthropic", model="claude-sonnet-5-5")
+    run_dir = tmp_path / "run"
+    with pytest.raises(RuntimeError, match="failed"):
+        await run_comparison(synthetic_model(), run_dir, budget=budget, max_concurrency=1)
+    usage = json.loads((run_dir / "usage.json").read_text("utf-8"))
+    assert usage["failures"], "the cap must produce failures, not silent success"
+    assert usage["estimated_usd_at_list_price"] <= usage["cap_usd"]
+    assert (run_dir / "outputs.json").exists()

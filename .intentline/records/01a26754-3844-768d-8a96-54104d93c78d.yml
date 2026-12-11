@@ -1,0 +1,36 @@
+schema_version: 1
+id: 01a26754-3844-768d-8a96-54104d93c78d
+status: draft
+created_at: '2026-12-11T22:58:22Z'
+updated_at: '2026-12-11T22:58:22Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Let the paid bilingual pilot run under the maintainer''s USD 5 cap: a run-level spend guard on list-price estimates, single-reviewer scoring that says it is weaker evidence, and an offline blind rating page.'
+constraints: []
+rejected:
+- option: 'Trusting estimates without a guard: the gateway adds about 3,000 input tokens to every call, so costs run higher than prompt size suggests'
+  reason: ''
+- option: 'Showing arm names or the key on the review page: it would unblind the reviewer'
+  reason: ''
+assumptions: []
+falsifier: A run exceeds its cap, or review.html reveals which sample is which arm
+evidence: []
+links:
+- path: evaluation/budget.py
+  start_line: null
+  end_line: null
+- path: evaluation/review_page.py
+  start_line: null
+  end_line: null
+- path: evaluation/review.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

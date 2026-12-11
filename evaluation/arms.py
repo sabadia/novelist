@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
+from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage, UsageLimits
 
 from evaluation import prompts
+from evaluation.budget import Budget
 from evaluation.fixtures import Fixture
 
 
@@ -33,25 +35,52 @@ class ArmOutput(BaseModel):
     requests: int
     input_tokens: int
     output_tokens: int
+    estimated_usd: float = 0.0
+
+
+# A 500-800 word scene is about 1,200 English or 3,500 Bangla tokens; leave headroom.
+SCENE_MAX_TOKENS = 4_500
+STRUCTURED_MAX_TOKENS = 1_500
 
 
 @dataclass
 class _Run:
-    """Tracks usage across the calls of one arm for one fixture."""
+    """Tracks usage and spend across the calls of one arm for one fixture."""
 
     model: Model
     limits: UsageLimits | None
     usage: RunUsage
+    budget: Budget | None = None
+    estimated_usd: float = 0.0
+
+    async def _call[T](self, prompt: str, output_type: type[T], max_tokens: int) -> T:
+        reservation = self.budget.reserve(len(prompt), max_tokens) if self.budget else 0.0
+        before_in, before_out = self.usage.input_tokens, self.usage.output_tokens
+        agent = Agent(self.model, output_type=output_type)
+        try:
+            result = await agent.run(
+                prompt,
+                usage=self.usage,
+                usage_limits=self.limits,
+                model_settings=ModelSettings(max_tokens=max_tokens),
+            )
+        except BaseException:
+            if self.budget:
+                self.budget.keep_unsettled(reservation)
+            raise
+        if self.budget:
+            self.estimated_usd += self.budget.settle(
+                reservation,
+                self.usage.input_tokens - before_in,
+                self.usage.output_tokens - before_out,
+            )
+        return result.output
 
     async def text(self, prompt: str) -> str:
-        agent = Agent(self.model, output_type=str)
-        result = await agent.run(prompt, usage=self.usage, usage_limits=self.limits)
-        return result.output
+        return await self._call(prompt, str, SCENE_MAX_TOKENS)
 
     async def structured[T: BaseModel](self, prompt: str, output_type: type[T]) -> T:
-        agent = Agent(self.model, output_type=output_type)
-        result = await agent.run(prompt, usage=self.usage, usage_limits=self.limits)
-        return result.output
+        return await self._call(prompt, output_type, STRUCTURED_MAX_TOKENS)
 
 
 def _finish(run: _Run, text: str, found: Impact) -> ArmOutput:
@@ -61,24 +90,31 @@ def _finish(run: _Run, text: str, found: Impact) -> ArmOutput:
         requests=run.usage.requests,
         input_tokens=run.usage.input_tokens,
         output_tokens=run.usage.output_tokens,
+        estimated_usd=run.estimated_usd,
     )
 
 
 async def direct_arm(
-    fixture: Fixture, model: Model, limits: UsageLimits | None = None
+    fixture: Fixture,
+    model: Model,
+    limits: UsageLimits | None = None,
+    budget: Budget | None = None,
 ) -> ArmOutput:
     """One request for the scene, then the impact check on the final prose."""
-    run = _Run(model, limits, RunUsage())
+    run = _Run(model, limits, RunUsage(), budget)
     text = await run.text(prompts.direct(fixture))
     found = await run.structured(prompts.impact(fixture, text), Impact)
     return _finish(run, text, found)
 
 
 async def structured_arm(
-    fixture: Fixture, model: Model, limits: UsageLimits | None = None
+    fixture: Fixture,
+    model: Model,
+    limits: UsageLimits | None = None,
+    budget: Budget | None = None,
 ) -> ArmOutput:
     """Plan, draft, review, one targeted rewrite when the review cites defects, then impact."""
-    run = _Run(model, limits, RunUsage())
+    run = _Run(model, limits, RunUsage(), budget)
     scene_plan = await run.text(prompts.plan(fixture))
     text = await run.text(prompts.draft(fixture, scene_plan))
     review = await run.structured(prompts.review(fixture, text), Review)
