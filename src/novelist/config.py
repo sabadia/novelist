@@ -42,6 +42,18 @@ class Settings(BaseSettings):
         "a CDN. Point it at a copy you serve yourself if the server or the reader's browser "
         "has no internet access.",
     )
+    rate_limit_per_minute: int = Field(
+        default=600,
+        ge=0,
+        description="Requests one caller (a token, or an address without one) may make per minute; "
+        "0 turns the limit off. `/healthz` and `/readyz` are not counted.",
+    )
+    auth_failures_per_minute: int = Field(
+        default=30,
+        ge=0,
+        description="Failed sign-ins (401) one client address may make per minute before all its "
+        "requests are refused for the rest of that minute; 0 turns it off.",
+    )
     dbos_database_url: SecretStr | None = Field(
         default=None,
         description="Where DBOS keeps workflow state, as a PostgreSQL URL. Default: the "

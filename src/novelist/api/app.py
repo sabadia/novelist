@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.api import docs, problems
+from novelist.api.ratelimit import RateLimitMiddleware
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
     bible,
@@ -73,7 +74,13 @@ def create_app(
     app.state.jobs = jobs
     app.state.models_file = lambda: (settings or get_settings()).models_file
     app.state.jobs_factory = lambda: _durable_jobs(app, settings)
-    app.add_middleware(RequestIdMiddleware)
+    active = settings or get_settings()
+    app.add_middleware(
+        RateLimitMiddleware,
+        per_minute=active.rate_limit_per_minute,
+        failures_per_minute=active.auth_failures_per_minute,
+    )
+    app.add_middleware(RequestIdMiddleware)  # outermost: the limiter's refusals carry the id
     problems.install(app)
     app.include_router(health.router)
     app.include_router(tokens.router)

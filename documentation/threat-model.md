@@ -14,19 +14,22 @@ is built and tested today, and what is not. To report a vulnerability, see
 | Credentials in files or logs | Model keys are read from environment variables named in the models file, never stored in it, in the database or in a response. The client keeps its token in a file only the user can read, refuses a file others can read, and has no command-line argument for a token. | Tests for each |
 | Manuscript or prompt exposure | Logs, traces, job events and error responses carry identifiers, counts and durations, never prose, prompts, model output, SQL text or request values. A validation error names the field, not the value; an unexpected error says nothing about its cause. | A test plants prose in a whole run and searches every exported span; response tests send canary text and look for it; each was confirmed the same way |
 | Malformed or hostile requests | Ids must be UUIDs, text may not contain NUL, sizes are bounded, `If-Match` values are bounded, the job backend is not touched until a request is valid. | Schemathesis sends generated valid and invalid requests to a real server and fails on any server error, undocumented status or response outside the document |
-| Hidden instructions in text | Role agents are given no tools: they can only return a typed result. Output is parsed against a schema, drafts pass a draft guard, and an extracted claim is dropped unless its quote is found in the text and it names a known entity. | Unit and pipeline tests. A dedicated hostile-input suite is not built |
+| Hidden instructions in text | Role agents are given no tools: they can only return a typed result. Output is parsed against a schema, drafts pass a draft guard, and an extracted claim is dropped unless its quote is found in the text and it names a known entity. | A hostile-input suite (`tests/test_prompt_injection.py`): every role has no tool; a claim that obeys an injected instruction (an unknown entity, a quote that is not in the scene, a stranger in `known_to`) is dropped; everything accepted is marked as read from prose with its evidence, never as author canon. Whether a *model* resists an injection in practice is not measured |
 | Duplicate spend or conflicting publication | Spend is reserved before each call; a job's worker holds a fenced lease, so a late commit from an older holder is refused; a replayed step does not run twice; a job start with an `Idempotency-Key` creates one job. | A suite that kills real worker processes at each stage and compares with an undisturbed run |
+| Password-guessing and floods | A request budget per caller (a digest of the token, or the address without one; 600 a minute by default) and a lock-out of an address after 30 failed sign-ins in a minute, both answered `429` with `Retry-After`. `/healthz` and `/readyz` are not counted. Counters live in the API process's memory | `tests/test_ratelimit.py`; the token itself is never kept in a counter. With more than one API process each counts alone |
 | Exposure of the API | It binds to loopback by default; exposing it is an explicit choice (`--host`). | A settings test |
 
 ## What is not built
 
 - **Transport security.** The API speaks plain HTTP. For remote use, run it behind a TLS reverse proxy.
-- **Rate limiting, CORS and request-size limits** at the HTTP layer (field sizes are bounded).
+- **CORS and an HTTP request-size limit** (field sizes are bounded; a reverse proxy should cap bodies).
 - **Tracing of the API process.** The worker exports traces when Logfire is configured; the API does not.
-- **Backups and a tested restore.** Use PostgreSQL's own tools (see [Running Novelist](guides/operating.md)).
+- **Encrypted backups and point-in-time recovery** (backups are plain dumps; see
+  [Running Novelist](guides/operating.md)).
 - **Audit log** of who changed what.
-- **A hostile-input test suite** for prompt injection, and a formal threat-model review before 1.0
-  ([roadmap](roadmap.md)).
+- **An independent security review.** This page is the maintainers' own review of the design; CodeQL
+  (Python and GitHub Actions, weekly and on every pull request), Dependabot alerts and security updates,
+  secret scanning with push protection are on, but no outside review or penetration test has been done.
 - **Scalar's script** on `/docs` is loaded from a CDN, pinned; see
   [Running Novelist](guides/operating.md#the-api-reference-page).
 
