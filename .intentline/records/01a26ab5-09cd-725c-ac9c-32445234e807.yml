@@ -1,0 +1,35 @@
+schema_version: 1
+id: 01a26ab5-09cd-725c-ac9c-32445234e807
+status: draft
+created_at: '2026-12-12T14:42:59Z'
+updated_at: '2026-12-12T14:42:59Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A token reaches, edits and deletes only the novels and bible objects its role and grants allow, and a stale edit is refused rather than overwriting
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A token without a grant sees or changes a novel, a viewer writes, an edit without a current If-Match succeeds, an entity is reachable through another novel, or a malformed id reaches the database
+evidence: []
+links:
+- path: src/novelist/api/routers/novels.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/bible.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/story.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/etags.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

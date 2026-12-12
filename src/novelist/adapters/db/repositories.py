@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from types import TracebackType
 from typing import Any, Self, cast
 
@@ -97,10 +97,14 @@ class SqlManuscript:
         row = await self._s.get(NovelRow, novel_id)
         return _novel(row) if row else None
 
-    async def list_novels(self, *, after: str | None = None, limit: int = 50) -> list[Novel]:
+    async def list_novels(
+        self, *, after: str | None = None, limit: int = 50, only: Collection[str] | None = None
+    ) -> list[Novel]:
         query = select(NovelRow).order_by(NovelRow.id).limit(limit)
         if after is not None:
             query = query.where(NovelRow.id > after)
+        if only is not None:
+            query = query.where(NovelRow.id.in_(list(only)))
         return [_novel(r) for r in (await self._s.execute(query)).scalars()]
 
     async def _edit(

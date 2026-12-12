@@ -10,6 +10,7 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
+from novelist.api.models import IdPath
 from novelist.api.problems import ApiError
 from novelist.domain.auth import Principal, Role, allows, digest, looks_like_a_token
 
@@ -57,7 +58,7 @@ def novel_role(need: Role):
     A novel the caller has no grant on is answered as not found, so its existence stays private.
     """
 
-    async def check(novel_id: str, caller: Caller) -> Principal:
+    async def check(novel_id: IdPath, caller: Caller) -> Principal:
         have = caller.role_on(novel_id)
         if have is None:
             raise ApiError(404, "storage.not_found", "Not found")

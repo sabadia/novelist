@@ -84,6 +84,17 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
   the field and the kind of mistake for a bad request, never the value, and says nothing about an
   unexpected failure. Send `X-Request-ID` (8 to 64 letters, digits, `.`, `_` or `-`) to use your own id;
   the response always carries one.
+- **Novels and the story bible.** `/v1/novels` creates, lists (only what the token can reach), shows,
+  edits and deletes novels; under `/v1/novels/{id}` are `entities` (characters, locations, items,
+  groups), `rules`, `arcs`, `threads` and `foreshadowing`. An editor token that creates a novel can
+  reach it afterwards; deleting needs an owner token and no queued or running job.
+- **Editing is optimistic.** Every object has a version, sent as its `ETag`. A `PATCH`, `PUT` or
+  `DELETE` must send it back in `If-Match`; without it the answer is `428`, and with an old one `412`
+  with the current version, so two editors cannot overwrite each other. Lists page with `limit` and
+  `cursor`: pass a page's `next_cursor` as the next `cursor`. An id that is not a UUID is a `422`.
+- **Threads and foreshadowing** are things the author plants and later pays off. They are stored as
+  canon, so the validators and the context builder see them: add one with the scene it starts at,
+  resolve it at a later scene, or delete it if it was a mistake.
 - **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
   its schema is at the latest migration.
 - Server-side tracing of API requests is not set up yet.

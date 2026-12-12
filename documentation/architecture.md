@@ -22,7 +22,7 @@ token endpoints (M4 adds the rest). What each layer holds:
 - `agents`: the nine role agents with English and Bangla instructions, the role runner, privacy hooks
   and the opt-in batch runner.
 - `api`: the FastAPI app (`create_app`), problem responses with stable codes and request ids, bearer
-  tokens with roles, health, and token management. The OpenAPI document names every operation
+  tokens with roles, health, token management, novels, the story bible, and plot threads. The OpenAPI document names every operation
   `tag.function`.
 - `workflows`: setup, the scene loop, the chapter loop and the job lifecycle, written against ports and
   two seams (`Steps`, `Gates`) so they run with or without durability.
