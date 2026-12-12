@@ -30,17 +30,52 @@ class Converted:
     dropped: int  # claims discarded: unknown entity, quote not in the draft, malformed
 
 
+_FOLDS = {
+    "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
+    "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u00ab": '"', "\u00bb": '"',
+    "\u2013": "-", "\u2014": "-", "\u2212": "-",
+    "\u2026": "...",
+    "\u00a0": " ", "\u2009": " ", "\u202f": " ",
+    "\u200c": "", "\u200d": "", "\ufeff": "",  # joiners differ between a model's copy and the text
+}  # fmt: skip
+
+
+def _fold(text: str) -> tuple[str, list[int]]:
+    """``text`` with typographic quotes, dashes, joiners and runs of whitespace normalised, and for
+    every character of the result the index in ``text`` it came from."""
+    out: list[str] = []
+    origin: list[int] = []
+    previous_space = True  # drops leading whitespace
+    for index, char in enumerate(text):
+        folded = _FOLDS.get(char, char)
+        if folded.isspace():
+            folded = " "
+            if previous_space:
+                continue
+        previous_space = folded == " "
+        for piece in folded:
+            out.append(piece)
+            origin.append(index)
+    return "".join(out).rstrip(), origin
+
+
 def locate(text: str, quote: str) -> tuple[int, int] | None:
-    """Code-point span of ``quote`` in ``text``; whitespace differences are tolerated."""
+    """Code-point span of ``quote`` in ``text``. A model copying a quote often swaps curly quotes
+    for straight ones, changes a dash or drops a joiner, so those differences, and whitespace, are
+    tolerated; the span returned is always the original text's own."""
+    if not quote.strip():
+        return None  # an empty quote is evidence of nothing
     start = text.find(quote)
     if start >= 0:
         return start, start + len(quote)
-    squeezed = " ".join(quote.split())
-    if squeezed:
-        start = text.find(squeezed)
-        if start >= 0:
-            return start, start + len(squeezed)
-    return None
+    folded_quote, _ = _fold(quote)
+    if not folded_quote:
+        return None
+    folded_text, origin = _fold(text)
+    start = folded_text.find(folded_quote)
+    if start < 0:
+        return None
+    return origin[start], origin[start + len(folded_quote) - 1] + 1
 
 
 def convert_claims(
