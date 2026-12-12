@@ -15,9 +15,18 @@ from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
 from novelist.api.etags import etag, if_match, if_match_revision, revision_tag
-from novelist.api.models import UUID_PATTERN, Cursor, IdPath, Page, PageSize, RequestModel, page_of
+from novelist.api.models import (
+    UUID_PATTERN,
+    BranchName,
+    Cursor,
+    IdPath,
+    Page,
+    PageSize,
+    RequestModel,
+    page_of,
+)
 from novelist.api.problems import ApiError, problem_responses
-from novelist.api.routers.novels import ensure_idle, load
+from novelist.api.routers.novels import branch_of, ensure_idle, load
 from novelist.application.ports import StaleRevisionError
 from novelist.domain.auth import Principal, Role
 from novelist.domain.diff import diff as diff_text
@@ -176,14 +185,16 @@ async def scene_of(uow, novel_id: str, scene_id: str) -> Scene:
     return scene
 
 
-async def main_branch_id(uow, novel_id: str) -> str:
-    return (await uow.manuscript.main_branch(novel_id)).id
+async def branch_id_of(uow, novel_id: str, name: str | None) -> str:
+    return (await branch_of(uow, novel_id, name)).id
 
 
 @router.get("/outline", summary="Chapters and their scenes", responses=_ERRORS)
-async def get_outline(novel_id: IdPath, _: Viewer, uow: Uow) -> Outline:
+async def get_outline(
+    novel_id: IdPath, _: Viewer, uow: Uow, branch_name: BranchName = None
+) -> Outline:
     await load(uow, novel_id)
-    branch_id = await main_branch_id(uow, novel_id)
+    branch_id = await branch_id_of(uow, novel_id, branch_name)
     heads = await uow.manuscript.heads(branch_id)
     stale = {m.scene_id for m in await uow.impact.open_marks(novel_id, branch_id)}
     by_chapter: dict[str, list[SceneSummary]] = {}
@@ -228,10 +239,15 @@ async def create_chapter(
 
 @router.get("/chapters/{chapter_id}", summary="Show a chapter and its scenes", responses=_ERRORS)
 async def get_chapter(
-    novel_id: IdPath, chapter_id: IdPath, _: Viewer, uow: Uow, response: Response
+    novel_id: IdPath,
+    chapter_id: IdPath,
+    _: Viewer,
+    uow: Uow,
+    response: Response,
+    branch_name: BranchName = None,
 ) -> ChapterView:
     chapter = await chapter_of(uow, novel_id, chapter_id)
-    heads = await uow.manuscript.heads(await main_branch_id(uow, novel_id))
+    heads = await uow.manuscript.heads(await branch_id_of(uow, novel_id, branch_name))
     scenes = [
         scene_summary(s, heads.get(s.id))
         for s in await uow.manuscript.scenes(novel_id)
@@ -301,10 +317,15 @@ async def create_scene(
 
 @router.get("/scenes/{scene_id}", summary="Show a scene", responses=_ERRORS)
 async def get_scene(
-    novel_id: IdPath, scene_id: IdPath, _: Viewer, uow: Uow, response: Response
+    novel_id: IdPath,
+    scene_id: IdPath,
+    _: Viewer,
+    uow: Uow,
+    response: Response,
+    branch_name: BranchName = None,
 ) -> SceneView:
     scene = await scene_of(uow, novel_id, scene_id)
-    branch_id = await main_branch_id(uow, novel_id)
+    branch_id = await branch_id_of(uow, novel_id, branch_name)
     head = await uow.manuscript.head_revision(branch_id, scene_id)
     stale = any(m.scene_id == scene_id for m in await uow.impact.open_marks(novel_id, branch_id))
     response.headers["ETag"] = etag(scene.version)
@@ -324,12 +345,15 @@ async def patch_scene(
     uow: Uow,
     version: Annotated[int, Depends(if_match)],
     response: Response,
+    branch_name: BranchName = None,
 ) -> SceneSummary:
     await scene_of(uow, novel_id, scene_id)
     scene = await uow.manuscript.update_scene(
         scene_id, expected_version=version, **body.model_dump(exclude_unset=True)
     )
-    head = await uow.manuscript.head_revision(await main_branch_id(uow, novel_id), scene_id)
+    head = await uow.manuscript.head_revision(
+        await branch_id_of(uow, novel_id, branch_name), scene_id
+    )
     await uow.commit()
     response.headers["ETag"] = etag(scene.version)
     return scene_summary(scene, head.id if head else None)
@@ -337,10 +361,17 @@ async def patch_scene(
 
 @router.get("/scenes/{scene_id}/text", summary="The scene's current prose", responses=_ERRORS)
 async def get_text(
-    novel_id: IdPath, scene_id: IdPath, _: Viewer, uow: Uow, response: Response
+    novel_id: IdPath,
+    scene_id: IdPath,
+    _: Viewer,
+    uow: Uow,
+    response: Response,
+    branch_name: BranchName = None,
 ) -> RevisionView:
     await scene_of(uow, novel_id, scene_id)
-    head = await uow.manuscript.head_revision(await main_branch_id(uow, novel_id), scene_id)
+    head = await uow.manuscript.head_revision(
+        await branch_id_of(uow, novel_id, branch_name), scene_id
+    )
     if head is None:
         raise ApiError(404, "manuscript.no_prose", "This scene has no prose yet")
     response.headers["ETag"] = revision_tag(head.id)
@@ -360,10 +391,11 @@ async def put_text(
     uow: Uow,
     base: Annotated[str | None, Depends(if_match_revision)],
     response: Response,
+    branch_name: BranchName = None,
 ) -> RevisionView:
     novel = await load(uow, novel_id)
     await scene_of(uow, novel_id, scene_id)
-    branch_id = await main_branch_id(uow, novel_id)
+    branch_id = await branch_id_of(uow, novel_id, branch_name)
     head = await uow.manuscript.head_revision(branch_id, scene_id)
     if (head.id if head else None) != base:
         raise _stale(head)
@@ -408,9 +440,10 @@ async def list_revisions(
     uow: Uow,
     cursor: Cursor = None,
     limit: PageSize = 50,
+    branch_name: BranchName = None,
 ) -> Page[RevisionInfo]:
     await scene_of(uow, novel_id, scene_id)
-    branch_id = await main_branch_id(uow, novel_id)
+    branch_id = await branch_id_of(uow, novel_id, branch_name)
     head = await uow.manuscript.head_revision(branch_id, scene_id)
     rows = await uow.manuscript.revisions(branch_id, scene_id, after=cursor, limit=limit + 1)
     return page_of([info(r, head.id if head else None) for r in rows], limit, lambda item: item.id)
@@ -430,10 +463,17 @@ async def _revision(uow, novel_id: str, scene_id: str, revision_id: str) -> Scen
     responses=_ERRORS,
 )
 async def get_revision(
-    novel_id: IdPath, scene_id: IdPath, revision_id: IdPath, _: Viewer, uow: Uow
+    novel_id: IdPath,
+    scene_id: IdPath,
+    revision_id: IdPath,
+    _: Viewer,
+    uow: Uow,
+    branch_name: BranchName = None,
 ) -> RevisionView:
     revision = await _revision(uow, novel_id, scene_id, revision_id)
-    head = await uow.manuscript.head_revision(await main_branch_id(uow, novel_id), scene_id)
+    head = await uow.manuscript.head_revision(
+        await branch_id_of(uow, novel_id, branch_name), scene_id
+    )
     return RevisionView(
         **info(revision, head.id if head else None).model_dump(),
         text=revision.text,

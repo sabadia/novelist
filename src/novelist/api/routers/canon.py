@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
-from novelist.api.models import NO_NUL, Id, IdPath, PageSize, RequestModel
+from novelist.api.models import NO_NUL, BranchName, Id, IdPath, PageSize, RequestModel
 from novelist.api.problems import ApiError, problem_responses
-from novelist.api.routers.novels import load
+from novelist.api.routers.novels import branch_of, load
 from novelist.domain.auth import Principal, Role
 from novelist.domain.canon import (
     Asserted,
@@ -105,9 +105,10 @@ async def search_canon(
     as_of: Annotated[int | None, Query(ge=0, description="Only what holds at this scene.")] = None,
     after: Annotated[int | None, Query(ge=0, description="The last position seen.")] = None,
     limit: PageSize = 50,
+    branch_name: BranchName = None,
 ) -> AssertionPage:
     await load(uow, novel_id)
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     rows = await uow.canon.search(
         novel_id,
         branch.id,
@@ -169,7 +170,12 @@ async def _assertion(uow: Uow, novel_id: str, branch_id: str, assertion_id: str)
     responses=problem_responses(401, 403, 404, 422),
 )
 async def add_assertion(
-    novel_id: IdPath, body: AssertionCreate, _: Editor, uow: Uow, response: Response
+    novel_id: IdPath,
+    body: AssertionCreate,
+    _: Editor,
+    uow: Uow,
+    response: Response,
+    branch_name: BranchName = None,
 ) -> AssertionView:
     await load(uow, novel_id)
     names = await _names(uow, novel_id)
@@ -192,7 +198,7 @@ async def add_assertion(
         )
     if body.valid_to is not None and body.valid_to <= body.valid_from:
         raise ApiError(409, "canon.invalid_assertion", "valid_to must be after valid_from")
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     assertion = Assertion(
         id=new_id(),
         subject=body.subject,
@@ -219,10 +225,14 @@ async def add_assertion(
     responses=problem_responses(401, 403, 404, 422),
 )
 async def get_assertion(
-    novel_id: IdPath, assertion_id: IdPath, _: Viewer, uow: Uow
+    novel_id: IdPath,
+    assertion_id: IdPath,
+    _: Viewer,
+    uow: Uow,
+    branch_name: BranchName = None,
 ) -> AssertionView:
     await load(uow, novel_id)
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     return view(
         await _assertion(uow, novel_id, branch.id, assertion_id), await _names(uow, novel_id)
     )
@@ -234,10 +244,15 @@ async def get_assertion(
     responses=problem_responses(401, 403, 404, 422),
 )
 async def close_assertion(
-    novel_id: IdPath, assertion_id: IdPath, body: CloseBody, _: Editor, uow: Uow
+    novel_id: IdPath,
+    assertion_id: IdPath,
+    body: CloseBody,
+    _: Editor,
+    uow: Uow,
+    branch_name: BranchName = None,
 ) -> AssertionView:
     await load(uow, novel_id)
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     await _assertion(uow, novel_id, branch.id, assertion_id)
     await uow.canon.append(
         novel_id, branch.id, [Closed(assertion_id=assertion_id, valid_to=body.at)]
@@ -255,10 +270,14 @@ async def close_assertion(
     responses=problem_responses(401, 403, 404, 422),
 )
 async def retract_assertion(
-    novel_id: IdPath, assertion_id: IdPath, _: Editor, uow: Uow
+    novel_id: IdPath,
+    assertion_id: IdPath,
+    _: Editor,
+    uow: Uow,
+    branch_name: BranchName = None,
 ) -> Response:
     await load(uow, novel_id)
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     await _assertion(uow, novel_id, branch.id, assertion_id)
     await uow.canon.append(novel_id, branch.id, [Retracted(assertion_id=assertion_id)])
     await uow.commit()

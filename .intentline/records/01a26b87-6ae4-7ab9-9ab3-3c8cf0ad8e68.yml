@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26b87-6ae4-7ab9-9ab3-3c8cf0ad8e68
+status: draft
+created_at: '2026-12-12T18:32:46Z'
+updated_at: '2026-12-12T18:32:46Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A novel can be forked at any scene into a branch that shares revisions with its parent until they diverge, and anything written on the branch never changes the parent
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Generating or editing on a branch changes main's heads, summaries, canon or index; a fork copies prose; an unknown branch is silently treated as main
+evidence: []
+links:
+- path: src/novelist/adapters/db/branches.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/branching.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_branches.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

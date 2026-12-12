@@ -13,9 +13,9 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
-from novelist.api.models import IdPath, Page, PageSize, RequestModel, page_of
+from novelist.api.models import BranchName, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
-from novelist.api.routers.novels import load
+from novelist.api.routers.novels import branch_of, load
 from novelist.domain.auth import Principal, Role
 from novelist.domain.canon import (
     Asserted,
@@ -63,10 +63,12 @@ def item_view(a: Assertion) -> ItemView:
     )
 
 
-def story_resource(path: str, predicate: str, kind: AssertionKind, noun: str) -> None:
+def story_resource(
+    path: str, predicate: str, kind: AssertionKind, noun: str, branch_name: BranchName = None
+) -> None:
     async def fetch(uow, novel_id: str, item_id: str) -> tuple[str, Assertion]:
         await load(uow, novel_id)
-        branch = await uow.manuscript.main_branch(novel_id)
+        branch = await branch_of(uow, novel_id, branch_name)
         for a in await uow.canon.assertions(
             novel_id, branch.id, subject=novel_id, predicate=predicate
         ):
@@ -85,7 +87,7 @@ def story_resource(path: str, predicate: str, kind: AssertionKind, noun: str) ->
         novel_id: IdPath, body: ItemCreate, _: Editor, uow: Uow, response: Response
     ) -> ItemView:
         await load(uow, novel_id)
-        branch = await uow.manuscript.main_branch(novel_id)
+        branch = await branch_of(uow, novel_id, branch_name)
         item = Assertion(
             id=new_id(),
             subject=novel_id,
@@ -111,7 +113,7 @@ def story_resource(path: str, predicate: str, kind: AssertionKind, noun: str) ->
         limit: PageSize = 50,
     ) -> Page[ItemView]:
         await load(uow, novel_id)
-        branch = await uow.manuscript.main_branch(novel_id)
+        branch = await branch_of(uow, novel_id, branch_name)
         rows = await uow.canon.search(
             novel_id,
             branch.id,

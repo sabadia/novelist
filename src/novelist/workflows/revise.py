@@ -61,10 +61,18 @@ async def revise_scene(
     lease: Lease,
     novel_id: str,
     scene_id: str,
+    branch_id: str | None = None,
 ) -> RevisionOutcome:
     with span("scene.revise", job_id=job_id, novel_id=novel_id, scene_id=scene_id):
         return await _revise(
-            services, steps, gates, job_id=job_id, lease=lease, novel_id=novel_id, scene_id=scene_id
+            services,
+            steps,
+            gates,
+            job_id=job_id,
+            lease=lease,
+            novel_id=novel_id,
+            scene_id=scene_id,
+            branch_id=branch_id,
         )
 
 
@@ -77,8 +85,11 @@ async def _revise(
     lease: Lease,
     novel_id: str,
     scene_id: str,
+    branch_id: str | None = None,
 ) -> RevisionOutcome:
-    inputs = await steps.step(f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id))
+    inputs = await steps.step(
+        f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id, branch_id)
+    )
     if inputs.head_id is None:
         raise ValueError("The scene has no prose to read.")
     text, revision_id = inputs.head_text, inputs.head_id

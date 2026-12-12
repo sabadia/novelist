@@ -45,6 +45,7 @@ class Branch(_Frozen):
     novel_id: str
     name: str = Field(min_length=1)
     parent_id: str | None = None
+    forked_at: int | None = None  # the last scene ordinal it shares with its parent
 
 
 class Entity(_Frozen):

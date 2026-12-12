@@ -20,9 +20,19 @@ from pydantic import BaseModel, Field
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.api.deps import Caller, Jobs, Uow
-from novelist.api.models import Cursor, Id, IdPath, JobBudget, Page, PageSize, RequestModel, page_of
+from novelist.api.models import (
+    BranchName,
+    Cursor,
+    Id,
+    IdPath,
+    JobBudget,
+    Page,
+    PageSize,
+    RequestModel,
+    page_of,
+)
 from novelist.api.problems import ApiError, problem_responses
-from novelist.api.routers.novels import ensure_idle, load
+from novelist.api.routers.novels import branch_of, ensure_idle, load
 from novelist.api.tiers import check_tiers
 from novelist.application.routing import Role as AgentRole
 from novelist.application.routing import Tier
@@ -252,10 +262,13 @@ async def start_generate(
     caller: Caller,
     uow: Uow,
     jobs: Jobs,
+    branch_name: BranchName = None,
     idempotency_key: Key = None,
 ) -> JSONResponse:
     editor_on(caller, novel_id)
-    params = {"chapters": body.chapters, "force_editor": body.force_editor}
+    params: dict[str, Any] = {"chapters": body.chapters, "force_editor": body.force_editor}
+    if branch_name is not None:
+        params["branch_id"] = (await branch_of(uow, novel_id, branch_name)).id
     return await start(
         request,
         caller,
@@ -266,7 +279,7 @@ async def start_generate(
         params,
         body.budget_usd,
         idempotency_key,
-        body.model_dump(mode="json"),
+        body.model_dump(mode="json") | {"branch": branch_name},
     )
 
 
@@ -291,9 +304,13 @@ async def start_repair(
     caller: Caller,
     uow: Uow,
     jobs: Jobs,
+    branch_name: BranchName = None,
     idempotency_key: Key = None,
 ) -> JSONResponse:
     editor_on(caller, novel_id)
+    params: dict[str, Any] = {"scene_ids": body.scene_ids}
+    if branch_name is not None:
+        params["branch_id"] = (await branch_of(uow, novel_id, branch_name)).id
     return await start(
         request,
         caller,
@@ -301,10 +318,10 @@ async def start_repair(
         jobs,
         novel_id,
         JobKind.REPAIR,
-        {"scene_ids": body.scene_ids},
+        params,
         body.budget_usd,
         idempotency_key,
-        body.model_dump(mode="json"),
+        body.model_dump(mode="json") | {"branch": branch_name},
     )
 
 
@@ -327,15 +344,19 @@ async def start_revise(
     caller: Caller,
     uow: Uow,
     jobs: Jobs,
+    branch_name: BranchName = None,
     idempotency_key: Key = None,
 ) -> JSONResponse:
     editor_on(caller, novel_id)
     scene = await uow.manuscript.get_scene(scene_id)
     if scene is None or scene.novel_id != novel_id:
         raise ApiError(404, "storage.not_found", "Not found")
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     if await uow.manuscript.head_revision(branch.id, scene_id) is None:
         raise ApiError(404, "manuscript.no_prose", "This scene has no prose yet")
+    params: dict[str, Any] = {"scene_id": scene_id}
+    if branch_name is not None:
+        params["branch_id"] = branch.id
     return await start(
         request,
         caller,
@@ -343,10 +364,10 @@ async def start_revise(
         jobs,
         novel_id,
         JobKind.REVISE,
-        {"scene_id": scene_id},
+        params,
         body.budget_usd,
         idempotency_key,
-        {"scene_id": scene_id, **body.model_dump(mode="json")},
+        {"scene_id": scene_id, "branch": branch_name, **body.model_dump(mode="json")},
     )
 
 

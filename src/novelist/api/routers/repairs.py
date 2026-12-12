@@ -9,10 +9,10 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
-from novelist.api.models import Cursor, IdPath, Page, PageSize, page_of
+from novelist.api.models import BranchName, Cursor, IdPath, Page, PageSize, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.manuscript import ChangeView
-from novelist.api.routers.novels import load
+from novelist.api.routers.novels import branch_of, load
 from novelist.application.ports import StaleRevisionError
 from novelist.domain.auth import Principal, Role
 from novelist.domain.diff import diff as diff_text
@@ -85,9 +85,10 @@ async def list_repairs(
     scene_id: Annotated[str | None, Query(max_length=64)] = None,
     cursor: Cursor = None,
     limit: PageSize = 50,
+    branch_name: BranchName = None,
 ) -> Page[RepairView]:
     await load(uow, novel_id)
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     found = await uow.repairs.proposals(novel_id, branch.id, status=status, scene_id=scene_id)
     if cursor is not None:
         found = [p for p in found if p.id < cursor]
@@ -96,9 +97,11 @@ async def list_repairs(
 
 
 @router.get("/repairs/{repair_id}", summary="One repair with its text", responses=_ERRORS)
-async def get_repair(novel_id: IdPath, repair_id: IdPath, _: Viewer, uow: Uow) -> RepairDetail:
+async def get_repair(
+    novel_id: IdPath, repair_id: IdPath, _: Viewer, uow: Uow, branch_name: BranchName = None
+) -> RepairDetail:
     proposal = await _proposal(uow, novel_id, repair_id)
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     head = await uow.manuscript.head_revision(branch.id, proposal.scene_id)
     result = diff_text(head.text if head else "", proposal.text)
     return RepairDetail(
@@ -117,13 +120,15 @@ async def get_repair(novel_id: IdPath, repair_id: IdPath, _: Viewer, uow: Uow) -
     summary="Publish a repair as the scene's next revision",
     responses=_ERRORS,
 )
-async def approve(novel_id: IdPath, repair_id: IdPath, _: Editor, uow: Uow) -> RepairView:
+async def approve(
+    novel_id: IdPath, repair_id: IdPath, _: Editor, uow: Uow, branch_name: BranchName = None
+) -> RepairView:
     proposal = await _proposal(uow, novel_id, repair_id)
     if proposal.status is not RepairStatus.PROPOSED:
         raise ApiError(
             409, "repair.not_proposed", f"This repair is already {proposal.status.value}"
         )
-    branch = await uow.manuscript.main_branch(novel_id)
+    branch = await branch_of(uow, novel_id, branch_name)
     head = await uow.manuscript.head_revision(branch.id, proposal.scene_id)
     if head is None or head.id != proposal.base_revision_id:
         raise ApiError(409, "repair.stale_base", "The scene changed after this repair was written")

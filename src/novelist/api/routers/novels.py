@@ -14,7 +14,7 @@ from novelist.api.problems import ApiError, problem_responses
 from novelist.domain.auth import Principal, Role, allows
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobStatus
-from novelist.domain.manuscript import Language, Novel
+from novelist.domain.manuscript import Branch, Language, Novel
 
 router = APIRouter(prefix="/v1/novels", tags=["novels"])
 _ERRORS = problem_responses(401, 403, 404, 412, 422, 428)
@@ -78,6 +78,16 @@ async def ensure_idle(uow, novel_id: str, title: str) -> None:
     for status in _ACTIVE:
         if await uow.jobs.by_novel(novel_id, status=status, limit=1):
             raise ApiError(409, "novel.has_active_jobs", title)
+
+
+async def branch_of(uow, novel_id: str, name: str | None) -> Branch:
+    """The named branch of a novel, or main when no name is given."""
+    if name is None:
+        return await uow.manuscript.main_branch(novel_id)
+    found = await uow.branches.by_name(novel_id, name)
+    if found is None:
+        raise ApiError(404, "storage.not_found", "Not found")
+    return found
 
 
 def writer(caller: Principal) -> Principal:

@@ -24,7 +24,7 @@ from novelist.domain.projection import entering
 from novelist.domain.repairs import RepairProposal, within_bounds
 from novelist.workflows import prompts
 from novelist.workflows.budget import retrying_when_funded
-from novelist.workflows.scene import SceneInputs, _check, _render, gather, on_stage
+from novelist.workflows.scene import SceneInputs, _branch, _check, _render, gather, on_stage
 from novelist.workflows.services import Gates, Services, Steps
 
 
@@ -63,10 +63,15 @@ async def propose_repairs(
     lease: Lease,
     novel_id: str,
     scene_ids: tuple[str, ...] | None,
+    branch_id: str | None = None,
 ) -> list[RepairOutcome]:
     async def plan() -> list[str]:
         async with services.uow() as uow:
-            branch = await uow.manuscript.main_branch(novel_id)
+            branch = (
+                await uow.manuscript.main_branch(novel_id)
+                if branch_id is None
+                else await _branch(uow, novel_id, branch_id)
+            )
             marks = await uow.impact.open_marks(novel_id, branch.id)
             scenes = {s.id: s for s in await uow.manuscript.scenes(novel_id)}
         stale = sorted({m.scene_id for m in marks}, key=lambda i: scenes[i].ordinal)
@@ -103,9 +108,12 @@ async def _propose_one(
     lease: Lease,
     novel_id: str,
     scene_id: str,
+    branch_id: str | None = None,
 ) -> RepairOutcome:
     cfg = services.config
-    inputs = await steps.step(f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id))
+    inputs = await steps.step(
+        f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id, branch_id)
+    )
     ordinal = inputs.scene.ordinal
     if inputs.head_id is None:
         return RepairOutcome(

@@ -15,6 +15,7 @@ from novelist.api import docs, problems
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
     bible,
+    branches,
     canon,
     health,
     impact,
@@ -85,6 +86,7 @@ def create_app(
     app.include_router(canon.router)
     app.include_router(impact.router)
     app.include_router(repairs.router)
+    app.include_router(branches.router)
     return app
 
 

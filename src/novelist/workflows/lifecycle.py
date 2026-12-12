@@ -112,6 +112,7 @@ async def run_revise_job(
     novel_id: str,
     owner: str,
     scene_id: str,
+    branch_id: str | None = None,
 ) -> None:
     try:
         with span("job.revise", job_id=job_id, novel_id=novel_id):
@@ -147,6 +148,7 @@ async def run_repair_job(
     novel_id: str,
     owner: str,
     scene_ids: tuple[str, ...] | None,
+    branch_id: str | None = None,
 ) -> None:
     try:
         with span("job.repair", job_id=job_id, novel_id=novel_id):
@@ -159,6 +161,7 @@ async def run_repair_job(
                 lease=lease,
                 novel_id=novel_id,
                 scene_ids=scene_ids,
+                branch_id=branch_id,
             )
         async with services.uow() as uow:
             status = (await uow.jobs.get(job_id)).status

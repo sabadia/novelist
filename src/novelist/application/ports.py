@@ -446,6 +446,24 @@ class RepairStore(Protocol):
     async def supersede(self, branch_id: str, scene_id: str) -> int: ...
 
 
+class BranchStore(Protocol):
+    """Branches of a novel: forks that share revisions with their parent."""
+
+    async def for_novel(self, novel_id: str) -> list[Branch]: ...
+
+    async def by_name(self, novel_id: str, name: str) -> Branch | None: ...
+
+    async def get(self, branch_id: str) -> Branch | None: ...
+
+    async def fork(
+        self, novel_id: str, parent: Branch, name: str, *, at_ordinal: int | None
+    ) -> Branch: ...
+
+    async def summaries(self, branch_id: str) -> dict[str, str]: ...
+
+    async def set_summary(self, branch_id: str, chapter_id: str, summary: str) -> None: ...
+
+
 class IdempotencyRepository(Protocol):
     async def begin(
         self,
@@ -491,6 +509,9 @@ class UnitOfWork(Protocol):
 
     @property
     def repairs(self) -> RepairStore: ...
+
+    @property
+    def branches(self) -> BranchStore: ...
 
     @property
     def tokens(self) -> TokenRepository: ...

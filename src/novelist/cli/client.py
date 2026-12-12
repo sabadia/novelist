@@ -196,6 +196,12 @@ def bare(etag: str | None) -> str | None:
 # ---- requests --------------------------------------------------------------------------------
 
 
+# The branch the whole command works on: --branch or NOVELIST_BRANCH. Main when unset.
+SELECTED: dict[str, str | None] = {"branch": None}
+# Everything under a novel is read or written on a branch, except the branches themselves.
+_ON_A_BRANCH = re.compile(r"^/v1/novels/[^/]+/(?!branches(?:/|$))")
+
+
 class Api:
     """A thin synchronous client. Any error response ends the command with the right exit code."""
 
@@ -218,6 +224,8 @@ class Api:
         allow: tuple[int, ...] = (),
     ) -> httpx2.Response:
         send = {k: v for k, v in (params or {}).items() if v is not None}
+        if SELECTED["branch"] and _ON_A_BRANCH.match(path):
+            send.setdefault("branch", SELECTED["branch"])
         attempts = (
             2 if method in {"GET", "DELETE"} or (headers and "Idempotency-Key" in headers) else 1
         )

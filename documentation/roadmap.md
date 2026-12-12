@@ -39,5 +39,9 @@ milestones. This page says where things stand; the issues are the source of trut
   (only by a budget or an approval gate).
 - **Plot threads do not yet influence generation.** They are stored and searchable, but only
   foreshadowing is shown to the writer ([#181](https://github.com/sabadia/novelist/issues/181)).
+- **Branches cannot be merged or deleted.** A fork shares revisions with its parent, and revisions are
+  append-only, so deleting a branch would need a garbage-collection step that is not built. Regeneration on
+  a branch is a new job; it is not a DBOS `fork_workflow` of an earlier run, because a job's lease and
+  spend ledger belong to the job.
 - **Events are polled** from the database about once a second, not pushed.
 - **A single worker** is the supported setup.

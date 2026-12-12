@@ -189,6 +189,26 @@ until you approve.** Approving publishes a new revision (attributed to the model
 stale mark, and refuses if the scene changed after the repair was written. Run `novelist scene revise`
 afterwards so canon follows the approved text. Writing the scene yourself supersedes its open proposals.
 
+### Branches: what if the story went another way?
+
+A **branch** is a fork of the manuscript at any scene. It shares the scenes up to the fork point with its
+parent (the same immutable revisions, not copies), starts with the canon and recall index as they were
+there, and has its own chapter summaries. Scenes after the fork point have no prose on the new branch, so
+generating on it writes them again.
+
+```sh
+novelist branch fork "$NOVEL" what-if --at-scene 6      # keep scenes 1 to 6
+novelist --branch what-if novel generate "$NOVEL"       # writes scenes 7 onward on the branch
+novelist --branch what-if novel export "$NOVEL" --out what-if.md
+novelist branch list "$NOVEL"
+```
+
+`--branch NAME` (or `NOVELIST_BRANCH`) makes any command read and change that branch of the novel; main
+is the default. Over HTTP it is the `branch` query parameter on every manuscript, canon, impact,
+repair, thread and job route. Edits, revisions, stale marks and repairs on one branch never touch
+another. Forking is refused while a job works on the novel. A branch cannot be deleted or merged yet
+([roadmap](../roadmap.md)). Branch names are letters, digits, `.`, `_` and `-`.
+
 You can also correct canon directly, without touching prose:
 
 ```sh

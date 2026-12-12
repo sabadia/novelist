@@ -67,9 +67,22 @@ class BranchRow(Base):
     novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(Text)
     parent_id: Mapped[str | None] = mapped_column(ID, ForeignKey("branches.id"), nullable=True)
+    forked_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[dt.datetime] = _created()
 
     __table_args__ = (UniqueConstraint("novel_id", "name", name="branches_novel_name"),)
+
+
+class BranchSummaryRow(Base):
+    """A chapter's summary on a branch other than main (main's lives on the chapter)."""
+
+    __tablename__ = "branch_summaries"
+
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    chapter_id: Mapped[str] = mapped_column(ID, ForeignKey("chapters.id", ondelete="CASCADE"))
+    summary: Mapped[str] = mapped_column(Text)
+
+    __table_args__ = (PrimaryKeyConstraint("branch_id", "chapter_id"),)
 
 
 class EntityRow(Base):
@@ -333,7 +346,9 @@ class PassageRow(Base):
         CheckConstraint(
             "(embedding IS NULL) = (embedding_model IS NULL)", name="passages_embedding_model"
         ),
-        UniqueConstraint("revision_id", "start_offset", "end_offset", name="passages_span"),
+        UniqueConstraint(
+            "branch_id", "revision_id", "start_offset", "end_offset", name="passages_span"
+        ),
         Index("passages_scope", "novel_id", "branch_id", "scene_ordinal"),
         Index("passages_fts", "fts", postgresql_using="gin"),
         Index(
