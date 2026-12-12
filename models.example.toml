@@ -55,8 +55,10 @@ reasoning_in_output = true
 provider = "ollama"
 model = "qwen3:8b"
 
-# Hosted embeddings for recall. Chosen by Bangla and English recall (ADR 0008); the database
-# column is 1024 wide, so keep dimension at 1024. Omit this table to use a local model instead.
+# Hosted embeddings for vector recall. Chosen by Bangla and English recall (ADR 0008); the database
+# column is 1024 wide, so keep dimension at 1024. Omit this table to run without vector recall:
+# entity, full-text and similar-word recall still work. (A local model exists in the code, but the
+# worker does not load it.)
 [embedding]
 model = "gemini/gemini-embedding-001"
 base_url = "https://gateway.example/v1"

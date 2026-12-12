@@ -17,13 +17,20 @@ def search(
     novel_id: str,
     text: Annotated[str | None, typer.Option(help="In the predicate or value.")] = None,
     subject: Annotated[str | None, typer.Option(help="An entity id.")] = None,
-    predicate: Annotated[str | None, typer.Option()] = None,
-    kind: Annotated[str | None, typer.Option()] = None,
-    status: Annotated[str | None, typer.Option()] = None,
-    origin: Annotated[str | None, typer.Option()] = None,
+    predicate: Annotated[
+        str | None, typer.Option(help="Only this predicate, for example `injury`.")
+    ] = None,
+    kind: Annotated[
+        str | None, typer.Option(help="fact, belief, plan, rule or foreshadow.")
+    ] = None,
+    status: Annotated[str | None, typer.Option(help="active, stale or retracted.")] = None,
+    origin: Annotated[
+        str | None,
+        typer.Option(help="extracted (read from prose) or author (stated by the author)."),
+    ] = None,
     as_of: Annotated[int | None, typer.Option(min=0, help="Only what holds at this scene.")] = None,
     after: Annotated[int | None, typer.Option(min=0, help="The last position seen.")] = None,
-    limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+    limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
     json: Json = False,
 ) -> None:
     """Assertions matching every filter you give."""

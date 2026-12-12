@@ -10,10 +10,10 @@ acknowledgement, and we will tell you when it is fixed.
 
 ## Supported versions
 
-Novelist has no stable release yet. Fixes land on `main`.
+Novelist is pre-1.0 and has no tagged release yet. Fixes land on `main`.
 
 ## Scope notes
 
 The service handles private manuscripts and model-provider API keys. Reports about exposure of either,
 authorisation bypass between users, or prompt-injection that changes stored canon are in scope. See
-the [threat model](https://sabadia.github.io/novelist/threat-model/).
+the [security and threat model](https://novelist.slog.cloud/threat-model/).

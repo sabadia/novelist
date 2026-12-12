@@ -82,7 +82,14 @@ def register(app: typer.Typer) -> None:
             list[str] | None,
             typer.Option(help="A novel it may reach: NOVEL_ID or NOVEL_ID:role. Repeatable."),
         ] = None,
-        expires_in_days: Annotated[int | None, typer.Option(min=1, max=3650)] = None,
+        expires_in_days: Annotated[
+            int | None,
+            typer.Option(
+                min=1,
+                max=3650,
+                help="Days until the token stops working. Default: it does not expire.",
+            ),
+        ] = None,
         as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
     ) -> None:
         """Make a token and print it once. Only its digest is kept, so it cannot be shown again."""
@@ -115,7 +122,9 @@ def register(app: typer.Typer) -> None:
         typer.echo(json.dumps({"id": token_id, "token": secret}) if as_json else secret)
 
     @tokens.command("list")
-    def token_list(as_json: Annotated[bool, typer.Option("--json")] = False) -> None:
+    def token_list(
+        as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
+    ) -> None:
         """List tokens (never their secrets)."""
 
         async def go() -> list[TokenRecord]:

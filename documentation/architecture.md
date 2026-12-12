@@ -1,35 +1,46 @@
 # Architecture
 
-The code under `src/novelist` is split into layers. A layer may import only from layers below it; an
-[import-linter](https://import-linter.readthedocs.io/) contract in `pyproject.toml` fails CI on a violation.
+Novelist is a Python **modular monolith** ([ADR 0001](adr/0001-modular-monolith.md)): one codebase, run as
+two processes (the API and the worker) that share a PostgreSQL database. The code under `src/novelist`
+is split into layers. A layer may import only from layers **below** it; an
+[import-linter](https://import-linter.readthedocs.io/) contract in `pyproject.toml` fails CI on a
+violation.
 
-| Layer | Purpose |
+| Layer | Holds |
 |---|---|
-| `api`, `cli` | The outermost layer: HTTP routes and the command line. |
-| `adapters` | Database, model providers, embeddings and storage. |
-| `workflows` | Durable generation workflows. |
-| `agents`, `memory` | Role agents and prompts; the narrative memory engine. |
-| `application` | Use cases and the ports that outer layers implement. |
-| `domain` | Pure narrative rules with no input or output. |
+| `api`, `cli` | The REST API (FastAPI) and the command line (Typer). The command line is a client of the API, plus a few operator commands. |
+| `adapters` | Everything that touches the outside: the PostgreSQL schema, migrations, repositories, job store and spend ledger; the embedders; the model registry, configuration file, metering and pricing; the DBOS worker and its job client; telemetry. |
+| `workflows` | Setup, the scene loop, the chapter loop and the job lifecycle, written against ports and two small seams (`Steps`, `Gates`) so they run with or without durability. |
+| `agents`, `memory` | The nine role agents with English and Bangla instructions, the role runner and privacy hooks; the narrative memory engine (text and token handling, hybrid retrieval, the context builder). |
+| `application` | The ports (storage and model interfaces) that outer layers implement, the role-to-tier router and spend types. |
+| `domain` | Pure rules with no input or output: canon assertions and their projection, continuity validators, the manuscript, jobs and their status machine, tokens and roles, the draft guard, paragraph diffs. |
 
-Every layer holds code; the `api` layer so far holds the app, tokens and problems, health and the
-token endpoints (M4 adds the rest). What each layer holds:
+Dependencies point inward: `api | cli` → `adapters` → `workflows` → `agents | memory` → `application` → `domain`.
 
-- `domain`: canon assertions, projections as of a scene, continuity validators, the manuscript, jobs
-  and their status machine, and the draft guard.
-- `application`: ports, the role-to-tier router and spend types.
-- `memory`: text and token handling, hybrid retrieval and the context builder.
-- `agents`: the nine role agents with English and Bangla instructions, the role runner, privacy hooks
-  and the opt-in batch runner.
-- `api`: the FastAPI app (`create_app`), problem responses with stable codes and request ids, bearer
-  tokens with roles, health, token management, novels, the story bible, plot threads, and the outline and prose with
-  its revisions and diffs, jobs with idempotent submission, polling and event streams, canon search, spend reports and
-  per-novel settings. The OpenAPI document names every operation
-  `tag.function`.
-- `workflows`: setup, the scene loop, the chapter loop and the job lifecycle, written against ports and
-  two seams (`Steps`, `Gates`) so they run with or without durability.
-- `adapters`: the PostgreSQL schema, repositories, job store and usage ledger; the embedders; the
-  model registry, its configuration file, metering and pricing; the DBOS worker and job client.
-- `cli`: `db migrate`, `worker`, `novel` and `job` commands against a local database and worker.
+## Main technologies
 
-The design decisions behind them are recorded as [architecture decision records](adr/index.md).
+| Concern | Choice | Why (ADR) |
+|---|---|---|
+| Model calls | Pydantic AI at one boundary, with typed outputs | [0002](adr/0002-pydantic-ai-model-boundary.md) |
+| Durable execution | DBOS workflows and a queue on the application's PostgreSQL | [0003](adr/0003-dbos-durable-execution.md) |
+| Storage and search | PostgreSQL 18 with pgvector, full-text search and trigram matching | [0004](adr/0004-postgres-storage.md) |
+| Canon | Evidence-linked assertions, not model memory | [0005](adr/0005-narrative-memory.md) |
+| API and CLI | One REST contract for every client | [0006](adr/0006-api-and-cli-contract.md) |
+| Models | Operator-configured tiers with fallback, metering and privacy | [0007](adr/0007-pilot-model-tiers.md), [0009](adr/0009-llm-layer.md) |
+| Embeddings | A hosted model chosen by Bangla and English recall | [0008](adr/0008-embedding-model.md) |
+
+## Processes and data
+
+```mermaid
+flowchart LR
+  client["novelist CLI / Flutter app / curl"] -->|HTTP /v1| api["API process (novelist serve)"]
+  api -->|enqueue, read| db[("PostgreSQL + pgvector")]
+  worker["Worker process (novelist worker)"] <-->|jobs, canon, prose, ledger, workflow state| db
+  worker -->|model calls| models["Model providers"]
+```
+
+The API never calls a model; it reads and writes the database and queues jobs. The worker takes jobs
+from the queue, calls the models, and commits scenes. Both read `NOVELIST_DATABASE_URL`.
+
+See [How it works](concepts/how-it-works.md) for what the worker does, and
+[Development](development.md) for how the layering and contracts are enforced.

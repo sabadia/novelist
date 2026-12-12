@@ -6,9 +6,10 @@ on:
   pull_request:
     paths:
       - "documentation/**"
-      - "scripts/build_docs.py"
+      - "scripts/**"
       - "zensical.toml"
-      - "src/novelist/config.py"
+      - "openapi/**"
+      - "src/novelist/**" # the command-line, REST and configuration references are generated from it
       - ".github/workflows/docs.yml"
 
 permissions:

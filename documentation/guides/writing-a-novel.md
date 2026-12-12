@@ -1,0 +1,157 @@
+# Writing a novel
+
+This guide covers the everyday commands. Everything here is also a REST operation: the
+[command-line reference](../reference/cli.md) lists which one, and [Using the REST API](api.md) shows
+the HTTP side. All examples assume you have followed [Getting started](../getting-started.md): the API
+and the worker are running and `novelist login` has been done.
+
+## How a novel is organised
+
+A **novel** has a language (`en` or `bn`), a premise and style notes, a **story bible**, and a manuscript.
+The manuscript is **chapters**, each with **scenes**. A scene's number (its *ordinal*) counts from 1
+across the whole novel, and canon is anchored to it: a fact "holds from scene 12". For that reason
+chapters and scenes are only ever **appended**: a scene can be added to the last chapter, and nothing can be
+inserted or removed in the middle yet.
+
+The **story bible** is:
+
+| Part | What it holds | Commands |
+|---|---|---|
+| Entities | Characters, locations, items and groups, with aliases and a description | `novelist entity ...` |
+| Rules | Hard rules of the world, one sentence each | `novelist rules show\|set` |
+| Arcs | The story's arcs, one sentence each | `novelist arcs show\|set` |
+| Threads | Plot threads you want opened and later resolved | `novelist thread ...` |
+| Foreshadowing | Things planted that must pay off | `novelist foreshadow ...` |
+
+Threads and foreshadowing are stored as canon written by the author. **Open foreshadowing is shown to
+the writer** of each scene until you resolve it. **Plot threads are stored and searchable but do not yet
+influence generation or validation**; treat them as your own notes for now. **Canon** is everything the
+story has established; search it with `novelist canon search`.
+
+## 1. Set up from a brief
+
+```sh
+JOB=$(novelist novel setup "$NOVEL" --brief "…" --chapters 3 --scenes 3 | head -1)
+novelist job watch "$JOB"
+```
+
+Setup asks the *architect* role for the bible (characters, places and hard facts, such as an injury or
+a secret and who knows it) and the *outliner* role for chapters, each with a one-line brief per scene.
+`--chapters` takes 1 to 40 and `--scenes` (per chapter) 1 to 12. Setup **replaces** the novel's premise,
+style guide, rules and arcs with the architect's, so run it before you write your own. It is also
+idempotent: if the novel already has entities the architect step is skipped, and if it already has
+chapters the outliner step is skipped, so a repeat never pays twice. Read what it made:
+
+```sh
+novelist entity list "$NOVEL"
+novelist novel outline "$NOVEL"
+```
+
+### Approval gates
+
+Add `--gate-bible` and/or `--gate-outline` and the job stops after that step with status
+`waiting_for_approval`. Review the bible or outline (edit it if you like), then answer:
+
+```sh
+novelist job approve "$JOB" bible          # carry on
+novelist job approve "$JOB" outline --reject   # reject: the job is cancelled
+```
+
+While a job waits, `job watch` ends with exit code 4. **A gate waits 24 hours.** If nobody answers, it
+counts as a rejection: a bible or outline gate cancels the job, and a budget gate leaves it paused.
+
+## 2. Generate
+
+```sh
+JOB=$(novelist novel generate "$NOVEL" --budget 5 | head -1)
+novelist job watch "$JOB"
+```
+
+For each scene the worker plans it, builds a context from canon and earlier passages, drafts it,
+extracts the facts it established, validates them, repairs contradictions (at most twice), and commits
+it. At the end of a chapter it writes a summary and, if scenes were left with unresolved problems, an
+editor pass. See [How it works](../concepts/how-it-works.md).
+
+A scene that **already has prose is skipped**, including prose you wrote yourself, so generating again
+continues after the last finished scene. Options: `--only 1,2` writes only those chapters; `--editor` forces the editor pass; `--budget USD`
+caps the job. A novel runs **one job at a time**: starting another while one is queued, running,
+waiting or paused is refused (exit code 4).
+
+Each scene commit is an event, so progress is visible: `scene.committed` reports the scene's number
+and word count, how many repairs it needed, how many problems were left unresolved, and how many claims
+were kept or dropped.
+
+### Following, pausing and stopping a job
+
+| You want to | Command |
+|---|---|
+| See a job's status | `novelist job show JOB` |
+| Print events as they happen, until it finishes | `novelist job watch JOB` (polls) or `novelist job stream JOB` (server-sent events; reconnects from the last event) |
+| Read events once | `novelist job events JOB --after N` |
+| Stop it | `novelist job cancel JOB` |
+| Continue one that failed, lost its worker, or paused for budget | `novelist job resume JOB` |
+| Change its cap | `novelist job budget JOB USD` |
+| See what it cost | `novelist job usage JOB` |
+
+A job that fails keeps everything it already committed, and `job resume` continues from there. If the
+worker is killed, the job continues when a worker runs again.
+
+## 3. Read and edit the result
+
+```sh
+novelist novel export "$NOVEL" --out tide.md      # the manuscript as Markdown
+novelist text show "$NOVEL" "$SCENE"              # one scene's prose
+```
+
+You can change almost everything:
+
+```sh
+novelist novel edit "$NOVEL" --premise "…" --style-guide "…"
+novelist entity add "$NOVEL" --kind character --name "Mara" --description "The lighthouse keeper"
+novelist rules set "$NOVEL" --item "The ferry does not run after dusk." --item "…"   # replaces the whole list
+novelist chapter edit "$NOVEL" "$CHAPTER" --outline "…"
+novelist scene edit "$NOVEL" "$SCENE" --brief "…"
+novelist thread add "$NOVEL" --text "Who wrote the second entry?" --opens-at 1
+novelist thread resolve "$NOVEL" "$THREAD" --at 5
+```
+
+**Edits are versioned.** Every object carries a version (its ETag). A command that changes something
+sends the version it read, so two people cannot overwrite each other: by default it reads the current
+version first, and `--if-match` takes the one you saw. A stale edit fails with exit code 4 and tells you
+the current version.
+
+### Writing prose yourself
+
+```sh
+novelist text write "$NOVEL" "$SCENE" --file chapter1-scene2.txt
+novelist revision list "$NOVEL" "$SCENE"
+novelist revision diff "$NOVEL" "$SCENE" "$REVISION"      # by paragraph, against its parent
+```
+
+Each write is a new **revision** attributed to a human; earlier text is never lost. The write is
+checked against the revision it was based on, so it cannot silently replace prose the worker wrote in
+the meantime.
+
+!!! warning "Not yet: re-checking canon after an edit"
+    A prose edit is stored, but canon is **not** re-extracted from it, later scenes are not marked as
+    depending on it, and recall is not re-indexed. Editing with impact analysis is planned
+    ([roadmap](../roadmap.md)). Until then, edit the bible and briefs *before* generating, and treat
+    hand-edited prose as outside the validators' reach.
+
+Chapters and scenes can be added but not removed: `chapter add`, and `scene add` to the last chapter.
+Neither is allowed while a job is working on the novel.
+
+## 4. Spend and settings
+
+```sh
+novelist novel usage "$NOVEL"                         # settled, in flight, unresolved; cost per 1,000 words
+novelist novel settings "$NOVEL"
+novelist novel set "$NOVEL" --budget 10 --tier novelist=economy
+```
+
+See [Models and spend](models.md) for budgets and per-novel tiers.
+
+## 5. Delete
+
+`novelist novel delete NOVEL --yes` removes a novel and everything under it. It needs an owner token
+and is refused while a job is running. It cannot be undone.

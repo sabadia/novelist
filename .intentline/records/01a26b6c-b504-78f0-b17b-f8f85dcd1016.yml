@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26b6c-b504-78f0-b17b-f8f85dcd1016
+status: draft
+created_at: '2026-12-12T18:03:36Z'
+updated_at: '2026-12-12T18:03:36Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every statement in the published docs, README and About is true of the code, and the reference pages cannot drift from it
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A page claims a feature that is not built or denies one that is, a documented error code or command does not exist, or a generated reference omits an operation or option
+evidence: []
+links:
+- path: documentation/index.md
+  start_line: null
+  end_line: null
+- path: scripts/build_docs.py
+  start_line: null
+  end_line: null
+- path: README.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

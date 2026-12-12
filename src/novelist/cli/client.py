@@ -33,6 +33,8 @@ def operation[F: Callable[..., Any]](operation_id: str) -> Callable[[F], F]:
 
     def register(command: F) -> F:
         OPERATIONS[operation_id] = f"{command.__module__}.{getattr(command, '__name__', '?')}"
+        # Commands built in a loop share a function name, so the function carries its own operation.
+        command.__dict__["operation_id"] = operation_id
         return command
 
     return register
