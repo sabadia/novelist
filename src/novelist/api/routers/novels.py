@@ -73,6 +73,13 @@ async def load(uow, novel_id: str) -> Novel:
     return novel
 
 
+async def ensure_idle(uow, novel_id: str, title: str) -> None:
+    """Refuse while a job is queued, running, waiting or paused: it is working on the novel."""
+    for status in _ACTIVE:
+        if await uow.jobs.by_novel(novel_id, status=status, limit=1):
+            raise ApiError(409, "novel.has_active_jobs", title)
+
+
 def writer(caller: Principal) -> Principal:
     """A token that can write anywhere: editors and owners, not viewers."""
     if not allows(caller.role, Role.EDITOR):
@@ -149,11 +156,7 @@ async def delete_novel(
     novel_id: IdPath, _: Annotated[Principal, Depends(novel_role(Role.OWNER))], uow: Uow
 ) -> Response:
     await load(uow, novel_id)
-    for status in _ACTIVE:
-        if await uow.jobs.by_novel(novel_id, status=status, limit=1):
-            raise ApiError(
-                409, "novel.has_active_jobs", "Cancel the novel's jobs before deleting it"
-            )
+    await ensure_idle(uow, novel_id, "Cancel the novel's jobs before deleting it")
     await uow.manuscript.delete_novel(novel_id)
     await uow.commit()
     return Response(status_code=204)

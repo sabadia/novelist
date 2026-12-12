@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26ac0-a117-78b5-8e55-60fef7e2621a
+status: draft
+created_at: '2026-12-12T14:55:38Z'
+updated_at: '2026-12-12T14:55:38Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Chapters, scenes, prose and revisions are readable and editable through the API, and a stale prose write is refused with the current revision instead of overwriting
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Two writers with the same base both succeed, a stale write changes the prose, a scene or revision is reachable through another novel, or the outline changes while a job is working on it
+evidence: []
+links:
+- path: src/novelist/api/routers/manuscript.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/diff.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/etags.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

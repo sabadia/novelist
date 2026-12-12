@@ -369,6 +369,14 @@ class SqlManuscript:
         ).scalar_one_or_none()
         return _revision(row) if row else None
 
+    async def heads(self, branch_id: str) -> dict[str, str]:
+        rows = await self._s.execute(
+            select(BranchHeadRow.scene_id, BranchHeadRow.revision_id).where(
+                BranchHeadRow.branch_id == branch_id
+            )
+        )
+        return {scene_id: revision_id for scene_id, revision_id in rows}
+
     async def revision(self, revision_id: str) -> SceneRevision | None:
         row = await self._s.get(SceneRevisionRow, revision_id)
         return _revision(row) if row else None
