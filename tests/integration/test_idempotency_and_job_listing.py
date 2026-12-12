@@ -97,5 +97,7 @@ async def test_a_novels_jobs_list_newest_first_by_cursor_and_by_status(sessions)
         rest = await uow.jobs.by_novel(novel_id, after=first[-1].id, limit=3)
         running = await uow.jobs.by_novel(novel_id, status=JobStatus.RUNNING)
         other = await uow.jobs.by_novel(new_id())
-    assert [j.id for j in first + rest] == list(reversed(ids)) and len(rest) == 1
+    # The order is by id, descending. Ids made in the same millisecond have no creation order, so
+    # the test states the contract (id order) rather than the order the jobs happened to be made in.
+    assert [j.id for j in first + rest] == sorted(ids, reverse=True) and len(rest) == 1
     assert [j.id for j in running] == [ids[0]] and other == []
