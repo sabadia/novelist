@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26ba6-b853-7909-bd40-a65ea4733054
+status: draft
+created_at: '2026-12-12T19:06:58Z'
+updated_at: '2026-12-12T19:06:58Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The API refuses floods and repeated failed sign-ins, hostile text cannot give a model tools or write author canon, and code and dependency scanning run on every change
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A caller can exceed its budget, a locked-out address can still sign in within the window, a counter keeps a token, a role has a tool, or an injected claim becomes author-origin canon
+evidence: []
+links:
+- path: src/novelist/api/ratelimit.py
+  start_line: null
+  end_line: null
+- path: tests/test_prompt_injection.py
+  start_line: null
+  end_line: null
+- path: .github/workflows/codeql.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

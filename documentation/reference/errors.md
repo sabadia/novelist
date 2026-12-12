@@ -36,6 +36,8 @@ The command line prints the title, code, field paths and request id, and turns t
 | `job.not_started` | 409 | Nothing is waiting for approval: the job has not started | |
 | `jobs.invalid_state` | 409 | The job's status does not allow this (for example cancelling a finished job) | |
 | `jobs.lease_held`, `jobs.lease_lost` | 409 | Another worker holds the job, or this one lost it | |
+| `rate.limited` | 429 | The caller used its request budget for this minute. Any route can answer it. | `retry_after_seconds`; `Retry-After` header |
+| `rate.too_many_failures` | 429 | This address had too many failed sign-ins this minute | `retry_after_seconds`; `Retry-After` header |
 | `service.not_ready` | 503 | `/readyz`: the database is unreachable or behind the code | `checks` |
 | `internal.error` | 500 | An unexpected failure; nothing about the cause is revealed | |
 | `request.refused` | varies | A refusal without a more specific code | |

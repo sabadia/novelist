@@ -23,6 +23,11 @@ from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.adapters.db.migrate import upgrade
 from novelist.adapters.db.models import Base
 
+# The suite sends thousands of requests, many of them deliberately unauthenticated; the limiter has
+# its own tests with explicit settings.
+os.environ.setdefault("NOVELIST_RATE_LIMIT_PER_MINUTE", "0")
+os.environ.setdefault("NOVELIST_AUTH_FAILURES_PER_MINUTE", "0")
+
 IMAGE = "docker.io/pgvector/pgvector:pg18"
 # A throwaway test-only credential for a container bound to the loopback interface.
 CONTAINER_PASSWORD = "novelist-test"  # noqa: S105
