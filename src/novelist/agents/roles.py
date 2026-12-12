@@ -5,6 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import Agent
 
+from novelist.agents.telemetry import private_errors, private_instrumentation
 from novelist.application.routing import Role
 from novelist.domain.canon import Assertion
 from novelist.domain.manuscript import Language
@@ -121,5 +122,9 @@ def role_agent(role: Role, language: Language) -> Agent[None, RoleOutput]:
         else "পাঠযোগ্য অংশ বাংলায় লেখো। দেওয়া আইডি অপরিবর্তিত রাখো। " + bangla
     )
     return Agent(
-        name=role.value, instructions=instructions, output_type=schema, deps_type=type(None)
+        name=role.value,
+        instructions=instructions,
+        output_type=schema,
+        deps_type=type(None),
+        capabilities=[private_errors(), private_instrumentation()],
     )
