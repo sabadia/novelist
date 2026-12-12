@@ -63,6 +63,20 @@ uv run novelist novel cost "$NOVEL"
 `job budget JOB USD` raises it, `job resume JOB` continues the same scene. `job cancel` stops a job.
 Commands exit with 0 for success, 1 for a failure, 2 for invalid input and 4 when a job needs you.
 
+## Observability (optional)
+
+The worker exports traces to [Logfire](https://pydantic.dev/logfire) when it has a write token:
+`LOGFIRE_TOKEN` in the environment, or the project's own `.logfire/logfire_credentials.json`
+(git-ignored). With neither, nothing is sent. `LOGFIRE_SEND_TO_LOGFIRE=false` turns it off even with
+a token, and the test suite never sends.
+
+What a trace holds is metadata only: job, novel and scene ids, counts (words, repairs, unresolved
+findings), status and error codes, model names and token counts. Scene text, prompts, the story
+bible, briefs and canon never reach a span: the role agents record without content, the pipeline's
+own spans drop anything that is not a number, a boolean or a short label, and database and HTTP calls
+are not instrumented because their parameters would carry the text. A test runs a whole setup and
+generate job with prose planted in it and searches every exported span for that prose.
+
 ## Configuration
 
 Settings come from `NOVELIST_*` environment variables or a `.env` file. See the

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from novelist.application.ports import JobStateError, LeaseLostError
 from novelist.application.spend import BudgetExceededError
+from novelist.application.telemetry import span
 from novelist.domain.jobs import JobStatus, Lease
 from novelist.workflows.generate import GenerateParams, run_generate
 from novelist.workflows.services import Gates, Services, Steps
@@ -58,8 +59,9 @@ async def run_setup_job(
     params: SetupParams,
 ) -> None:
     try:
-        await begin(services, job_id, owner)
-        await run_setup(services, steps, gates, job_id=job_id, novel_id=novel_id, params=params)
+        with span("job.setup", job_id=job_id, novel_id=novel_id):
+            await begin(services, job_id, owner)
+            await run_setup(services, steps, gates, job_id=job_id, novel_id=novel_id, params=params)
         await _finish(services, job_id, JobStatus.SUCCEEDED)
     except (LeaseLostError, JobStateError):
         return  # cancelled or superseded: another party owns the job's status now
@@ -84,10 +86,11 @@ async def run_generate_job(
     params: GenerateParams,
 ) -> None:
     try:
-        lease = await begin(services, job_id, owner)
-        await run_generate(
-            services, steps, gates, job_id=job_id, lease=lease, novel_id=novel_id, params=params
-        )
+        with span("job.generate", job_id=job_id, novel_id=novel_id):
+            lease = await begin(services, job_id, owner)
+            await run_generate(
+                services, steps, gates, job_id=job_id, lease=lease, novel_id=novel_id, params=params
+            )
         async with services.uow() as uow:
             status = (await uow.jobs.get(job_id)).status
         if status is JobStatus.RUNNING:
