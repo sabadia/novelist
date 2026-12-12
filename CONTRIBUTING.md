@@ -25,6 +25,12 @@ uv run lint-imports
 uv run pytest
 ```
 
+Tests marked `integration` need PostgreSQL 18 with pgvector. If `podman` or `docker` is installed,
+`pytest` starts a throwaway container (`pgvector/pgvector:pg18`, about 520 MB to pull the first time)
+and removes it afterwards. To use your own empty, disposable database instead, set
+`NOVELIST_TEST_DATABASE_URL=postgresql+asyncpg://user:password@host:5432/dbname`; the tests empty
+its tables. With neither available, those tests are skipped.
+
 ## Design rules that CI enforces or reviewers will ask about
 
 - Layers import downward only (`api | cli` → `adapters` → `workflows` → `agents | memory` →

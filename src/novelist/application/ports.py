@@ -1,0 +1,104 @@
+"""Ports: what the application needs from storage, without saying how it is provided."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from types import TracebackType
+from typing import Protocol, Self
+
+from novelist.domain.canon import Assertion, CanonEvent
+from novelist.domain.manuscript import (
+    Branch,
+    Chapter,
+    Entity,
+    Novel,
+    Scene,
+    SceneRevision,
+)
+
+
+class StaleRevisionError(Exception):
+    """A new revision was based on a scene head that has since moved."""
+
+    code = "manuscript.stale_revision"
+
+
+class NotFoundError(Exception):
+    code = "storage.not_found"
+
+
+class ManuscriptRepository(Protocol):
+    async def create_novel(self, novel: Novel) -> Branch:
+        """Store a novel and its ``main`` branch, returning the branch."""
+        ...
+
+    async def get_novel(self, novel_id: str) -> Novel | None: ...
+
+    async def main_branch(self, novel_id: str) -> Branch: ...
+
+    async def add_entity(self, entity: Entity) -> None: ...
+
+    async def entities(self, novel_id: str) -> list[Entity]: ...
+
+    async def add_chapter(self, chapter: Chapter) -> None: ...
+
+    async def add_scene(self, scene: Scene) -> None: ...
+
+    async def scenes(self, novel_id: str) -> list[Scene]:
+        """Every scene of the novel in manuscript order."""
+        ...
+
+    async def add_revision(self, revision: SceneRevision) -> None:
+        """Store a revision and move the branch's head for that scene to it.
+
+        ``revision.parent_id`` must be the current head (``None`` for a first revision), or
+        :class:`StaleRevisionError` is raised and nothing changes.
+        """
+        ...
+
+    async def head_revision(self, branch_id: str, scene_id: str) -> SceneRevision | None: ...
+
+    async def revision(self, revision_id: str) -> SceneRevision | None: ...
+
+
+class CanonRepository(Protocol):
+    async def append(self, novel_id: str, branch_id: str, events: Sequence[CanonEvent]) -> None:
+        """Apply events to a branch's canon, all or none.
+
+        An event the domain refuses (a duplicate, an unknown id, a bad close) raises
+        :class:`novelist.domain.canon.CanonError` and nothing is written.
+        """
+        ...
+
+    async def events(self, novel_id: str, branch_id: str) -> list[CanonEvent]:
+        """The branch's full event log, oldest first."""
+        ...
+
+    async def assertions(
+        self,
+        novel_id: str,
+        branch_id: str,
+        *,
+        subject: str | None = None,
+        predicate: str | None = None,
+    ) -> list[Assertion]:
+        """Current canon, optionally narrowed, ordered by log position."""
+        ...
+
+
+class UnitOfWork(Protocol):
+    """One transaction. Leaving the block without ``commit()`` rolls everything back."""
+
+    manuscript: ManuscriptRepository
+    canon: CanonRepository
+
+    async def __aenter__(self) -> Self: ...
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None: ...
+
+    async def commit(self) -> None: ...

@@ -1,0 +1,79 @@
+"""The manuscript: novels, branches, chapters, scenes, revisions and the entities in them."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Language = Literal["en", "bn"]
+
+
+class EntityKind(StrEnum):
+    CHARACTER = "character"
+    LOCATION = "location"
+    ITEM = "item"
+    GROUP = "group"
+
+
+class Author(StrEnum):
+    MODEL = "model"
+    HUMAN = "human"
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class Novel(_Frozen):
+    id: str
+    title: str = Field(min_length=1)
+    language: Language
+    premise: str = ""
+
+
+class Branch(_Frozen):
+    id: str
+    novel_id: str
+    name: str = Field(min_length=1)
+    parent_id: str | None = None
+
+
+class Entity(_Frozen):
+    id: str
+    novel_id: str
+    kind: EntityKind
+    name: str = Field(min_length=1)
+    aliases: tuple[str, ...] = ()
+    description: str = ""
+
+
+class Chapter(_Frozen):
+    id: str
+    novel_id: str
+    ordinal: int = Field(ge=0)
+    title: str = ""
+    outline: str = ""
+    summary: str = ""
+
+
+class Scene(_Frozen):
+    """A scene's ``ordinal`` is its position in the whole novel and is the ordinal canon uses."""
+
+    id: str
+    novel_id: str
+    chapter_id: str
+    ordinal: int = Field(ge=0)
+
+
+class SceneRevision(_Frozen):
+    """One immutable version of a scene's prose. Editing creates a new revision."""
+
+    id: str
+    scene_id: str
+    branch_id: str
+    parent_id: str | None = None
+    text: str
+    language: Language
+    author: Author = Author.MODEL
