@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2678d-adc3-70f4-8d7e-47786e9b985e
+status: draft
+created_at: '2026-12-12T00:01:08Z'
+updated_at: '2026-12-12T00:01:08Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Record the first paid bilingual pilot as a provisional ADR so model tier defaults rest on measured evidence and its limits are stated.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: the ADR states a number or claim that the saved ratings or outputs do not support
+evidence: []
+links:
+- path: documentation/adr/0007-pilot-model-tiers.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

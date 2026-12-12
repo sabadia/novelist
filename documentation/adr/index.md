@@ -2,6 +2,7 @@
 
 Each record states a decision, why it was made, what it costs, and what would make us revisit it.
 Status **accepted** means the maintainer approved the direction; it does not mean the code exists yet.
+Status **provisional** means the decision rests on a small sample and is meant to be re-tested.
 
 | # | Decision |
 |---|---|
@@ -11,5 +12,6 @@ Status **accepted** means the maintainer approved the direction; it does not mea
 | [0004](0004-postgres-storage.md) | PostgreSQL with pgvector, full-text search and trigram matching |
 | [0005](0005-narrative-memory.md) | Canon as evidence-linked assertions, not model memory |
 | [0006](0006-api-and-cli-contract.md) | One REST contract for the CLI and future Flutter clients |
+| [0007](0007-pilot-model-tiers.md) | Provisional model tiers from the first bilingual pilot |
 
 The [threat model](../threat-model.md) lists what the design defends against.
