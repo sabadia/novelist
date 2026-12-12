@@ -63,9 +63,17 @@ def main(argv: list[str] | None = None) -> int:
     score_cmd = sub.add_parser("score", help="Validate ratings.json and write summary.json.")
     score_cmd.add_argument("directory", type=Path)
     score_cmd.add_argument("--reviewers", type=int, default=2, help="Reviews required per sample.")
+    sub.add_parser(
+        "impact",
+        help="Score impact analysis on the hand-labelled chronologies (no model, no cost).",
+    )
     args = parser.parse_args(argv)
     try:
-        if args.action == "run":
+        if args.action == "impact":
+            from evaluation.impact_eval import evaluate, render
+
+            print(render(evaluate()))
+        elif args.action == "run":
             budget = _budget(args, parser)
             fixtures = _fixtures(args.fixtures, parser)
             limits = UsageLimits(total_tokens_limit=args.max_total_tokens)

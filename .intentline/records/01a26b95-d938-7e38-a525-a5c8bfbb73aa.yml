@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26b95-d938-7e38-a525-a5c8bfbb73aa
+status: draft
+created_at: '2026-12-12T18:48:32Z'
+updated_at: '2026-12-12T18:48:32Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The quality of impact analysis is measured on annotated edits over 30+ scene chronologies in English and Bangla, and the reported precision and recall are the ones the code produces
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The documented numbers differ from python -m evaluation impact, a label was derived from the detector instead of the story, or Bangla names with case endings are missed
+evidence: []
+links:
+- path: evaluation/impact_eval.py
+  start_line: null
+  end_line: null
+- path: documentation/quality.md
+  start_line: null
+  end_line: null
+- path: tests/test_impact_eval.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

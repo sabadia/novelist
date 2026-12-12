@@ -1,0 +1,325 @@
+{
+ "id": "lantern-ferry-bn",
+ "language": "bn",
+ "title": "বাতিঘরের খেয়া",
+ "note": "Labels were written from the story, before the detector was run. Scene 28 deliberately contains a word (পেলাম, 'I got') that starts with a character's name (পেল) but is not it.",
+ "entities": {
+  "keeper": [
+   "রক্ষক",
+   "বুড়ো মানুষটি"
+  ],
+  "mara": [
+   "মারা"
+  ],
+  "pell": [
+   "পেল",
+   "মাঝি"
+  ],
+  "ines": [
+   "ইনেস",
+   "ডাক্তার"
+  ],
+  "roe": [
+   "ক্যাপ্টেন রো",
+   "রো"
+  ],
+  "harbor": [
+   "বন্দর"
+  ],
+  "lighthouse": [
+   "বাতিঘর"
+  ],
+  "ledger": [
+   "খাতা"
+  ],
+  "lantern": [
+   "লণ্ঠন"
+  ]
+ },
+ "scenes": [
+  {
+   "n": 1,
+   "text": "মারা বন্দরে কেরানির কাজ নিল আর সকালের টিকিট গুনল।",
+   "facts": [
+    {
+     "subject": "mara",
+     "predicate": "role",
+     "value": "কেরানি"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "text": "বাতিঘরে রক্ষক তাকে খাতাটা দেখাল। তার ডান হাত কবজি থেকে নেই, সে বাঁ হাতে পাতা উল্টাল।",
+   "facts": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "text": "পেল বন্দরের ফটকে হেসে মারাকে বলল রক্ষক ত্রিশ বছর ধরে খিটখিটে।",
+   "facts": [
+    {
+     "subject": "pell",
+     "predicate": "located_at",
+     "value": "বন্দর"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "text": "মারা বাতির আলোয় খাতাটা নকল করল, কিন্তু হিসাব মিলল না।",
+   "facts": []
+  },
+  {
+   "n": 5,
+   "text": "রক্ষক ধীরে ধীরে বাতিঘরের সিঁড়ি বেয়ে উঠল, তার একমাত্র হাতে রেলিং আঁকড়ে।",
+   "facts": []
+  },
+  {
+   "n": 6,
+   "text": "ক্যাপ্টেন রো তীরে এসে লণ্ঠনের তেলের খোঁজ করলেন।",
+   "facts": []
+  },
+  {
+   "n": 7,
+   "text": "কুয়াশা ঘন হতে হতে পেল মারাকে নিয়ে উপসাগর পেরোল।",
+   "facts": []
+  },
+  {
+   "n": 8,
+   "text": "আমি ফিরে আসার পর রাতের ঠান্ডায় কেউ কিছু বলল না।",
+   "facts": []
+  },
+  {
+   "n": 9,
+   "text": "মারা রক্ষককে জিজ্ঞেস করল দ্বিতীয় খাতার লেখাটা কার, সে কিছু বলল না।",
+   "facts": [
+    {
+     "subject": "keeper",
+     "predicate": "secret",
+     "value": "দ্বিতীয় লেখাটা তার"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "text": "জোয়ার আগেই এসে নিচের ঘাট ভাসিয়ে দিল।",
+   "facts": []
+  },
+  {
+   "n": 11,
+   "text": "রোর লোকেরা হারানো খাতার পাতার জন্য বন্দর তন্নতন্ন করল।",
+   "facts": []
+  },
+  {
+   "n": 12,
+   "text": "মারা লণ্ঠনের খোলের ভেতরে ছেঁড়া পাতাটা পেল।",
+   "facts": []
+  },
+  {
+   "n": 13,
+   "text": "সে রাতে রক্ষক একা নৌকা বাইল, আর পেল দেখল সে এক হাতে দাঁড় টানছে।",
+   "facts": []
+  },
+  {
+   "n": 14,
+   "text": "ইনেস মারাকে জিজ্ঞেস করল কেরানির বেতনে কি থাকা যায়।",
+   "facts": []
+  },
+  {
+   "n": 15,
+   "text": "রো পেলকে তেল চোরাচালানের অভিযোগ দিলেন।",
+   "facts": []
+  },
+  {
+   "n": 16,
+   "text": "পেল অস্বীকার করে রক্ষকের কুটিরের দিকে আঙুল তুলল।",
+   "facts": []
+  },
+  {
+   "n": 17,
+   "text": "সে এখনও মুঠো করতে পারে না, নেই-হওয়া হাতটা ঠান্ডায় টনটন করে।",
+   "facts": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "text": "মারা ছেঁড়া পাতাটা জোরে পড়ল: একটা তারিখ, আর একটা অচেনা নাম।",
+   "facts": []
+  },
+  {
+   "n": 19,
+   "text": "ইনেস সন্ধ্যার নৌকায় চলে গেল।",
+   "facts": []
+  },
+  {
+   "n": 20,
+   "text": "রো ভোরে রক্ষককে গ্রেপ্তার করলেন, আর বুড়ো মানুষটি শিকলের জন্য মাত্র একটা কবজি বাড়িয়ে দিল।",
+   "facts": []
+  },
+  {
+   "n": 21,
+   "text": "মারা শুল্কঘরের ওপরের ঘরে রক্ষকের সঙ্গে দেখা করল।",
+   "facts": []
+  },
+  {
+   "n": 22,
+   "text": "রক্ষক মারাকে বলল দ্বিতীয় লেখাটা তারই হাতের।",
+   "facts": []
+  },
+  {
+   "n": 23,
+   "text": "পেল তার নৌকা বেচে দিয়ে ভেতরের দিকে চলে গেল।",
+   "facts": [
+    {
+     "subject": "pell",
+     "predicate": "located_at",
+     "value": "ভেতরের শহর"
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "text": "মারা রক্ষকের জিনিসপত্রের জন্য কেরানির রসিদে সই করল।",
+   "facts": []
+  },
+  {
+   "n": 25,
+   "text": "সে খালি আস্তিনটার দিকে না তাকানোর চেষ্টা করল।",
+   "facts": []
+  },
+  {
+   "n": 26,
+   "text": "রো মারাকে পরিদর্শকের ব্যাজটা দিতে চাইলেন।",
+   "facts": []
+  },
+  {
+   "n": 27,
+   "text": "চল্লিশ বছরে প্রথমবার বাতিঘর অন্ধকার হয়ে গেল।",
+   "facts": []
+  },
+  {
+   "n": 28,
+   "text": "মারা নিজেই লণ্ঠনটা জ্বালাল আর বলল, যা পেলাম তাতেই চলবে।",
+   "facts": []
+  },
+  {
+   "n": 29,
+   "text": "পেল ভেতরের শহর থেকে লিখল সে ভালো আছে।",
+   "facts": []
+  },
+  {
+   "n": 30,
+   "text": "ইনেস ফিরে এসে বুড়ো মানুষটির লোহার আঁকশির কথা জিজ্ঞেস করল।",
+   "facts": []
+  }
+ ],
+ "edits": [
+  {
+   "id": "E1",
+   "scene": 2,
+   "describes": "The keeper keeps both hands.",
+   "removed": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost"
+    }
+   ],
+   "added": [],
+   "affected": [
+    5,
+    13,
+    17,
+    20,
+    25,
+    30
+   ],
+   "why": {
+    "5": "grips the rail with his only hand",
+    "13": "rows with one hand",
+    "17": "the missing hand aches",
+    "20": "holds out one wrist",
+    "25": "the empty sleeve (no name)",
+    "30": "an iron hook for a missing hand"
+   }
+  },
+  {
+   "id": "E2",
+   "scene": 9,
+   "describes": "There is no secret about the second entry.",
+   "removed": [
+    {
+     "subject": "keeper",
+     "predicate": "secret",
+     "value": "দ্বিতীয় লেখাটা তার"
+    }
+   ],
+   "added": [],
+   "affected": [
+    22
+   ],
+   "why": {
+    "22": "the confession is the secret coming out"
+   }
+  },
+  {
+   "id": "E3",
+   "scene": 1,
+   "describes": "Mara is an inspector, not a clerk.",
+   "removed": [
+    {
+     "subject": "mara",
+     "predicate": "role",
+     "value": "কেরানি"
+    }
+   ],
+   "added": [
+    {
+     "subject": "mara",
+     "predicate": "role",
+     "value": "পরিদর্শক"
+    }
+   ],
+   "affected": [
+    14,
+    24,
+    26
+   ],
+   "why": {
+    "14": "asks about a clerk's pay",
+    "24": "signs a clerk's receipt",
+    "26": "is offered an inspector's badge"
+   }
+  },
+  {
+   "id": "E4",
+   "scene": 23,
+   "describes": "Pell stays and keeps his boat.",
+   "removed": [
+    {
+     "subject": "pell",
+     "predicate": "located_at",
+     "value": "ভেতরের শহর"
+    }
+   ],
+   "added": [],
+   "affected": [
+    29
+   ],
+   "why": {
+    "29": "he writes from the inland town"
+   }
+  }
+ ]
+}

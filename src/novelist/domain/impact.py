@@ -91,9 +91,49 @@ def _names(entity_id: str, names: Mapping[str, Sequence[str]]) -> list[str]:
     return [n for n in names.get(entity_id, ()) if n]
 
 
-def _mentions(text: str, labels: Sequence[str]) -> bool:
+# Bangla attaches case endings to a name (মারাকে, মারার, মারারা), so a whole-word match misses
+# most mentions. These are the common endings; a longer word that merely starts with the name
+# (পেলাম, "I got", against the name পেল) is still not a mention.
+SUFFIXES: dict[str, tuple[str, ...]] = {
+    "bn": (
+        "র",
+        "কে",
+        "দের",
+        "রা",
+        "তে",
+        "ে",
+        "ের",
+        "য়",
+        "ও",
+        "ই",
+        "টি",
+        "টা",
+        "টির",
+        "টার",
+        "টিকে",
+        "টাকে",
+        "গুলো",
+        "গুলি",
+        "েরা",
+        "য়ের",
+        "ের",
+        "রই",
+        "কেও",
+        "রও",
+    )
+}
+
+
+# A letter, or a Bengali vowel sign: `\w` alone treats the sign in পেলাম as a boundary after পেল.
+_LETTER = r"[\w\u0980-\u09ff]"
+
+
+def _mentions(text: str, labels: Sequence[str], suffixes: Sequence[str] = ()) -> bool:
+    ending = "|".join(re.escape(s) for s in sorted(suffixes, key=len, reverse=True))
+    tail = rf"(?:{ending})?" if ending else ""
     for label in labels:
-        if re.search(rf"(?<!\w){re.escape(label)}(?!\w)", text, flags=re.IGNORECASE):
+        pattern = rf"(?<!{_LETTER}){re.escape(label)}{tail}(?!{_LETTER})"
+        if re.search(pattern, text, flags=re.IGNORECASE):
             return True
     return False
 
@@ -105,6 +145,7 @@ def find_dependents(
     canon: Iterable[Assertion],
     later: Sequence[SceneText],
     names: Mapping[str, Sequence[str]],
+    language: str = "en",
 ) -> tuple[Dependent, ...]:
     """The later scenes that rely on ``changes``, in story order, each with why.
 
@@ -141,7 +182,7 @@ def find_dependents(
             ]
             if not relevant:
                 continue
-            if not _mentions(scene.text, _names(entity_id, names)):
+            if not _mentions(scene.text, _names(entity_id, names), SUFFIXES.get(language, ())):
                 continue
             for predicate in sorted({c.predicate for c in relevant}):
                 if (ReasonKind.MENTIONS_ENTITY, entity_id, predicate) not in seen:

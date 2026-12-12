@@ -256,6 +256,7 @@ async def _mark_dependents(
         canon=canon,
         later=later,
         names={e.id: (e.name, *e.aliases) for e in entities},
+        language=inputs.novel.language,
     )
     return await uow.impact.mark(
         inputs.novel.id,
