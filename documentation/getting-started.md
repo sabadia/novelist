@@ -71,11 +71,20 @@ The worker exports traces to [Logfire](https://pydantic.dev/logfire) when it has
 a token, and the test suite never sends.
 
 What a trace holds is metadata only: job, novel and scene ids, counts (words, repairs, unresolved
-findings), status and error codes, model names and token counts. Scene text, prompts, the story
-bible, briefs and canon never reach a span: the role agents record without content, the pipeline's
-own spans drop anything that is not a number, a boolean or a short label, and database and HTTP calls
-are not instrumented because their parameters would carry the text. A test runs a whole setup and
-generate job with prose planted in it and searches every exported span for that prose.
+findings), status and error codes, model names and token counts, and the timing of each model,
+database and HTTP call. Scene text, prompts, the story bible, briefs and canon never reach a span:
+
+- Pydantic AI is traced with message content, binary content, request parameters and history all off.
+- Database calls are traced as statement text with placeholders and timing; the bound values, which
+  hold the author's text, are not captured.
+- HTTP calls (model providers and the embedding endpoint) are traced as method, URL and status; headers
+  (which carry the key) and request and response bodies are not captured.
+- The pipeline's own spans drop anything that is not a number, a boolean or a short label.
+
+A test runs a whole setup and generate job with prose planted in it and searches every exported span
+for that prose, and each switch above has a test that fails when it is turned on. Tracing every
+database call adds many small spans per scene; if volume matters, the fraction of traces kept can be set with
+`LOGFIRE_TRACE_SAMPLE_RATE` (for example 0.2).
 
 ## Configuration
 
