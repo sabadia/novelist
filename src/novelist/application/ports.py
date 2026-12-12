@@ -292,7 +292,8 @@ class JobRepository(Protocol):
         after: str | None = None,
         limit: int = 50,
     ) -> list[Job]:
-        """A novel's jobs, newest first. ``after`` is the id of the last job already seen."""
+        """A novel's jobs by id, descending: newest first to the millisecond (ids are time-ordered;
+        two made in the same millisecond have no defined order). ``after`` is the last id seen."""
         ...
 
     async def get(self, job_id: str) -> Job:
