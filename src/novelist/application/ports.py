@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from types import TracebackType
 from typing import Any, Protocol, Self
 
@@ -79,8 +79,11 @@ class ManuscriptRepository(Protocol):
 
     async def get_novel(self, novel_id: str) -> Novel | None: ...
 
-    async def list_novels(self, *, after: str | None = None, limit: int = 50) -> list[Novel]:
-        """Novels in id order, after the given id: a cursor for paging."""
+    async def list_novels(
+        self, *, after: str | None = None, limit: int = 50, only: Collection[str] | None = None
+    ) -> list[Novel]:
+        """Novels in id order, after the given id: a cursor for paging. ``only`` limits the list to
+        those ids (the novels a token may reach)."""
         ...
 
     async def update_novel(

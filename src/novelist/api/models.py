@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from fastapi import Path, Query
+from pydantic import BaseModel, StringConstraints
+
+_UUID = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+# A malformed id is a 422 at the door, not a query the database would reject with a 500.
+Id = Annotated[str, StringConstraints(pattern=_UUID)]
+IdPath = Annotated[str, Path(pattern=_UUID)]
+Cursor = Annotated[
+    str | None, Query(pattern=_UUID, description="The `next_cursor` of the last page.")
+]
+PageSize = Annotated[int, Query(ge=1, le=200, description="Items per page.")]
 
 
 class Page[T](BaseModel):
@@ -17,6 +29,3 @@ def page_of[T](rows: list[T], limit: int, cursor_of) -> Page[T]:
     items = rows[:limit]
     more = len(rows) > limit
     return Page(items=items, next_cursor=cursor_of(items[-1]) if more and items else None)
-
-
-Limit = Field(default=50, ge=1, le=200, description="Items per page.")

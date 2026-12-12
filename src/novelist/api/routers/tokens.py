@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Annotated
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Caller, Owner, Uow
-from novelist.api.models import Page, page_of
+from novelist.api.models import Cursor, Id, IdPath, Page, PageSize, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.application.ports import NotFoundError
 from novelist.domain.auth import Role, TokenRecord, new_token
@@ -20,7 +19,7 @@ _ERRORS = problem_responses(401, 403, 404, 422)
 
 
 class Grant(BaseModel):
-    novel_id: str
+    novel_id: Id
     role: Role
 
 
@@ -118,15 +117,15 @@ async def create_token(
 async def list_tokens(
     owner: Owner,
     uow: Uow,
-    cursor: Annotated[str | None, Query()] = None,
-    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    cursor: Cursor = None,
+    limit: PageSize = 50,
 ) -> Page[TokenView]:
     rows = await uow.tokens.page(after=cursor, limit=limit + 1)
     return page_of([view(r) for r in rows], limit, lambda item: item.id)
 
 
 @router.get("/tokens/{token_id}", summary="Show a token", responses=_ERRORS)
-async def get_token(token_id: str, owner: Owner, uow: Uow) -> TokenView:
+async def get_token(token_id: IdPath, owner: Owner, uow: Uow) -> TokenView:
     record = await uow.tokens.get(token_id)
     if record is None:
         raise ApiError(404, "storage.not_found", "Not found")
@@ -134,7 +133,7 @@ async def get_token(token_id: str, owner: Owner, uow: Uow) -> TokenView:
 
 
 @router.delete("/tokens/{token_id}", status_code=204, summary="Revoke a token", responses=_ERRORS)
-async def revoke_token(token_id: str, owner: Owner, uow: Uow) -> Response:
+async def revoke_token(token_id: IdPath, owner: Owner, uow: Uow) -> Response:
     await uow.tokens.revoke(token_id)
     await uow.commit()
     return Response(status_code=204)
@@ -146,7 +145,7 @@ async def revoke_token(token_id: str, owner: Owner, uow: Uow) -> Response:
     responses=_ERRORS,
 )
 async def grant_novel(
-    token_id: str, novel_id: str, body: GrantBody, owner: Owner, uow: Uow
+    token_id: IdPath, novel_id: IdPath, body: GrantBody, owner: Owner, uow: Uow
 ) -> TokenView:
     if await uow.tokens.get(token_id) is None or await uow.manuscript.get_novel(novel_id) is None:
         raise ApiError(404, "storage.not_found", "Not found")
@@ -161,7 +160,7 @@ async def grant_novel(
     summary="Take a novel away from a token",
     responses=_ERRORS,
 )
-async def ungrant_novel(token_id: str, novel_id: str, owner: Owner, uow: Uow) -> Response:
+async def ungrant_novel(token_id: IdPath, novel_id: IdPath, owner: Owner, uow: Uow) -> Response:
     if await uow.tokens.get(token_id) is None:
         raise ApiError(404, "storage.not_found", "Not found")
     await uow.tokens.ungrant(token_id, novel_id)
