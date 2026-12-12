@@ -132,11 +132,31 @@ Each write is a new **revision** attributed to a human; earlier text is never lo
 checked against the revision it was based on, so it cannot silently replace prose the worker wrote in
 the meantime.
 
-!!! warning "Not yet: re-checking canon after an edit"
-    A prose edit is stored, but canon is **not** re-extracted from it, later scenes are not marked as
-    depending on it, and recall is not re-indexed. Editing with impact analysis is planned
-    ([roadmap](../roadmap.md)). Until then, edit the bible and briefs *before* generating, and treat
-    hand-edited prose as outside the validators' reach.
+### Bringing canon in line with an edit
+
+A prose edit changes the text only. Run `revise` afterwards so the story's memory follows it:
+
+```sh
+novelist scene revise "$NOVEL" "$SCENE"
+novelist job watch "$JOB"
+```
+
+The job reads the scene's current text, **retracts** the facts the earlier revisions established,
+records what the new text establishes (each with its quoted evidence), and re-indexes the prose for
+recall. It never rewrites your words, and it reports a count of problems the validators would have
+flagged rather than repairing them. It is safe to run twice: a revision that was already read changes
+nothing. The job ends with a `scene.revised` event (claims, dropped claims, unresolved, advisory,
+how many facts it retracted and added).
+
+You can also correct canon directly, without touching prose:
+
+```sh
+novelist canon add "$NOVEL" --subject "$MARA" --predicate located_at --object-entity "$HARBOR" --valid-from 5
+novelist canon close "$NOVEL" "$ASSERTION" --at 9      # it stops holding at scene 9
+novelist canon retract "$NOVEL" "$ASSERTION"           # it was wrong
+```
+
+These record author-origin assertions in the same log as the extracted ones.
 
 Chapters and scenes can be added but not removed: `chapter add`, and `scene add` to the last chapter.
 Neither is allowed while a job is working on the novel.

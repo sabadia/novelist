@@ -185,3 +185,38 @@ def diff_revision(
         return "\n".join(rows)
 
     emit(api().get(path, params=params), as_json=json, text=render)
+
+
+@scene.command("revise")
+@operation("jobs.start_revise")
+def revise_scene(
+    novel_id: str,
+    scene_id: str,
+    budget: Annotated[str | None, typer.Option(help="USD cap for this job.")] = None,
+    idempotency_key: Annotated[
+        str | None, typer.Option(help="Makes a retry safe. Default: a fresh key for this run.")
+    ] = None,
+    json: Json = False,
+) -> None:
+    """Read a scene a person changed, and bring canon in line with it.
+
+    Run it after `text write`: it retracts the facts the earlier text established, records what the
+    new text establishes, and re-indexes the prose for recall. It never rewrites your words.
+    """
+    import uuid
+
+    from novelist.cli.novel import money
+
+    body = {"budget_usd": money(budget)}
+    headers = {"Idempotency-Key": idempotency_key or f"cli-{uuid.uuid4()}"}
+    path = f"{base(novel_id)}/scenes/{parse_id(scene_id)}/revise"
+    job = (
+        api()
+        .request("POST", path, body={k: v for k, v in body.items() if v}, headers=headers)
+        .json()
+    )
+    emit(
+        job,
+        as_json=json,
+        text=lambda d: f"{d['id']}\nqueued; follow it with: novelist job watch {d['id']}",
+    )

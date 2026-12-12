@@ -4,18 +4,28 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
-from novelist.api.models import NO_NUL, IdPath, PageSize
-from novelist.api.problems import problem_responses
+from novelist.api.models import NO_NUL, Id, IdPath, PageSize, RequestModel
+from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import load
 from novelist.domain.auth import Principal, Role
-from novelist.domain.canon import Assertion, AssertionKind, AssertionStatus, Origin
+from novelist.domain.canon import (
+    Asserted,
+    Assertion,
+    AssertionKind,
+    AssertionStatus,
+    Closed,
+    Origin,
+    Retracted,
+)
+from novelist.domain.ids import new_id
 
 router = APIRouter(prefix="/v1/novels/{novel_id}", tags=["canon"])
 Viewer = Annotated[Principal, Depends(novel_role(Role.VIEWER))]
+Editor = Annotated[Principal, Depends(novel_role(Role.EDITOR))]
 
 
 class EvidenceView(BaseModel):
@@ -117,3 +127,139 @@ async def search_canon(
         items=[view(a, names) for a in shown],
         next_after=shown[-1].seq if len(rows) > limit and shown else None,
     )
+
+
+class AssertionCreate(RequestModel):
+    subject: Id = Field(description="The entity it is about.")
+    predicate: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$", max_length=60)] = Field(
+        description="What is said of the subject, in lower snake case, for example `located_at`."
+    )
+    object_entity: Id | None = Field(default=None, description="The entity it points to.")
+    object_value: Annotated[str, Field(min_length=1, max_length=2000)] | None = Field(
+        default=None, description="A literal value, when it points to no entity."
+    )
+    kind: AssertionKind = AssertionKind.FACT
+    valid_from: int = Field(default=0, ge=0, description="The scene it starts to hold at.")
+    valid_to: int | None = Field(default=None, ge=1, description="The scene it stops holding at.")
+    known_to: list[Id] | None = Field(
+        default=None, max_length=200, description="The characters who know it; null: everyone."
+    )
+    story_time: int | None = None
+
+
+class CloseBody(RequestModel):
+    at: int = Field(ge=1, description="The scene it stops holding at (exclusive).")
+
+
+async def _names(uow: Uow, novel_id: str) -> dict[str, str]:
+    return {e.id: e.name for e in await uow.manuscript.entities(novel_id)}
+
+
+async def _assertion(uow: Uow, novel_id: str, branch_id: str, assertion_id: str) -> Assertion:
+    for a in await uow.canon.assertions(novel_id, branch_id):
+        if a.id == assertion_id:
+            return a
+    raise ApiError(404, "storage.not_found", "Not found")
+
+
+@router.post(
+    "/canon",
+    status_code=201,
+    summary="State a fact the story must keep to",
+    responses=problem_responses(401, 403, 404, 422),
+)
+async def add_assertion(
+    novel_id: IdPath, body: AssertionCreate, _: Editor, uow: Uow, response: Response
+) -> AssertionView:
+    await load(uow, novel_id)
+    names = await _names(uow, novel_id)
+    referenced = [
+        body.subject,
+        *([body.object_entity] if body.object_entity else []),
+        *(body.known_to or []),
+    ]
+    unknown = sorted({i for i in referenced if i not in names})
+    if unknown:
+        raise ApiError(
+            404,
+            "canon.unknown_entity",
+            "An entity named here is not in this novel",
+            entities=unknown,
+        )
+    if (body.object_entity is None) == (body.object_value is None):
+        raise ApiError(
+            409, "canon.invalid_assertion", "Give exactly one of object_entity and object_value"
+        )
+    if body.valid_to is not None and body.valid_to <= body.valid_from:
+        raise ApiError(409, "canon.invalid_assertion", "valid_to must be after valid_from")
+    branch = await uow.manuscript.main_branch(novel_id)
+    assertion = Assertion(
+        id=new_id(),
+        subject=body.subject,
+        predicate=body.predicate,
+        object_entity=body.object_entity,
+        object_value=body.object_value,
+        kind=body.kind,
+        valid_from=body.valid_from,
+        valid_to=body.valid_to,
+        known_to=None if body.known_to is None else tuple(body.known_to),
+        story_time=body.story_time,
+        origin=Origin.AUTHOR,
+    )
+    await uow.canon.append(novel_id, branch.id, [Asserted(assertion=assertion)])
+    await uow.commit()
+    stored = await _assertion(uow, novel_id, branch.id, assertion.id)
+    response.headers["Location"] = f"/v1/novels/{novel_id}/canon/{assertion.id}"
+    return view(stored, names)
+
+
+@router.get(
+    "/canon/{assertion_id}",
+    summary="One assertion",
+    responses=problem_responses(401, 403, 404, 422),
+)
+async def get_assertion(
+    novel_id: IdPath, assertion_id: IdPath, _: Viewer, uow: Uow
+) -> AssertionView:
+    await load(uow, novel_id)
+    branch = await uow.manuscript.main_branch(novel_id)
+    return view(
+        await _assertion(uow, novel_id, branch.id, assertion_id), await _names(uow, novel_id)
+    )
+
+
+@router.post(
+    "/canon/{assertion_id}/close",
+    summary="Say a fact stops holding at a scene",
+    responses=problem_responses(401, 403, 404, 422),
+)
+async def close_assertion(
+    novel_id: IdPath, assertion_id: IdPath, body: CloseBody, _: Editor, uow: Uow
+) -> AssertionView:
+    await load(uow, novel_id)
+    branch = await uow.manuscript.main_branch(novel_id)
+    await _assertion(uow, novel_id, branch.id, assertion_id)
+    await uow.canon.append(
+        novel_id, branch.id, [Closed(assertion_id=assertion_id, valid_to=body.at)]
+    )
+    await uow.commit()
+    return view(
+        await _assertion(uow, novel_id, branch.id, assertion_id), await _names(uow, novel_id)
+    )
+
+
+@router.delete(
+    "/canon/{assertion_id}",
+    status_code=204,
+    summary="Take back a fact that was wrong",
+    responses=problem_responses(401, 403, 404, 422),
+)
+async def retract_assertion(
+    novel_id: IdPath, assertion_id: IdPath, _: Editor, uow: Uow
+) -> Response:
+    await load(uow, novel_id)
+    branch = await uow.manuscript.main_branch(novel_id)
+    await _assertion(uow, novel_id, branch.id, assertion_id)
+    await uow.canon.append(novel_id, branch.id, [Retracted(assertion_id=assertion_id)])
+    await uow.commit()
+    return Response(status_code=204)

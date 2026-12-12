@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 class JobKind(StrEnum):
     SETUP = "setup"  # premise to bible to outlines
     GENERATE = "generate"  # write the scenes of some chapters
+    REVISE = "revise"  # read a scene a person changed and bring canon in line with it
 
 
 class JobStatus(StrEnum):

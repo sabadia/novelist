@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26b78-c93e-7ab3-8fd3-99751d7a68ef
+status: draft
+created_at: '2026-12-12T18:16:47Z'
+updated_at: '2026-12-12T18:16:47Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'A person who edits a scene''s prose can have canon follow the new text: the old text''s facts are retracted, the new text''s facts are recorded with evidence, and the words are never rewritten'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: After a revise job an assertion from an earlier revision is still live, the new text's claims have no evidence on the new revision, a second run changes anything, or a stale lease publishes
+evidence: []
+links:
+- path: src/novelist/workflows/revise.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_revise.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

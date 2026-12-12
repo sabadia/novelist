@@ -270,6 +270,48 @@ async def start_generate(
     )
 
 
+class ReviseRequest(RequestModel):
+    budget_usd: JobBudget | None = None
+
+
+@router.post(
+    "/v1/novels/{novel_id}/scenes/{scene_id}/revise",
+    status_code=202,
+    response_model=JobView,
+    summary="Read a scene a person changed and bring canon in line with it",
+    responses=problem_responses(401, 403, 404, 409, 422),
+)
+async def start_revise(
+    novel_id: IdPath,
+    scene_id: IdPath,
+    body: ReviseRequest,
+    request: Request,
+    caller: Caller,
+    uow: Uow,
+    jobs: Jobs,
+    idempotency_key: Key = None,
+) -> JSONResponse:
+    editor_on(caller, novel_id)
+    scene = await uow.manuscript.get_scene(scene_id)
+    if scene is None or scene.novel_id != novel_id:
+        raise ApiError(404, "storage.not_found", "Not found")
+    branch = await uow.manuscript.main_branch(novel_id)
+    if await uow.manuscript.head_revision(branch.id, scene_id) is None:
+        raise ApiError(404, "manuscript.no_prose", "This scene has no prose yet")
+    return await start(
+        request,
+        caller,
+        uow,
+        jobs,
+        novel_id,
+        JobKind.REVISE,
+        {"scene_id": scene_id},
+        body.budget_usd,
+        idempotency_key,
+        {"scene_id": scene_id, **body.model_dump(mode="json")},
+    )
+
+
 @router.get("/v1/novels/{novel_id}/jobs", summary="A novel's jobs, newest first", responses=_ERRORS)
 async def list_jobs(
     novel_id: IdPath,
