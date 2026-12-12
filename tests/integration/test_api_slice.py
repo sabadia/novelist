@@ -183,3 +183,79 @@ async def test_start_stream_resume_retry_and_revoke_over_real_http(
         server.wait(15)
         worker.terminate()
         worker.wait(10)
+
+
+async def test_a_novels_tier_choice_decides_which_model_each_call_uses(
+    database_url: str, engine
+) -> None:
+    """Settings made over HTTP reach the worker: the chosen role runs on the other tier's model."""
+    from sqlalchemy import text
+
+    plain = database_url.replace("postgresql+asyncpg://", "postgresql://")
+    dbos_db = f"{plain.rsplit('/', 1)[0]}/dbos_{uuid.uuid4().hex[:8]}"
+    env = {
+        "NOVELIST_DATABASE_URL": database_url,
+        "NOVELIST_DBOS_DATABASE_URL": dbos_db,
+        "WORKER_LEDGER_URL": database_url,
+        "WORKER_DBOS_URL": dbos_db,
+        "TIERED": "1",
+    }
+    worker = start_worker(env)
+    code, owner = await novelist(env, "token", "create", "ops", "--role", "owner")
+    assert code == 0, owner
+    auth = {"Authorization": f"Bearer {owner.strip()}"}
+    port = free_port()
+    server = subprocess.Popen(  # noqa: ASYNC220, S603 - our own interpreter and arguments
+        [sys.executable, "-c", "from novelist.cli import app; app()", "serve", "--port", str(port)],
+        cwd=ROOT,
+        env={**os.environ, "PYDANTIC_AI_NO_BANNER": "1", **env},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        async with httpx2.AsyncClient(base_url=f"http://127.0.0.1:{port}", timeout=60) as http:
+            for _ in range(60):
+                try:
+                    if (await http.get("/healthz")).status_code == 200:
+                        break
+                except httpx2.TransportError:
+                    await asyncio.sleep(0.5)
+            novel = (
+                await http.post(
+                    "/v1/novels", json={"title": "Tide", "language": "en"}, headers=auth
+                )
+            ).json()
+            nid = novel["id"]
+            put = await http.put(
+                f"/v1/novels/{nid}/settings",
+                json={"role_tiers": {"novelist": "economy", "extractor": "premium"}},
+                headers=auth | {"If-Match": '"1"'},
+            )
+            assert put.status_code == 200
+            for kind, body in (("setup", {"brief": "A ferry clerk."}), ("generate", {})):
+                job = (
+                    await http.post(f"/v1/novels/{nid}/jobs/{kind}", json=body, headers=auth)
+                ).json()
+                async with http.stream(
+                    "GET", f"/v1/jobs/{job['id']}/events/stream", headers=auth
+                ) as stream:
+                    events = await read_stream(stream)
+                assert json.loads(events[-1]["data"]) == {"status": "succeeded"}, events[-1]
+        async with engine.connect() as conn:
+            rows = (
+                await conn.execute(
+                    text("select role, model, count(*) from usage_entries group by role, model")
+                )
+            ).all()
+        models = {}
+        for role, model, _count in rows:
+            models.setdefault(role, set()).add(model)
+        assert models["novelist"] == {"novelist-economy"}  # asked for economy; premium by default
+        assert models["extractor"] == {"extractor-premium"}  # asked for premium; economy by default
+        assert models["validator"] == {"validator"}  # not named: the role's own default
+        assert models["summarizer"] == {"summarizer"}
+    finally:
+        server.terminate()
+        server.wait(15)
+        worker.terminate()
+        worker.wait(10)

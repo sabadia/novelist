@@ -5,7 +5,7 @@ Every persistence function is idempotent, so replaying a step after a restart ch
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from novelist.agents.roles import Outline, StoryBible
 from novelist.application.ports import NotFoundError
@@ -28,6 +28,9 @@ class SetupParams:
     scenes_per_chapter: int = 3
     gate_bible: bool = False
     gate_outline: bool = False
+    # The tiers the job was started with. The role runner reads them from the job's stored
+    # parameters; they ride here so the parameters unpack without an unknown key.
+    role_tiers: dict[str, str] = field(default_factory=dict)
 
 
 class SetupRejectedError(Exception):

@@ -141,6 +141,11 @@ class ModelRegistry:
             raise ValueError("Each configured tier requires a nonempty chain of distinct models.")
         self._factory = factory
 
+    @property
+    def tiers(self) -> tuple[Tier, ...]:
+        """The tiers the operator configured."""
+        return tuple(self._tiers)
+
     def build(self, spec: ModelSpec) -> Model:
         return self._factory(spec)
 

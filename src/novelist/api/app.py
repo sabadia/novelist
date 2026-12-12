@@ -15,11 +15,13 @@ from novelist.api import problems
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
     bible,
+    canon,
     health,
     manuscript,
     novels,
     story,
     tokens,
+    usage,
 )
 from novelist.api.routers import jobs as jobs_router
 from novelist.application.ports import JobControl
@@ -63,6 +65,7 @@ def create_app(
         app.state.sessions = sessions
         app.state.engine = sessions.kw["bind"]
     app.state.jobs = jobs
+    app.state.models_file = lambda: (settings or get_settings()).models_file
     app.state.jobs_factory = lambda: _durable_jobs(app, settings)
     app.add_middleware(RequestIdMiddleware)
     problems.install(app)
@@ -73,6 +76,8 @@ def create_app(
     app.include_router(story.router)
     app.include_router(manuscript.router)
     app.include_router(jobs_router.router)
+    app.include_router(usage.router)
+    app.include_router(canon.router)
     return app
 
 

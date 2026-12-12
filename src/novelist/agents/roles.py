@@ -219,8 +219,10 @@ def role_agent(
     model: Model | None = None,
     batch: BatchModelRequests | None = None,
     capabilities: Sequence[AbstractCapability[RoleDeps | None]] = (),
+    name_suffix: str = "",
 ) -> Agent[RoleDeps | None, RoleOutput]:
-    """One agent per role and language. Its name is unique, as a durable runtime requires."""
+    """One agent per role and language (and tier, when a novel overrides it). Its name is unique,
+    as a durable runtime requires."""
     schema, english, bangla = _ROLES[role]
     instructions = (
         "Write human-readable fields in English. Preserve supplied IDs. " + english
@@ -229,7 +231,7 @@ def role_agent(
     )
     return Agent(
         model,
-        name=f"{role.value}-{language}",
+        name=f"{role.value}-{language}{name_suffix}",
         instructions=[instructions, _prefix],
         output_type=schema,
         deps_type=RoleDeps | None,

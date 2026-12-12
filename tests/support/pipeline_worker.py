@@ -16,12 +16,12 @@ fail at a chosen moment. All of them count within this process, so a replacement
 import asyncio
 import os
 import threading
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from decimal import Decimal
 from typing import Any
 
 from pydantic_ai.messages import ModelMessage, ModelResponse
-from pydantic_ai.models.function import AgentInfo
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.adapters.db.repositories import SqlUnitOfWork
@@ -30,8 +30,9 @@ from novelist.adapters.durable.app import Durability, DurableApp
 from novelist.adapters.metered_model import MeteredModel
 from novelist.adapters.model_registry import ModelRates, ModelSpec, Provider
 from novelist.adapters.pricing import PriceBook
+from novelist.adapters.runtime import job_role_tiers
 from novelist.agents.runner import RoleRunner
-from novelist.application.routing import Role
+from novelist.application.routing import Role, Tier
 from novelist.workflows import scene as scene_workflow
 from novelist.workflows.services import PipelineConfig, Services
 from tests.support.scripted import Script
@@ -44,6 +45,7 @@ CRASH_AFTER_COMMIT = int(os.environ.get("CRASH_AFTER_COMMIT", "0"))
 CRASH_EMBED = int(os.environ.get("CRASH_EMBED", "0"))
 FINDING_FIRST = os.environ.get("FINDING_FIRST") == "1"
 LEASE_TTL = int(os.environ.get("LEASE_TTL", "900"))
+TIERED = os.environ.get("TIERED") == "1"  # one named model per tier, and jobs may choose
 SPEC = ModelSpec(
     Provider.OPENAI_COMPATIBLE,
     "scripted",
@@ -129,9 +131,27 @@ def make_services(durability: Durability) -> Services:
             script.model_for(role, language), SPEC, ledger, None, None, role.value, PriceBook()
         )
 
+    def tier_model(tier: Tier) -> Callable[[Role, str], MeteredModel]:
+        def build(role: Role, language: str) -> MeteredModel:
+            # The ledger records the wrapped model's own name, so put the tier in it.
+            inner = FunctionModel(
+                lambda m, i, r=role: script.respond(r, m, i),
+                model_name=f"{role.value}-{tier.value}",
+            )
+            return MeteredModel(inner, SPEC, ledger, None, None, role.value, PriceBook())
+
+        return build
+
     return Services(
         uow=lambda: SqlUnitOfWork(sessions),
-        runner=RoleRunner(model_for, durability=durability),
+        runner=RoleRunner(
+            model_for,
+            durability=durability,
+            tier_models={t: tier_model(t) for t in (Tier.PREMIUM, Tier.ECONOMY)}
+            if TIERED
+            else None,
+            tiers_for=job_role_tiers(sessions) if TIERED else None,
+        ),
         embedder=CountingEmbedder() if os.environ.get("WITH_EMBEDDER") else None,
         config=PipelineConfig(lease_ttl_seconds=LEASE_TTL),
     )

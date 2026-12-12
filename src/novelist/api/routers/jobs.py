@@ -24,6 +24,9 @@ from novelist.api.deps import Caller, Jobs, Uow
 from novelist.api.models import Cursor, IdPath, Page, PageSize, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import ensure_idle, load
+from novelist.api.tiers import check_tiers
+from novelist.application.routing import Role as AgentRole
+from novelist.application.routing import Tier
 from novelist.domain.auth import Principal, Role, allows
 from novelist.domain.idempotency import Conflict, InProgress, Replay, derived_id, request_hash
 from novelist.domain.ids import new_id
@@ -153,7 +156,11 @@ async def start(
                 "The first request with this Idempotency-Key is still being handled",
                 headers={"Retry-After": "1"},
             )
-    await load(uow, novel_id)
+    novel = await load(uow, novel_id)
+    tiers = _requested_tiers(novel.role_tiers)
+    check_tiers(request, tiers)
+    if tiers:  # fixed now, so a replayed workflow picks the same agents however settings change
+        params = {**params, "role_tiers": {r.value: t.value for r, t in tiers.items()}}
     job_id = derived_id(caller.token_id, key) if key else new_id()
     existing = await _existing(uow, job_id)
     if existing is None:
@@ -171,6 +178,16 @@ async def start(
         await uow.idempotency.complete(caller.token_id, key, status_code=202, response=answer)
         await uow.commit()
     return _accepted(answer, replayed=False)
+
+
+def _requested_tiers(stored: dict[str, str]) -> dict[AgentRole, Tier]:
+    chosen: dict[AgentRole, Tier] = {}
+    for role, tier in stored.items():
+        try:
+            chosen[AgentRole(role)] = Tier(tier)
+        except ValueError:
+            continue
+    return chosen
 
 
 async def _existing(uow: Uow, job_id: str) -> Job | None:
