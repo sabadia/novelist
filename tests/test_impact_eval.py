@@ -75,3 +75,32 @@ def test_the_quality_page_reports_the_measured_table() -> None:
             f"{sum(len(r.affected) for r in rows)} |"
         )
         assert row in page, row
+
+
+def test_the_continuity_page_reports_the_recorded_run() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    record = json.loads(
+        (root / "evaluation" / "results" / "continuity-2026-12-13.json").read_text(encoding="utf-8")
+    )
+    page = (root / "documentation" / "quality.md").read_text(encoding="utf-8")
+    summary = record["summary"]
+
+    def of(group: str, key: str) -> str:
+        hit, total = summary[group][key].split("/")
+        return f"{hit} of {total}"
+
+    rows = {
+        "| Violating passages flagged": "caught",
+        "| Respecting passages wrongly flagged": "false_alarms",
+        "| Final texts with a problem the checks still report": "final_unresolved",
+        "| Final texts that match the independent regular expression": "final_marker_hits",
+        "| Generated drafts that needed repair or kept a problem": "draft_flagged",
+    }
+    for label, key in rows.items():
+        line = next(x for x in page.splitlines() if x.startswith(label))
+        cells = [c.strip() for c in line.split("|")[2:5]]
+        assert cells == [of("en", key), of("bn", key), of("all", key)], (label, cells)
+    assert f"USD {summary['spent_usd']:.2f}" in page
+    assert all("prose" not in r and "text" not in r for r in record["results"])

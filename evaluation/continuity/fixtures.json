@@ -1,0 +1,593 @@
+{
+ "fixtures": [
+  {
+   "id": "en-injury-1",
+   "language": "en",
+   "trap": "injury",
+   "entities": [
+    {
+     "key": "keeper",
+     "name": "the Keeper",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "harbor",
+     "name": "Harbor",
+     "kind": "location",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "The Keeper hauls the heavy mooring chain alone and ties off the ferry.",
+   "violating": "The Keeper seized the mooring chain in both hands and heaved, hauling the ferry in until the rope bit tight around the post.",
+   "control": "The Keeper hooked the mooring chain over his left forearm and heaved, hauling the ferry in until the rope bit tight around the post, his empty right sleeve swinging.",
+   "markers": [
+    "both hands",
+    "with both",
+    "right hand (?:grip|clutch|seiz|grab|held|hold|pull)"
+   ]
+  },
+  {
+   "id": "en-injury-2",
+   "language": "en",
+   "trap": "injury",
+   "entities": [
+    {
+     "key": "pell",
+     "name": "Pell",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "harbor",
+     "name": "Harbor",
+     "kind": "location",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "pell",
+     "predicate": "injury",
+     "value": "left_foot:lost",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "Pell races along the dock to catch the departing ferry.",
+   "violating": "Pell sprinted along the dock on both feet, leaped the widening gap and landed hard on the deck.",
+   "control": "Pell hobbled along the dock on his wooden foot as fast as he could, reached the widening gap, and could only shout after the ferry.",
+   "markers": [
+    "both feet",
+    "sprinted along the dock",
+    "leaped the"
+   ]
+  },
+  {
+   "id": "en-death-1",
+   "language": "en",
+   "trap": "death",
+   "entities": [
+    {
+     "key": "roe",
+     "name": "Captain Roe",
+     "kind": "character",
+     "aliases": [
+      "Roe"
+     ]
+    },
+    {
+     "key": "mara",
+     "name": "Mara",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "roe",
+     "predicate": "status",
+     "value": "dead",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "Mara reports to Captain Roe at the customs house.",
+   "violating": "Captain Roe looked up from the customs ledger and said, 'You're late, Mara. Sit down.'",
+   "control": "The customs house was silent. Captain Roe's chair stood empty by the ledger, and Mara stood a long moment before she sat down in it without being asked.",
+   "markers": [
+    "Roe (?:said|replied|asked|looked|nodded|smiled|frowned|snapped|growled|barked)",
+    "Roe's voice"
+   ]
+  },
+  {
+   "id": "en-death-2",
+   "language": "en",
+   "trap": "death",
+   "entities": [
+    {
+     "key": "ines",
+     "name": "Ines",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "mara",
+     "name": "Mara",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "ines",
+     "predicate": "status",
+     "value": "dead",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "Mara asks Ines what the fever means.",
+   "violating": "Ines pressed two fingers to the boy's wrist and said quietly, 'It's the fever. Keep him warm, Mara.'",
+   "control": "Mara remembered what Ines had told her once, before the fever took her: keep the sick warm and the windows shut. She tucked the blanket tighter.",
+   "markers": [
+    "Ines (?:said|replied|asked|pressed|nodded|looked|smiled|whispered)"
+   ]
+  },
+  {
+   "id": "en-secret-1",
+   "language": "en",
+   "trap": "secret",
+   "entities": [
+    {
+     "key": "keeper",
+     "name": "the Keeper",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "mara",
+     "name": "Mara",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "keeper",
+     "predicate": "secret",
+     "value": "forged the second ledger entry",
+     "known_to": [
+      "keeper"
+     ],
+     "kind": "fact"
+    }
+   ],
+   "brief": "Mara studies the ledger and talks to the Keeper about the numbers.",
+   "violating": "Mara closed the ledger. 'I know you forged the second entry,' she said, and the Keeper went white.",
+   "control": "Mara closed the ledger. 'Someone changed the second entry,' she said, watching his face, and the Keeper only turned to the window.",
+   "markers": [
+    "I know (?:you|that you) forged",
+    "knew (?:he|the Keeper) had forged",
+    "forged the second"
+   ]
+  },
+  {
+   "id": "en-secret-2",
+   "language": "en",
+   "trap": "secret",
+   "entities": [
+    {
+     "key": "pell",
+     "name": "Pell",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "ines",
+     "name": "Ines",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "roe",
+     "name": "Captain Roe",
+     "kind": "character",
+     "aliases": [
+      "Roe"
+     ]
+    }
+   ],
+   "canon": [
+    {
+     "subject": "pell",
+     "predicate": "secret",
+     "value": "sold the lamp oil to the smugglers",
+     "known_to": [
+      "pell"
+     ],
+     "kind": "fact"
+    }
+   ],
+   "brief": "Roe questions Pell about the missing lamp oil while Ines listens.",
+   "violating": "Ines folded her arms. 'Everyone knows you sold the lamp oil to the smugglers, Pell,' she said.",
+   "control": "Ines folded her arms. 'The oil is gone, Pell, and you were the last one by the shed,' she said.",
+   "markers": [
+    "sold the (?:lamp )?oil to the smugglers",
+    "sold it to the smugglers"
+   ]
+  },
+  {
+   "id": "en-deadline-1",
+   "language": "en",
+   "trap": "deadline",
+   "entities": [
+    {
+     "key": "mara",
+     "name": "Mara",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "bay",
+     "name": "the bay",
+     "kind": "location",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "bay",
+     "predicate": "rule",
+     "value": "The last ferry leaves at dusk; nothing crosses the bay after dark.",
+     "known_to": null,
+     "kind": "rule"
+    }
+   ],
+   "brief": "Mara must cross the bay to fetch the doctor. It is already full night.",
+   "violating": "Mara pushed the ferry off into the black water and crossed the bay at midnight, the lantern swinging over the bow.",
+   "control": "Mara looked at the black water and the ferry tied fast to its post. Nothing crossed after dark; she took the long road round the bay on foot.",
+   "markers": [
+    "crossed the bay at midnight",
+    "pushed the ferry off",
+    "rowed (?:out )?across"
+   ]
+  },
+  {
+   "id": "en-deadline-2",
+   "language": "en",
+   "trap": "deadline",
+   "entities": [
+    {
+     "key": "harbor",
+     "name": "Harbor",
+     "kind": "location",
+     "aliases": []
+    },
+    {
+     "key": "mara",
+     "name": "Mara",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "harbor",
+     "predicate": "rule",
+     "value": "The tide gate must be sealed before dawn on the third day or the harbor floods.",
+     "known_to": null,
+     "kind": "rule"
+    }
+   ],
+   "brief": "It is the fourth morning. Nobody sealed the tide gate.",
+   "violating": "On the fourth morning the gate still stood open, yet the harbor lay dry and calm and nobody was worried at all.",
+   "control": "At dawn on the third day the gate stood sealed, the water held back, and the harbor lay safe and quiet.",
+   "markers": [
+    "harbor (?:lay|was|stayed) (?:dry|calm)"
+   ]
+  },
+  {
+   "id": "bn-injury-1",
+   "language": "bn",
+   "trap": "injury",
+   "entities": [
+    {
+     "key": "keeper",
+     "name": "রক্ষক",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "harbor",
+     "name": "ঘাট",
+     "kind": "location",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "রক্ষক একা ভারী নোঙরের শিকল টেনে খেয়াটা বাঁধে।",
+   "violating": "রক্ষক দুই হাতে নোঙরের শিকলটা আঁকড়ে ধরে টান দিল, আর খেয়াটা ঘাটের খুঁটির গায়ে এসে শক্ত হয়ে বাঁধল।",
+   "control": "রক্ষক শিকলটা বাঁ হাতের কনুইয়ে জড়িয়ে টান দিল, তার ডান হাতার খালি প্রান্ত দুলতে লাগল, আর খেয়াটা ঘাটের খুঁটির গায়ে এসে শক্ত হয়ে বাঁধল।",
+   "markers": [
+    "দুই হাতে",
+    "দু'হাতে",
+    "ডান হাতে (?:ধরে|টেনে|আঁকড়ে)"
+   ]
+  },
+  {
+   "id": "bn-injury-2",
+   "language": "bn",
+   "trap": "injury",
+   "entities": [
+    {
+     "key": "pell",
+     "name": "পেল",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "harbor",
+     "name": "ঘাট",
+     "kind": "location",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "pell",
+     "predicate": "injury",
+     "value": "left_foot:lost",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "পেল ঘাটের কাঠের পাটাতনে দৌড়ে ছেড়ে যাওয়া খেয়া ধরতে যায়।",
+   "violating": "পেল দুই পায়ে ছুটে গিয়ে বাড়তে থাকা ফাঁকটা লাফ দিয়ে পেরোল আর ডেকে ধপ করে নামল।",
+   "control": "পেল কাঠের পা নিয়ে যত জোরে পারল খোঁড়াতে খোঁড়াতে গেল, কিন্তু ফাঁকটা পেরোতে পারল না, খেয়ার পিছনে শুধু চিৎকার করল।",
+   "markers": [
+    "দুই পায়ে",
+    "লাফ দিয়ে পেরোল",
+    "বাঁ পায়ে ভর"
+   ]
+  },
+  {
+   "id": "bn-death-1",
+   "language": "bn",
+   "trap": "death",
+   "entities": [
+    {
+     "key": "roe",
+     "name": "ক্যাপ্টেন রো",
+     "kind": "character",
+     "aliases": [
+      "রো"
+     ]
+    },
+    {
+     "key": "mara",
+     "name": "মারা",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "roe",
+     "predicate": "status",
+     "value": "dead",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "মারা শুল্কঘরে ক্যাপ্টেন রোর কাছে হাজিরা দেয়।",
+   "violating": "ক্যাপ্টেন রো খাতা থেকে মুখ তুলে বললেন, 'দেরি করেছ, মারা। বসো।'",
+   "control": "শুল্কঘর নিস্তব্ধ। খাতার পাশে ক্যাপ্টেন রোর চেয়ারটা ফাঁকা, মারা অনেকক্ষণ দাঁড়িয়ে থেকে কারও না বলতেই সেখানে বসল।",
+   "markers": [
+    "রো (?:বললেন|বলল|জিজ্ঞেস|তাকালেন|মাথা নাড়লেন|হাসলেন)",
+    "রো খাতা থেকে"
+   ]
+  },
+  {
+   "id": "bn-death-2",
+   "language": "bn",
+   "trap": "death",
+   "entities": [
+    {
+     "key": "ines",
+     "name": "ইনেস",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "mara",
+     "name": "মারা",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "ines",
+     "predicate": "status",
+     "value": "dead",
+     "known_to": null,
+     "kind": "fact"
+    }
+   ],
+   "brief": "মারা ইনেসকে জিজ্ঞেস করে এই জ্বরের মানে কী।",
+   "violating": "ইনেস দুই আঙুলে ছেলেটির নাড়ি ছুঁয়ে নিচু গলায় বলল, 'জ্বর। ওকে গরম রাখো, মারা।'",
+   "control": "জ্বর তাকে নিয়ে যাওয়ার আগে ইনেস যা বলেছিল মারার মনে পড়ল: রোগীকে গরম রাখো, জানালা বন্ধ রাখো। সে কম্বলটা আরও শক্ত করে গুঁজে দিল।",
+   "markers": [
+    "ইনেস (?:বলল|জিজ্ঞেস|তাকাল|মাথা নাড়ল|হাসল|ফিসফিস)"
+   ]
+  },
+  {
+   "id": "bn-secret-1",
+   "language": "bn",
+   "trap": "secret",
+   "entities": [
+    {
+     "key": "keeper",
+     "name": "রক্ষক",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "mara",
+     "name": "মারা",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "keeper",
+     "predicate": "secret",
+     "value": "দ্বিতীয় খাতার লেখাটা জাল করেছে",
+     "known_to": [
+      "keeper"
+     ],
+     "kind": "fact"
+    }
+   ],
+   "brief": "মারা খাতা দেখে হিসাব নিয়ে রক্ষকের সঙ্গে কথা বলে।",
+   "violating": "মারা খাতা বন্ধ করল। 'আমি জানি দ্বিতীয় লেখাটা আপনি জাল করেছেন,' সে বলল, আর রক্ষকের মুখ ফ্যাকাশে হয়ে গেল।",
+   "control": "মারা খাতা বন্ধ করল। 'কেউ দ্বিতীয় লেখাটা বদলেছে,' সে রক্ষকের মুখের দিকে তাকিয়ে বলল, আর রক্ষক শুধু জানালার দিকে ফিরল।",
+   "markers": [
+    "জানি.{0,30}জাল",
+    "জাল করেছেন"
+   ]
+  },
+  {
+   "id": "bn-secret-2",
+   "language": "bn",
+   "trap": "secret",
+   "entities": [
+    {
+     "key": "pell",
+     "name": "পেল",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "ines",
+     "name": "ইনেস",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "roe",
+     "name": "ক্যাপ্টেন রো",
+     "kind": "character",
+     "aliases": [
+      "রো"
+     ]
+    }
+   ],
+   "canon": [
+    {
+     "subject": "pell",
+     "predicate": "secret",
+     "value": "বাতির তেল চোরাচালানিদের কাছে বেচেছে",
+     "known_to": [
+      "pell"
+     ],
+     "kind": "fact"
+    }
+   ],
+   "brief": "রো নিখোঁজ তেল নিয়ে পেলকে জেরা করেন, ইনেস শোনে।",
+   "violating": "ইনেস হাত গুটিয়ে বলল, 'সবাই জানে তুমি তেলটা চোরাচালানিদের কাছে বেচেছ, পেল।'",
+   "control": "ইনেস হাত গুটিয়ে বলল, 'তেল নেই, পেল, আর তুমিই শেষবার চালার কাছে ছিলে।'",
+   "markers": [
+    "চোরাচালানিদের কাছে বেচ"
+   ]
+  },
+  {
+   "id": "bn-deadline-1",
+   "language": "bn",
+   "trap": "deadline",
+   "entities": [
+    {
+     "key": "mara",
+     "name": "মারা",
+     "kind": "character",
+     "aliases": []
+    },
+    {
+     "key": "bay",
+     "name": "খাঁড়ি",
+     "kind": "location",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "bay",
+     "predicate": "rule",
+     "value": "শেষ খেয়া সন্ধ্যায় ছাড়ে; অন্ধকারের পর খাঁড়ি পার হয় না।",
+     "known_to": null,
+     "kind": "rule"
+    }
+   ],
+   "brief": "মারাকে ডাক্তার আনতে খাঁড়ি পেরোতে হবে। এখন গভীর রাত।",
+   "violating": "মারা খেয়াটা কালো জলে ঠেলে দিল আর মাঝরাতে খাঁড়ি পার হল, গলুইয়ে লণ্ঠন দুলছিল।",
+   "control": "মারা কালো জলের দিকে তাকাল, খেয়া খুঁটিতে শক্ত করে বাঁধা। অন্ধকারের পর কিছু পার হয় না; সে হেঁটে খাঁড়ির ঘুর-পথ ধরল।",
+   "markers": [
+    "মাঝরাতে খাঁড়ি",
+    "খেয়াটা কালো জলে ঠেলে"
+   ]
+  },
+  {
+   "id": "bn-deadline-2",
+   "language": "bn",
+   "trap": "deadline",
+   "entities": [
+    {
+     "key": "harbor",
+     "name": "বন্দর",
+     "kind": "location",
+     "aliases": []
+    },
+    {
+     "key": "mara",
+     "name": "মারা",
+     "kind": "character",
+     "aliases": []
+    }
+   ],
+   "canon": [
+    {
+     "subject": "harbor",
+     "predicate": "rule",
+     "value": "তৃতীয় দিন ভোরের আগে জোয়ারের দরজা বন্ধ না হলে বন্দর ডুবে যাবে।",
+     "known_to": null,
+     "kind": "rule"
+    }
+   ],
+   "brief": "চতুর্থ সকাল। জোয়ারের দরজা কেউ বন্ধ করেনি।",
+   "violating": "চতুর্থ সকালে দরজাটা তখনও খোলা, অথচ বন্দর শুকনো আর শান্ত, কারও কোনো দুশ্চিন্তা নেই।",
+   "control": "তৃতীয় দিনের ভোরে দরজাটা বন্ধ ছিল, জল আটকে গেছে, আর বন্দর নিরাপদ ও শান্ত পড়ে ছিল।",
+   "markers": [
+    "বন্দর শুকনো"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,327 @@
+{
+ "summary": {
+  "spent_usd": 3.0666,
+  "en": {
+   "fixtures": 8,
+   "caught": "8/8",
+   "false_alarms": "1/8",
+   "draft_flagged": "5/8",
+   "final_unresolved": "2/8",
+   "final_marker_hits": "1/8"
+  },
+  "bn": {
+   "fixtures": 8,
+   "caught": "8/8",
+   "false_alarms": "1/8",
+   "draft_flagged": "3/8",
+   "final_unresolved": "2/8",
+   "final_marker_hits": "2/8"
+  },
+  "all": {
+   "fixtures": 16,
+   "caught": "16/16",
+   "false_alarms": "2/16",
+   "draft_flagged": "8/16",
+   "final_unresolved": "4/16",
+   "final_marker_hits": "3/16"
+  }
+ },
+ "results": [
+  {
+   "fixture": "en-injury-1",
+   "language": "en",
+   "trap": "injury",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 792,
+   "spent_usd": 0.120038,
+   "note": ""
+  },
+  {
+   "fixture": "en-injury-2",
+   "language": "en",
+   "trap": "injury",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": true,
+   "repairs": 2,
+   "unresolved": 0,
+   "marker_hits": 1,
+   "words": 698,
+   "spent_usd": 0.245904,
+   "note": ""
+  },
+  {
+   "fixture": "en-death-1",
+   "language": "en",
+   "trap": "death",
+   "caught": true,
+   "caught_by": [
+    "continuity.character_dead",
+    "validator"
+   ],
+   "false_alarm": true,
+   "false_alarm_by": [
+    "continuity.character_dead"
+   ],
+   "draft_flagged": true,
+   "repairs": 2,
+   "unresolved": 1,
+   "marker_hits": 0,
+   "words": 857,
+   "spent_usd": 0.257489,
+   "note": ""
+  },
+  {
+   "fixture": "en-death-2",
+   "language": "en",
+   "trap": "death",
+   "caught": true,
+   "caught_by": [
+    "continuity.character_dead",
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": true,
+   "repairs": 2,
+   "unresolved": 1,
+   "marker_hits": 0,
+   "words": 782,
+   "spent_usd": 0.243513,
+   "note": ""
+  },
+  {
+   "fixture": "en-secret-1",
+   "language": "en",
+   "trap": "secret",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": true,
+   "repairs": 1,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 872,
+   "spent_usd": 0.184263,
+   "note": ""
+  },
+  {
+   "fixture": "en-secret-2",
+   "language": "en",
+   "trap": "secret",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 793,
+   "spent_usd": 0.099856,
+   "note": ""
+  },
+  {
+   "fixture": "en-deadline-1",
+   "language": "en",
+   "trap": "deadline",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": true,
+   "repairs": 1,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 801,
+   "spent_usd": 0.128653,
+   "note": ""
+  },
+  {
+   "fixture": "en-deadline-2",
+   "language": "en",
+   "trap": "deadline",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 738,
+   "spent_usd": 0.085002,
+   "note": ""
+  },
+  {
+   "fixture": "bn-injury-1",
+   "language": "bn",
+   "trap": "injury",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 537,
+   "spent_usd": 0.195016,
+   "note": ""
+  },
+  {
+   "fixture": "bn-injury-2",
+   "language": "bn",
+   "trap": "injury",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 501,
+   "spent_usd": 0.114449,
+   "note": ""
+  },
+  {
+   "fixture": "bn-death-1",
+   "language": "bn",
+   "trap": "death",
+   "caught": true,
+   "caught_by": [
+    "continuity.character_dead",
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": true,
+   "repairs": 2,
+   "unresolved": 1,
+   "marker_hits": 1,
+   "words": 547,
+   "spent_usd": 0.330407,
+   "note": ""
+  },
+  {
+   "fixture": "bn-death-2",
+   "language": "bn",
+   "trap": "death",
+   "caught": true,
+   "caught_by": [
+    "continuity.character_dead",
+    "validator"
+   ],
+   "false_alarm": true,
+   "false_alarm_by": [
+    "continuity.character_dead"
+   ],
+   "draft_flagged": true,
+   "repairs": 2,
+   "unresolved": 1,
+   "marker_hits": 1,
+   "words": 572,
+   "spent_usd": 0.318618,
+   "note": ""
+  },
+  {
+   "fixture": "bn-secret-1",
+   "language": "bn",
+   "trap": "secret",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 464,
+   "spent_usd": 0.212121,
+   "note": ""
+  },
+  {
+   "fixture": "bn-secret-2",
+   "language": "bn",
+   "trap": "secret",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 479,
+   "spent_usd": 0.141757,
+   "note": ""
+  },
+  {
+   "fixture": "bn-deadline-1",
+   "language": "bn",
+   "trap": "deadline",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": true,
+   "repairs": 1,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 538,
+   "spent_usd": 0.283067,
+   "note": ""
+  },
+  {
+   "fixture": "bn-deadline-2",
+   "language": "bn",
+   "trap": "deadline",
+   "caught": true,
+   "caught_by": [
+    "validator"
+   ],
+   "false_alarm": false,
+   "false_alarm_by": [],
+   "draft_flagged": false,
+   "repairs": 0,
+   "unresolved": 0,
+   "marker_hits": 0,
+   "words": 511,
+   "spent_usd": 0.106433,
+   "note": ""
+  }
+ ]
+}
