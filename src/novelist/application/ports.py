@@ -15,6 +15,7 @@ from novelist.domain.canon import (
     CanonEvent,
     Origin,
 )
+from novelist.domain.documents import ExportFile
 from novelist.domain.idempotency import Outcome
 from novelist.domain.impact import StaleMark
 from novelist.domain.jobs import Job, JobEvent, JobStatus, Lease
@@ -464,6 +465,22 @@ class BranchStore(Protocol):
     async def set_summary(self, branch_id: str, chapter_id: str, summary: str) -> None: ...
 
 
+class ExportStore(Protocol):
+    """Rendered manuscripts kept for a while so they can be downloaded."""
+
+    async def add(self, export: ExportFile, content: bytes, *, ttl_seconds: int) -> None: ...
+
+    async def get(self, export_id: str) -> ExportFile | None: ...
+
+    async def content(self, export_id: str) -> bytes | None: ...
+
+    async def for_novel(
+        self, novel_id: str, *, after: str | None = None, limit: int = 50
+    ) -> list[ExportFile]: ...
+
+    async def purge_expired(self) -> int: ...
+
+
 class IdempotencyRepository(Protocol):
     async def begin(
         self,
@@ -512,6 +529,9 @@ class UnitOfWork(Protocol):
 
     @property
     def branches(self) -> BranchStore: ...
+
+    @property
+    def exports(self) -> ExportStore: ...
 
     @property
     def tokens(self) -> TokenRepository: ...

@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26b92-185b-70e9-8cbe-1ad5ae4b1b2e
+status: draft
+created_at: '2026-12-12T18:44:26Z'
+updated_at: '2026-12-12T18:44:26Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A manuscript can be rendered as Markdown, EPUB or DOCX by an asynchronous job, downloaded only by someone who may read the novel, and stops being downloadable once it expires
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An export includes another branch's text, a token without access can download it, an expired export downloads, or a rendered file is not well-formed or loses Bangla text
+evidence: []
+links:
+- path: src/novelist/domain/documents.py
+  start_line: null
+  end_line: null
+- path: tests/test_documents.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_export.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

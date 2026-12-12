@@ -9,7 +9,9 @@ from __future__ import annotations
 from novelist.application.ports import JobStateError, LeaseLostError
 from novelist.application.spend import BudgetExceededError
 from novelist.application.telemetry import span
+from novelist.domain.documents import ExportFormat
 from novelist.domain.jobs import JobStatus, Lease
+from novelist.workflows.export import run_export
 from novelist.workflows.generate import GenerateParams, GenerationStoppedError, run_generate
 from novelist.workflows.repair import propose_repairs
 from novelist.workflows.revise import revise_scene
@@ -173,6 +175,39 @@ async def run_repair_job(
     except (LeaseLostError, JobStateError):
         return
     except BudgetExceededError:
+        return
+    except Exception as error:
+        await _finish(services, job_id, JobStatus.FAILED, _code(error))
+        raise
+
+
+async def run_export_job(
+    services: Services,
+    steps: Steps,
+    *,
+    job_id: str,
+    novel_id: str,
+    owner: str,
+    fmt: ExportFormat,
+    branch_id: str | None = None,
+) -> None:
+    try:
+        with span("job.export", job_id=job_id, novel_id=novel_id):
+            lease = await begin(services, job_id, owner)
+            await run_export(
+                services,
+                steps,
+                job_id=job_id,
+                lease=lease,
+                novel_id=novel_id,
+                fmt=fmt,
+                branch_id=branch_id,
+            )
+        async with services.uow() as uow:
+            status = (await uow.jobs.get(job_id)).status
+        if status is JobStatus.RUNNING:
+            await _finish(services, job_id, JobStatus.SUCCEEDED)
+    except (LeaseLostError, JobStateError):
         return
     except Exception as error:
         await _finish(services, job_id, JobStatus.FAILED, _code(error))

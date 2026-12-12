@@ -272,22 +272,22 @@ def outline(novel_id: str, json: Json = False) -> None:
 @app.command()
 def export(
     novel_id: str,
-    out: Annotated[Path | None, typer.Option(help="Write here instead of printing.")] = None,
+    format: Annotated[str, typer.Option("--format", help="markdown, epub or docx.")] = "markdown",
+    out: Annotated[
+        Path | None,
+        typer.Option(help="Write here. Without it, Markdown is printed; EPUB and DOCX need it."),
+    ] = None,
 ) -> None:
-    """The manuscript as Markdown, put together from the outline and each scene's prose."""
-    novel_id = parse_id(novel_id)
-    client = api()
-    novel = client.get(f"/v1/novels/{novel_id}")
-    parts = [f"# {novel['title']}\n"]
-    for chapter in client.get(f"/v1/novels/{novel_id}/outline")["chapters"]:
-        parts.append(f"\n## {chapter['ordinal']}. {chapter['title']}\n".rstrip() + "\n")
-        for scene in chapter["scenes"]:
-            if scene["revision_id"]:
-                prose = client.get(f"/v1/novels/{novel_id}/scenes/{scene['id']}/text")
-                parts.append(f"\n{prose['text'].strip()}\n")
-    text = "".join(parts)
+    """Render the manuscript, wait for it and save it (`export start` plus `export download`)."""
+    from novelist.cli.export import FORMATS, run_and_fetch
+
+    if format not in FORMATS:
+        fail(f"--format is one of {', '.join(FORMATS)}.", INVALID)
+    if out is None and format != "markdown":
+        fail("EPUB and DOCX are binary files: give --out FILE.", INVALID)
+    _, data = run_and_fetch(parse_id(novel_id), format)
     if out is None:
-        typer.echo(text)
+        typer.echo(data.decode("utf-8"))
     else:
-        out.write_text(text, encoding="utf-8")
+        out.write_bytes(data)
         typer.echo(f"wrote {out}")

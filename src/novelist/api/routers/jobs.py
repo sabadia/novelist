@@ -37,6 +37,7 @@ from novelist.api.tiers import check_tiers
 from novelist.application.routing import Role as AgentRole
 from novelist.application.routing import Tier
 from novelist.domain.auth import Principal, Role, allows
+from novelist.domain.documents import ExportFormat
 from novelist.domain.idempotency import Conflict, InProgress, Replay, derived_id, request_hash
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import TERMINAL, Job, JobKind, JobStatus
@@ -293,6 +294,45 @@ async def start_generate(
         JobKind.GENERATE,
         params,
         body.budget_usd,
+        idempotency_key,
+        body.model_dump(mode="json") | {"branch": branch_name},
+    )
+
+
+class ExportRequest(RequestModel):
+    format: ExportFormat = Field(description="markdown, epub or docx.")
+
+
+@router.post(
+    "/v1/novels/{novel_id}/jobs/export",
+    status_code=202,
+    response_model=JobView,
+    summary="Render the manuscript as Markdown, EPUB or DOCX",
+    responses=problem_responses(401, 403, 404, 409, 422),
+)
+async def start_export(
+    novel_id: IdPath,
+    body: ExportRequest,
+    request: Request,
+    caller: Caller,
+    uow: Uow,
+    jobs: Jobs,
+    idempotency_key: Key = None,
+    branch_name: BranchName = None,
+) -> JSONResponse:
+    editor_on(caller, novel_id)
+    params: dict[str, Any] = {"format": body.format.value}
+    if branch_name is not None:
+        params["branch_id"] = (await branch_of(uow, novel_id, branch_name)).id
+    return await start(
+        request,
+        caller,
+        uow,
+        jobs,
+        novel_id,
+        JobKind.EXPORT,
+        params,
+        None,
         idempotency_key,
         body.model_dump(mode="json") | {"branch": branch_name},
     )

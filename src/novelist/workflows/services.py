@@ -63,6 +63,7 @@ class PipelineConfig:
     draft_limits: DraftLimits = field(default_factory=DraftLimits)
     scene_words: tuple[int, int] = (500, 800)
     editor_unresolved_threshold: float = 0.0  # editor pass when this share of scenes is unresolved
+    export_ttl_seconds: int = 86_400  # how long a rendered export can be downloaded
 
 
 @dataclass(frozen=True)

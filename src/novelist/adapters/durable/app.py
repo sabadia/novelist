@@ -15,9 +15,11 @@ from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.durable_exec.dbos import DBOSDurability
 
 from novelist.agents.roles import RoleDeps
+from novelist.domain.documents import ExportFormat
 from novelist.domain.ids import new_id
 from novelist.workflows.generate import GenerateParams
 from novelist.workflows.lifecycle import (
+    run_export_job,
     run_generate_job,
     run_repair_job,
     run_revise_job,
@@ -31,6 +33,7 @@ SETUP_WORKFLOW = "setup_workflow"
 GENERATE_WORKFLOW = "generate_workflow"
 REVISE_WORKFLOW = "revise_workflow"
 REPAIR_WORKFLOW = "repair_workflow"
+EXPORT_WORKFLOW = "export_workflow"
 APPROVE_TOPIC_PREFIX = "gate:"
 
 T = TypeVar("T")
@@ -144,6 +147,19 @@ class DurableApp:
                 branch_id=params.get("branch_id"),
             )
 
+        @DBOS.workflow(name=EXPORT_WORKFLOW)
+        async def export_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
+            await run_export_job(
+                services,
+                steps,
+                job_id=job_id,
+                novel_id=novel_id,
+                owner=DBOS.workflow_id or job_id,
+                fmt=ExportFormat(params["format"]),
+                branch_id=params.get("branch_id"),
+            )
+
+        self.export_workflow = export_workflow
         self.repair_workflow = repair_workflow
         self.setup_workflow = setup_workflow
         self.generate_workflow = generate_workflow

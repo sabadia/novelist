@@ -118,6 +118,14 @@ async def test_the_whole_cli_against_a_served_api_and_a_worker(
         code, out = await cli("novel", "export", novel_id)
         assert code == 0 and out.startswith("# Tide") and "Mara walked to the harbor" in out
         assert "## 1. Chapter 1" in out and "## 2. Chapter 2" in out
+        epub, docx = tmp_path / "t.epub", tmp_path / "t.docx"
+        code, out = await cli("novel", "export", novel_id, "--format", "epub", "--out", str(epub))
+        assert code == 0 and epub.read_bytes()[:2] == b"PK", out
+        code, out = await cli("novel", "export", novel_id, "--format", "docx", "--out", str(docx))
+        assert code == 0 and docx.read_bytes()[:2] == b"PK", out
+        assert (await cli("novel", "export", novel_id, "--format", "epub"))[0] == 2  # needs --out
+        code, out = await cli("export", "list", novel_id, "--json")
+        assert code == 0 and {e["format"] for e in json.loads(out)["items"]} >= {"epub", "docx"}
         code, out = await cli("novel", "usage", novel_id, "--json")
         assert code == 0, out
         usage = json.loads(out)
