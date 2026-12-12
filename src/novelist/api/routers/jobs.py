@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.api.deps import Caller, Jobs, Uow
-from novelist.api.models import Cursor, IdPath, Page, PageSize, page_of
+from novelist.api.models import Cursor, IdPath, JobBudget, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import ensure_idle, load
 from novelist.api.tiers import check_tiers
@@ -39,7 +39,9 @@ Key = Annotated[
     str | None,
     Header(
         alias="Idempotency-Key",
-        description="Repeat a request safely: the same key and body return the first answer.",
+        pattern=r"^[A-Za-z0-9._:-]{1,128}$",
+        description="Repeat a request safely: the same key and body return the first answer. "
+        "1 to 128 letters, digits, dots, colons, dashes or underscores.",
     ),
 ]
 POLL_SECONDS = 1.0
@@ -48,21 +50,21 @@ MAX_STREAM_SECONDS = 3600.0
 _FINISHED = TERMINAL | {JobStatus.FAILED}
 
 
-class SetupRequest(BaseModel):
+class SetupRequest(RequestModel):
     brief: str = Field(min_length=1, max_length=20_000, description="What the novel is about.")
     chapters: int = Field(default=3, ge=1, le=40)
     scenes_per_chapter: int = Field(default=3, ge=1, le=12)
     gate_bible: bool = Field(default=False, description="Pause for approval after the bible.")
     gate_outline: bool = Field(default=False, description="Pause for approval after the outline.")
-    budget_usd: Decimal | None = Field(default=None, gt=0, le=10_000)
+    budget_usd: JobBudget | None = None
 
 
-class GenerateRequest(BaseModel):
+class GenerateRequest(RequestModel):
     chapters: list[int] | None = Field(
         default=None, max_length=1000, description="Chapter numbers to write; all if omitted."
     )
     force_editor: bool = False
-    budget_usd: Decimal | None = Field(default=None, gt=0, le=10_000)
+    budget_usd: JobBudget | None = None
 
 
 class JobView(BaseModel):
@@ -89,13 +91,13 @@ class EventPage(BaseModel):
     status: JobStatus = Field(description="The job's status now, so a poller knows when to stop.")
 
 
-class Approval(BaseModel):
+class Approval(RequestModel):
     gate: str = Field(pattern=r"^(bible|outline|budget)$")
     approved: bool = True
 
 
-class BudgetBody(BaseModel):
-    usd: Decimal | None = Field(gt=0, le=10_000, description="The job's cap; null removes it.")
+class BudgetBody(RequestModel):
+    usd: JobBudget | None = Field(description="The job's cap; null removes it.")
 
 
 def view(job: Job) -> JobView:

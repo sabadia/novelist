@@ -8,7 +8,7 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Caller, Owner, Uow
-from novelist.api.models import Cursor, Id, IdPath, Page, PageSize, page_of
+from novelist.api.models import Cursor, Id, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.application.ports import NotFoundError
 from novelist.domain.auth import Role, TokenRecord, new_token
@@ -18,12 +18,12 @@ router = APIRouter(prefix="/v1", tags=["tokens"])
 _ERRORS = problem_responses(401, 403, 404, 422)
 
 
-class Grant(BaseModel):
+class Grant(RequestModel):
     novel_id: Id
     role: Role
 
 
-class TokenCreate(BaseModel):
+class TokenCreate(RequestModel):
     name: str = Field(min_length=1, max_length=80)
     role: Role
     expires_in_days: int | None = Field(default=None, ge=1, le=3650)
@@ -44,7 +44,7 @@ class TokenCreated(TokenView):
     token: str = Field(description="The secret. It is shown once and cannot be read again.")
 
 
-class GrantBody(BaseModel):
+class GrantBody(RequestModel):
     role: Role
 
 

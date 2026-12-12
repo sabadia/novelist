@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from novelist.api.deps import Caller, Uow, novel_role
 from novelist.api.etags import etag, if_match
-from novelist.api.models import Cursor, IdPath, Page, PageSize, page_of
+from novelist.api.models import Cursor, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.domain.auth import Principal, Role, allows
 from novelist.domain.ids import new_id
@@ -27,14 +27,14 @@ _ACTIVE = (
 Rule = Annotated[str, Field(min_length=1, max_length=2000)]
 
 
-class NovelCreate(BaseModel):
+class NovelCreate(RequestModel):
     title: str = Field(min_length=1, max_length=200)
     language: Literal["en", "bn"]
     premise: str = Field(default="", max_length=20_000)
     style_guide: str = Field(default="", max_length=20_000)
 
 
-class NovelPatch(BaseModel):
+class NovelPatch(RequestModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     premise: str | None = Field(default=None, max_length=20_000)
     style_guide: str | None = Field(default=None, max_length=20_000)

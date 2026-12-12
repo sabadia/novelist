@@ -163,8 +163,25 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
   the worker's model file does not configure is refused (`settings.tier_unconfigured`) when this
   server can read that file. **A job takes the tiers its novel had when the job started**, and a
   later change applies to jobs started after it; `GET /v1/models` (owner) lists the configured
-  tiers and their models, never keys. Jobs started with the `novelist` command-line client do not
-  yet carry the novel's tiers: that client moves onto this API next.
+  tiers and their models, never keys. Jobs started from the command line carry the novel's tiers
+  too, because the command line goes through this API.
+- **The contract.** `openapi/openapi.json` is the API's OpenAPI document, committed. Change the API
+  and `uv run python scripts/export_openapi.py` rewrites it (a test fails until you do, and the
+  release version is left out so a release does not count as a change). On a pull request CI
+  compares it with the base branch's copy and fails on a **breaking** change: an operation or its
+  `operationId` removed, a new required parameter or body property, a narrower request type or
+  tighter limit, a removed or retyped response property, a success status removed, or a response
+  enum that gained a value (a generated client cannot read it). A pull request that means to break
+  the contract carries the `breaking-change` label. Every error is documented as
+  `application/problem+json`.
+- **Generated clients.** CI generates the Dart (dio) client for the Flutter app from that document
+  with a pinned OpenAPI Generator and fails if it does not compile
+  (`scripts/check_dart_client.sh`; it needs Java, Node and the Dart SDK). Field names that are
+  also Dart built-ins break the client, which is why a diff reports `unchanged`, not `identical`.
+- **Schemathesis** (`tests/integration/test_api_contract.py`) sends generated valid and invalid
+  requests to a real server and fails on any 5xx, any undocumented status or content type, and any
+  response that is not in the document. One check is left out on purpose: a conditional write
+  without `If-Match` answers 428 (RFC 6585), not the 400 or 422 the generic check expects.
 - **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
   its schema is at the latest migration.
 - Server-side tracing of API requests is not set up yet.

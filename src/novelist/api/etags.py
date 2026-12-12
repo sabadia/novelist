@@ -9,7 +9,9 @@ from fastapi import Header
 
 from novelist.api.problems import ApiError
 
-_TAG = re.compile(r'^(?:W/)?"?(\d{1,18})"?$')
+# Versions live in a 32-bit column, so more than nine digits can only be a mistake (and would
+# overflow the comparison and fail as a server error).
+_TAG = re.compile(r'^(?:W/)?"?(\d{1,9})"?$')
 
 
 def etag(version: int) -> str:
@@ -27,10 +29,19 @@ def parse_if_match(value: str | None) -> int:
     return int(match.group(1))
 
 
+VERSION_PATTERN = r'^(?:W/)?"?\d{1,9}"?$'
+REVISION_PATTERN = r'^(?:W/)?"?(?:[0-9a-fA-F-]{36}|none)"?$'
+
+
 async def if_match(
     if_match: Annotated[
-        str | None, Header(alias="If-Match", description="The ETag last read.")
-    ] = None,
+        str,
+        Header(
+            alias="If-Match",
+            pattern=VERSION_PATTERN,
+            description="The ETag last read. Missing is answered 428, malformed 400.",
+        ),
+    ],
 ) -> int:
     return parse_if_match(if_match)
 
@@ -46,12 +57,13 @@ def revision_tag(revision_id: str | None) -> str:
 
 async def if_match_revision(
     if_match: Annotated[
-        str | None,
+        str,
         Header(
             alias="If-Match",
+            pattern=REVISION_PATTERN,
             description='The prose ETag last read, or `"none"` for a scene with no prose.',
         ),
-    ] = None,
+    ],
 ) -> str | None:
     """The head revision an edit was based on (``None`` for a scene that has no prose yet)."""
     if if_match is None or not if_match.strip():

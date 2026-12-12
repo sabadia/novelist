@@ -309,7 +309,7 @@ async def test_a_revision_reads_with_its_diff_against_its_parent_or_another_revi
         "replace",
         "equal",
     ]
-    assert d["words_added"] == 1 and d["words_removed"] == 1 and not d["identical"]
+    assert d["words_added"] == 1 and d["words_removed"] == 1 and not d["unchanged"]
     wide = (
         await client.get(
             f"{base}/{three.json()['id']}/diff?against={one.json()['id']}", headers=owner
@@ -321,7 +321,7 @@ async def test_a_revision_reads_with_its_diff_against_its_parent_or_another_revi
             f"{base}/{two.json()['id']}/diff?against={two.json()['id']}", headers=owner
         )
     ).json()
-    assert same["identical"]
+    assert same["unchanged"]
     shown = (await client.get(f"{base}/{two.json()['id']}", headers=owner)).json()
     assert shown["text"].startswith("She crossed the river at dawn") and shown["is_head"] is False
 

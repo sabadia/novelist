@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
-from novelist.api.models import IdPath, Page, PageSize, page_of
+from novelist.api.models import IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import load
 from novelist.domain.auth import Principal, Role
@@ -34,12 +34,12 @@ Viewer = Annotated[Principal, Depends(novel_role(Role.VIEWER))]
 Editor = Annotated[Principal, Depends(novel_role(Role.EDITOR))]
 
 
-class ItemCreate(BaseModel):
+class ItemCreate(RequestModel):
     text: str = Field(min_length=1, max_length=2000)
     opens_at: int = Field(default=0, ge=0, description="The scene ordinal it starts holding at.")
 
 
-class Resolve(BaseModel):
+class Resolve(RequestModel):
     at: int = Field(ge=1, description="The scene ordinal it stops holding at (exclusive).")
 
 
