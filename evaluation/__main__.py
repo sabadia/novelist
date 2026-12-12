@@ -3,6 +3,7 @@
 import argparse
 import os
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 # Keep the harness quiet and offline-friendly: no startup banner, no daily update check.
@@ -67,12 +68,43 @@ def main(argv: list[str] | None = None) -> int:
         "impact",
         help="Score impact analysis on the hand-labelled chronologies (no model, no cost).",
     )
+    cont = sub.add_parser(
+        "continuity",
+        help="Run the continuity traps through the pipeline with a real model (spends money).",
+    )
+    cont.add_argument("--models-file", type=Path, required=True, help="The operator's models.toml.")
+    cont.add_argument(
+        "--database-url", required=True, help="An EMPTY, disposable postgresql+asyncpg:// database."
+    )
+    cont.add_argument("--max-usd", type=Decimal, required=True, help="Hard cap for the whole run.")
+    cont.add_argument("--fixtures", help="Comma-separated fixture ids (default: all sixteen).")
+    cont.add_argument("--detect-only", action="store_true", help="Skip the generation half.")
+    cont.add_argument("--out", type=Path, help="Write the results as JSON here.")
     args = parser.parse_args(argv)
     try:
         if args.action == "impact":
             from evaluation.impact_eval import evaluate, render
 
             print(render(evaluate()))
+        elif args.action == "continuity":
+            import asyncio
+
+            from evaluation import continuity_eval
+
+            chosen = [i.strip() for i in args.fixtures.split(",")] if args.fixtures else None
+            results = asyncio.run(
+                continuity_eval.run(
+                    continuity_eval.load(chosen),
+                    models_file=args.models_file,
+                    environ=dict(os.environ),
+                    database_url=args.database_url,
+                    max_usd=args.max_usd,
+                    generate=not args.detect_only,
+                )
+            )
+            print(continuity_eval.render(results))
+            if args.out:
+                continuity_eval.save(results, args.out)
         elif args.action == "run":
             budget = _budget(args, parser)
             fixtures = _fixtures(args.fixtures, parser)
