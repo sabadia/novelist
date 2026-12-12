@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26bb9-9728-7fcf-8461-b32aa6ca7e4c
+status: draft
+created_at: '2026-12-12T19:27:34Z'
+updated_at: '2026-12-12T19:27:34Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A 40-chapter outline fits in the outliner's output limit
+constraints: []
+rejected: []
+assumptions: []
+falsifier: setup with 40 chapters and 2 scenes fails because the outline is truncated
+evidence: []
+links:
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
