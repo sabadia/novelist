@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26799-ea0f-711b-bfec-4100efce1755
+status: draft
+created_at: '2026-12-12T00:14:29Z'
+updated_at: '2026-12-12T00:14:29Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Check a drafted scene against canon with deterministic rules, returning stable coded violations that carry ids and no prose, before any model-based check runs.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: a dead character appears, a lost hand is used, or a character voices a fact they cannot know, and no violation is returned
+evidence: []
+links:
+- path: src/novelist/domain/validation.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
