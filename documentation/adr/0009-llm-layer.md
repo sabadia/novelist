@@ -44,9 +44,17 @@ differently.
 overshoot a shared novel cap. Amounts are `NUMERIC(12,6)`, rounded up. Settling the same values
 twice is a no-op; settling different values is rejected.
 
+**Batches.** A batch request reserves when it is encoded, at the full undiscounted ceiling, and
+settles from its decoded usage when results are read, at the undiscounted price, so the ledger
+over-counts by the provider's batch discount and never under-counts. `batch_create` refuses a
+request that holds no reservation. A refused budget, a failed submission and an errored or expired
+result send nothing more and keep their reservations. Batch bookkeeping lives in the model
+instance, so after a restart unsettled batch reservations stay at their ceiling. Only a single
+model can run a batch, not a fallback chain.
+
 **Caching and batch.** Role agents enable the `Caching` capability with `messages=False` and
-append the stable story prefix to their instructions. `run_bulk` is an opt-in batch path, available only for a model with
-provider batch support.
+append the stable story prefix to their instructions. `run_bulk` is an opt-in batch path for a model
+with provider batch support; pass it a `MeteredModel` to meter it.
 
 **Privacy.** Role agents record spans without content, binary content, request parameters or
 message history. A hook replaces any provider exception with `ModelRunFailedError`
@@ -56,12 +64,8 @@ and asserts they appear in no span, log record or traceback. Setting `include_co
 that test fail. Ledger rows hold the role, model name, amounts and token counts only.
 
 ## Not yet covered
-- **Batch runs are not metered.** `MeteredModel` reports no batch support and refuses
-  `batch_create`, and `run_bulk` refuses models without batch support, so a batch run uses an
-  unmetered model and the ledger does not see it. Metering batches needs a reserve for the whole
-  submission and a settle per result.
-- **Streaming, remote token counting and compaction are refused** on a metered model for the same
-  reason. The workflow does not need them yet.
+- **Streaming, remote token counting and compaction are refused** on a metered model, because
+  they would reach the provider without a reservation. The workflow does not need them yet.
 - **Measured savings from caching and batching are not recorded.** That needs paid calls
   (issue #26) and the remaining evaluation budget is the maintainer's to release.
 - **Settlement failures are logged by attempt ID and not retried.** The reservation keeps
@@ -75,5 +79,5 @@ provider must go through `MeteredModel`; the refusals above are there so a misse
 loudly instead of spending unseen.
 
 ## Revisit when
-Batch or streaming is needed in the generation workflow, or measured gateway invoices disagree
+Streaming is needed in the generation workflow, or measured gateway invoices disagree
 with the ceiling by a wide margin.

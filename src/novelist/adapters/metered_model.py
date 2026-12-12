@@ -1,12 +1,17 @@
 """Reserve spend before every provider attempt, then settle it from the usage the provider reports.
 
 Each fallback candidate is wrapped separately, so a budget refusal on one candidate cannot be
-"recovered" by trying the next. Only non-streaming requests are supported: batch, streaming,
-compaction and remote token counting would reach the provider without a reservation, so they
-are refused.
+"recovered" by trying the next. Plain and batch requests are metered. Streaming, compaction and
+remote token counting would reach the provider without a reservation, so they are refused.
+
+A batch request reserves when it is encoded, at the undiscounted ceiling, and settles from its
+decoded usage when results are read, at the undiscounted price. The ledger therefore never
+under-counts a batch, and over-counts it by the provider's batch discount. The bookkeeping lives in
+the model instance: if the process stops first, the reservations stay at their ceiling.
 """
 
 import logging
+from collections import defaultdict, deque
 from collections.abc import AsyncGenerator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from typing import Any
@@ -14,7 +19,7 @@ from typing import Any
 from pydantic_ai import RunContext
 from pydantic_ai.messages import ModelMessage, ModelResponse
 from pydantic_ai.models import Model, ModelRequestContext, ModelRequestParameters, StreamedResponse
-from pydantic_ai.models.batch import Batch, EncodedBatchRequest
+from pydantic_ai.models.batch import Batch, BatchRequest, BatchResult, EncodedBatchRequest
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.wrapper import WrapperModel
 from pydantic_ai.settings import ModelSettings
@@ -43,6 +48,30 @@ class MeteredModel(WrapperModel):
         super().__init__(model)
         self._ledger, self._novel_id, self._job_id = ledger, novel_id, job_id
         self._role, self._prices, self._spec = role, prices, spec
+        # Reservations wait here by request body, because the batch driver renames custom IDs.
+        self._encoded: defaultdict[str, deque[tuple[str, BatchRequest]]] = defaultdict(deque)
+        self._submitted: dict[tuple[str, str], tuple[str, BatchRequest]] = {}
+
+    def _merged(self, requested: ModelSettings | None) -> ModelSettings:
+        settings = ModelSettings(**(self.wrapped.settings or {}))
+        settings.update(requested or {})
+        # A hidden client retry would be a second billed attempt behind one reservation.
+        settings["max_retries"] = 0
+        return settings
+
+    async def _reserve(
+        self,
+        messages: list[ModelMessage],
+        settings: ModelSettings,
+        params: ModelRequestParameters,
+    ) -> str:
+        return await self._ledger.reserve(
+            self._novel_id,
+            self._job_id,
+            role=self._role,
+            model=self.model_name,
+            upper_usd=self._prices.ceiling(self._spec, messages, settings, params),
+        )
 
     async def request(
         self,
@@ -50,19 +79,8 @@ class MeteredModel(WrapperModel):
         model_settings: ModelSettings | None,
         model_request_parameters: ModelRequestParameters,
     ) -> ModelResponse:
-        settings = ModelSettings(**(self.wrapped.settings or {}))
-        settings.update(model_settings or {})
-        # A hidden client retry would be a second billed attempt behind one reservation.
-        settings["max_retries"] = 0
-        attempt_id = await self._ledger.reserve(
-            self._novel_id,
-            self._job_id,
-            role=self._role,
-            model=self.model_name,
-            upper_usd=self._prices.ceiling(
-                self._spec, messages, settings, model_request_parameters
-            ),
-        )
+        settings = self._merged(model_settings)
+        attempt_id = await self._reserve(messages, settings, model_request_parameters)
         # Any failure after this point keeps the whole reservation: the provider may have billed.
         response = await self.wrapped.request(messages, settings, model_request_parameters)
         await self._settle(attempt_id, response.usage)
@@ -84,12 +102,47 @@ class MeteredModel(WrapperModel):
             # unsettled reservation keeps counting at its ceiling, which is the safe direction.
             _log.warning("usage settlement failed", extra={"attempt_id": attempt_id})
 
-    @property
-    def batch_max_requests(self) -> None:
-        return None
+    async def batch_encode(self, request: BatchRequest) -> EncodedBatchRequest:
+        settings = self._merged(request.model_settings)
+        merged = BatchRequest(
+            custom_id=request.custom_id,
+            messages=request.messages,
+            model_settings=settings,
+            model_request_parameters=request.model_request_parameters,
+        )
+        encoded = await self.wrapped.batch_encode(merged)
+        attempt_id = await self._reserve(merged.messages, settings, merged.model_request_parameters)
+        self._encoded[encoded.body].append((attempt_id, merged))
+        return encoded
 
     async def batch_create(self, requests: Sequence[EncodedBatchRequest]) -> Batch:
-        raise NotImplementedError("Paid batch submission is not metered.")
+        # Refuse a request this model never reserved for, before anything is submitted.
+        needed: dict[str, int] = {}
+        for item in requests:
+            needed[item.body] = needed.get(item.body, 0) + 1
+        if any(len(self._encoded.get(body, ())) < count for body, count in needed.items()):
+            raise ValueError("Batch contains a request that has no spend reservation.")
+        claimed = [(item, self._encoded[item.body].popleft()) for item in requests]
+        # A failed submission keeps every reservation: the provider may have created the job.
+        batch = await self.wrapped.batch_create(requests)
+        for item, reservation in claimed:
+            self._submitted[(batch.id, item.custom_id)] = reservation
+        return batch
+
+    async def batch_results(self, batch: Batch) -> list[BatchResult]:
+        results = await self.wrapped.batch_results(batch)
+        for result in results:
+            reservation = self._submitted.pop((batch.id, result.custom_id), None)
+            if reservation is None or result.status != "succeeded":
+                continue  # an unsettled or unsuccessful request keeps its full reservation
+            attempt_id, original = reservation
+            try:
+                usage = self.wrapped.batch_decode(result, original).usage
+            except Exception:
+                _log.warning("batch usage unreadable", extra={"attempt_id": attempt_id})
+                continue
+            await self._settle(attempt_id, usage)
+        return results
 
     @asynccontextmanager
     async def request_stream(
