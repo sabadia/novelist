@@ -372,6 +372,40 @@ class StaleMarkRow(Base):
     )
 
 
+class RepairProposalRow(Base):
+    """New text for a stale scene. Nothing here is published until a person approves it."""
+
+    __tablename__ = "repair_proposals"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    scene_id: Mapped[str] = mapped_column(ID, ForeignKey("scenes.id", ondelete="CASCADE"))
+    base_revision_id: Mapped[str] = mapped_column(ID)
+    text: Mapped[str] = mapped_column(Text)
+    unresolved: Mapped[int] = mapped_column(Integer, server_default="0")
+    status: Mapped[str] = mapped_column(Text, server_default="proposed")
+    job_id: Mapped[str | None] = mapped_column(ID, nullable=True)
+    published_revision_id: Mapped[str | None] = mapped_column(ID, nullable=True)
+    created_at: Mapped[dt.datetime] = _created()
+    decided_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "status in ('proposed', 'approved', 'rejected', 'superseded')", name="repairs_status"
+        ),
+        Index("repairs_novel_scene", "novel_id", "scene_id", "status"),
+        Index(
+            "repairs_one_open",
+            "branch_id",
+            "scene_id",
+            "base_revision_id",
+            unique=True,
+            postgresql_where=sql_text("status = 'proposed'"),
+        ),
+    )
+
+
 class IdempotencyKeyRow(Base):
     """What a request with an Idempotency-Key did, so a repeat gets the same answer."""
 

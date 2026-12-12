@@ -34,7 +34,7 @@ class Reason(BaseModel):
 
     kind: ReasonKind
     entity_id: str  # the entity the change is about
-    predicate: str | None = None  # for a changed fact, the predicate that moved
+    predicate: str | None = None  # the predicate of the fact that changed
 
 
 class SceneText(BaseModel):
@@ -141,10 +141,17 @@ def find_dependents(
             ]
             if not relevant:
                 continue
-            if _mentions(scene.text, _names(entity_id, names)) and (
-                (ReasonKind.MENTIONS_ENTITY, entity_id, None) not in seen
-            ):
-                reasons.append(Reason(kind=ReasonKind.MENTIONS_ENTITY, entity_id=entity_id))
+            if not _mentions(scene.text, _names(entity_id, names)):
+                continue
+            for predicate in sorted({c.predicate for c in relevant}):
+                if (ReasonKind.MENTIONS_ENTITY, entity_id, predicate) not in seen:
+                    reasons.append(
+                        Reason(
+                            kind=ReasonKind.MENTIONS_ENTITY,
+                            entity_id=entity_id,
+                            predicate=predicate,
+                        )
+                    )
         if reasons:
             unique = tuple(dict.fromkeys(reasons))
             found.append(Dependent(scene_id=scene.scene_id, ordinal=scene.ordinal, reasons=unique))

@@ -17,7 +17,12 @@ from pydantic_ai.durable_exec.dbos import DBOSDurability
 from novelist.agents.roles import RoleDeps
 from novelist.domain.ids import new_id
 from novelist.workflows.generate import GenerateParams
-from novelist.workflows.lifecycle import run_generate_job, run_revise_job, run_setup_job
+from novelist.workflows.lifecycle import (
+    run_generate_job,
+    run_repair_job,
+    run_revise_job,
+    run_setup_job,
+)
 from novelist.workflows.services import Services
 from novelist.workflows.setup import SetupParams
 
@@ -25,6 +30,7 @@ QUEUE_NAME = "novelist"
 SETUP_WORKFLOW = "setup_workflow"
 GENERATE_WORKFLOW = "generate_workflow"
 REVISE_WORKFLOW = "revise_workflow"
+REPAIR_WORKFLOW = "repair_workflow"
 APPROVE_TOPIC_PREFIX = "gate:"
 
 T = TypeVar("T")
@@ -120,6 +126,20 @@ class DurableApp:
                 scene_id=str(params["scene_id"]),
             )
 
+        @DBOS.workflow(name=REPAIR_WORKFLOW)
+        async def repair_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
+            scene_ids = params.get("scene_ids")
+            await run_repair_job(
+                services,
+                steps,
+                gates,
+                job_id=job_id,
+                novel_id=novel_id,
+                owner=DBOS.workflow_id or job_id,
+                scene_ids=tuple(scene_ids) if scene_ids else None,
+            )
+
+        self.repair_workflow = repair_workflow
         self.setup_workflow = setup_workflow
         self.generate_workflow = generate_workflow
         self.revise_workflow = revise_workflow

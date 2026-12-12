@@ -16,7 +16,11 @@ def _render(data: dict) -> str:
     for scene in data["scenes"]:
         why = ", ".join(
             f"{r['entity_name'] or r['entity_id']}"
-            + (f" ({r['predicate']} changed)" if r["kind"] == "changed_fact" else " (named)")
+            + (
+                f" ({r['predicate']} changed)"
+                if r["kind"] == "changed_fact"
+                else f" ({r['predicate']} changed, named)"
+            )
             for r in scene["reasons"]
         )
         causes = ", ".join(str(c["ordinal"]) for c in scene["caused_by"])

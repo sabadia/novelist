@@ -187,6 +187,17 @@ def repair(text: str, problems: Sequence[str], language: Language) -> str:
     )
 
 
+def repair_for_change(text: str, changes: Sequence[str], language: Language) -> str:
+    listed = "\n".join(f"- {c}" for c in changes)
+    return (
+        f"Write in {_lang(language)}.\nAn earlier scene was edited, so some facts this scene "
+        f"relies on changed:\n{listed}\n\nScene:\n{text}\n\nRewrite only the sentences that "
+        "conflict with the facts above and keep every other sentence word for word. Do not add "
+        "events or change the plot. Return the full scene, with no notes. Keep its length close "
+        "to the original."
+    )
+
+
 def summarize(chapter: Chapter, scene_texts: Sequence[str], language: Language) -> str:
     joined = "\n\n".join(scene_texts)
     return (

@@ -24,7 +24,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from novelist.adapters.db.idempotency import SqlIdempotency
-from novelist.adapters.db.impact import SqlImpact
+from novelist.adapters.db.impact import SqlImpact, SqlRepairs
 from novelist.adapters.db.jobs import SqlJobs
 from novelist.adapters.db.models import (
     AssertionRow,
@@ -35,6 +35,7 @@ from novelist.adapters.db.models import (
     EntityRow,
     NovelRow,
     PassageRow,
+    RepairProposalRow,
     SceneRevisionRow,
     SceneRow,
     StaleMarkRow,
@@ -381,6 +382,16 @@ class SqlManuscript:
                 raise StaleRevisionError(
                     f"scene {revision.scene_id} moved on since revision {revision.parent_id}"
                 )
+            # Repairs written against the old text no longer apply to the new one.
+            await self._s.execute(
+                update(RepairProposalRow)
+                .where(
+                    RepairProposalRow.branch_id == revision.branch_id,
+                    RepairProposalRow.scene_id == revision.scene_id,
+                    RepairProposalRow.status == "proposed",
+                )
+                .values(status="superseded", decided_at=func.now())
+            )
             # A rewritten scene has been looked at: whatever made it stale is dealt with.
             await self._s.execute(
                 update(StaleMarkRow)
@@ -888,6 +899,7 @@ class SqlUnitOfWork:
     jobs: SqlJobs
     idempotency: SqlIdempotency
     impact: SqlImpact
+    repairs: SqlRepairs
     tokens: SqlTokens
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
@@ -902,6 +914,7 @@ class SqlUnitOfWork:
         self.jobs = SqlJobs(self._session)
         self.idempotency = SqlIdempotency(self._session)
         self.impact = SqlImpact(self._session)
+        self.repairs = SqlRepairs(self._session)
         self.tokens = SqlTokens(self._session)
         return self
 

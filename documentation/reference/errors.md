@@ -30,6 +30,8 @@ The command line prints the title, code, field paths and request id, and turns t
 | `idempotency.key_reused` | 409 | The key was used for a different request | |
 | `idempotency.in_progress` | 409 | The first request with this key is still being handled | `Retry-After` header |
 | `job.cannot_resume` | 409 | A succeeded or cancelled job cannot be resumed | |
+| `repair.not_proposed` | 409 | The repair was already approved, rejected or superseded | |
+| `repair.stale_base` | 409 | The scene changed after the repair was written | |
 | `job.not_started` | 409 | Nothing is waiting for approval: the job has not started | |
 | `jobs.invalid_state` | 409 | The job's status does not allow this (for example cancelling a finished job) | |
 | `jobs.lease_held`, `jobs.lease_lost` | 409 | Another worker holds the job, or this one lost it | |

@@ -23,7 +23,7 @@ class ReasonView(BaseModel):
     kind: ReasonKind
     entity_id: str
     entity_name: str | None = Field(description="Null when the entity was since deleted.")
-    predicate: str | None = Field(description="For a changed fact, what moved.")
+    predicate: str | None = Field(description="The predicate of the fact that changed.")
 
 
 class CauseView(BaseModel):

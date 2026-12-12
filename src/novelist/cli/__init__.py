@@ -16,6 +16,7 @@ from novelist.cli import (
     manuscript,
     novel,
     operator,
+    repair,
     story,
     system,
     tokens,
@@ -40,6 +41,7 @@ app.add_typer(manuscript.text, name="text")
 app.add_typer(manuscript.revision, name="revision")
 app.add_typer(canon.app, name="canon")
 app.add_typer(impact.app, name="impact")
+app.add_typer(repair.app, name="repair")
 app.add_typer(tokens.app, name="token")
 system.register(app)
 operator.register(app)

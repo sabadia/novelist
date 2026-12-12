@@ -24,10 +24,9 @@ milestones. This page says where things stand; the issues are the source of trut
 ## Known limits today
 
 - **No packaged release.** Run from a clone; there is no image, PyPI package or deploy tooling.
-- **Stale scenes are found, not fixed.** `scene revise` marks the later scenes that relied on the old text
-  (`impact list`), but proposing and approving repairs for them is not built yet. Detection uses facts
-  and names, so a scene that depends on an edit without naming the entity or having a fact about it is
-  missed.
+- **Stale detection uses facts and names.** `scene revise` marks the later scenes that relied on the old
+  text (`impact list`); a scene that depends on an edit without naming the entity or having a fact about
+  it is missed. Repairs are proposed one scene at a time and are not re-checked against the scenes after.
 - **Chapters and scenes can only be appended.** Nothing can be inserted or removed in the middle.
 - **One job per novel at a time**, and the outline cannot change while a job works on it.
 - **Export is Markdown only**, composed by the command line from the outline and prose; the API has no
