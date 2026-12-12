@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a267ee-b8f1-7336-b70b-b74a87d82c45
+status: draft
+created_at: '2026-12-12T01:47:07Z'
+updated_at: '2026-12-12T01:47:07Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Resolve per-novel role tiers to explicitly configured models and keep compatible gateway credentials isolated
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A missing tier silently routes elsewhere, a bad request triggers fallback, or a gateway inherits an unrelated OpenAI key
+evidence: []
+links:
+- path: src/novelist/adapters/model_registry.py
+  start_line: null
+  end_line: null
+- path: src/novelist/application/routing.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

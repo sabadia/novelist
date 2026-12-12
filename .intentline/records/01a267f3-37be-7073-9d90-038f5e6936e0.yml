@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a267f3-37be-7073-9d90-038f5e6936e0
+status: draft
+created_at: '2026-12-12T01:52:02Z'
+updated_at: '2026-12-12T01:52:02Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Define English and Bangla role prompts and typed proposals without mutating canon
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Any role has no localized instructions or can return unstructured free text in place of its schema
+evidence: []
+links:
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

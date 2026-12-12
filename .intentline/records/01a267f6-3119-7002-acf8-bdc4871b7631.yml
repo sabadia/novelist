@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a267f6-3119-7002-acf8-bdc4871b7631
+status: draft
+created_at: '2026-12-12T01:55:17Z'
+updated_at: '2026-12-12T01:55:17Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Retain metadata-only model spans and replace provider failures without exposing exception payloads
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Synthetic prompts, prose, or error-body canaries appear in captured spans, logs, or raised errors
+evidence: []
+links:
+- path: src/novelist/agents/telemetry.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

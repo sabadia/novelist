@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a268ff-91f0-7735-8d89-e9ee216ffd91
+status: draft
+created_at: '2026-12-12T06:45:09Z'
+updated_at: '2026-12-12T06:45:09Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Jobs have a status machine, a metadata-only event log and a fenced lease, so a stale or cancelled worker cannot publish
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A lower fence, a cancelled job or a paused job can still pass assert_lease, or prose can enter a job event
+evidence: []
+links:
+- path: src/novelist/adapters/db/jobs.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/jobs.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

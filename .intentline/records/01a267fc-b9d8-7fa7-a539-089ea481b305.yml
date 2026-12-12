@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a267fc-b9d8-7fa7-a539-089ea481b305
+status: draft
+created_at: '2026-12-12T02:02:25Z'
+updated_at: '2026-12-12T02:02:25Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Flag editorial preambles and extreme rewrites; normalize only the blinded review copy
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Reviewer sees a leading bold title or a standalone horizontal rule, or normalization changes original outputs
+evidence: []
+links:
+- path: evaluation/arms.py
+  start_line: null
+  end_line: null
+- path: evaluation/review.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

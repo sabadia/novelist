@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a267fb-48f8-7436-939e-612460d9f391
+status: draft
+created_at: '2026-12-12T02:00:51Z'
+updated_at: '2026-12-12T02:00:51Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Use the more conservative documented tier estimate when budgeting and settling eval usage
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Tiered price stub lets a request below the low tier cap but above the high tier cap through
+evidence: []
+links:
+- path: evaluation/budget.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

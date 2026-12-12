@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a267f1-8436-7d4c-8c25-7eee77eaa02b
+status: draft
+created_at: '2026-12-12T01:50:10Z'
+updated_at: '2026-12-12T01:50:10Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Reserve model-attempt spend durably before I/O and enforce both job and novel caps under contention
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Two jobs can exceed a shared cap, a missing settlement releases its reservation, or a budget breach does not persist a pause
+evidence: []
+links:
+- path: src/novelist/adapters/db/usage.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

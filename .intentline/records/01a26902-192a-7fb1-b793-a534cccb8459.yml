@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26902-192a-7fb1-b793-a534cccb8459
+status: draft
+created_at: '2026-12-12T06:47:54Z'
+updated_at: '2026-12-12T06:47:54Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Setup roles return structured characters, facts and outlines, extraction returns quotes the program locates, and drafts are screened for notices and wrong scripts
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A retirement notice or wrong-script draft passes check_draft, or an apologising line of dialogue is rejected
+evidence: []
+links:
+- path: src/novelist/domain/drafts.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

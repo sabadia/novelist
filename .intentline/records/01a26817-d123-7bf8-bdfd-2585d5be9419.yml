@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26817-d123-7bf8-bdfd-2585d5be9419
+status: draft
+created_at: '2026-12-12T02:32:01Z'
+updated_at: '2026-12-12T02:32:01Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every provider attempt reserves worst-case spend before dispatch and settles from reported usage, so fallback cannot exceed a job or novel budget
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A budget refusal, an unpriced model, or a missing output limit still reaches a provider, or a failed attempt's reservation is released
+evidence: []
+links:
+- path: src/novelist/adapters/metered_model.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/pricing.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

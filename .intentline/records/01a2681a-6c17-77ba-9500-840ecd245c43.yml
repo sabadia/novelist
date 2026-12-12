@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2681a-6c17-77ba-9500-840ecd245c43
+status: draft
+created_at: '2026-12-12T02:34:51Z'
+updated_at: '2026-12-12T02:34:51Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An operator declares model chains per tier in a TOML file that names key variables, so no key or provider detail is in code
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A key value, or a value from the file, appears in a configuration error or repr; or a missing tier silently falls through
+evidence: []
+links:
+- path: src/novelist/adapters/model_config.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

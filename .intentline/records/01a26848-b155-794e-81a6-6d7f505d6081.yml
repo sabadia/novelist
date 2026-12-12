@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26848-b155-794e-81a6-6d7f505d6081
+status: draft
+created_at: '2026-12-12T03:25:24Z'
+updated_at: '2026-12-12T03:25:24Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A hosted embedder is available through the gateway, chosen by measured English and Bangla recall, with no key or response body in errors
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A wrong-width, zero or non-finite vector is stored, or an error carries a response body or key
+evidence: []
+links:
+- path: src/novelist/adapters/embeddings/gateway.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
