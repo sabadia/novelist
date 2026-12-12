@@ -7,6 +7,7 @@ from types import TracebackType
 from typing import Protocol, Self
 
 from novelist.domain.canon import Assertion, CanonEvent
+from novelist.domain.jobs import Job, JobEvent, JobStatus, Lease
 from novelist.domain.manuscript import (
     Branch,
     Chapter,
@@ -28,6 +29,22 @@ class NotFoundError(Exception):
     code = "storage.not_found"
 
 
+class JobStateError(Exception):
+    code = "jobs.invalid_state"
+
+
+class LeaseHeldError(Exception):
+    """Another live owner holds the job's lease."""
+
+    code = "jobs.lease_held"
+
+
+class LeaseLostError(Exception):
+    """The caller's lease is out of date, or the job is no longer running. Nothing was written."""
+
+    code = "jobs.lease_lost"
+
+
 class ManuscriptRepository(Protocol):
     async def create_novel(self, novel: Novel) -> Branch:
         """Store a novel and its ``main`` branch, returning the branch."""
@@ -36,6 +53,22 @@ class ManuscriptRepository(Protocol):
     async def get_novel(self, novel_id: str) -> Novel | None: ...
 
     async def main_branch(self, novel_id: str) -> Branch: ...
+
+    async def set_bible(
+        self,
+        novel_id: str,
+        *,
+        premise: str,
+        style_guide: str,
+        world_rules: Sequence[str],
+        arcs: Sequence[str],
+    ) -> None: ...
+
+    async def chapters(self, novel_id: str) -> list[Chapter]:
+        """Every chapter of the novel in order."""
+        ...
+
+    async def set_chapter_summary(self, chapter_id: str, summary: str) -> None: ...
 
     async def add_entity(self, entity: Entity) -> None: ...
 
@@ -164,12 +197,45 @@ class Embedder(Protocol):
     async def embed_query(self, text: str) -> list[float]: ...
 
 
+class JobRepository(Protocol):
+    async def create(self, job: Job) -> None: ...
+
+    async def get(self, job_id: str) -> Job:
+        """Raises :class:`NotFoundError`."""
+        ...
+
+    async def transition(
+        self, job_id: str, target: JobStatus, *, error_code: str | None = None
+    ) -> Job:
+        """Move the job along the status machine and log it, or raise :class:`JobStateError`."""
+        ...
+
+    async def set_workflow(self, job_id: str, workflow_id: str) -> None: ...
+
+    async def append_event(self, job_id: str, type: str, data: Mapping[str, object]) -> int:
+        """Log metadata (never prose) and return the event id."""
+        ...
+
+    async def events(self, job_id: str, *, after: int = 0, limit: int = 200) -> list[JobEvent]: ...
+
+    async def acquire_lease(self, job_id: str, owner: str, *, ttl_seconds: int) -> Lease:
+        """Take or renew the lease. The fence goes up by one every time. Another owner holding an
+        unexpired lease raises :class:`LeaseHeldError`."""
+        ...
+
+    async def assert_lease(self, lease: Lease, *, ttl_seconds: int | None = None) -> None:
+        """Raise :class:`LeaseLostError` unless ``lease`` is current and the job is running.
+        Locks the job row until the transaction ends. A ttl also extends the lease."""
+        ...
+
+
 class UnitOfWork(Protocol):
     """One transaction. Leaving the block without ``commit()`` rolls everything back."""
 
     manuscript: ManuscriptRepository
     canon: CanonRepository
     passages: PassageStore
+    jobs: JobRepository
 
     async def __aenter__(self) -> Self: ...
 
