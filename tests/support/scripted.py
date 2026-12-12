@@ -31,7 +31,7 @@ class Script:
 
     calls: dict[str, int] = field(default_factory=dict)
     prose: str = SCENE
-    findings: Callable[[int], list[dict[str, str]]] = lambda _n: []
+    findings: Callable[[int], list[dict[str, Any]]] = lambda _n: []
     on_draft: Callable[[int], Awaitable[None]] | None = None
     editor_prose: str = SCENE + " The tide turned."
     bible_extra_facts: list[dict[str, Any]] = field(default_factory=list)

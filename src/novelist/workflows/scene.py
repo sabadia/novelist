@@ -221,7 +221,9 @@ def _problem_lines(
         lines.append(f"{v.code.value} {who}: {v.message}. Canon: {facts}".strip())
     if review is not None:
         lines.extend(
-            f"{f.reason} Evidence: {f.evidence} Repair: {f.repair}" for f in review.findings
+            f"{f.reason} Evidence: {f.evidence} Repair: {f.repair}"
+            for f in review.findings
+            if f.contradicts
         )
     return lines
 
@@ -235,6 +237,9 @@ HARD_PREDICATES = frozenset({"injury", "secret"})
 # reported but not repaired. (A knowledge leak is also only a suspicion until a narrow validator
 # question confirms it; see ``_check``.)
 ADVISORY = frozenset({ViolationCode.LOCATION_MISMATCH})
+# Deterministic violations that rest on how the extractor read the scene, so a question to the
+# validator confirms them before they cost a repair.
+SUSPICIONS = frozenset({ViolationCode.KNOWLEDGE_LEAK, ViolationCode.INJURY_CONTRADICTED})
 MAX_FACTS = 80
 
 
@@ -323,37 +328,40 @@ async def _check(
             review = Review(findings=[*review.findings, *asked.findings])
     advisory = [v for v in violations if v.code in ADVISORY]
     blocking = [v for v in violations if v.code not in ADVISORY]
-    leaks = [v for v in blocking if v.code is ViolationCode.KNOWLEDGE_LEAK]
-    if review is not None and leaks:
-        # The extractor reports a character who studies a clue as acting on the secret. Treat that
-        # as a suspicion, and let one narrow question decide whether the scene really shows them
-        # knowing it. A confirmed leak comes back as a finding with its repair.
+    suspected = [v for v in blocking if v.code in SUSPICIONS]
+    if review is not None and suspected:
+        # The extractor reports a character who studies a clue as acting on the secret, and a
+        # mention of a lost hand as using it. Treat each as a suspicion, and let one narrow
+        # question decide whether the scene really shows it. A confirmed one comes back as a
+        # finding with its repair.
         by_id = {a.id: a for a in inputs.canon}
-        suspects = []
-        for v in leaks:
-            secret = next((by_id[i] for i in v.assertion_ids if i in by_id), None)
-            if secret is not None:
-                knowers = [inputs.entities.get(k, k) for k in secret.known_to or ()]
-                suspects.append(
-                    (
-                        inputs.entities.get(v.character or "", ""),
-                        _render(secret, inputs.entities),
-                        knowers,
-                    )
+        lines = []
+        for v in suspected:
+            canon_fact = next((by_id[i] for i in v.assertion_ids if i in by_id), None)
+            if canon_fact is None:
+                continue
+            who = inputs.entities.get(v.character or "", "")
+            if v.code is ViolationCode.KNOWLEDGE_LEAK:
+                knowers = ", ".join(inputs.entities.get(k, k) for k in canon_fact.known_to or ())
+                lines.append(
+                    f"{who} does not know that {_render(canon_fact, inputs.entities)} (only "
+                    f"{knowers or 'nobody'} know it); suspected of stating or acting on it"
                 )
-        if suspects:
+            else:
+                lines.append(f"{_render(canon_fact, inputs.entities)}; suspected of {who} using it")
+        if lines:
             asked = await services.runner.run_as(
                 Review,
                 Role.VALIDATOR,
                 language,
-                prompts.leak_check(suspects, text, language),
+                prompts.suspicion_check(lines, text, language),
                 novel_id=novel_id,
                 job_id=job_id,
             )
-            blocking = [v for v in blocking if v not in leaks]
+            blocking = [v for v in blocking if v not in suspected]
             review = Review(findings=[*review.findings, *asked.findings])
-            if not asked.findings:
-                advisory += leaks  # dismissed: noted, not repaired
+            if not any(f.contradicts for f in asked.findings):
+                advisory += suspected  # dismissed: noted, not repaired
     return converted.assertions, blocking, review, converted.dropped, len(advisory)
 
 

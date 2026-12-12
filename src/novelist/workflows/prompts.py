@@ -123,9 +123,9 @@ def validate(
 ) -> str:
     listed = "\n".join(f"- {f}" for f in facts) or "- none"
     hard = (
-        "Hard constraints (injuries, secrets, rules). Check every sentence that touches one:\n"
-        + "\n".join(f"- {c}" for c in constraints)
-        + "\n\n"
+        "Hard constraints (injuries, secrets, rules). Check every sentence that touches one, but "
+        "report only a sentence that contradicts it; a sentence that agrees with a constraint is "
+        "not a finding:\n" + "\n".join(f"- {c}" for c in constraints) + "\n\n"
         if constraints
         else ""
     )
@@ -160,22 +160,21 @@ def injury_check(mentions: Sequence[tuple[str, str, str, str]], language: Langua
     )
 
 
-def leak_check(
-    suspects: Sequence[tuple[str, str, Sequence[str]]], text: str, language: Language
-) -> str:
-    """Confirm a suspected knowledge leak. The extractor reports a character as acting on a secret
-    when they only study a clue to it; this asks the one question that separates the two."""
-    lines = "\n".join(
-        f"- {name} does not know that {fact} (only {', '.join(knowers) or 'nobody'} know it)"
-        for name, fact, knowers in suspects
-    )
+def suspicion_check(suspects: Sequence[str], text: str, language: Language) -> str:
+    """Confirm what the extractor only suspects. It reports a character as acting on a secret when
+    they study a clue to it, and a body part as used when the scene mentions the loss; one narrow
+    question per suspicion separates a real problem from a misreading."""
+    lines = "\n".join(f"- {s}" for s in suspects)
     return (
-        f"Canon:\n{lines}\n\nScene text:\n{text}\n\n"
-        "For each character above, decide whether the scene shows them stating this as something "
-        "they know, or acting as if they know it. Investigating, asking, noticing a clue, guessing "
-        "or suspecting is not knowing. Return one finding per character who does know it, quoting "
-        "the exact words as evidence, with a repair that makes them ask, suspect or notice "
-        f"instead, written in {_lang(language)}. Return no findings if no one knows it."
+        f"Canon, and what is suspected about the scene:\n{lines}\n\nScene text:\n{text}\n\n"
+        "For each line, decide whether the scene really shows it. For knowledge: the character "
+        "states it as something they know, or acts as if they know it; investigating, asking, "
+        "noticing a clue, guessing or suspecting is not knowing. For a body part: the scene shows "
+        "it present, intact, working or in use; the loss itself (the stump, the empty or pinned "
+        "sleeve, remembering it, its absence) is fine. Return one finding per suspicion that is "
+        "real, quoting the exact words as evidence, with a repair that keeps the rest and makes "
+        "the character ask, suspect or notice instead, or use the other hand, written in "
+        f"{_lang(language)}. Return no findings if none is real."
     )
 
 
