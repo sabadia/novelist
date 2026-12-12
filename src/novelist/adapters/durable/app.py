@@ -1,0 +1,119 @@
+"""The durable worker: DBOS workflows around the pipeline functions, run from a queue.
+
+``DurableApp`` builds everything DBOS needs before it launches: the role agents (each durable),
+the workflows and the queue. A separate process, or this one, then ``launch()``es it. Nothing
+here decides what a job does; that is in ``novelist.workflows``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from typing import Any, TypeVar
+
+from dbos import DBOS, DBOSConfig
+from pydantic_ai.capabilities import AbstractCapability
+from pydantic_ai.durable_exec.dbos import DBOSDurability
+
+from novelist.agents.roles import RoleDeps
+from novelist.domain.ids import new_id
+from novelist.workflows.generate import GenerateParams
+from novelist.workflows.lifecycle import run_generate_job, run_setup_job
+from novelist.workflows.services import Services
+from novelist.workflows.setup import SetupParams
+
+QUEUE_NAME = "novelist"
+SETUP_WORKFLOW = "setup_workflow"
+GENERATE_WORKFLOW = "generate_workflow"
+APPROVE_TOPIC_PREFIX = "gate:"
+
+T = TypeVar("T")
+Durability = Callable[[], AbstractCapability[RoleDeps | None]]
+
+
+class DbosSteps:
+    """Each step is checkpointed in the workflow database and replayed, not rerun, on recovery."""
+
+    async def step(self, name: str, fn: Callable[[], Awaitable[T]]) -> T:
+        async def run() -> T:
+            return await fn()
+
+        return await DBOS.run_step_async({"name": name}, run)
+
+    async def new_id(self) -> str:
+        async def make() -> str:
+            return new_id()
+
+        return await DBOS.run_step_async({"name": "new-id"}, make)
+
+
+class DbosGates:
+    """A gate waits for a message on its topic; anything but ``approve`` (or silence) rejects."""
+
+    def __init__(self, timeout_seconds: float) -> None:
+        self._timeout = timeout_seconds
+
+    async def approve(self, name: str) -> bool:
+        message = await DBOS.recv_async(APPROVE_TOPIC_PREFIX + name, timeout_seconds=self._timeout)
+        return message == "approve"
+
+
+class DurableApp:
+    def __init__(
+        self,
+        make_services: Callable[[Durability], Services],
+        *,
+        database_url: str,
+        version: str,
+        concurrency: int = 2,
+        approval_timeout_seconds: float = 24 * 3600,
+    ) -> None:
+        DBOS(
+            config=DBOSConfig(
+                name="novelist",
+                system_database_url=database_url,
+                application_version=version,
+            )
+        )
+        self._concurrency = concurrency
+        self.services = make_services(lambda: DBOSDurability())
+        steps, gates = DbosSteps(), DbosGates(approval_timeout_seconds)
+        services = self.services
+
+        @DBOS.workflow(name=SETUP_WORKFLOW)
+        async def setup_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
+            await run_setup_job(
+                services,
+                steps,
+                gates,
+                job_id=job_id,
+                novel_id=novel_id,
+                owner=DBOS.workflow_id or job_id,
+                params=SetupParams(**params),
+            )
+
+        @DBOS.workflow(name=GENERATE_WORKFLOW)
+        async def generate_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
+            chapters = params.get("chapters")
+            await run_generate_job(
+                services,
+                steps,
+                gates,
+                job_id=job_id,
+                novel_id=novel_id,
+                owner=DBOS.workflow_id or job_id,
+                params=GenerateParams(
+                    chapters=tuple(chapters) if chapters else None,
+                    force_editor=bool(params.get("force_editor", False)),
+                ),
+            )
+
+        self.setup_workflow = setup_workflow
+        self.generate_workflow = generate_workflow
+
+    def launch(self) -> None:
+        DBOS.launch()
+        # The queue's settings live in the workflow database, so it is registered once that exists.
+        DBOS.register_queue(QUEUE_NAME, worker_concurrency=self._concurrency)
+
+    def shutdown(self) -> None:
+        DBOS.destroy()

@@ -434,7 +434,7 @@ async def write_scene(
             committed=False,
         )
     text, ids = await draft_scene(services, inputs, job_id)
-    revision_id = steps.new_id()
+    revision_id = await steps.new_id()
     refined = await refine(services, inputs, text, ids, revision_id, job_id)
     committed = await steps.step(
         f"commit:{scene_id}",

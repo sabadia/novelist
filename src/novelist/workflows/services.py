@@ -25,7 +25,7 @@ class Steps(Protocol):
 
     async def step(self, name: str, fn: Callable[[], Awaitable[T]]) -> T: ...
 
-    def new_id(self) -> str:
+    async def new_id(self) -> str:
         """An identifier that stays the same when the workflow is replayed."""
         ...
 
@@ -42,7 +42,7 @@ class InlineSteps:
     async def step(self, name: str, fn: Callable[[], Awaitable[T]]) -> T:
         return await fn()
 
-    def new_id(self) -> str:
+    async def new_id(self) -> str:
         from novelist.domain.ids import new_id
 
         return new_id()
