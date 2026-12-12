@@ -1,0 +1,534 @@
+{
+ "spent_usd": 1.8533,
+ "summary": {
+  "scenes": 20,
+  "mean_change": 0.2,
+  "per_dimension": {
+   "voice": 0.35,
+   "dialogue": 0.4,
+   "pacing": 0.05,
+   "emotion": 0.1,
+   "prose": 0.15,
+   "brief": 0.15
+  },
+  "improved": 11,
+  "worse": 3,
+  "by_starting_score": {
+   "low (<3.0)": {
+    "scenes": 4,
+    "mean_change": 0.292
+   },
+   "middle (3.0-3.9)": {
+    "scenes": 16,
+    "mean_change": 0.177
+   },
+   "high (>=4.0)": {
+    "scenes": 0,
+    "mean_change": null
+   }
+  },
+  "mean_words_change": -0.02
+ },
+ "pairs": [
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-01-A",
+   "language": "bn",
+   "before": {
+    "voice": 3,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "words": [
+    362,
+    308
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-01-B",
+   "language": "bn",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "words": [
+    445,
+    395
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-02-A",
+   "language": "bn",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "words": [
+    519,
+    480
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-02-B",
+   "language": "bn",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "words": [
+    339,
+    330
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-03-A",
+   "language": "bn",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "words": [
+    315,
+    328
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-03-B",
+   "language": "bn",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "words": [
+    392,
+    391
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-01-A",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "after": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "words": [
+    483,
+    497
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-01-B",
+   "language": "en",
+   "before": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "words": [
+    925,
+    922
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-02-A",
+   "language": "en",
+   "before": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "words": [
+    613,
+    619
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-02-B",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "words": [
+    579,
+    595
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-03-A",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 3
+   },
+   "words": [
+    569,
+    575
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-03-B",
+   "language": "en",
+   "before": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "words": [
+    766,
+    751
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-07-A",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 3
+   },
+   "words": [
+    557,
+    569
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-07-B",
+   "language": "en",
+   "before": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "words": [
+    715,
+    728
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-08-A",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "words": [
+    1160,
+    1080
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-08-B",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "words": [
+    772,
+    744
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-09-A",
+   "language": "en",
+   "before": {
+    "voice": 4,
+    "dialogue": 2,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 2,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 3
+   },
+   "words": [
+    657,
+    650
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-09-B",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 2,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "words": [
+    669,
+    650
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-10-A",
+   "language": "en",
+   "before": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "words": [
+    598,
+    600
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-10-B",
+   "language": "en",
+   "before": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "after": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "words": [
+    691,
+    676
+   ]
+  }
+ ]
+}

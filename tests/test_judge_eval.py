@@ -111,3 +111,23 @@ def test_the_quality_page_reports_the_recorded_judge_run() -> None:
         assert row in page, row
     assert f"USD {record['spent_usd']:.2f}" in page
     assert all(set(s) == {"run", "sample", "language", "judge", "human"} for s in record["scores"])
+
+
+def test_the_quality_page_reports_the_recorded_editor_run() -> None:
+    root = Path(__file__).resolve().parent.parent
+    record = json.loads(
+        (root / "evaluation" / "results" / "editor-2026-12-13.json").read_text(encoding="utf-8")
+    )
+    page = (root / "documentation" / "quality.md").read_text(encoding="utf-8")
+    s = record["summary"]
+    assert (
+        f"| Mean change in the judge's score (five-point scale) | {s['mean_change']:+.2f} |" in page
+    )
+    worse = s["worse"]
+    assert f"| {s['improved']} / {worse} / {s['scenes'] - s['improved'] - worse} |" in page
+    for key, label in (("voice", "voice"), ("dialogue", "dialogue"), ("pacing", "pacing")):
+        assert f"{label} {s['per_dimension'][key]:+.2f}" in page
+    assert f"USD {record['spent_usd']:.2f} for {s['scenes']} scenes" in page
+    assert all(
+        set(p) == {"run", "sample", "language", "before", "after", "words"} for p in record["pairs"]
+    )
