@@ -1,5 +1,4 @@
 import pytest
-from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
@@ -9,6 +8,7 @@ from novelist.adapters.pricing import PriceBook
 from novelist.adapters.runtime import build_role_runner
 from novelist.agents.roles import Summary
 from novelist.agents.runner import LANGUAGES, MAX_REQUESTS_PER_RUN, RoleRunner
+from novelist.agents.telemetry import ModelOutputInvalidError
 from novelist.application.routing import Role, Tier
 from novelist.application.spend import BudgetExceededError, current_spend_scope
 from tests.test_metered_model import HAIKU, FakeLedger
@@ -74,11 +74,27 @@ async def test_a_model_that_never_produces_valid_output_stops_after_a_few_reques
             calls["n"] += 1
             return await super().request(*args, **kwargs)
 
-    with pytest.raises(UnexpectedModelBehavior):
+    with pytest.raises(ModelOutputInvalidError) as raised:
         await runner_with(Garbage(custom_output_args={"nonsense": 1})).run(
             Role.SUMMARIZER, "en", "x", novel_id="n", job_id="j"
         )
-    assert calls["n"] <= MAX_REQUESTS_PER_RUN
+    assert calls["n"] == MAX_REQUESTS_PER_RUN == 4  # the first attempt and three retries
+    assert raised.value.code == "llm.output_invalid"
+    assert raised.value.__context__ is None  # no model text is chained to the error
+
+
+async def test_a_model_that_needs_two_retries_still_gets_through() -> None:
+    calls = {"n": 0}
+
+    def respond(_messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        calls["n"] += 1
+        args = SUMMARY if calls["n"] == 3 else {"summary": "only half an answer"}
+        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, args)])
+
+    out = await runner_with(FunctionModel(respond)).run(
+        Role.SUMMARIZER, "en", "x", novel_id="n", job_id="j"
+    )
+    assert out == Summary(summary="Rain ended.", unresolved_threads=[]) and calls["n"] == 3
 
 
 def metered_runner(ledger: FakeLedger) -> RoleRunner:

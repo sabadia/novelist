@@ -11,15 +11,17 @@ from typing import TypeVar
 
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import AbstractCapability
+from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
-from novelist.agents.roles import RoleDeps, RoleOutput, role_agent
+from novelist.agents.roles import OUTPUT_RETRIES, RoleDeps, RoleOutput, role_agent
+from novelist.agents.telemetry import ModelOutputInvalidError
 from novelist.application.routing import Role
 from novelist.application.spend import spend_scope
 from novelist.domain.manuscript import Language
 
-MAX_REQUESTS_PER_RUN = 4  # the first attempt plus up to three output-validation retries
+MAX_REQUESTS_PER_RUN = OUTPUT_RETRIES + 1  # the first attempt plus the output-validation retries
 LANGUAGES: tuple[Language, ...] = ("en", "bn")
 
 OutputT = TypeVar("OutputT", bound=RoleOutput)
@@ -54,12 +56,18 @@ class RoleRunner:
         stable_prefix: str = "",
     ) -> RoleOutput:
         """Call inside a workflow for a durable run. Spend is charged to this novel and job."""
+        invalid = False
         with spend_scope(novel_id, job_id):
-            result = await self._agents[role, language].run(
-                prompt,
-                deps=RoleDeps(stable_prefix=stable_prefix),
-                usage_limits=UsageLimits(request_limit=MAX_REQUESTS_PER_RUN),
-            )
+            try:
+                result = await self._agents[role, language].run(
+                    prompt,
+                    deps=RoleDeps(stable_prefix=stable_prefix),
+                    usage_limits=UsageLimits(request_limit=MAX_REQUESTS_PER_RUN),
+                )
+            except UnexpectedModelBehavior:
+                invalid = True  # raised below, outside this block, so no model text is chained
+        if invalid:
+            raise ModelOutputInvalidError
         return result.output
 
     async def run_as(

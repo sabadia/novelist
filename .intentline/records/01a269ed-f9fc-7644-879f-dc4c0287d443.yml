@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a269ed-f9fc-7644-879f-dc4c0287d443
+status: draft
+created_at: '2026-12-12T11:05:33Z'
+updated_at: '2026-12-12T11:05:33Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A role gets its documented three output retries and a model that cannot fill the schema fails the job with llm.output_invalid
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A role stops after one retry, the job fails as internal.error, or model text is chained to the raised error
+evidence: []
+links:
+- path: src/novelist/agents/runner.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/telemetry.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

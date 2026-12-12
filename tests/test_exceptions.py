@@ -4,7 +4,7 @@ import pytest
 
 from novelist.adapters.embeddings.gateway import EmbeddingRequestError
 from novelist.adapters.pricing import UnpricedModelError
-from novelist.agents.telemetry import ModelRunFailedError
+from novelist.agents.telemetry import ModelOutputInvalidError, ModelRunFailedError
 from novelist.application.ports import JobStateError, LeaseHeldError, LeaseLostError, NotFoundError
 from novelist.application.spend import BudgetExceededError
 from novelist.workflows.scene import DraftRejectedError
@@ -16,6 +16,7 @@ from novelist.workflows.setup import SetupRejectedError
     [
         BudgetExceededError(),
         ModelRunFailedError(transient=True),
+        ModelOutputInvalidError(),
         DraftRejectedError(["draft.too_short", "draft.notice_or_refusal"]),
         UnpricedModelError(),
         EmbeddingRequestError("HTTP 503"),

@@ -175,6 +175,8 @@ _ROLES: dict[Role, tuple[type[RoleOutput], str, str]] = {
 }
 
 
+OUTPUT_RETRIES = 3
+
 # Output ceilings keep a worst-case reservation finite. Prose roles get room for a long scene.
 OUTPUT_TOKEN_LIMITS: dict[Role, int] = {
     Role.ARCHITECT: 8_000,
@@ -227,6 +229,8 @@ def role_agent(
         output_type=schema,
         deps_type=RoleDeps | None,
         model_settings=ModelSettings(max_tokens=OUTPUT_TOKEN_LIMITS[role]),
+        # Output validation may retry this many times; the runner's request limit allows the same.
+        retries=OUTPUT_RETRIES,
         capabilities=[
             private_errors(),
             private_instrumentation(),
