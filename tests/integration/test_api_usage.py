@@ -412,3 +412,30 @@ async def test_a_job_is_refused_if_the_novels_tier_is_no_longer_configured(
         await uow.commit()
     r = await configured.post(f"/v1/novels/{n}/jobs/generate", json={}, headers=w["editor"])
     assert r.status_code == 422 and r.json()["code"] == "settings.tier_unconfigured"
+
+
+async def test_cost_per_thousand_words_is_reported_for_a_novel_with_prose_and_spend(
+    client, world, sessions
+) -> None:
+    n = world["novel"]["id"]
+    owner = world["owner"]
+    chapter = (
+        await client.post(f"/v1/novels/{n}/chapters", json={"title": "One"}, headers=owner)
+    ).json()
+    scene = (
+        await client.post(f"/v1/novels/{n}/chapters/{chapter['id']}/scenes", json={}, headers=owner)
+    ).json()
+    await client.put(
+        f"/v1/novels/{n}/scenes/{scene['id']}/text",
+        json={"text": "Mara rowed home at dawn, alone."},
+        headers=owner | {"If-Match": '"none"'},
+    )
+    job = await add_job(sessions, world)
+    ledger = UsageLedger(sessions)
+    attempt = await ledger.reserve(n, job, role="novelist", model="m", upper_usd=Decimal("0.10"))
+    await ledger.settle(attempt, actual_usd=Decimal("0.0123457"), input_tokens=5, output_tokens=7)
+    body = (await client.get(f"/v1/novels/{n}/usage", headers=world["editor"])).json()
+    assert body["words"] == 6
+    assert Decimal(body["usd_per_thousand_words"]) == Decimal(
+        "2.057667"
+    )  # 0.012346 / 6 * 1000, to 6 places

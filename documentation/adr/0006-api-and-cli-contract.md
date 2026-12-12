@@ -43,3 +43,13 @@ Decisions the storage layer now assumes, found by auditing what the endpoints ne
   ordinal is a canon position, so it belongs with M5's editing and impact analysis), per-novel model
   tiers (agents are registered once at start-up, so a per-call tier means one agent per tier), a
   user-requested pause, and releasing stale reservations.
+
+## Status of the CLI (M4)
+The CLI is now an HTTP client: each of the API's operations is one command, registered with
+`@operation("tag.function")`, and `tests/test_cli_parity.py` fails if an operation has no command, if a
+command names an operation that no longer exists, if one lacks `--json`, or if any command takes a
+credential as an argument. Credentials come from `NOVELIST_API_TOKEN`, `NOVELIST_API_TOKEN_FILE` or a
+`0600` file written by `novelist login`. The operator commands (`serve`, `worker`, `db migrate`,
+`admin token`) stay direct. `novel export` is composed on the client from the outline and each
+scene's text, because the API has no export endpoint yet (M5).
+

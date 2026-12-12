@@ -40,28 +40,52 @@ uv run pytest tests/test_gateway_embedder_live.py tests/integration/test_live_mo
 
 ## Write a novel
 
-You need PostgreSQL 18 with pgvector, a models file (see below) and the keys it names. Then, in
-three terminals or one after another:
+You need PostgreSQL 18 with pgvector, a models file (see below) and the keys it names. The
+command-line tool is a client of the REST API, so three things run: the API, the worker, and your
+commands.
 
 ```sh
 export NOVELIST_DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/novelist
 export NOVELIST_MODELS_FILE=models.toml
 uv run novelist db migrate
-uv run novelist worker                       # leave this running
+uv run novelist admin token create ops --role owner     # prints a token once: keep it
+uv run novelist serve &                                 # the API, on 127.0.0.1:8000
+uv run novelist worker &                                # runs the jobs
 
+uv run novelist login                                   # paste the token; it is saved privately
 NOVEL=$(uv run novelist novel create --title "Tide" --language en)
 JOB=$(uv run novelist novel setup "$NOVEL" --brief "A ferry clerk investigates a double entry." | head -1)
 uv run novelist job watch "$JOB"             # exits 0 when the setup has succeeded
 JOB=$(uv run novelist novel generate "$NOVEL" | head -1)
 uv run novelist job watch "$JOB"
 uv run novelist novel export "$NOVEL" --out tide.md
-uv run novelist novel cost "$NOVEL"
+uv run novelist novel usage "$NOVEL"
 ```
 
-`--gate-bible` and `--gate-outline` on `novel setup` pause the job for your approval
-(`job approve JOB bible`). `--budget USD` caps a job; one that reaches its cap pauses, and after
-`job budget JOB USD` raises it, `job resume JOB` continues the same scene. `job cancel` stops a job.
-Commands exit with 0 for success, 1 for a failure, 2 for invalid input and 4 when a job needs you.
+- **Credentials.** `login` reads the token from a hidden prompt (or from standard input) and keeps it
+  in `~/.config/novelist/credentials.json`, readable only by you; a file others can read is refused.
+  Or set `NOVELIST_API_TOKEN` (or `NOVELIST_API_TOKEN_FILE`) and `NOVELIST_API_URL`, which win over
+  the file. No command takes a token as an argument, because a command line shows in the process
+  list and in shell history. `novelist logout` forgets the saved token.
+- **One command per operation.** Every API operation is a command (`novelist --help` lists them
+  by area: `novel`, `job`, `entity`, `rules`, `arcs`, `thread`, `foreshadow`, `chapter`, `scene`,
+  `text`, `revision`, `canon`, `token`), and a test fails if one is missing. Each prints plain text
+  for reading and, with `--json`, one JSON document for scripts.
+- **Edits are checked.** A command that changes something sends the version it read, so two editors
+  cannot overwrite each other: it uses the current version unless you pass `--if-match` with the one
+  you read, and a stale one exits with 4 and tells you the current version.
+- **Jobs.** `--gate-bible` and `--gate-outline` on `novel setup` pause the job for your approval
+  (`job approve JOB bible`). `--budget USD` caps a job; one that reaches its cap pauses, and after
+  `job budget JOB USD` raises it, `job resume JOB` continues the same scene. `job cancel` stops a
+  job. `job watch` polls, `job stream` follows the server-sent event stream and reconnects from the
+  last event if it drops. `novel setup` and `novel generate` carry an idempotency key (yours with
+  `--idempotency-key`, otherwise a fresh one), so a retry never starts a second job.
+- **Exit codes.** 0 success or accepted, 1 failure (not found, server error, unreachable), 2 invalid
+  input, 3 not allowed (no token, wrong token, wrong role), 4 conflict (a stale edit, a busy novel) or
+  a job that needs you (`job watch` ends with 4 when a job is cancelled, waiting for approval or
+  paused for budget).
+- **Operator commands** work on the database directly and need no token: `serve`, `worker`,
+  `db migrate`, and `admin token create|list|revoke` for the first token or when none works.
 
 ## Run the API
 The API is a FastAPI app under `/v1`; the interactive documentation is at `/docs` and the OpenAPI
@@ -69,12 +93,13 @@ document at `/openapi.json`. It listens on loopback unless you say otherwise.
 
 ```sh
 uv run novelist db migrate
-uv run novelist token create "ops" --role owner     # prints the token once: keep it
+uv run novelist admin token create "ops" --role owner     # prints the token once: keep it
 uv run novelist serve                               # NOVELIST_API_HOST and NOVELIST_API_PORT, or --host and --port
 curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
 ```
 
-- **Tokens.** A token is 256 random bits. Only its SHA-256 digest is stored, so it cannot be shown
+- **Tokens.** Make the first with `novelist admin token create`; after that an owner token manages
+  them (`novelist token ...`). A token is 256 random bits. Only its SHA-256 digest is stored, so it cannot be shown
   again; make another and revoke the old one. A token has a role (`owner`, `editor`, `viewer`), an
   optional expiry, and, for `editor` and `viewer`, the novels it may reach with a role for each
   (never above the token's own). An `owner` token reaches every novel and manages tokens (`/v1/tokens`).

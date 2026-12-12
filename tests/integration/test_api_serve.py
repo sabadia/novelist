@@ -27,18 +27,9 @@ async def test_the_operator_makes_a_token_and_the_served_api_accepts_then_refuse
     database_url: str, engine
 ) -> None:
     env = {"NOVELIST_DATABASE_URL": database_url}
-    code, out = await novelist(env, "novel", "create", "--title", "Tide", "--language", "en")
-    assert code == 0, out
-    novel_id = out.strip().splitlines()[-1]
-
-    code, owner = await novelist(env, "token", "create", "ops", "--role", "owner")
+    code, owner = await novelist(env, "admin", "token", "create", "ops", "--role", "owner")
     assert code == 0 and owner.strip().startswith("nvl_"), owner
     owner = owner.strip()
-    code, out = await novelist(
-        env, "token", "create", "app", "--role", "editor", "--novel", f"{novel_id}:viewer", "--json"
-    )
-    assert code == 0, out
-    editor = json.loads(out)
 
     port = free_port()
     server = subprocess.Popen(  # noqa: ASYNC220, S603 - our own interpreter and arguments
@@ -60,14 +51,26 @@ async def test_the_operator_makes_a_token_and_the_served_api_accepts_then_refuse
             else:
                 raise AssertionError("the server never came up")
             assert (await http.get("/readyz")).json() == {"status": "ready"}
+            made = await http.post(
+                "/v1/novels",
+                json={"title": "Tide", "language": "en"},
+                headers={"Authorization": f"Bearer {owner}"},
+            )
+            novel_id = made.json()["id"]
+            code, out = await novelist(
+                env, "admin", "token", "create", "app", "--role", "editor",
+                "--novel", f"{novel_id}:viewer", "--json",
+            )  # fmt: skip
+            assert code == 0, out
+            editor = json.loads(out)
             me = await http.get("/v1/me", headers={"Authorization": f"Bearer {owner}"})
             assert me.json()["role"] == "owner"
             other = await http.get("/v1/me", headers={"Authorization": f"Bearer {editor['token']}"})
             assert other.json()["grants"] == {novel_id: "viewer"}
 
-            code, listing = await novelist(env, "token", "list")
+            code, listing = await novelist(env, "admin", "token", "list")
             assert code == 0 and "ops" in listing and "app" in listing and "nvl_" not in listing
-            code, out = await novelist(env, "token", "revoke", editor["id"])
+            code, out = await novelist(env, "admin", "token", "revoke", editor["id"])
             assert code == 0, out
             gone = await http.get("/v1/me", headers={"Authorization": f"Bearer {editor['token']}"})
             assert gone.status_code == 401  # revoked in the database, refused by the running server
@@ -80,13 +83,15 @@ async def test_the_token_command_refuses_a_bad_grant_or_a_missing_novel(
     database_url: str, engine
 ) -> None:
     env = {"NOVELIST_DATABASE_URL": database_url}
-    code, out = await novelist(env, "token", "create", "x", "--novel", "not-an-id")
+    code, out = await novelist(env, "admin", "token", "create", "x", "--novel", "not-an-id")
     assert code == 2, out
     code, out = await novelist(
-        env, "token", "create", "x", "--novel", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        env, "admin", "token", "create", "x", "--novel", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
     )
     assert code == 1 and "not found" in out
-    code, out = await novelist(env, "token", "revoke", "6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+    code, out = await novelist(
+        env, "admin", "token", "revoke", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+    )
     assert code == 1
-    code, out = await novelist(env, "token", "revoke", "nope")
+    code, out = await novelist(env, "admin", "token", "revoke", "nope")
     assert code == 2

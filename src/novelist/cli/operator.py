@@ -60,7 +60,12 @@ def register(app: typer.Typer) -> None:
             log_level="info",
         )
 
-    tokens = typer.Typer(help="API tokens: who can call the API.", no_args_is_help=True)
+    admin = typer.Typer(
+        help="Operator commands that work on the database directly.", no_args_is_help=True
+    )
+    tokens = typer.Typer(
+        help="Make the first token, or recover when none works.", no_args_is_help=True
+    )
 
     def parse_grant(value: str) -> tuple[str, Role]:
         novel, _, role = value.partition(":")
@@ -160,4 +165,5 @@ def register(app: typer.Typer) -> None:
         run(go)
         typer.echo("revoked")
 
-    app.add_typer(tokens, name="token")
+    admin.add_typer(tokens, name="token")
+    app.add_typer(admin, name="admin")

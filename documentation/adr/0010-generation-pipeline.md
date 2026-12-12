@@ -53,9 +53,9 @@ chapters with a one-line brief per scene. Both persist idempotently. Optional ga
 `waiting_for_approval`; a rejection cancels it. Scene ordinals start at 1 because canon at ordinal N
 is read as of N-1, so author facts (valid from 0) are visible to the first scene.
 
-**CLI.** In this milestone the commands run against a local database and worker: `db migrate`,
-`worker`, `novel create | setup | generate | export | cost`, and `job show | watch | cancel | resume |
-approve | budget`. Exit codes follow ADR 0006. The REST client mode replaces the direct calls in M4.
+**CLI.** The pipeline was first driven by commands that ran against a local database and worker; in M4
+those became clients of the REST API (ADR 0006), and `novel cost` became `novel usage`. Exit codes
+follow ADR 0006.
 
 ## Verified
 - Unit and integration tests on real PostgreSQL with scripted models cover setup and gates, a full
