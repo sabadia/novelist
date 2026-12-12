@@ -1,9 +1,11 @@
 """The setup and scene workflows against a real PostgreSQL with scripted models."""
 
 import pytest
+from pydantic_ai.messages import ModelResponse, ToolCallPart
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.agents.runner import RoleRunner
+from novelist.agents.telemetry import ModelOutputInvalidError
 from novelist.application.ports import LeaseLostError
 from novelist.application.routing import Role
 from novelist.domain.ids import new_id
@@ -541,3 +543,35 @@ async def test_a_finding_about_the_hand_is_repaired_by_the_editor(sessions) -> N
     _, events = await job(sessions, job_id)
     committed = [e for e in events if e.type == "scene.committed"]
     assert committed[0].data["repairs"] == 1 and committed[0].data["unresolved"] == 0
+
+
+class BrokenExtractor(Script):
+    """An extractor whose answers never match the schema, as a weak economy model's did."""
+
+    async def respond(self, role, messages, info):
+        if role is Role.EXTRACTOR:
+            self.calls[role.value] = self.calls.get(role.value, 0) + 1
+            return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"delta": "no"})])
+        return await super().respond(role, messages, info)
+
+
+async def test_a_model_that_cannot_fill_the_schema_fails_the_job_with_a_stable_code(
+    sessions,
+) -> None:
+    script = BrokenExtractor()
+    services, novel_id = await run_setup(sessions, script)
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    with pytest.raises(ModelOutputInvalidError):
+        await run_generate_job(
+            services,
+            InlineSteps(),
+            AutoApprove(),
+            job_id=job_id,
+            novel_id=novel_id,
+            owner="g",
+            params=GenerateParams(chapters=(1,)),
+        )
+    finished, _ = await job(sessions, job_id)
+    assert finished.status is JobStatus.FAILED
+    assert finished.error_code == "llm.output_invalid"  # not internal.error
+    assert script.count(Role.EXTRACTOR) == 4  # one attempt and three retries, then stop

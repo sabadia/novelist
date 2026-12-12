@@ -55,6 +55,18 @@ class ModelRunFailedError(RuntimeError):
         return (type(self), (), {"transient": self.transient})
 
 
+class ModelOutputInvalidError(RuntimeError):
+    """The model kept answering in a shape the role's schema rejects."""
+
+    code = "llm.output_invalid"
+
+    def __init__(self) -> None:
+        super().__init__("The model's output did not match the role's schema after every retry.")
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), ())
+
+
 async def _private_errors(
     _context: RunContext[Any],
     *,
