@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from types import TracebackType
 from typing import Any, Self, cast
 
@@ -32,6 +32,7 @@ from novelist.adapters.db.models import (
     SceneRevisionRow,
     SceneRow,
 )
+from novelist.adapters.db.vector import to_literal
 from novelist.application.ports import NotFoundError, StaleRevisionError
 from novelist.domain.canon import (
     Asserted,
@@ -43,6 +44,7 @@ from novelist.domain.canon import (
 )
 from novelist.domain.ids import new_id
 from novelist.domain.manuscript import (
+    EMBEDDING_DIMENSIONS,
     Author,
     Branch,
     Chapter,
@@ -346,6 +348,23 @@ _COLUMNS = (
 _TEXT_ARRAY = ARRAY(Text())
 
 
+def _to_passage(r: Any) -> Passage:
+    return Passage.model_validate(
+        {
+            "id": str(r.id),
+            "novel_id": str(r.novel_id),
+            "branch_id": str(r.branch_id),
+            "scene_id": str(r.scene_id),
+            "revision_id": str(r.revision_id),
+            "scene_ordinal": r.scene_ordinal,
+            "start": r.start_offset,
+            "end": r.end_offset,
+            "text": r.text,
+            "language": r.language,
+        }
+    )
+
+
 def _like_pattern(name: str) -> str:
     escaped = name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{escaped}%"
@@ -395,23 +414,7 @@ class SqlPassages:
                 novel=novel_id, branch=branch_id, before=before_ordinal, limit=limit
             )
         )
-        return [
-            Passage.model_validate(
-                {
-                    "id": str(r.id),
-                    "novel_id": str(r.novel_id),
-                    "branch_id": str(r.branch_id),
-                    "scene_id": str(r.scene_id),
-                    "revision_id": str(r.revision_id),
-                    "scene_ordinal": r.scene_ordinal,
-                    "start": r.start_offset,
-                    "end": r.end_offset,
-                    "text": r.text,
-                    "language": r.language,
-                }
-            )
-            for r in rows
-        ]
+        return [_to_passage(r) for r in rows]
 
     async def by_entity_names(
         self,
@@ -485,6 +488,65 @@ class SqlPassages:
             limit,
             terms=list(terms),
             floor=SIMILARITY_FLOOR,
+        )
+
+    async def unembedded(self, novel_id: str, model: str, *, limit: int) -> list[Passage]:
+        sql = f"""
+            SELECT {_COLUMNS}
+            {_FROM}
+            WHERE p.novel_id = CAST(:novel AS uuid)
+              AND (p.embedding_model IS DISTINCT FROM :model)
+            ORDER BY p.scene_ordinal, p.start_offset, p.id
+            LIMIT :limit
+        """  # noqa: S608
+        rows = await self._s.execute(text(sql).bindparams(novel=novel_id, model=model, limit=limit))
+        return [_to_passage(r) for r in rows]
+
+    async def store_embeddings(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        for vector in vectors.values():
+            if len(vector) != EMBEDDING_DIMENSIONS:
+                raise ValueError(
+                    f"embedding has {len(vector)} numbers, the column holds {EMBEDDING_DIMENSIONS}"
+                )
+        if not vectors:
+            return
+        await self._s.execute(
+            text(
+                "UPDATE passages SET embedding = CAST(CAST(:vec AS text) AS vector), "
+                "embedding_model = :model WHERE id = CAST(:id AS uuid)"
+            ),
+            [{"id": pid, "vec": to_literal(vec), "model": model} for pid, vec in vectors.items()],
+        )
+
+    async def by_vector(
+        self,
+        novel_id: str,
+        branch_id: str,
+        model: str,
+        vector: Sequence[float],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        if len(vector) != EMBEDDING_DIMENSIONS:
+            raise ValueError(
+                f"query vector has {len(vector)} numbers, the column holds {EMBEDDING_DIMENSIONS}"
+            )
+        # An exact scan of the branch's own passages, not an approximate index: see ADR 0008.
+        sql = f"""
+            SELECT {_COLUMNS}, p.embedding <=> CAST(CAST(:vec AS text) AS vector) AS distance
+            {_SCOPE} AND p.embedding_model = :model
+            ORDER BY distance, p.scene_ordinal DESC, p.start_offset, p.id
+            LIMIT :limit
+        """
+        return await self._fetch(
+            sql,
+            novel_id,
+            branch_id,
+            before_ordinal,
+            limit,
+            vec=to_literal(vector),
+            model=model,
         )
 
 

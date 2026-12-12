@@ -1,7 +1,8 @@
 """Hybrid recall: several ways of finding earlier passages, merged into one ranking.
 
 Each channel is good at something the others miss: entity mentions find scenes about the people
-on stage; full-text search finds shared vocabulary; similar-word matching finds inflected or
+on stage; vector similarity finds paraphrases that share few words; full-text search finds shared
+vocabulary; similar-word matching finds inflected or
 misspelt forms (Bangla attaches case endings to words, so ``ঘণ্টাঘর`` must find ``ঘণ্টাঘরে``).
 Reciprocal rank fusion merges the rankings without needing their scores to be comparable.
 
@@ -13,10 +14,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from novelist.application.ports import PassageStore
+from novelist.application.ports import Embedder, PassageStore
 from novelist.domain.manuscript import Passage
 from novelist.memory.text import STOPWORDS, words
 
+# The vector channel's weight is provisional: see ADR 0008 for the sweep and its limits.
+DEFAULT_WEIGHTS = {"entities": 1.0, "fulltext": 1.0, "similar": 0.5, "vector": 2.0}
 RRF_K = 60  # the conventional constant: it damps the lead of the very top ranks
 MAX_TERMS = 24
 MIN_TERM_LENGTH = 3
@@ -66,9 +69,16 @@ class Recalled:
 class Retriever:
     """Runs the channels together and fuses them."""
 
-    def __init__(self, store: PassageStore, *, weights: Mapping[str, float] | None = None) -> None:
+    def __init__(
+        self,
+        store: PassageStore,
+        *,
+        embedder: Embedder | None = None,
+        weights: Mapping[str, float] | None = None,
+    ) -> None:
         self._store = store
-        self._weights = {"entities": 1.0, "fulltext": 1.0, "similar": 0.5, **(weights or {})}
+        self._embedder = embedder
+        self._weights = {**DEFAULT_WEIGHTS, **(weights or {})}
 
     async def recall(self, request: RecallRequest) -> list[Recalled]:
         terms = query_terms(request.query)
@@ -87,6 +97,11 @@ class Retriever:
         text_hits = await self._store.by_fulltext(n, b, terms, **common) if terms else []
         similar_hits = await self._store.by_similar_words(n, b, terms, **common) if terms else []
         channels = {"entities": entity_hits, "fulltext": text_hits, "similar": similar_hits}
+        if self._embedder is not None and request.query.strip():
+            query_vector = await self._embedder.embed_query(request.query)
+            channels["vector"] = await self._store.by_vector(
+                n, b, self._embedder.name, query_vector, **common
+            )
         by_id = {p.id: p for hits in channels.values() for p in hits}
         names = list(channels)
         fused = reciprocal_rank_fusion(

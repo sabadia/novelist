@@ -117,8 +117,15 @@ def vector_rankings(model: Any, data: dict[str, Any]) -> dict[str, list[str]]:
     }
 
 
-def fuse(lexical: dict[str, list[str]], vector: dict[str, list[str]]) -> dict[str, list[str]]:
-    return {q: [i for i, _ in reciprocal_rank_fusion([lexical[q], vector[q]])] for q in lexical}
+def fuse(
+    lexical: dict[str, list[str]], vector: dict[str, list[str]], vector_weight: float = 1.0
+) -> dict[str, list[str]]:
+    """Fuse the lexical and vector rankings; the lexical side has weight 1."""
+    weights = (1.0, vector_weight)
+    return {
+        q: [i for i, _ in reciprocal_rank_fusion([lexical[q], vector[q]], weights=weights)]
+        for q in lexical
+    }
 
 
 def judgements(data: dict[str, Any]) -> dict[str, set[str]]:
@@ -162,7 +169,13 @@ async def wait_and_migrate(url: str) -> None:
         await engine.dispose()
 
 
-def run(out: Path, models: Sequence[str], *, lexical_only: bool) -> dict[str, Any]:
+def run(
+    out: Path,
+    models: Sequence[str],
+    *,
+    lexical_only: bool,
+    vector_weights: Sequence[float] = (1.0,),
+) -> dict[str, Any]:
     corpus = load_corpus()
     check_corpus(corpus)
     out.mkdir(parents=True, exist_ok=True)
@@ -183,7 +196,7 @@ def run(out: Path, models: Sequence[str], *, lexical_only: bool) -> dict[str, An
                 started = time.monotonic()
                 model = SentenceTransformer(name)
                 loaded = time.monotonic() - started
-                entry: dict[str, Any] = {"dimension": model.get_sentence_embedding_dimension(),
+                entry: dict[str, Any] = {"dimension": model.get_embedding_dimension(),
                                          "load_seconds": round(loaded, 1)}  # fmt: skip
                 for lang in ("en", "bn"):
                     started = time.monotonic()
@@ -192,6 +205,10 @@ def run(out: Path, models: Sequence[str], *, lexical_only: bool) -> dict[str, An
                         "encode_seconds": round(time.monotonic() - started, 1),
                         "vector": summarise(vec, judgements(corpus[lang])),
                         "fused": summarise(fuse(lex[lang], vec), judgements(corpus[lang])),
+                        "fused_by_vector_weight": {
+                            str(w): summarise(fuse(lex[lang], vec, w), judgements(corpus[lang]))
+                            for w in vector_weights
+                        },
                     }
                 results["models"][name] = entry
                 del model
@@ -206,10 +223,19 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--models", nargs="*", default=[])
     parser.add_argument("--lexical-only", action="store_true")
+    parser.add_argument(
+        "--vector-weights",
+        nargs="*",
+        type=float,
+        default=[1.0],
+        help="Also report fusion with the vector channel weighted this much (lexical is 1).",
+    )
     args = parser.parse_args(argv)
     if not args.lexical_only and not args.models:
         parser.error("give --models, or --lexical-only")
-    results = run(args.out, args.models, lexical_only=args.lexical_only)
+    results = run(
+        args.out, args.models, lexical_only=args.lexical_only, vector_weights=args.vector_weights
+    )
     print(json.dumps(results, indent=2))
 
 

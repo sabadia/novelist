@@ -26,6 +26,9 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from novelist.adapters.db.vector import Vector
+from novelist.domain.manuscript import EMBEDDING_DIMENSIONS
+
 ID = Uuid(as_uuid=False)
 
 
@@ -280,8 +283,14 @@ class PassageRow(Base):
     fts: Mapped[str] = mapped_column(
         TSVECTOR, Computed("to_tsvector('simple', text)", persisted=True)
     )
+    # The vector and the model that made it travel together; see ADR 0008 for the width.
+    embedding: Mapped[Any | None] = mapped_column(Vector(EMBEDDING_DIMENSIONS), nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     __table_args__ = (
+        CheckConstraint(
+            "(embedding IS NULL) = (embedding_model IS NULL)", name="passages_embedding_model"
+        ),
         UniqueConstraint("revision_id", "start_offset", "end_offset", name="passages_span"),
         Index("passages_scope", "novel_id", "branch_id", "scene_ordinal"),
         Index("passages_fts", "fts", postgresql_using="gin"),
