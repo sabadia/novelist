@@ -32,6 +32,45 @@ What the stack does, and what it deliberately does not:
 
 CI builds the image and runs `deploy/smoke.sh` against this stack on every change.
 
+## Backups and restores
+
+```sh
+deploy/backup.sh                    # backups/novelist-YYYYmmdd-HHMMSSZ.dump, readable by you only
+KEEP=14 deploy/backup.sh /srv/backups   # then keep only the newest 14 there
+deploy/restore.sh backups/novelist-20261213-101500Z.dump
+```
+
+(`COMPOSE="podman compose"` selects Podman.)
+
+**What a backup holds.** One PostgreSQL custom-format dump of the whole database, taken by the database
+container's own `pg_dump` so the version always matches: manuscripts and every revision, canon, the story
+bible, branches, jobs and their events, the spend ledger, token **digests** (never the tokens),
+stored exports, and the workflow engine's state. It is a consistent snapshot taken while the stack runs.
+It does **not** hold your provider keys or `models.toml` (they are in `.env` and next to it); keep those
+separately. The script reads the dump back (`pg_restore --list`) before it keeps the file.
+
+**What a backup is not.** There is no point-in-time recovery: you can go back to the moment of a backup,
+not to a moment between two. The dump is **not encrypted**. It holds private manuscripts, so store copies
+where you trust them, encrypted (for example `age -r KEY -o file.age file`), and do not put them in the
+repository.
+
+**Restoring** goes into an **empty** database and refuses otherwise (exit 3): it never deletes anything.
+To restore over a live installation, take a fresh backup, remove the volume yourself
+(`docker compose down -v`), start only the database (`docker compose up -d db`), then run
+`deploy/restore.sh FILE`, which restores, starts the stack and tells you to run `deploy/smoke.sh`.
+
+**Tested.** `deploy/test-restore.sh` (and CI) writes a novel through the API, backs it up, restores it
+into a separate throwaway database and checks that the novel, the schema revision and both extensions
+(`vector`, `pg_trgm`) came back, and that the backup file is mode 600. It has been run with Podman
+here and with Docker in CI. A restore across PostgreSQL major versions is not tested.
+
+**Deletion and expiry.** Deleting a novel removes it from the live database at once, **not from backups
+already taken**: it stays in them until those files are deleted. To erase a novel for good, delete it,
+then delete every backup that predates the deletion (or restore the newest into an empty database
+without it). Backups are kept until you remove them, or until `KEEP` prunes them; choose a period you are
+willing to be held to. Exports expire after 24 hours inside the database; a backup taken within that
+window contains them.
+
 ## The processes
 
 The same processes without containers:

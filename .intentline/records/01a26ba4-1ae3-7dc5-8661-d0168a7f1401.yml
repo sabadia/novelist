@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26ba4-1ae3-7dc5-8661-d0168a7f1401
+status: draft
+created_at: '2026-12-12T19:04:06Z'
+updated_at: '2026-12-12T19:04:06Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A backup of the whole database can be restored into an empty instance, and the restore is proven by a test that reads the data back
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The restore script overwrites a database that has data, the backup is readable by other users, or the restore test passes without the novel, schema revision and extensions coming back
+evidence: []
+links:
+- path: deploy/backup.sh
+  start_line: null
+  end_line: null
+- path: deploy/restore.sh
+  start_line: null
+  end_line: null
+- path: deploy/test-restore.sh
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

@@ -23,9 +23,11 @@ milestones. This page says where things stand; the issues are the source of trut
 
 ## Known limits today
 
-- **No release has been published.** The release workflow (wheel, GHCR image with SBOM and provenance,
-  optional PyPI) exists and has not run yet; the first run happens when the first release PR is merged.
-  There is no deploy workflow.
+- **No release has been published.** There is a Dockerfile and a Compose stack you build yourself. The
+  release workflow (wheel, GHCR image with SBOM and provenance, optional PyPI) exists and has not run yet;
+  the first run happens when the first release PR is merged. There is no deploy workflow.
+- **No point-in-time recovery or encrypted backups.** Backups are plain logical dumps; see
+  [Running Novelist](guides/operating.md#backups-and-restores).
 - **Stale detection uses facts and names.** `scene revise` marks the later scenes that relied on the old
   text (`impact list`); a scene that depends on an edit without naming the entity or having a fact about
   it is missed. Repairs are proposed one scene at a time and are not re-checked against the scenes after.
