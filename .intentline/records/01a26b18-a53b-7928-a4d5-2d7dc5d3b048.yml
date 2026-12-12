@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26b18-a53b-7928-a4d5-2d7dc5d3b048
+status: draft
+created_at: '2026-12-12T16:31:47Z'
+updated_at: '2026-12-12T16:31:47Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every API operation can be done from the command line, as a client of the API, and no command takes a credential as an argument
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An API operation has no CLI command and the parity test passes, a command accepts a token on its command line, a stale edit is not exit 4, or a saved credentials file readable by others is accepted
+evidence: []
+links:
+- path: src/novelist/cli/client.py
+  start_line: null
+  end_line: null
+- path: src/novelist/cli/__init__.py
+  start_line: null
+  end_line: null
+- path: tests/test_cli_parity.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

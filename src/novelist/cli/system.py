@@ -1,0 +1,81 @@
+"""Who you are talking to, and as whom: login, logout, health, identity and model tiers."""
+
+from __future__ import annotations
+
+import sys
+from typing import Annotated
+
+import typer
+
+from novelist.cli.client import (
+    DEFAULT_URL,
+    Api,
+    Json,
+    emit,
+    fail,
+    forget_credentials,
+    operation,
+    resolve_credentials,
+    save_credentials,
+)
+from novelist.cli.common import DENIED, INVALID
+
+health = typer.Typer(help="Is the server up and ready.", no_args_is_help=True)
+
+
+@health.command("live")
+@operation("health.healthz")
+def live(json: Json = False) -> None:
+    """The server process is running."""
+    emit(Api(authenticated=False).get("/healthz"), as_json=json, text=lambda d: d["status"])
+
+
+@health.command("ready")
+@operation("health.readyz")
+def ready(json: Json = False) -> None:
+    """The server can serve requests: its database answers and its schema is current."""
+    emit(Api(authenticated=False).get("/readyz"), as_json=json, text=lambda d: d["status"])
+
+
+def whoami(json: Json = False) -> None:
+    """The token's name, role and the novels it may reach."""
+    emit(Api().get("/v1/me"), as_json=json)
+
+
+def models(json: Json = False) -> None:
+    """The model tiers the worker can run (owner token)."""
+    emit(Api().get("/v1/models"), as_json=json)
+
+
+def login(
+    url: Annotated[str, typer.Option(help="The API's address.")] = "",
+) -> None:
+    """Save a token so later commands can use it.
+
+    The token is read from the hidden prompt, or from standard input when it is piped, and kept in
+    a file only you can read. It is never taken from an argument.
+    """
+    token = (
+        sys.stdin.read() if not sys.stdin.isatty() else typer.prompt("Token", hide_input=True)
+    ).strip()
+    if not token:
+        fail("No token given.", INVALID)
+    base = (url or resolve_credentials()[0] or DEFAULT_URL).rstrip("/")
+    path = save_credentials(base, token)
+    typer.echo(f"saved to {path}")
+
+
+def logout() -> None:
+    """Forget the saved token."""
+    typer.echo("signed out" if forget_credentials() else "nothing was saved")
+
+
+def register(app: typer.Typer) -> None:
+    app.add_typer(health, name="health")
+    app.command("whoami")(operation("tokens.me")(whoami))
+    app.command("models")(operation("usage.get_models")(models))
+    app.command("login")(login)
+    app.command("logout")(logout)
+
+
+__all__ = ["DENIED", "register"]

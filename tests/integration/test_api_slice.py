@@ -61,10 +61,12 @@ async def test_start_stream_resume_retry_and_revoke_over_real_http(
         "WORKER_DBOS_URL": dbos_db,
     }
     worker = start_worker(env)
-    code, owner = await novelist(env, "token", "create", "ops", "--role", "owner")
+    code, owner = await novelist(env, "admin", "token", "create", "ops", "--role", "owner")
     assert code == 0, owner
     owner = owner.strip()
-    code, out = await novelist(env, "token", "create", "watcher", "--role", "editor", "--json")
+    code, out = await novelist(
+        env, "admin", "token", "create", "watcher", "--role", "editor", "--json"
+    )
     watcher = json.loads(out)  # an editor with no novel yet
     port = free_port()
     server = subprocess.Popen(  # noqa: ASYNC220, S603 - our own interpreter and arguments
@@ -201,7 +203,7 @@ async def test_a_novels_tier_choice_decides_which_model_each_call_uses(
         "TIERED": "1",
     }
     worker = start_worker(env)
-    code, owner = await novelist(env, "token", "create", "ops", "--role", "owner")
+    code, owner = await novelist(env, "admin", "token", "create", "ops", "--role", "owner")
     assert code == 0, owner
     auth = {"Authorization": f"Bearer {owner.strip()}"}
     port = free_port()

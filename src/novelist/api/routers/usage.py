@@ -85,6 +85,8 @@ class ModelsView(BaseModel):
 
 def usage_view(usage: Usage, cap: Decimal | None, *, with_words: bool = True) -> UsageView:
     remaining = None if cap is None else max(cap - usage.total_usd, Decimal(0))
+    per_k = usage.usd_per_thousand_words
+    per_k = None if per_k is None else per_k.quantize(Decimal("0.000001"))
     return UsageView(
         settled_usd=usage.settled_usd,
         in_flight_usd=usage.in_flight_usd,
@@ -93,7 +95,7 @@ def usage_view(usage: Usage, cap: Decimal | None, *, with_words: bool = True) ->
         budget_usd=cap,
         remaining_usd=remaining,
         words=usage.words if with_words else None,
-        usd_per_thousand_words=usage.usd_per_thousand_words if with_words else None,
+        usd_per_thousand_words=per_k if with_words else None,
         roles=[
             RoleUsageView(
                 role=r.role,
