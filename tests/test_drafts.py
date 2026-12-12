@@ -41,3 +41,12 @@ def test_dialogue_that_apologises_is_not_mistaken_for_a_refusal() -> None:
 def test_the_report_names_a_problem_and_never_quotes_the_text() -> None:
     text = "PRIVATE_PHRASE_5521 is no longer available"
     assert all("PRIVATE_PHRASE" not in str(p) for p in check_draft(text, "en", LIMITS))
+
+
+def test_the_extractor_prompt_names_the_predicates_the_checks_understand() -> None:
+    from novelist.workflows import prompts
+
+    text = prompts.extract(
+        "A scene.", revision_id="r", ordinal=1, entities={"e1": "Mara"}, canon_lines=[]
+    )
+    assert all(word in text for word in ("located_at", "status", "injury", "e1: Mara"))
