@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26795-7c82-78b2-b388-d291ecf2f5fa
+status: draft
+created_at: '2026-12-12T00:09:39Z'
+updated_at: '2026-12-12T00:09:39Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Define canon as an append-only log of events that folds into assertions with half-open validity ranges, who-knows-it visibility and evidence spans, so continuity is queryable and never lives in model memory.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: the same log folds to different canon, a closed or retracted assertion still holds, or an extracted assertion without evidence is accepted
+evidence: []
+links:
+- path: src/novelist/domain/canon.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
