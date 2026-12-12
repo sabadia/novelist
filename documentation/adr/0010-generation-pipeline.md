@@ -1,6 +1,6 @@
 # 0010. The generation pipeline: durable jobs, a fenced commit and a scene loop
 
-**Status:** accepted for the code that exists. The live slice ran in English (three chapters) and in Bangla (one chapter, then the spending cap); see "Live run".
+**Status:** accepted. The live slice ran to completion in English and in Bangla, three chapters each; see "Live run" and "Second round".
 
 ## Context
 M3 turns the memory layer (ADR 0005) and the LLM layer (ADR 0009) into a process that writes a
@@ -99,6 +99,40 @@ and knows who made the second entry (an injury fact and a secret), three chapter
   predicates the validators read; a budget pause in setup failed the job; a resumed setup repeated
   finished work; a resumed job hit its old lease; and DBOS could not read back five of our errors.
 
+## Second round: complete novels, and what the cost showed (2026-12-12)
+Every row is one run of the same brief, through the CLI and a real worker, three chapters of two
+scenes. Costs are list-price estimates from reported tokens. "Pipeline" is what was merged when it ran.
+
+| Run | Pipeline | Models | Words | Cost | Per 1,000 words | Editor, validator, extractor calls | Scenes with 2 repairs | Scenes left unresolved |
+|---|---|---|---|---|---|---|---|---|
+| English 1 (the one rated 5.5) | first | Haiku | 4,221 | USD 0.49 | 0.116 | 5, 12, 15 | 1 | 1 |
+| English 2 | #147, #149 | Haiku | 4,206 | USD 0.79 | 0.189 | 12, 31, 33 | 3 | 3 |
+| English final | #163 to #167 | Sonnet and Haiku | 5,147 | USD 0.60 | 0.115 | 0, 7, 8 | 0 | 0 |
+| Bangla 1 | #147, #149 | Sonnet and Haiku | 3,294 | USD 3.25 | 0.987 | 26, 35, 32 | 5 | 3 |
+| Bangla final | #163 | Sonnet and Haiku | 3,171 | USD 1.44 | 0.454 | 6, 16, 19 | 2 | 0 |
+
+- **A repair is paid for by a flag, and the flags were wrong.** In Bangla 1 the editor was 42% of the
+  cost (26 calls, USD 1.38), yet the validator found nothing on the final text of the flagged scenes.
+  What blocked them was deterministic, from the extractor's report: a change of place read as a
+  mistake (canon last put the clerk at the ferry station and a later scene is elsewhere), and a clerk
+  studying a handwriting read as knowing who wrote it. English 2 added two more, from the checks
+  added after the review: the extractor reported a pinned sleeve as the lost hand in use, and the
+  validator, asked to check every sentence about a constraint, listed sentences that agree with it.
+- **What was changed** (#163, #165, #167): a change of place is counted (`advisory`) and never
+  repaired; a suspected knowledge leak or a use of an injured part is a suspicion that one narrow
+  validator question confirms before it costs a repair (a real scene: no finding in 2 of 2 runs; a
+  deliberate leak: found 2 of 2); a finding carries a `contradicts` flag and one that agrees with canon
+  is ignored; a quote the model copied with straight quotes for curly ones, a different dash, or a
+  different joiner is still found, and the evidence span is the text's own. Per-1,000-word cost
+  halved in Bangla (0.987 to 0.454).
+- **English final** ran after all four fixes and with Sonnet for the premium roles; its validator was
+  Sonnet, where the earlier English runs used Haiku, whose validator was the noisy one. The two
+  English runs are therefore not a controlled comparison of the fixes alone: the model changed too.
+- **Claims are still lost**: 0 to 4 of the extractor's claims are dropped per scene, mostly for an id
+  the model made up. Quotes are no longer the main cause; the Bangla scenes kept 0 to 6 claims.
+- **Not yet rated.** The final versions have not been read by a person; the 7.5 and 5.5 belong to the
+  first versions. The Bangla ending and plot are now written and unscored.
+
 ## Human review of the live novels
 One reader (the maintainer) rated them against polished published mystery fiction: the Bangla first
 chapter **7.5 of 10** and the English three chapters **5.5 of 10**. The Bangla chapters 2 and 3 are
@@ -141,10 +175,9 @@ the budget until someone settles it, which is the safe direction and is not yet 
 operator.
 
 ## Not yet covered
-- **Bangla chapters 2 and 3** were not written: the remaining budget would not cover them (about USD 1),
-  and the throwaway database that held the outline and chapter 1 is gone, so finishing it means a
-  fresh Bangla run.
-- **Quality is one rater and one run each**; the new prompts have not been re-measured on a novel.
+- **Quality is one run of one brief per language**, and the final versions are unrated.
+- **Whether the new stake, exact-words and gesture prompts help** is unmeasured: the runs changed
+  models and checks at the same time, and no reader has compared them.
 - **Approval waits hold a worker slot** for up to a day (a DBOS `recv` timeout); long waits should use
   suspend mode when it is available.
 - **Extraction quality is unmeasured.** How many claims a real model returns with a locatable quote,
