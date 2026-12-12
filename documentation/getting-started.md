@@ -75,16 +75,19 @@ findings), status and error codes, model names and token counts, and the timing 
 database and HTTP call. Scene text, prompts, the story bible, briefs and canon never reach a span:
 
 - Pydantic AI is traced with message content, binary content, request parameters and history all off.
-- Database calls are traced as statement text with placeholders and timing; the bound values, which
-  hold the author's text, are not captured.
+- Database calls are not traced statement by statement, which buried the useful spans under
+  `BEGIN`, `COMMIT` and every read. Each statement is timed into a metric
+  (`novelist.db.statement.duration`, by kind), and only a statement slower than 250 ms, or one that
+  failed, gets a log line, with its kind and table and (for a failure) the exception's class. No SQL
+  text, bound value or error message is recorded, because a database error repeats its values.
 - HTTP calls (model providers and the embedding endpoint) are traced as method, URL and status; headers
   (which carry the key) and request and response bodies are not captured.
 - The pipeline's own spans drop anything that is not a number, a boolean or a short label.
 
 A test runs a whole setup and generate job with prose planted in it and searches every exported span
-for that prose, and each switch above has a test that fails when it is turned on. Tracing every
-database call adds many small spans per scene; if volume matters, the fraction of traces kept can be set with
-`LOGFIRE_TRACE_SAMPLE_RATE` (for example 0.2).
+for that prose, and each switch above has a test that fails when it is turned on. A span that ends
+in an error records the exception's class and the error level, never its message. To keep only a
+fraction of traces, set `LOGFIRE_TRACE_SAMPLE_RATE` (for example 0.2).
 
 ## Configuration
 

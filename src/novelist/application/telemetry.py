@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, Literal
 
 import logfire
 
@@ -37,9 +37,30 @@ def metadata(attributes: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
 
 @contextmanager
 def span(name: str, **attributes: Any) -> Generator[Any]:
-    """A span named by a fixed label (a name is a code, not a template for prose)."""
+    """A span named by a fixed label (a name is a code, not a template for prose).
+
+    A failure is recorded as the exception's class and the span's error level, never its message:
+    a database error's message carries the bound values, which are the author's text. The exception
+    still propagates unchanged.
+    """
     kept, dropped = metadata(attributes)
     if dropped:
         kept["telemetry.dropped_attributes"] = dropped
+    failure: BaseException | None = None
     with logfire.span(name, **kept) as active:
-        yield active
+        try:
+            yield active
+        except BaseException as error:
+            active.set_attribute("error.type", type(error).__name__)
+            active.set_level("error")
+            failure = error
+    if failure is not None:
+        raise failure
+
+
+def event(level: Literal["info", "warn", "error"], name: str, **attributes: Any) -> None:
+    """One metadata-only log event (a point in time, no span), for the rare thing worth a line."""
+    kept, dropped = metadata(attributes)
+    if dropped:
+        kept["telemetry.dropped_attributes"] = dropped
+    logfire.log(level, name, attributes=kept)

@@ -9,13 +9,16 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from novelist.adapters.db.telemetry import watch_statements
 from novelist.config import Settings
 
 
 def create_engine(settings: Settings | None = None, *, url: str | None = None) -> AsyncEngine:
     """An async engine for the configured database. ``url`` overrides the settings."""
     target = url or (settings or Settings()).database_url.get_secret_value()
-    return create_async_engine(target, pool_pre_ping=True)
+    engine = create_async_engine(target, pool_pre_ping=True)
+    watch_statements(engine)
+    return engine
 
 
 def session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:

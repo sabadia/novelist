@@ -475,6 +475,6 @@ async def test_no_prose_reaches_any_span_across_a_whole_run(sessions, capfire) -
     dump = json.dumps(spans, default=str)
     names = {s["name"] for s in spans}
     assert {"scene.write", "job.generate", "job.setup"} <= names  # the exporter really saw the run
-    assert any(s["attributes"].get("db.system") == "postgresql" for s in spans)  # and the database
+    assert not names & {"SELECT", "INSERT", "UPDATE", "BEGIN;", "COMMIT;", "ROLLBACK;"}  # quiet
     for canary in (SENTENCE, "BRIEF_CANARY_7741", "Plain and quiet.", "Learn something"):
         assert canary not in dump, canary
