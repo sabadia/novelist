@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal
 from enum import StrEnum
 from urllib.parse import urlsplit
 
@@ -32,11 +33,28 @@ class Provider(StrEnum):
 
 
 @dataclass(frozen=True)
+class ModelRates:
+    """Operator-declared USD per million tokens, for gateway models absent from the price catalog.
+
+    Enter the highest input rate that can apply, including any cache-write premium.
+    """
+
+    input_usd_per_mtok: Decimal
+    output_usd_per_mtok: Decimal
+
+    def __post_init__(self) -> None:
+        for rate in (self.input_usd_per_mtok, self.output_usd_per_mtok):
+            if not rate.is_finite() or rate < 0:
+                raise ValueError("A model rate must be a finite, non-negative USD amount.")
+
+
+@dataclass(frozen=True)
 class ModelSpec:
     provider: Provider
     model: str
     base_url: str | None = field(default=None, repr=False)
     api_key: SecretStr | None = field(default=None, repr=False)
+    rates: ModelRates | None = None
 
     def __post_init__(self) -> None:
         if not self.model or any(c.isspace() for c in self.model):
@@ -100,7 +118,7 @@ def build_model(spec: ModelSpec) -> Model:
             )
 
 
-def _retryable(error: Exception) -> bool:
+def retryable(error: Exception) -> bool:
     if isinstance(error, ModelHTTPError):
         return error.status_code in {408, 429} or 500 <= error.status_code < 600
     return isinstance(
@@ -130,6 +148,9 @@ class ModelRegistry:
             raise ValueError("Each configured tier requires a nonempty chain of distinct models.")
         self._factory = factory
 
+    def build(self, spec: ModelSpec) -> Model:
+        return self._factory(spec)
+
     def candidates(
         self,
         role: Role,
@@ -149,8 +170,8 @@ class ModelRegistry:
         *,
         overrides: Mapping[tuple[Role, Language], Tier] | None = None,
     ) -> Model:
-        """Build the chain. Production callers must meter each candidate before requests."""
+        """Build an unmetered chain. Production callers use ``metered_chain`` instead."""
         first, *rest = (
             self._factory(spec) for spec in self.candidates(role, language, overrides=overrides)
         )
-        return FallbackModel(first, *rest, fallback_on=_retryable) if rest else first
+        return FallbackModel(first, *rest, fallback_on=retryable) if rest else first
