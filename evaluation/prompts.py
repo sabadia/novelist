@@ -43,7 +43,8 @@ def rewrite(fixture: Fixture, scene: str, defects: list[str]) -> str:
     return (
         f"{_context(fixture)}\nDraft:\n{scene}\n"
         f"Fix only these defects and keep the rest:\n{listed}\n"
-        "Return the full revised scene."
+        "Return only the full revised scene. No preamble, editor's notes, or change list. "
+        "Keep its length close to the draft."
     )
 
 
