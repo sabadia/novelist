@@ -76,7 +76,7 @@ that test fail. Ledger rows hold the role, model name, amounts and token counts 
 ## Use inside a durable workflow
 DBOS registers agents and models before it starts, and a model instance cannot cross a step
 boundary, so a per-job model is impossible. The layer is shaped for that:
-- `RoleRunner` builds all sixteen agents (eight roles, two languages) once at startup, each with a
+- `RoleRunner` builds all agents (nine roles, two languages) once at startup, each with a
   unique name (`summarizer-en`), a fixed metered model, and an optional `DBOSDurability`.
 - A metered model built without a novel and job charges the active `spend_scope(novel, job)`, a
   context variable that `RoleRunner.run` sets around each run. A request made outside a scope fails

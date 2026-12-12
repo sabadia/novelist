@@ -30,7 +30,7 @@ async def test_returns_the_typed_output_of_the_role() -> None:
 async def test_every_role_and_language_has_its_own_uniquely_named_agent() -> None:
     runner = RoleRunner(lambda *_: TestModel())
     names = {agent.name for agent in runner._agents.values()}
-    assert len(names) == len(Role) * len(LANGUAGES) == 16
+    assert len(names) == len(Role) * len(LANGUAGES) == 18
 
 
 async def test_the_model_for_each_agent_is_chosen_once_at_construction() -> None:
@@ -43,7 +43,7 @@ async def test_the_model_for_each_agent_is_chosen_once_at_construction() -> None
     runner = RoleRunner(model_for)
     await runner.run(Role.SUMMARIZER, "bn", "x", novel_id="n1", job_id="j1")
     await runner.run(Role.SUMMARIZER, "bn", "x", novel_id="n2", job_id="j2")
-    assert len(asked) == 16  # not one per run
+    assert len(asked) == 18  # not one per run
 
 
 async def test_the_stable_prefix_reaches_the_instructions_and_the_scope_charges_the_job() -> None:

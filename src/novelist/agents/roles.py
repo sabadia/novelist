@@ -11,7 +11,6 @@ from pydantic_ai.settings import ModelSettings
 
 from novelist.agents.telemetry import private_errors, private_instrumentation
 from novelist.application.routing import Role
-from novelist.domain.canon import Assertion
 from novelist.domain.manuscript import Language
 from novelist.domain.validation import SceneDelta
 
@@ -22,13 +21,49 @@ class RoleOutput(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
 
+class CharacterSpec(RoleOutput):
+    name: Text
+    description: Text
+    aliases: list[Text] = []
+
+
+class PlaceSpec(RoleOutput):
+    name: Text
+    description: Text
+
+
+class FactSpec(RoleOutput):
+    """A hard fact the story must keep, such as an injury or a secret, in the validators' terms.
+
+    ``subject`` and ``known_to`` are character or place names from the same bible. A fact with no
+    ``known_to`` is known to everyone; a secret lists who knows it. An injury has the predicate
+    ``injury`` and a value like ``right_hand:lost``.
+    """
+
+    subject: Text
+    predicate: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
+    value: Text
+    known_to: list[Text] | None = None
+
+
 class StoryBible(RoleOutput):
     premise: Text
     style_guide: Text
-    characters: list[Text]
-    locations: list[Text]
+    characters: Annotated[list[CharacterSpec], Field(min_length=1)]
+    locations: list[PlaceSpec]
     world_rules: list[Text]
     arcs: list[Text]
+    facts: list[FactSpec] = []
+
+
+class ChapterOutline(RoleOutput):
+    title: Text
+    summary: Text
+    scenes: Annotated[list[Text], Field(min_length=1)]  # one-line brief per scene
+
+
+class Outline(RoleOutput):
+    chapters: Annotated[list[ChapterOutline], Field(min_length=1)]
 
 
 class ScenePlan(RoleOutput):
@@ -41,9 +76,24 @@ class Draft(RoleOutput):
     prose: Text
 
 
+class Claim(RoleOutput):
+    """One fact the draft establishes, with the exact words that show it.
+
+    ``quote`` is copied from the draft; the program finds its position, so the model never has to
+    count characters. ``subject`` and ``object_entity`` are entity ids from the supplied table.
+    """
+
+    subject: Text
+    predicate: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
+    object_entity: str | None = None
+    object_value: str | None = None
+    quote: Text
+    known_to: list[Text] | None = None
+
+
 class Extraction(RoleOutput):
     delta: SceneDelta
-    assertions: list[Assertion]
+    claims: list[Claim]
 
 
 class Finding(RoleOutput):
@@ -67,6 +117,13 @@ class Summary(RoleOutput):
 
 
 _ROLES: dict[Role, tuple[type[RoleOutput], str, str]] = {
+    Role.OUTLINER: (
+        Outline,
+        "Turn the story bible into chapter outlines. Each chapter has a title, a summary and one "
+        "line per scene. Respect every fact and rule in the bible.",
+        "গল্পের ভিত্তি থেকে অধ্যায়ের রূপরেখা তৈরি করো। প্রতিটি অধ্যায়ে শিরোনাম, সারাংশ ও প্রতি "
+        "দৃশ্যের এক লাইন থাকবে। ভিত্তির সব তথ্য ও নিয়ম মানবে।",
+    ),
     Role.ARCHITECT: (
         StoryBible,
         "Turn the brief into a story bible: premise, voice, characters, places, rules and arcs.",
@@ -121,6 +178,7 @@ _ROLES: dict[Role, tuple[type[RoleOutput], str, str]] = {
 # Output ceilings keep a worst-case reservation finite. Prose roles get room for a long scene.
 OUTPUT_TOKEN_LIMITS: dict[Role, int] = {
     Role.ARCHITECT: 8_000,
+    Role.OUTLINER: 6_000,
     Role.PLANNER: 3_000,
     Role.NOVELIST: 12_000,
     Role.EXTRACTOR: 6_000,
