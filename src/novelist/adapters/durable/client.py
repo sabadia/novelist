@@ -19,6 +19,7 @@ from novelist.adapters.db.models import JobRow
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.durable.app import (
     APPROVE_TOPIC_PREFIX,
+    EXPORT_WORKFLOW,
     GENERATE_WORKFLOW,
     QUEUE_NAME,
     REPAIR_WORKFLOW,
@@ -35,6 +36,7 @@ _WORKFLOW = {
     JobKind.GENERATE: GENERATE_WORKFLOW,
     JobKind.REVISE: REVISE_WORKFLOW,
     JobKind.REPAIR: REPAIR_WORKFLOW,
+    JobKind.EXPORT: EXPORT_WORKFLOW,
 }
 
 

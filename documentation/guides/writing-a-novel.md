@@ -118,9 +118,29 @@ worker is killed, the job continues when a worker runs again.
 ## 3. Read and edit the result
 
 ```sh
-novelist novel export "$NOVEL" --out tide.md      # the manuscript as Markdown
-novelist text show "$NOVEL" "$SCENE"              # one scene's prose
+novelist novel export "$NOVEL" --out tide.md                  # the manuscript as Markdown
+novelist novel export "$NOVEL" --format epub --out tide.epub  # or --format docx
+novelist text show "$NOVEL" "$SCENE"                          # one scene's prose
 ```
+
+### Exports
+
+An export is a **job**: the server renders the branch's current prose and keeps the file for **24 hours**.
+`novel export` starts the job, waits for it and saves the file; the pieces are available separately:
+
+```sh
+novelist export start "$NOVEL" --format epub      # a job; follow it with `job watch`
+novelist export list "$NOVEL"                     # files that can still be downloaded
+novelist export download "$EXPORT" --out tide.epub
+```
+
+Markdown, EPUB 3 and DOCX are built without extra libraries. EPUB has a title page, a table of contents
+and a file per chapter; DOCX has a title, a page-breaking heading per chapter and Word's language tag
+(`en-US` or `bn-BD`); scenes are separated by `* * *`. Anyone who can read the novel can download its
+exports (a token with no access gets 404), and a download is refused once the export has expired (`410`,
+`export.expired`); expired files are also deleted whenever another export runs. The files have been
+checked as well-formed archives and XML by the tests; they have not been opened in Word, Calibre or an
+e-reader here, and DOCX has no embedded fonts, so Bangla needs a Bangla font on the reader's machine.
 
 You can change almost everything:
 

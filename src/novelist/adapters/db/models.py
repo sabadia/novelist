@@ -421,6 +421,30 @@ class RepairProposalRow(Base):
     )
 
 
+class ExportRow(Base):
+    """A rendered manuscript, kept until ``expires_at`` so it can be downloaded."""
+
+    __tablename__ = "exports"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    format: Mapped[str] = mapped_column(Text)
+    filename: Mapped[str] = mapped_column(Text)
+    words: Mapped[int] = mapped_column(Integer)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    job_id: Mapped[str | None] = mapped_column(ID, nullable=True)
+    created_at: Mapped[dt.datetime] = _created()
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint("format in ('markdown', 'epub', 'docx')", name="exports_format"),
+        Index("exports_novel", "novel_id", sql_text("id DESC")),
+        Index("exports_expires", "expires_at"),
+    )
+
+
 class IdempotencyKeyRow(Base):
     """What a request with an Idempotency-Key did, so a repeat gets the same answer."""
 

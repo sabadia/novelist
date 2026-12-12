@@ -24,6 +24,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from novelist.adapters.db.branches import SqlBranches
+from novelist.adapters.db.exports import SqlExports
 from novelist.adapters.db.idempotency import SqlIdempotency
 from novelist.adapters.db.impact import SqlImpact, SqlRepairs
 from novelist.adapters.db.jobs import SqlJobs
@@ -902,6 +903,7 @@ class SqlUnitOfWork:
     impact: SqlImpact
     repairs: SqlRepairs
     branches: SqlBranches
+    exports: SqlExports
     tokens: SqlTokens
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
@@ -918,6 +920,7 @@ class SqlUnitOfWork:
         self.impact = SqlImpact(self._session)
         self.repairs = SqlRepairs(self._session)
         self.branches = SqlBranches(self._session)
+        self.exports = SqlExports(self._session)
         self.tokens = SqlTokens(self._session)
         return self
 

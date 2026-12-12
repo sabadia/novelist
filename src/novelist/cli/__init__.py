@@ -14,6 +14,7 @@ from novelist.cli import (
     bible,
     branch,
     canon,
+    export,
     impact,
     job,
     manuscript,
@@ -45,6 +46,7 @@ app.add_typer(manuscript.text, name="text")
 app.add_typer(manuscript.revision, name="revision")
 app.add_typer(branch.app, name="branch")
 app.add_typer(canon.app, name="canon")
+app.add_typer(export.app, name="export")
 app.add_typer(impact.app, name="impact")
 app.add_typer(repair.app, name="repair")
 app.add_typer(tokens.app, name="token")
