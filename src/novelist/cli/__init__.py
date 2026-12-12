@@ -8,7 +8,18 @@ required.
 import typer
 
 from novelist import __version__
-from novelist.cli import bible, canon, job, manuscript, novel, operator, story, system, tokens
+from novelist.cli import (
+    bible,
+    canon,
+    impact,
+    job,
+    manuscript,
+    novel,
+    operator,
+    story,
+    system,
+    tokens,
+)
 
 app = typer.Typer(
     name="novelist",
@@ -28,6 +39,7 @@ app.add_typer(manuscript.scene, name="scene")
 app.add_typer(manuscript.text, name="text")
 app.add_typer(manuscript.revision, name="revision")
 app.add_typer(canon.app, name="canon")
+app.add_typer(impact.app, name="impact")
 app.add_typer(tokens.app, name="token")
 system.register(app)
 operator.register(app)

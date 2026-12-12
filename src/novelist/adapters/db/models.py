@@ -345,6 +345,33 @@ class PassageRow(Base):
     )
 
 
+class StaleMarkRow(Base):
+    """A later scene that an edit may have left out of step. Cleared when the scene is rewritten."""
+
+    __tablename__ = "stale_marks"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    scene_id: Mapped[str] = mapped_column(ID, ForeignKey("scenes.id", ondelete="CASCADE"))
+    cause_scene_id: Mapped[str] = mapped_column(ID)
+    cause_revision_id: Mapped[str] = mapped_column(ID)
+    reasons: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    created_at: Mapped[dt.datetime] = _created()
+    cleared_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("branch_id", "scene_id", "cause_revision_id", name="stale_marks_cause"),
+        Index(
+            "stale_marks_open",
+            "novel_id",
+            "branch_id",
+            "scene_id",
+            postgresql_where=sql_text("cleared_at is null"),
+        ),
+    )
+
+
 class IdempotencyKeyRow(Base):
     """What a request with an Idempotency-Key did, so a repeat gets the same answer."""
 

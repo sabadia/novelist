@@ -9,17 +9,24 @@ validators find are reported as a count, not repaired.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from pydantic import BaseModel, ConfigDict
 
 from novelist.agents.roles import Review
+from novelist.application.ports import UnitOfWork
 from novelist.application.telemetry import span
 from novelist.domain.canon import Asserted, Assertion, AssertionStatus, CanonEvent, Retracted
+from novelist.domain.ids import new_id
+from novelist.domain.impact import SceneText, StaleMark, effective_changes, find_dependents
 from novelist.domain.jobs import Lease
+from novelist.domain.manuscript import SceneRevision
 from novelist.domain.validation import Violation
 from novelist.memory.indexing import passages_for_revision
 from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.claims import canon_events
 from novelist.workflows.scene import (
+    SceneInputs,
     _check,
     embed_new_passages,
     gather,
@@ -39,6 +46,7 @@ class RevisionOutcome(BaseModel):
     dropped_claims: int
     unresolved: int
     advisory: int
+    marked: int = 0  # later scenes marked stale
     retracted: tuple[str, ...]  # assertions the earlier text established and this text does not
     added: tuple[str, ...]  # assertions this text establishes
     applied: bool  # False when this revision had already been read (a replay)
@@ -159,6 +167,14 @@ async def commit_revision(
         events.extend(fresh)
         if events:
             await uow.canon.append(inputs.novel.id, inputs.branch_id, events)
+        marks = await _mark_dependents(
+            uow,
+            inputs,
+            head,
+            removed=[a for a in existing if a.id in set(retracted)],
+            fresh=fresh,
+            assertions=assertions,
+        )
         await uow.passages.index(
             passages_for_revision(head, novel_id=inputs.novel.id, scene_ordinal=scene.ordinal)
         )
@@ -172,6 +188,7 @@ async def commit_revision(
             dropped_claims=dropped,
             unresolved=unresolved,
             advisory=advisory,
+            marked=marks,
             retracted=tuple(retracted),
             added=added,
             applied=True,
@@ -188,7 +205,58 @@ async def commit_revision(
                 "advisory": advisory,
                 "retracted": len(retracted),
                 "added": len(added),
+                "marked_stale": marks,
             },
         )
         await uow.commit()
         return outcome
+
+
+async def _mark_dependents(
+    uow: UnitOfWork,
+    inputs: SceneInputs,
+    head: SceneRevision,
+    *,
+    removed: Sequence[Assertion],
+    fresh: Sequence[CanonEvent],
+    assertions: Sequence[Assertion],
+) -> int:
+    """Find the later scenes the change reaches and mark them. Returns how many were marked."""
+    added = [e.assertion for e in fresh if isinstance(e, Asserted)]
+    changes = effective_changes(removed, added)
+    if not changes:
+        return 0
+    scene = inputs.scene
+    scenes = [s for s in await uow.manuscript.scenes(inputs.novel.id) if s.ordinal > scene.ordinal]
+    later: list[SceneText] = []
+    for s in scenes:
+        revision = await uow.manuscript.head_revision(inputs.branch_id, s.id)
+        if revision is not None:
+            later.append(
+                SceneText(
+                    scene_id=s.id, ordinal=s.ordinal, revision_id=revision.id, text=revision.text
+                )
+            )
+    entities = await uow.manuscript.entities(inputs.novel.id)
+    canon = await uow.canon.assertions(inputs.novel.id, inputs.branch_id)
+    found = find_dependents(
+        cause_ordinal=scene.ordinal,
+        changes=changes,
+        canon=canon,
+        later=later,
+        names={e.id: (e.name, *e.aliases) for e in entities},
+    )
+    return await uow.impact.mark(
+        inputs.novel.id,
+        inputs.branch_id,
+        [
+            StaleMark(
+                id=new_id(),
+                scene_id=d.scene_id,
+                cause_scene_id=scene.id,
+                cause_revision_id=head.id,
+                reasons=d.reasons,
+            )
+            for d in found
+        ],
+    )

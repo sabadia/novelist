@@ -17,6 +17,7 @@ from novelist.api.routers import (
     bible,
     canon,
     health,
+    impact,
     manuscript,
     novels,
     story,
@@ -81,6 +82,7 @@ def create_app(
     app.include_router(jobs_router.router)
     app.include_router(usage.router)
     app.include_router(canon.router)
+    app.include_router(impact.router)
     return app
 
 

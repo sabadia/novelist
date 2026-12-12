@@ -16,6 +16,7 @@ from novelist.domain.canon import (
     Origin,
 )
 from novelist.domain.idempotency import Outcome
+from novelist.domain.impact import StaleMark
 from novelist.domain.jobs import Job, JobEvent, JobStatus, Lease
 from novelist.domain.manuscript import (
     Branch,
@@ -411,6 +412,16 @@ class JobControl(Protocol):
     async def cancel(self, job_id: str) -> None: ...
 
 
+class ImpactStore(Protocol):
+    """Scenes an edit may have left out of step."""
+
+    async def mark(self, novel_id: str, branch_id: str, marks: Sequence[StaleMark]) -> int: ...
+
+    async def open_marks(self, novel_id: str, branch_id: str) -> list[StaleMark]: ...
+
+    async def clear(self, branch_id: str, scene_id: str) -> int: ...
+
+
 class IdempotencyRepository(Protocol):
     async def begin(
         self,
@@ -450,6 +461,9 @@ class UnitOfWork(Protocol):
 
     @property
     def idempotency(self) -> IdempotencyRepository: ...
+
+    @property
+    def impact(self) -> ImpactStore: ...
 
     @property
     def tokens(self) -> TokenRepository: ...
