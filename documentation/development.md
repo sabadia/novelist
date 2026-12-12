@@ -72,6 +72,24 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 - Never put prose, prompts, model output or request values in a log, a span, an event or an error. Use
   identifiers and counts. Tests use synthetic fixtures.
 
+## Releases
+
+Versions follow [Semantic Versioning](https://semver.org/) and commit titles drive them
+([Conventional Commits](https://www.conventionalcommits.org/)). `.github/workflows/release.yml` runs on
+every push to `main`:
+
+1. **release-please** keeps one pull request titled `chore(main): release novelist X.Y.Z` up to date with
+   the version bump and changelog. Merging it creates the tag and the GitHub release.
+2. The same workflow then **builds the wheel** (and installs it in a clean environment to run
+   `novelist version`), **attaches it to the release**, and **publishes the image**
+   `ghcr.io/sabadia/novelist` for `linux/amd64` and `linux/arm64` with an SBOM and build provenance
+   (tags `X.Y.Z`, `X.Y` and `latest`).
+3. **PyPI** publishing uses Trusted Publishing (no token is stored). It is off until the project exists on
+   PyPI with this workflow listed as a publisher; then set the repository variable `PUBLISH_PYPI` to `true`.
+
+A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`. Third-party actions in the
+workflows are pinned to commits; Dependabot proposes updates.
+
 ## Working on these docs
 
 Hand-written pages are in `documentation/`. Three reference pages are generated from the code by
