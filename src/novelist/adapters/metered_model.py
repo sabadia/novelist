@@ -29,6 +29,7 @@ from novelist.adapters.db.usage import UsageLedger
 from novelist.adapters.model_registry import ModelRegistry, ModelSpec, retryable
 from novelist.adapters.pricing import PriceBook
 from novelist.application.routing import Role, Tier
+from novelist.application.spend import current_spend_scope
 from novelist.domain.manuscript import Language
 
 _log = logging.getLogger(__name__)
@@ -40,11 +41,12 @@ class MeteredModel(WrapperModel):
         model: Model,
         spec: ModelSpec,
         ledger: UsageLedger,
-        novel_id: str,
-        job_id: str,
+        novel_id: str | None,
+        job_id: str | None,
         role: str,
         prices: PriceBook,
     ) -> None:
+        """Without a novel and job the model charges the active ``spend_scope()`` per request."""
         super().__init__(model)
         self._ledger, self._novel_id, self._job_id = ledger, novel_id, job_id
         self._role, self._prices, self._spec = role, prices, spec
@@ -65,9 +67,13 @@ class MeteredModel(WrapperModel):
         settings: ModelSettings,
         params: ModelRequestParameters,
     ) -> str:
+        novel_id, job_id = self._novel_id, self._job_id
+        if novel_id is None or job_id is None:
+            scope = current_spend_scope()
+            novel_id, job_id = scope.novel_id, scope.job_id
         return await self._ledger.reserve(
-            self._novel_id,
-            self._job_id,
+            novel_id,
+            job_id,
             role=self._role,
             model=self.model_name,
             upper_usd=self._prices.ceiling(self._spec, messages, settings, params),
@@ -176,8 +182,8 @@ def metered_candidates(
     language: Language,
     *,
     ledger: UsageLedger,
-    novel_id: str,
-    job_id: str,
+    novel_id: str | None = None,
+    job_id: str | None = None,
     prices: PriceBook | None = None,
     overrides: Mapping[tuple[Role, Language], Tier] | None = None,
 ) -> list[MeteredModel]:
@@ -195,8 +201,8 @@ def metered_chain(
     language: Language,
     *,
     ledger: UsageLedger,
-    novel_id: str,
-    job_id: str,
+    novel_id: str | None = None,
+    job_id: str | None = None,
     prices: PriceBook | None = None,
     overrides: Mapping[tuple[Role, Language], Tier] | None = None,
 ) -> Model:

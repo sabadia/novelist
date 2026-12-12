@@ -8,7 +8,7 @@ from pydantic_ai.capabilities import BatchModelRequests
 from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
-from novelist.agents.roles import RoleOutput, role_agent
+from novelist.agents.roles import RoleDeps, RoleOutput, role_agent
 from novelist.agents.telemetry import ModelRunFailedError
 from novelist.application.routing import Role
 from novelist.domain.manuscript import Language
@@ -39,11 +39,15 @@ async def run_bulk(
         poll_interval=poll_interval,
         max_resubmissions=0,
     )
-    agent = role_agent(role, language, stable_prefix=stable_prefix, batch=batch)
+    agent = role_agent(role, language, batch=batch)
+    deps = RoleDeps(stable_prefix=stable_prefix)
     async with agent:
         with agent.override(model=model):
             results = await asyncio.gather(
-                *(agent.run(text, usage_limits=UsageLimits(request_limit=1)) for text in inputs),
+                *(
+                    agent.run(text, deps=deps, usage_limits=UsageLimits(request_limit=1))
+                    for text in inputs
+                ),
                 return_exceptions=True,
             )
     return [item if isinstance(item, BaseException) else item.output for item in results]

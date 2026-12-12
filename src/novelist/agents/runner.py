@@ -1,0 +1,60 @@
+"""Run one role and return its typed output.
+
+All sixteen agents (eight roles, two languages) are built once, up front, because a durable runtime
+registers agents before it starts. ``durability`` supplies the capability that makes each agent
+durable, or nothing for plain use. The model for each agent is fixed too: it charges whichever
+``spend_scope`` is active when a request is made, so one runner serves every novel and job.
+"""
+
+from collections.abc import Callable
+
+from pydantic_ai import Agent
+from pydantic_ai.capabilities import AbstractCapability
+from pydantic_ai.models import Model
+from pydantic_ai.usage import UsageLimits
+
+from novelist.agents.roles import RoleDeps, RoleOutput, role_agent
+from novelist.application.routing import Role
+from novelist.application.spend import spend_scope
+from novelist.domain.manuscript import Language
+
+MAX_REQUESTS_PER_RUN = 4  # the first attempt plus up to three output-validation retries
+LANGUAGES: tuple[Language, ...] = ("en", "bn")
+
+
+class RoleRunner:
+    def __init__(
+        self,
+        model_for: Callable[[Role, Language], Model],
+        *,
+        durability: Callable[[], AbstractCapability[RoleDeps | None]] | None = None,
+    ) -> None:
+        self._agents: dict[tuple[Role, Language], Agent[RoleDeps | None, RoleOutput]] = {
+            (role, language): role_agent(
+                role,
+                language,
+                model=model_for(role, language),
+                capabilities=[durability()] if durability else [],
+            )
+            for role in Role
+            for language in LANGUAGES
+        }
+
+    async def run(
+        self,
+        role: Role,
+        language: Language,
+        prompt: str,
+        *,
+        novel_id: str,
+        job_id: str,
+        stable_prefix: str = "",
+    ) -> RoleOutput:
+        """Call inside a workflow for a durable run. Spend is charged to this novel and job."""
+        with spend_scope(novel_id, job_id):
+            result = await self._agents[role, language].run(
+                prompt,
+                deps=RoleDeps(stable_prefix=stable_prefix),
+                usage_limits=UsageLimits(request_limit=MAX_REQUESTS_PER_RUN),
+            )
+        return result.output

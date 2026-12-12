@@ -14,7 +14,7 @@ from pydantic_ai.usage import RequestUsage
 from novelist.adapters.metered_model import MeteredModel
 from novelist.adapters.pricing import PriceBook
 from novelist.agents.batch import run_bulk, run_bulk_chain
-from novelist.agents.roles import Summary, role_agent
+from novelist.agents.roles import RoleDeps, Summary, role_agent
 from novelist.agents.telemetry import ModelRunFailedError
 from novelist.application.routing import Role
 from novelist.application.spend import BudgetExceededError
@@ -26,10 +26,12 @@ async def test_cache_marks_stable_instructions_not_per_scene_messages() -> None:
         assert info.instructions and info.instructions.endswith("Stable story foundation")
         return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"prose": "Scene"})])
 
-    agent = role_agent(Role.NOVELIST, "en", stable_prefix="Stable story foundation")
+    agent = role_agent(Role.NOVELIST, "en")
     assert Caching(messages=False).get_model_settings() == {"cache": {"messages": False}}
     with agent.override(model=FunctionModel(render)):
-        await agent.run("Changing scene brief")
+        await agent.run(
+            "Changing scene brief", deps=RoleDeps(stable_prefix="Stable story foundation")
+        )
 
 
 async def test_bulk_submits_a_real_in_memory_batch() -> None:

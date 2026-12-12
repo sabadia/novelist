@@ -32,7 +32,9 @@ class FakeLedger(UsageLedger):
     ) -> str:
         if self._refuse:
             raise BudgetExceededError()
-        self.reserved.append({"role": role, "model": model, "upper_usd": upper_usd})
+        self.reserved.append(
+            {"novel": novel_id, "job": job_id, "role": role, "model": model, "upper_usd": upper_usd}
+        )
         return f"attempt-{len(self.reserved)}"
 
     async def settle(
