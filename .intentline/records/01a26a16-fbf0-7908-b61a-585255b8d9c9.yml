@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26a16-fbf0-7908-b61a-585255b8d9c9
+status: draft
+created_at: '2026-12-12T11:50:20Z'
+updated_at: '2026-12-12T11:50:20Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A repeated submission with the same key and payload gets the original answer, and a different payload is refused
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A repeat creates a second job, a changed payload is accepted under an old key, or two simultaneous first requests both do the work
+evidence: []
+links:
+- path: src/novelist/adapters/db/idempotency.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/idempotency.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

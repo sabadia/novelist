@@ -21,6 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from novelist.adapters.db.idempotency import SqlIdempotency
 from novelist.adapters.db.jobs import SqlJobs
 from novelist.adapters.db.models import (
     AssertionRow,
@@ -791,6 +792,7 @@ class SqlUnitOfWork:
     canon: SqlCanon
     passages: SqlPassages
     jobs: SqlJobs
+    idempotency: SqlIdempotency
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -802,6 +804,7 @@ class SqlUnitOfWork:
         self.canon = SqlCanon(self._session)
         self.passages = SqlPassages(self._session)
         self.jobs = SqlJobs(self._session)
+        self.idempotency = SqlIdempotency(self._session)
         return self
 
     async def __aexit__(

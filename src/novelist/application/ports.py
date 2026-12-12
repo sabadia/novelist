@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from types import TracebackType
-from typing import Protocol, Self
+from typing import Any, Protocol, Self
 
 from novelist.domain.canon import Assertion, CanonEvent
+from novelist.domain.idempotency import Outcome
 from novelist.domain.jobs import Job, JobEvent, JobStatus, Lease
 from novelist.domain.manuscript import (
     Branch,
@@ -283,6 +284,17 @@ class Embedder(Protocol):
 class JobRepository(Protocol):
     async def create(self, job: Job) -> None: ...
 
+    async def by_novel(
+        self,
+        novel_id: str,
+        *,
+        status: JobStatus | None = None,
+        after: str | None = None,
+        limit: int = 50,
+    ) -> list[Job]:
+        """A novel's jobs, newest first. ``after`` is the id of the last job already seen."""
+        ...
+
     async def get(self, job_id: str) -> Job:
         """Raises :class:`NotFoundError`."""
         ...
@@ -315,6 +327,28 @@ class JobRepository(Protocol):
         ...
 
 
+class IdempotencyRepository(Protocol):
+    async def begin(
+        self,
+        principal: str,
+        key: str,
+        request_hash: bytes,
+        *,
+        abandoned_after_seconds: int = 300,
+    ) -> Outcome:
+        """Claim a key. ``Fresh`` means do the work; the others say what to answer instead. A claim
+        that was never completed is taken over after ``abandoned_after_seconds``."""
+        ...
+
+    async def complete(
+        self, principal: str, key: str, *, status_code: int, response: dict[str, Any]
+    ) -> None: ...
+
+    async def purge(self, *, older_than_seconds: int) -> int:
+        """Forget keys older than this. Returns how many."""
+        ...
+
+
 class UnitOfWork(Protocol):
     """One transaction. Leaving the block without ``commit()`` rolls everything back."""
 
@@ -329,6 +363,9 @@ class UnitOfWork(Protocol):
 
     @property
     def jobs(self) -> JobRepository: ...
+
+    @property
+    def idempotency(self) -> IdempotencyRepository: ...
 
     async def __aenter__(self) -> Self: ...
 
