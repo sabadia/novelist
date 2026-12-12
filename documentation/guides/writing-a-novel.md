@@ -148,6 +148,28 @@ flagged rather than repairing them. It is safe to run twice: a revision that was
 nothing. The job ends with a `scene.revised` event (claims, dropped claims, unresolved, advisory,
 how many facts it retracted and added).
 
+### Which later scenes does an edit affect?
+
+When the facts differ, `revise` also looks for **later scenes that relied on the old text** and marks
+them *stale*. A later scene is marked when
+
+- it has facts of its own about the same subject and predicate that moved (a healed hand written against
+  a hand that was lost), or
+- its text names an entity the change is about (by name or alias, whole words), at a point where the
+  changed fact would have held.
+
+An edit that keeps every fact marks nothing. The chapters holding a stale scene have a stale summary.
+
+```sh
+novelist impact list "$NOVEL"              # each stale scene, why, and which edit caused it
+novelist impact dismiss "$NOVEL" "$SCENE"  # you looked: it is fine as it is
+```
+
+`outline` shows `stale` on scenes and `summary_stale` on chapters. A mark clears when the scene gets a new
+revision (rewritten by you or the editor pass) or when you dismiss it. Nothing is rewritten for you.
+On a small hand-labelled story the rules found every dependent scene and nothing else; that fixture
+is tiny and synthetic, so it shows the rules behave as designed, not how they score on real novels.
+
 You can also correct canon directly, without touching prose:
 
 ```sh

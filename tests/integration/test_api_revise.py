@@ -131,3 +131,52 @@ async def test_revise_refuses_a_scene_without_prose_or_from_another_novel(
     elsewhere = f"/v1/novels/{world['other']['id']}/scenes/{ids['scene']}/revise"
     assert (await client.post(elsewhere, json={}, headers=world["owner"])).status_code == 404
     assert (await client.post(url, json={}, headers=world["viewer"])).status_code == 403
+
+
+async def test_impact_lists_stale_scenes_flags_the_outline_and_can_be_dismissed(
+    client, world, sessions
+) -> None:
+    from novelist.domain.impact import Reason, ReasonKind, StaleMark
+
+    ids = await seed(sessions, world["novel"]["id"])
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(world["novel"]["id"])
+        await uow.impact.mark(
+            world["novel"]["id"],
+            branch.id,
+            [
+                StaleMark(
+                    id=new_id(),
+                    scene_id=ids["scene"],
+                    cause_scene_id=ids["scene"],
+                    cause_revision_id=new_id(),
+                    reasons=(
+                        Reason(
+                            kind=ReasonKind.CHANGED_FACT, entity_id=ids["mara"], predicate="injury"
+                        ),
+                    ),
+                )
+            ],
+        )
+        await uow.commit()
+    base = f"/v1/novels/{world['novel']['id']}"
+    impact = (await client.get(f"{base}/impact", headers=world["viewer"])).json()
+    assert [s["scene_id"] for s in impact["scenes"]] == [ids["scene"]]
+    assert impact["scenes"][0]["reasons"][0]["entity_name"] == "Mara"
+    assert len(impact["chapters_with_stale_summaries"]) == 1
+    outline = (await client.get(f"{base}/outline", headers=world["viewer"])).json()
+    assert outline["chapters"][0]["summary_stale"] is True
+    assert outline["chapters"][0]["scenes"][0]["stale"] is True
+    shown = (await client.get(f"{base}/scenes/{ids['scene']}", headers=world["viewer"])).json()
+    assert shown["stale"] is True
+
+    forbidden = await client.delete(f"{base}/impact/{ids['scene']}", headers=world["viewer"])
+    assert forbidden.status_code == 403
+    assert (
+        await client.delete(f"{base}/impact/{ids['scene']}", headers=world["editor"])
+    ).status_code == 204
+    again = await client.delete(f"{base}/impact/{ids['scene']}", headers=world["editor"])
+    assert again.status_code == 404
+    assert (await client.get(f"{base}/impact", headers=world["viewer"])).json()["scenes"] == []
+    stranger = await client.get(f"{base}/impact", headers=world["stranger"])
+    assert stranger.status_code == 404

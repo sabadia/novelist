@@ -14,6 +14,7 @@ from sqlalchemy import (
     Text,
     bindparam,
     delete,
+    func,
     insert,
     select,
     text,
@@ -23,6 +24,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from novelist.adapters.db.idempotency import SqlIdempotency
+from novelist.adapters.db.impact import SqlImpact
 from novelist.adapters.db.jobs import SqlJobs
 from novelist.adapters.db.models import (
     AssertionRow,
@@ -35,6 +37,7 @@ from novelist.adapters.db.models import (
     PassageRow,
     SceneRevisionRow,
     SceneRow,
+    StaleMarkRow,
 )
 from novelist.adapters.db.tokens import SqlTokens
 from novelist.adapters.db.vector import to_literal
@@ -378,6 +381,16 @@ class SqlManuscript:
                 raise StaleRevisionError(
                     f"scene {revision.scene_id} moved on since revision {revision.parent_id}"
                 )
+            # A rewritten scene has been looked at: whatever made it stale is dealt with.
+            await self._s.execute(
+                update(StaleMarkRow)
+                .where(
+                    StaleMarkRow.branch_id == revision.branch_id,
+                    StaleMarkRow.scene_id == revision.scene_id,
+                    StaleMarkRow.cleared_at.is_(None),
+                )
+                .values(cleared_at=func.now())
+            )
 
     async def head_revision(self, branch_id: str, scene_id: str) -> SceneRevision | None:
         row = (
@@ -874,6 +887,7 @@ class SqlUnitOfWork:
     passages: SqlPassages
     jobs: SqlJobs
     idempotency: SqlIdempotency
+    impact: SqlImpact
     tokens: SqlTokens
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
@@ -887,6 +901,7 @@ class SqlUnitOfWork:
         self.passages = SqlPassages(self._session)
         self.jobs = SqlJobs(self._session)
         self.idempotency = SqlIdempotency(self._session)
+        self.impact = SqlImpact(self._session)
         self.tokens = SqlTokens(self._session)
         return self
 

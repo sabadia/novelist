@@ -348,6 +348,37 @@
         "title": "BudgetBody",
         "type": "object"
       },
+      "CauseView": {
+        "properties": {
+          "ordinal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ordinal"
+          },
+          "revision_id": {
+            "description": "The revision of the edited scene that caused it.",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "ordinal",
+          "revision_id"
+        ],
+        "title": "CauseView",
+        "type": "object"
+      },
       "ChangeView": {
         "properties": {
           "after": {
@@ -455,6 +486,12 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "summary_stale": {
+            "default": false,
+            "description": "The summary was written before an edit to a scene in this chapter or earlier that may change it.",
+            "title": "Summary Stale",
+            "type": "boolean"
           },
           "title": {
             "title": "Title",
@@ -825,6 +862,31 @@
           "role"
         ],
         "title": "GrantBody",
+        "type": "object"
+      },
+      "Impact": {
+        "properties": {
+          "chapters_with_stale_summaries": {
+            "description": "Chapter ids.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Chapters With Stale Summaries",
+            "type": "array"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/StaleSceneView"
+            },
+            "title": "Scenes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenes",
+          "chapters_with_stale_summaries"
+        ],
+        "title": "Impact",
         "type": "object"
       },
       "ItemCreate": {
@@ -1559,6 +1621,57 @@
         "title": "ProseWrite",
         "type": "object"
       },
+      "ReasonKind": {
+        "enum": [
+          "changed_fact",
+          "mentions_entity"
+        ],
+        "title": "ReasonKind",
+        "type": "string"
+      },
+      "ReasonView": {
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the entity was since deleted.",
+            "title": "Entity Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReasonKind"
+          },
+          "predicate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a changed fact, what moved.",
+            "title": "Predicate"
+          }
+        },
+        "required": [
+          "kind",
+          "entity_id",
+          "entity_name",
+          "predicate"
+        ],
+        "title": "ReasonView",
+        "type": "object"
+      },
       "Resolve": {
         "properties": {
           "at": {
@@ -1830,6 +1943,12 @@
             "description": "Head revision of the prose; null before any.",
             "title": "Revision Id"
           },
+          "stale": {
+            "default": false,
+            "description": "An edit to an earlier scene may have left this one out of step.",
+            "title": "Stale",
+            "type": "boolean"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -1885,6 +2004,12 @@
             ],
             "description": "Head revision of the prose; null before any.",
             "title": "Revision Id"
+          },
+          "stale": {
+            "default": false,
+            "description": "An edit to an earlier scene may have left this one out of step.",
+            "title": "Stale",
+            "type": "boolean"
           },
           "version": {
             "title": "Version",
@@ -2031,6 +2156,45 @@
           "brief"
         ],
         "title": "SetupRequest",
+        "type": "object"
+      },
+      "StaleSceneView": {
+        "properties": {
+          "caused_by": {
+            "items": {
+              "$ref": "#/components/schemas/CauseView"
+            },
+            "title": "Caused By",
+            "type": "array"
+          },
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonView"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "chapter_id",
+          "ordinal",
+          "reasons",
+          "caused_by"
+        ],
+        "title": "StaleSceneView",
         "type": "object"
       },
       "Status": {
@@ -6233,6 +6397,165 @@
         "summary": "Resolve a plant at a scene",
         "tags": [
           "story"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/impact": {
+      "get": {
+        "operationId": "impact.get_impact",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Impact"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Scenes an edit may have left out of step, with the reason",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/impact/{scene_id}": {
+      "delete": {
+        "operationId": "impact.dismiss",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scene_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Scene Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Say a scene was looked at and is fine as it is",
+        "tags": [
+          "impact"
         ]
       }
     },

@@ -149,3 +149,46 @@ async def test_a_stale_lease_cannot_publish_a_revision(sessions) -> None:
             advisory=0,
         )
     assert [(a.id, a.status) for a in await located(sessions, novel_id, branch)] == snapshot
+
+
+# ---- impact analysis through the real workflow ---------------------------------------------------
+
+
+async def test_a_changed_fact_marks_the_later_scenes_that_name_the_entity(sessions) -> None:
+    services, novel_id, branch, scene = await written_novel(sessions)
+    await human_edit(sessions, branch, scene, HUMAN)  # the located_at fact of scene 1 disappears
+    job_id = await revise(sessions, services, novel_id, scene.id)
+    async with SqlUnitOfWork(sessions) as uow:
+        marks = await uow.impact.open_marks(novel_id, branch.id)
+        scenes = {s.id: s for s in await uow.manuscript.scenes(novel_id)}
+    _, events = await job(sessions, job_id)
+    revised = next(e for e in events if e.type == "scene.revised")
+    assert revised.data["marked_stale"] == len(marks) >= 1
+    assert all(scenes[m.scene_id].ordinal > scene.ordinal for m in marks)  # only later scenes
+    assert scene.id not in {m.scene_id for m in marks}  # the edited scene is the cause, not stale
+    assert {m.cause_scene_id for m in marks} == {scene.id}
+
+
+async def test_an_edit_that_keeps_the_facts_marks_nothing(sessions) -> None:
+    services, novel_id, branch, scene = await written_novel(sessions)
+    await human_edit(sessions, branch, scene, HUMAN_WITH_FACT)  # the same located_at fact
+    await revise(sessions, services, novel_id, scene.id)
+    async with SqlUnitOfWork(sessions) as uow:
+        assert await uow.impact.open_marks(novel_id, branch.id) == []
+
+
+async def test_rewriting_a_stale_scene_clears_its_mark_and_marking_is_idempotent(sessions) -> None:
+    services, novel_id, branch, scene = await written_novel(sessions)
+    await human_edit(sessions, branch, scene, HUMAN)
+    await revise(sessions, services, novel_id, scene.id)
+    await revise(sessions, services, novel_id, scene.id)  # a replay marks nothing new
+    async with SqlUnitOfWork(sessions) as uow:
+        marks = await uow.impact.open_marks(novel_id, branch.id)
+    assert marks and len({(m.scene_id, m.cause_revision_id) for m in marks}) == len(marks)
+    stale_scene = next(m.scene_id for m in marks)
+    async with SqlUnitOfWork(sessions) as uow:
+        target = next(s for s in await uow.manuscript.scenes(novel_id) if s.id == stale_scene)
+    await human_edit(sessions, branch, target, "A rewritten scene. " * 30)
+    async with SqlUnitOfWork(sessions) as uow:
+        left = {m.scene_id for m in await uow.impact.open_marks(novel_id, branch.id)}
+    assert stale_scene not in left

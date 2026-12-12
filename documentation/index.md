@@ -34,8 +34,8 @@ pipeline has written complete three-chapter novels in English and Bangla with re
 ([ADR 0010](adr/0010-generation-pipeline.md) has the runs and their costs). The quality of the prose
 has been rated by hand on early runs only; automated quality evaluation is not built.
 
-Not available yet: a container image or a package on PyPI (you run it from a clone), finding which later scenes an
-edit affects, branches, EPUB or DOCX export, and backups tooling. The [roadmap](roadmap.md) lists
+Not available yet: a container image or a package on PyPI (you run it from a clone), repair proposals for the scenes an edit
+affects, branches, EPUB or DOCX export, and backups tooling. The [roadmap](roadmap.md) lists
 what is planned and what is known to be missing.
 
 ## Where to go next

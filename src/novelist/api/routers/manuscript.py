@@ -57,6 +57,9 @@ class SceneSummary(BaseModel):
     brief: str
     version: int
     revision_id: str | None = Field(description="Head revision of the prose; null before any.")
+    stale: bool = Field(
+        default=False, description="An edit to an earlier scene may have left this one out of step."
+    )
 
 
 class ChapterView(BaseModel):
@@ -65,6 +68,11 @@ class ChapterView(BaseModel):
     title: str
     outline: str
     summary: str
+    summary_stale: bool = Field(
+        default=False,
+        description="The summary was written before an edit to a scene in this chapter or earlier "
+        "that may change it.",
+    )
     version: int
     scenes: list[SceneSummary]
 
@@ -114,8 +122,11 @@ class DiffView(BaseModel):
     changes: list[ChangeView]
 
 
-def chapter_view(chapter: Chapter, scenes: list[SceneSummary]) -> ChapterView:
+def chapter_view(
+    chapter: Chapter, scenes: list[SceneSummary], *, summary_stale: bool = False
+) -> ChapterView:
     return ChapterView(
+        summary_stale=summary_stale,
         id=chapter.id,
         ordinal=chapter.ordinal,
         title=chapter.title,
@@ -126,8 +137,9 @@ def chapter_view(chapter: Chapter, scenes: list[SceneSummary]) -> ChapterView:
     )
 
 
-def scene_summary(scene: Scene, head: str | None) -> SceneSummary:
+def scene_summary(scene: Scene, head: str | None, *, stale: bool = False) -> SceneSummary:
     return SceneSummary(
+        stale=stale,
         id=scene.id,
         chapter_id=scene.chapter_id,
         ordinal=scene.ordinal,
@@ -171,15 +183,21 @@ async def main_branch_id(uow, novel_id: str) -> str:
 @router.get("/outline", summary="Chapters and their scenes", responses=_ERRORS)
 async def get_outline(novel_id: IdPath, _: Viewer, uow: Uow) -> Outline:
     await load(uow, novel_id)
-    heads = await uow.manuscript.heads(await main_branch_id(uow, novel_id))
+    branch_id = await main_branch_id(uow, novel_id)
+    heads = await uow.manuscript.heads(branch_id)
+    stale = {m.scene_id for m in await uow.impact.open_marks(novel_id, branch_id)}
     by_chapter: dict[str, list[SceneSummary]] = {}
     for scene in await uow.manuscript.scenes(novel_id):
         by_chapter.setdefault(scene.chapter_id, []).append(
-            scene_summary(scene, heads.get(scene.id))
+            scene_summary(scene, heads.get(scene.id), stale=scene.id in stale)
         )
     return Outline(
         chapters=[
-            chapter_view(c, by_chapter.get(c.id, []))
+            chapter_view(
+                c,
+                by_chapter.get(c.id, []),
+                summary_stale=any(s.stale for s in by_chapter.get(c.id, [])),
+            )
             for c in await uow.manuscript.chapters(novel_id)
         ]
     )
@@ -286,10 +304,12 @@ async def get_scene(
     novel_id: IdPath, scene_id: IdPath, _: Viewer, uow: Uow, response: Response
 ) -> SceneView:
     scene = await scene_of(uow, novel_id, scene_id)
-    head = await uow.manuscript.head_revision(await main_branch_id(uow, novel_id), scene_id)
+    branch_id = await main_branch_id(uow, novel_id)
+    head = await uow.manuscript.head_revision(branch_id, scene_id)
+    stale = any(m.scene_id == scene_id for m in await uow.impact.open_marks(novel_id, branch_id))
     response.headers["ETag"] = etag(scene.version)
     return SceneView(
-        **scene_summary(scene, head.id if head else None).model_dump(),
+        **scene_summary(scene, head.id if head else None, stale=stale).model_dump(),
         words=len(words(head.text)) if head else 0,
         author=head.author if head else None,
     )

@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26b7c-2460-7dfa-83cc-8998f720bd6e
+status: draft
+created_at: '2026-12-12T18:20:27Z'
+updated_at: '2026-12-12T18:20:27Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: After an edit, the later scenes that relied on the old text are found from evidence links, facts and names, marked stale with the reason, and cleared once rewritten or dismissed
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A dependent scene is not marked, an unrelated scene is, an edit that keeps every fact marks something, a replay duplicates marks, or rewriting a stale scene leaves its mark open
+evidence: []
+links:
+- path: src/novelist/domain/impact.py
+  start_line: null
+  end_line: null
+- path: tests/test_impact.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
