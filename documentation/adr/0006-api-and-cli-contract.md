@@ -23,3 +23,23 @@ Flutter.
 ## Consequences
 The same access rules and job behaviour apply to every client. Breaking API changes are visible in an
 OpenAPI diff.
+
+## M4 readiness (2026-12-12)
+Decisions the storage layer now assumes, found by auditing what the endpoints need:
+- **ETag is the object's `version`.** Novels, entities, chapters and scenes carry one; an update
+  applies only at the expected version and a stale one returns the current version (`412`). A write
+  by the pipeline bumps it too, so an old ETag stops matching. A scene revision is immutable, so its
+  id is its ETag; a human edit is a new revision on top of the head.
+- **Threads and foreshadowing are canon assertions** (kinds `plan` and `foreshadow`), written and
+  closed through the canon event log, so they need no table. World rules and arcs are lists on the
+  novel and change with it.
+- **Ordering and cursors are by id**, which is time-ordered and strictly increasing within a
+  process; canon pages by log position. Jobs list newest first.
+- **Idempotency keys** are per token and stored with a hash of the request. A repeat replays the
+  stored answer, a repeat of an unfinished request reports "in progress", a different request is a
+  `409`, and a claim nobody finished is taken over after five minutes. The job's id is derived from
+  the key, so a retry after a crash finds the job it made.
+- **Not decided and not built**: inserting or removing scenes in the middle of a novel (a scene's
+  ordinal is a canon position, so it belongs with M5's editing and impact analysis), per-novel model
+  tiers (agents are registered once at start-up, so a per-call tier means one agent per tier), a
+  user-requested pause, and releasing stale reservations.

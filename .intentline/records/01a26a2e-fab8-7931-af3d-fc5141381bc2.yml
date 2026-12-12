@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26a2e-fab8-7931-af3d-fc5141381bc2
+status: draft
+created_at: '2026-12-12T12:16:33Z'
+updated_at: '2026-12-12T12:16:33Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The ADRs say what was measured, what was decided, and what is still unproven
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A claim in ADR 0007, 0010 or the 0006 addendum has no measurement behind it, or an unmeasured change is described as verified
+evidence: []
+links:
+- path: documentation/adr/0010-generation-pipeline.md
+  start_line: null
+  end_line: null
+- path: documentation/adr/0007-pilot-model-tiers.md
+  start_line: null
+  end_line: null
+- path: documentation/adr/0006-api-and-cli-contract.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

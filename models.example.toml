@@ -34,6 +34,16 @@ api_key_env = "GATEWAY_API_KEY"
 input_usd_per_mtok = "1.00"
 output_usd_per_mtok = "4.00"
 
+# A gateway model the catalogue does not know by its gateway name can still borrow a price. This one
+# was the replacement for a Gemini economy model that failed the extractor (ADR 0007).
+[[tiers.economy]]
+provider = "openai-compatible"
+model = "cx/gpt-6.2-sol"
+base_url = "https://gateway.example/v1"
+api_key_env = "GATEWAY_API_KEY"
+price_ref = "openai:gpt-6.2-sol"
+reasoning_in_output = true
+
 # A thinking model (one that reasons before it answers) is billed for its reasoning tokens as output.
 # Set reasoning_in_output = true when the provider's output count already includes them (OpenAI
 # does), false when it reports them apart (a Gemini model through a gateway did), and leave it out
