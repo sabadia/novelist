@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26b42-a08f-76ad-8b20-1e5be44ffa14
+status: draft
+created_at: '2026-12-12T17:17:38Z'
+updated_at: '2026-12-12T17:17:38Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The API reference at /docs is Scalar, and loading it sends nothing anywhere except one pinned script
+constraints: []
+rejected: []
+assumptions: []
+falsifier: /docs serves Swagger UI, the page enables telemetry, the AI agent, the request proxy or a remote favicon, or the script is not pinned to a version
+evidence: []
+links:
+- path: src/novelist/api/docs.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/app.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

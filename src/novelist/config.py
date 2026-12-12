@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     api_port: int = 8000
     data_dir: Path = Path("data")
     models_file: Path | None = None
+    # The script that draws the API reference at /docs: a pinned version from a CDN. Point it at a
+    # copy you serve yourself if the server (or the reader's browser) cannot reach the internet.
+    docs_js_url: str = "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0"
     # Where DBOS keeps workflow state. Defaults to the application database.
     dbos_database_url: SecretStr | None = None
 

@@ -19,6 +19,7 @@ dependencies = [
     "pydantic-ai-slim[anthropic,dbos,google,logfire,openai]>=2.80",
     "pydantic-settings>=2.16",
     "pydantic[email,timezone]>=2.14.4",
+    "scalar-fastapi>=1.14.0",
     "sqlalchemy[asyncio]>=2.0",
     "typer>=0.15",
     "uvicorn>=0.56.0",
