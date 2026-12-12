@@ -29,8 +29,17 @@ class Settings(BaseSettings):
     api_port: int = 8000
     data_dir: Path = Path("data")
     models_file: Path | None = None
+    # Where DBOS keeps workflow state. Defaults to the application database.
+    dbos_database_url: SecretStr | None = None
 
 
 def get_settings() -> Settings:
     """Build settings from the current environment."""
     return Settings()
+
+
+def dbos_url(settings: Settings) -> str:
+    """The synchronous URL DBOS connects with (it does not use the asyncpg driver)."""
+    explicit = settings.dbos_database_url
+    url = (explicit or settings.database_url).get_secret_value()
+    return url.replace("postgresql+asyncpg://", "postgresql://", 1)

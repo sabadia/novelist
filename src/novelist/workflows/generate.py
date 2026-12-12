@@ -121,7 +121,7 @@ async def _edit(
     inputs = await steps.step(
         f"edit-gather:{outcome.scene_id}", lambda: gather(services, novel_id, outcome.scene_id)
     )
-    revision_id = steps.new_id()
+    revision_id = await steps.new_id()
     from novelist.workflows.scene import on_stage
 
     ids = on_stage(inputs, inputs.scene.brief + "\n" + inputs.head_text)
