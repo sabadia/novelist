@@ -35,8 +35,8 @@ future Flutter app.
 ## Status
 
 Pre-1.0. The pipeline, API and command line are built and tested, and the pipeline has written complete
-three-chapter novels in English and Bangla with real models. **Not yet available:** a container image or
-PyPI package (run it from a clone), prose editing that re-checks canon, branches, EPUB/DOCX export, and
+three-chapter novels in English and Bangla with real models. **Not yet available:** a published container image
+or PyPI package (build the image with Compose, or run from a clone), prose editing that re-checks canon, branches, EPUB/DOCX export, and
 backup tooling. See the [roadmap](https://novelist.slog.cloud/roadmap/).
 
 ## Quick start

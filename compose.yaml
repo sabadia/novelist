@@ -1,0 +1,87 @@
+# Novelist: the API, the worker and a PostgreSQL with pgvector.
+#
+#   cp .env.example .env            # set POSTGRES_PASSWORD and your provider keys
+#   cp models.example.toml models.toml   # keep the entries you use
+#   docker compose up -d --build    # (podman works the same: `podman compose up -d --build`)
+#
+# The API is published on the host's loopback only. The database is on a private network with no
+# published port. Migrations run once, as their own service, before the API and worker start.
+
+name: novelist
+
+services:
+  db:
+    image: docker.io/pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: novelist
+      POSTGRES_DB: novelist
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novelist -d novelist"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build: .
+    image: novelist:local
+    command: ["db", "migrate"]
+    restart: "no"
+    environment: &app-env
+      NOVELIST_DATABASE_URL: postgresql+asyncpg://novelist:${POSTGRES_PASSWORD}@db:5432/novelist
+      NOVELIST_MODELS_FILE: /etc/novelist/models.toml
+    env_file: [.env]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private]
+    <<: &hardening
+      read_only: true
+      cap_drop: [ALL]
+      security_opt: ["no-new-privileges:true"]
+      tmpfs: ["/tmp"]
+
+  api:
+    image: novelist:local
+    command: ["serve", "--host", "0.0.0.0"]
+    restart: unless-stopped
+    environment: *app-env
+    env_file: [.env]
+    volumes:
+      - ./models.toml:/etc/novelist/models.toml:ro
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    <<: *hardening
+
+  worker:
+    image: novelist:local
+    command: ["worker"]
+    restart: unless-stopped
+    environment: *app-env
+    env_file: [.env]
+    volumes:
+      - ./models.toml:/etc/novelist/models.toml:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [private]
+    healthcheck:
+      disable: true # the worker serves nothing; `docker compose logs worker` shows its state
+    <<: *hardening
+
+networks:
+  private: {}
+
+volumes:
+  dbdata: {}
