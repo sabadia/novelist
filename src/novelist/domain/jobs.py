@@ -38,7 +38,9 @@ _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
             JobStatus.CANCELLED,
         }
     ),
-    JobStatus.WAITING_FOR_APPROVAL: frozenset({JobStatus.RUNNING, JobStatus.CANCELLED}),
+    JobStatus.WAITING_FOR_APPROVAL: frozenset(
+        {JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.CANCELLED}
+    ),
     JobStatus.PAUSED_FOR_BUDGET: frozenset(
         {JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.FAILED, JobStatus.CANCELLED}
     ),

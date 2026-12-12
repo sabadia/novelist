@@ -8,6 +8,7 @@ from novelist.agents.runner import RoleRunner
 from novelist.agents.telemetry import ModelOutputInvalidError
 from novelist.application.ports import LeaseLostError
 from novelist.application.routing import Role
+from novelist.application.spend import BudgetExceededError
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import Job, JobKind, JobStatus
 from novelist.domain.manuscript import Novel
@@ -575,3 +576,95 @@ async def test_a_model_that_cannot_fill_the_schema_fails_the_job_with_a_stable_c
     assert finished.status is JobStatus.FAILED
     assert finished.error_code == "llm.output_invalid"  # not internal.error
     assert script.count(Role.EXTRACTOR) == 4  # one attempt and three retries, then stop
+
+
+async def test_a_generate_job_that_cannot_afford_a_scene_pauses_and_resumes_when_funded(
+    sessions,
+) -> None:
+    _, novel_id = await run_setup(sessions, Script())
+    script = Script()
+    services = metered_services(sessions, script)
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    await cap_job(sessions, job_id, "0.000001")
+
+    async def raise_the_cap(_name: str) -> None:
+        await cap_job(sessions, job_id, "5")
+
+    gate = Gate(True, raise_the_cap)
+    await run_generate_job(
+        services,
+        InlineSteps(),
+        gate,
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="g",
+        params=GenerateParams(chapters=(1,)),
+    )
+    finished, events = await job(sessions, job_id)
+    assert gate.asked == ["budget"] and finished.status is JobStatus.SUCCEEDED
+    assert [e.type for e in events].count("scene.committed") == 2  # both scenes were written
+
+
+async def test_a_declined_budget_pause_leaves_a_generate_job_paused_not_succeeded(
+    sessions,
+) -> None:
+    _, novel_id = await run_setup(sessions, Script())
+    services = metered_services(sessions, Script())
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    await cap_job(sessions, job_id, "0.000001")
+    await run_generate_job(
+        services,
+        InlineSteps(),
+        Gate(False),
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="g",
+        params=GenerateParams(chapters=(1,)),
+    )
+    finished, events = await job(sessions, job_id)
+    assert finished.status is JobStatus.PAUSED_FOR_BUDGET and finished.error_code is None
+    assert "scene.committed" not in [e.type for e in events]  # and nothing was claimed as done
+
+
+class RefusesOnce(Script):
+    """A summarizer whose first request is refused, as when a restart replays a refusal that the
+    ledger already recorded: the ledger is not asked again and does not pause the job."""
+
+    async def respond(self, role, messages, info):
+        if role is Role.SUMMARIZER and not self.calls.get("refused"):
+            self.calls["refused"] = 1
+            raise BudgetExceededError()
+        return await super().respond(role, messages, info)
+
+
+async def test_a_refusal_the_ledger_did_not_pause_still_pauses_the_job_and_waits(
+    sessions,
+) -> None:
+    script = RefusesOnce()
+    services, novel_id = await run_setup(sessions, script)
+    gate = Gate(True)
+    job_id = await run_generate(
+        sessions, services, novel_id, gates=gate, params=GenerateParams(chapters=(1,))
+    )
+    finished, events = await job(sessions, job_id)
+    assert gate.asked == ["budget"]  # the summary stage waited for a person
+    assert finished.status is JobStatus.SUCCEEDED
+    statuses = [e.data["to"] for e in events if e.type == "status"]
+    assert statuses == ["running", "paused_for_budget", "running", "succeeded"]
+    async with SqlUnitOfWork(sessions) as uow:
+        assert all(c.summary for c in await uow.manuscript.chapters(novel_id) if c.ordinal == 1)
+
+
+async def test_a_job_recovered_while_paused_keeps_its_status_until_someone_answers(
+    sessions,
+) -> None:
+    _, novel_id = await run_setup(sessions, Script())
+    services = services_for(sessions, Script())
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    await begin(services, job_id, "wf-1")
+    async with SqlUnitOfWork(sessions) as uow:
+        await uow.jobs.transition(job_id, JobStatus.PAUSED_FOR_BUDGET)
+        await uow.commit()
+    await begin(services, job_id, "wf-1")  # the replacement worker replays the workflow's start
+    finished, _ = await job(sessions, job_id)
+    assert finished.status is JobStatus.PAUSED_FOR_BUDGET

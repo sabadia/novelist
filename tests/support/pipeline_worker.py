@@ -1,12 +1,27 @@
-"""A real durable worker with scripted models, for the kill-and-recover test.
+"""A real durable worker with scripted models, for the kill-and-recover tests.
 
-``python -m tests.support.pipeline_worker`` launches DBOS and waits. With ``CRASH_AT_DRAFT=n`` the
-worker kills itself on its n-th scene draft, in the middle of a model call.
+``python -m tests.support.pipeline_worker`` launches DBOS and waits. Environment switches make it
+fail at a chosen moment. All of them count within this process, so a replacement starts clean:
+
+``CRASH_AT_DRAFT=n``      die on the n-th scene draft, in the middle of a model call.
+``CRASH_ROLE=r CRASH_NTH=n``  die when the n-th request of role ``r`` starts, after its spend was
+                          reserved and before it was answered.
+``HANG_ROLE=r HANG_NTH=n HANG_SECONDS=s``  stall that request for ``s`` seconds instead of dying.
+``CRASH_AFTER_COMMIT=n``  die right after the n-th scene commit, before DBOS records the step.
+``CRASH_EMBED=n``         die on the n-th embedding call.
+``FINDING_FIRST=1``       the validator flags every unrepaired draft, so the editor runs.
+``LEASE_TTL=s``           lease lifetime in seconds.
 """
 
+import asyncio
 import os
 import threading
+from collections.abc import Sequence
 from decimal import Decimal
+from typing import Any
+
+from pydantic_ai.messages import ModelMessage, ModelResponse
+from pydantic_ai.models.function import AgentInfo
 
 from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.adapters.db.repositories import SqlUnitOfWork
@@ -17,16 +32,69 @@ from novelist.adapters.model_registry import ModelRates, ModelSpec, Provider
 from novelist.adapters.pricing import PriceBook
 from novelist.agents.runner import RoleRunner
 from novelist.application.routing import Role
+from novelist.workflows import scene as scene_workflow
 from novelist.workflows.services import PipelineConfig, Services
 from tests.support.scripted import Script
 
 CRASH_AT = int(os.environ.get("CRASH_AT_DRAFT", "0"))
+CRASH_ROLE, CRASH_NTH = os.environ.get("CRASH_ROLE", ""), int(os.environ.get("CRASH_NTH", "0"))
+HANG_ROLE, HANG_NTH = os.environ.get("HANG_ROLE", ""), int(os.environ.get("HANG_NTH", "0"))
+HANG_SECONDS = float(os.environ.get("HANG_SECONDS", "0"))
+CRASH_AFTER_COMMIT = int(os.environ.get("CRASH_AFTER_COMMIT", "0"))
+CRASH_EMBED = int(os.environ.get("CRASH_EMBED", "0"))
+FINDING_FIRST = os.environ.get("FINDING_FIRST") == "1"
+LEASE_TTL = int(os.environ.get("LEASE_TTL", "900"))
 SPEC = ModelSpec(
     Provider.OPENAI_COMPATIBLE,
     "scripted",
     base_url="https://gateway.test/v1",
-    rates=ModelRates(Decimal(0), Decimal(0)),
+    rates=ModelRates(Decimal(10), Decimal(10)),  # a real, non-zero price, so spend can be compared
 )
+FINDING = {
+    "evidence": "The keeper watched the water.",
+    "reason": "A deliberate finding, so the editor runs.",
+    "repair": "Add a closing line.",
+}
+
+
+class FailingScript(Script):
+    """The scripted roles, plus the failure switches above."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.seen: dict[str, int] = {}
+
+    async def respond(
+        self, role: Role, messages: list[ModelMessage], info: AgentInfo
+    ) -> ModelResponse:
+        n = self.seen[role.value] = self.seen.get(role.value, 0) + 1
+        if role.value == CRASH_ROLE and n == CRASH_NTH:
+            os._exit(1)
+        if role.value == HANG_ROLE and n == HANG_NTH:
+            await asyncio.sleep(HANG_SECONDS)
+        if FINDING_FIRST and role is Role.VALIDATOR:
+            text = "\n".join(str(getattr(p, "content", "")) for m in messages for p in m.parts)
+            self.findings = lambda _n, repaired="The tide turned." in text: (
+                [] if repaired else [FINDING]
+            )
+        return await super().respond(role, messages, info)
+
+
+class CountingEmbedder:
+    name = "scripted-embedder"
+    dimension = 1024
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        self.calls += 1
+        if CRASH_EMBED and self.calls == CRASH_EMBED:
+            os._exit(1)
+        return [[1.0] + [0.0] * 1023 for _ in texts]
+
+    async def embed_query(self, text: str) -> list[float]:
+        return [1.0] + [0.0] * 1023
 
 
 async def maybe_crash(n: int) -> None:
@@ -34,10 +102,27 @@ async def maybe_crash(n: int) -> None:
         os._exit(1)  # the worker dies during a model call, after the spend was reserved
 
 
+def die_after_commits() -> None:
+    """Make the n-th scene commit return, then kill the process before its step is recorded."""
+    committed = {"n": 0}
+    real = scene_workflow.commit_scene
+
+    async def commit_then_die(*args: Any, **kwargs: Any) -> Any:
+        result = await real(*args, **kwargs)
+        committed["n"] += 1
+        if committed["n"] == CRASH_AFTER_COMMIT:
+            os._exit(1)
+        return result
+
+    vars(scene_workflow)["commit_scene"] = commit_then_die
+
+
 def make_services(durability: Durability) -> Services:
     sessions = session_factory(create_engine(url=os.environ["WORKER_LEDGER_URL"]))
     ledger = UsageLedger(sessions)
-    script = Script(on_draft=maybe_crash)
+    script = FailingScript(on_draft=maybe_crash)
+    if CRASH_AFTER_COMMIT:
+        die_after_commits()
 
     def model_for(role: Role, language: str) -> MeteredModel:
         return MeteredModel(
@@ -47,7 +132,8 @@ def make_services(durability: Durability) -> Services:
     return Services(
         uow=lambda: SqlUnitOfWork(sessions),
         runner=RoleRunner(model_for, durability=durability),
-        config=PipelineConfig(),
+        embedder=CountingEmbedder() if os.environ.get("WITH_EMBEDDER") else None,
+        config=PipelineConfig(lease_ttl_seconds=LEASE_TTL),
     )
 
 

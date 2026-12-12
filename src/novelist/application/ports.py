@@ -223,9 +223,12 @@ class JobRepository(Protocol):
         unexpired lease raises :class:`LeaseHeldError`."""
         ...
 
-    async def assert_lease(self, lease: Lease, *, ttl_seconds: int | None = None) -> None:
-        """Raise :class:`LeaseLostError` unless ``lease`` is current and the job is running.
-        Locks the job row until the transaction ends. A ttl also extends the lease."""
+    async def assert_lease(
+        self, lease: Lease, *, ttl_seconds: int | None = None, waiting_ok: bool = False
+    ) -> None:
+        """Raise :class:`LeaseLostError` unless ``lease`` is current and the job is running (or,
+        with ``waiting_ok``, waiting at a gate). Locks the job row until the transaction ends. A
+        ttl also extends the lease."""
         ...
 
 

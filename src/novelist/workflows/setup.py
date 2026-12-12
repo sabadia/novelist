@@ -188,6 +188,7 @@ async def run_setup(
     if not await steps.step("has-bible", has_bible):
         bible = await retrying_when_funded(
             services,
+            steps,
             gates,
             job_id,
             lambda: services.runner.run_as(
@@ -208,6 +209,7 @@ async def run_setup(
             novel = await uow.manuscript.get_novel(novel_id) or novel
         result = await retrying_when_funded(
             services,
+            steps,
             gates,
             job_id,
             lambda: services.runner.run_as(
