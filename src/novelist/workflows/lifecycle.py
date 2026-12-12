@@ -14,12 +14,9 @@ from novelist.workflows.generate import GenerateParams, run_generate
 from novelist.workflows.services import Gates, Services, Steps
 from novelist.workflows.setup import SetupParams, SetupRejectedError, run_setup
 
-_STARTABLE = {
-    JobStatus.QUEUED,
-    JobStatus.PAUSED_FOR_BUDGET,
-    JobStatus.WAITING_FOR_APPROVAL,
-    JobStatus.FAILED,
-}
+# Only a queued job starts. A paused or waiting job whose workflow is recovered after a restart
+# keeps its status until the person it waits for answers; a resume queues the job again first.
+_STARTABLE = {JobStatus.QUEUED}
 
 
 async def begin(services: Services, job_id: str, owner: str) -> Lease:

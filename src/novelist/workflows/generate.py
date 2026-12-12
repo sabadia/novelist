@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict
 
 from novelist.agents.roles import Summary
 from novelist.application.routing import Role
-from novelist.application.spend import BudgetExceededError
 from novelist.domain.jobs import Lease
 from novelist.workflows import prompts
 from novelist.workflows.budget import retrying_when_funded
@@ -54,19 +53,17 @@ async def _write_with_budget(
     lease: Lease,
     novel_id: str,
     scene_id: str,
-) -> SceneOutcome | None:
+) -> SceneOutcome:
     """Write one scene. When the budget refuses, wait for a person to raise it or give up."""
-    try:
-        return await retrying_when_funded(
-            services,
-            gates,
-            job_id,
-            lambda: write_scene(
-                services, steps, job_id=job_id, lease=lease, novel_id=novel_id, scene_id=scene_id
-            ),
-        )
-    except BudgetExceededError:
-        return None
+    return await retrying_when_funded(
+        services,
+        steps,
+        gates,
+        job_id,
+        lambda: write_scene(
+            services, steps, job_id=job_id, lease=lease, novel_id=novel_id, scene_id=scene_id
+        ),
+    )
 
 
 async def _summarize(
@@ -153,7 +150,7 @@ async def run_generate(
         for scene_id in scene_ids:
             # Re-check the job before spending on a scene, so a cancel stops the next one.
             async with services.uow() as uow:
-                await uow.jobs.assert_lease(lease)
+                await uow.jobs.assert_lease(lease, waiting_ok=True)
             outcome = await _write_with_budget(
                 services,
                 steps,
@@ -163,16 +160,33 @@ async def run_generate(
                 novel_id=novel_id,
                 scene_id=scene_id,
             )
-            if outcome is None:
-                return done
             outcomes.append(outcome)
-        await _summarize(services, steps, job_id=job_id, novel_id=novel_id, chapter_id=chapter_id)
+        await retrying_when_funded(
+            services,
+            steps,
+            gates,
+            job_id,
+            lambda chapter_id=chapter_id: _summarize(
+                services, steps, job_id=job_id, novel_id=novel_id, chapter_id=chapter_id
+            ),
+        )
         flagged = [o for o in outcomes if o.unresolved > 0 and o.committed]
         share = len(flagged) / len(outcomes) if outcomes else 0.0
         if flagged and (params.force_editor or share > services.config.editor_unresolved_threshold):
             for outcome in flagged:
-                await _edit(
-                    services, steps, job_id=job_id, lease=lease, novel_id=novel_id, outcome=outcome
+                await retrying_when_funded(
+                    services,
+                    steps,
+                    gates,
+                    job_id,
+                    lambda outcome=outcome: _edit(
+                        services,
+                        steps,
+                        job_id=job_id,
+                        lease=lease,
+                        novel_id=novel_id,
+                        outcome=outcome,
+                    ),
                 )
         done.extend(outcomes)
     return done

@@ -140,9 +140,14 @@ class SqlJobs:
         await self._s.refresh(row)
         return Lease(job_id=job_id, owner=owner, fence=row.lease_fence)
 
-    async def assert_lease(self, lease: Lease, *, ttl_seconds: int | None = None) -> None:
+    async def assert_lease(
+        self, lease: Lease, *, ttl_seconds: int | None = None, waiting_ok: bool = False
+    ) -> None:
         row = await self._locked(lease.job_id)
-        if row.lease_fence != lease.fence or JobStatus(row.status) is not JobStatus.RUNNING:
+        allowed = {JobStatus.RUNNING}
+        if waiting_ok:  # a replayed workflow reaches its gate while the job is waiting there
+            allowed |= {JobStatus.WAITING_FOR_APPROVAL, JobStatus.PAUSED_FOR_BUDGET}
+        if row.lease_fence != lease.fence or JobStatus(row.status) not in allowed:
             raise LeaseLostError(f"job {lease.job_id} is not running under this lease")
         if ttl_seconds is not None:
             row.lease_expires_at = func.now() + dt.timedelta(seconds=ttl_seconds)

@@ -234,3 +234,22 @@ async def test_a_job_that_stops_running_releases_its_lease_so_a_resume_can_start
         assert second.fence > first.fence
         with pytest.raises(LeaseLostError):
             await uow.jobs.assert_lease(first)
+
+
+async def test_a_lease_check_accepts_a_waiting_job_only_when_told_to(sessions) -> None:
+    _, job_id = await make_job(sessions)
+    await move(sessions, job_id, JobStatus.RUNNING)
+    async with SqlUnitOfWork(sessions) as uow:
+        lease = await uow.jobs.acquire_lease(job_id, "wf", ttl_seconds=900)
+        await uow.commit()
+    await move(sessions, job_id, JobStatus.PAUSED_FOR_BUDGET)
+    async with SqlUnitOfWork(sessions) as uow:
+        lease = await uow.jobs.acquire_lease(job_id, "wf", ttl_seconds=900)  # replayed start
+        with pytest.raises(LeaseLostError):
+            await uow.jobs.assert_lease(lease)  # a commit still needs a running job
+        await uow.jobs.assert_lease(lease, waiting_ok=True)
+        await uow.commit()
+    await move(sessions, job_id, JobStatus.CANCELLED)
+    async with SqlUnitOfWork(sessions) as uow:
+        with pytest.raises(LeaseLostError):
+            await uow.jobs.assert_lease(lease, waiting_ok=True)  # but a cancelled job never passes

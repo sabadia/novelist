@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26a03-9be2-7595-8fb6-94b550527f54
+status: draft
+created_at: '2026-12-12T11:29:11Z'
+updated_at: '2026-12-12T11:29:11Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A worker killed at any point leaves one copy of everything and pays for each model call once; a budget pause survives a restart
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A killed-and-replaced worker leaves two revisions, announces a scene twice, settles a call twice, forgets an in-flight reservation, or ends a paused job as succeeded
+evidence: []
+links:
+- path: src/novelist/workflows/budget.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_durability_matrix.py
+  start_line: null
+  end_line: null
+- path: tests/support/pipeline_worker.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
