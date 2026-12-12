@@ -17,6 +17,9 @@ class BudgetExceededError(RuntimeError):
     def __init__(self) -> None:
         super().__init__("Model request blocked by the job or novel budget.")
 
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), ())  # a durable runtime stores errors by pickling them
+
 
 def usd(amount: Decimal) -> Decimal:
     if not amount.is_finite() or not 0 <= amount <= _MAX:

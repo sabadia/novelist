@@ -24,6 +24,10 @@ class EmbeddingRequestError(RuntimeError):
 
     def __init__(self, reason: str) -> None:
         super().__init__(f"Embedding request failed: {reason}.")
+        self.reason = reason
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (self.reason,))
 
 
 class GatewayEmbedder:

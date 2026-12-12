@@ -159,3 +159,38 @@ async def test_a_gate_waits_for_a_message_through_the_worker(
     finally:
         worker.terminate()
         worker.wait(10)
+
+
+async def test_a_failed_job_is_queued_again_and_runs_despite_its_old_lease(
+    sessions, database_url: str
+) -> None:
+    plain = database_url.replace("postgresql+asyncpg://", "postgresql://")
+    dbos_db = f"{plain.rsplit('/', 1)[0]}/dbos_{uuid.uuid4().hex[:8]}"
+    novel_id, job_id = new_id(), new_id()
+    async with SqlUnitOfWork(sessions) as uow:
+        await uow.manuscript.create_novel(Novel(id=novel_id, title="T", language="en"))
+        await uow.jobs.create(
+            Job(
+                id=job_id,
+                novel_id=novel_id,
+                kind=JobKind.SETUP,
+                status=JobStatus.QUEUED,
+                params={"brief": "x"},
+            )
+        )
+        await uow.jobs.transition(job_id, JobStatus.RUNNING)
+        await uow.jobs.acquire_lease(job_id, "a-dead-worker", ttl_seconds=900)
+        await uow.jobs.transition(job_id, JobStatus.FAILED, error_code="llm.budget_exceeded")
+        await uow.commit()
+    worker = start_worker({"WORKER_LEDGER_URL": database_url, "WORKER_DBOS_URL": dbos_db})
+    try:
+        client = JobClient(sessions, dbos_db)
+        assert "queued a new workflow" in await client.resume(job_id)
+        async with SqlUnitOfWork(sessions) as uow:
+            assert (await uow.jobs.get(job_id)).status in {JobStatus.QUEUED, JobStatus.RUNNING}
+        assert await wait_for(sessions, job_id, {JobStatus.SUCCEEDED, JobStatus.FAILED}) is (
+            JobStatus.SUCCEEDED
+        )
+    finally:
+        worker.terminate()
+        worker.wait(10)

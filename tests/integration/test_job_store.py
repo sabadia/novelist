@@ -217,3 +217,20 @@ async def test_job_params_may_hold_the_authors_long_brief_but_events_may_not(ses
         assert (await uow.jobs.get(job_id)).params["brief"] == brief
         with pytest.raises(ValueError, match="metadata"):
             await uow.jobs.append_event(job_id, "setup.started", {"brief": brief})
+
+
+async def test_a_job_that_stops_running_releases_its_lease_so_a_resume_can_start(sessions) -> None:
+    _, job_id = await make_job(sessions)
+    await move(sessions, job_id, JobStatus.RUNNING)
+    async with SqlUnitOfWork(sessions) as uow:
+        first = await uow.jobs.acquire_lease(job_id, "wf-1", ttl_seconds=900)
+        await uow.commit()
+    await move(sessions, job_id, JobStatus.FAILED, error_code="llm.budget_exceeded")
+    await move(sessions, job_id, JobStatus.QUEUED)  # a resume says so before it enqueues
+    await move(sessions, job_id, JobStatus.RUNNING)
+    async with SqlUnitOfWork(sessions) as uow:
+        second = await uow.jobs.acquire_lease(job_id, "wf-2", ttl_seconds=900)  # no wait for expiry
+        await uow.commit()
+        assert second.fence > first.fence
+        with pytest.raises(LeaseLostError):
+            await uow.jobs.assert_lease(first)

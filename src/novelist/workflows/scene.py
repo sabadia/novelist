@@ -40,6 +40,9 @@ class DraftRejectedError(Exception):
         super().__init__("The model did not return a usable scene: " + ", ".join(problems))
         self.problems = tuple(problems)
 
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (self.problems,))
+
 
 class _Model(BaseModel):
     model_config = ConfigDict(frozen=True)

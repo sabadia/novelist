@@ -28,6 +28,9 @@ class UnpricedModelError(ValueError):
     def __init__(self) -> None:
         super().__init__("The model has no price entry or declared rates, so it cannot be metered.")
 
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), ())
+
 
 def _catalogue(spec: ModelSpec, usage: Usage, *, batch: bool = False) -> Decimal:
     if spec.price_ref is not None:
