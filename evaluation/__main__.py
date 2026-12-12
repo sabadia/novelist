@@ -80,6 +80,14 @@ def main(argv: list[str] | None = None) -> int:
     cont.add_argument("--fixtures", help="Comma-separated fixture ids (default: all sixteen).")
     cont.add_argument("--detect-only", action="store_true", help="Skip the generation half.")
     cont.add_argument("--out", type=Path, help="Write the results as JSON here.")
+    judge = sub.add_parser(
+        "judge", help="Score the human-rated samples with a model and compare (spends money)."
+    )
+    judge.add_argument("runs", type=Path, nargs="+", help="Run directories with review+ratings.")
+    judge.add_argument("--models-file", type=Path, required=True)
+    judge.add_argument("--database-url", required=True, help="An empty, disposable database.")
+    judge.add_argument("--max-usd", type=float, required=True, help="Hard cap for the whole run.")
+    judge.add_argument("--out", type=Path, help="Write the scores and the report as JSON here.")
     args = parser.parse_args(argv)
     try:
         if args.action == "impact":
@@ -105,6 +113,26 @@ def main(argv: list[str] | None = None) -> int:
             print(continuity_eval.render(results))
             if args.out:
                 continuity_eval.save(results, args.out)
+        elif args.action == "judge":
+            import asyncio
+            import json as _json
+
+            from evaluation import judge_eval
+
+            items = judge_eval.load_rated(args.runs)
+            scored, spent = asyncio.run(
+                judge_eval.run_judge(
+                    items,
+                    models_file=args.models_file,
+                    environ=dict(os.environ),
+                    database_url=args.database_url,
+                    max_usd=args.max_usd,
+                )
+            )
+            print(_json.dumps(judge_eval.by_language(scored), ensure_ascii=False, indent=1))
+            print(f"spent USD {spent:.4f} on {len(scored)} of {len(items)} samples")
+            if args.out:
+                judge_eval.save(scored, spent, args.out)
         elif args.action == "run":
             budget = _budget(args, parser)
             fixtures = _fixtures(args.fixtures, parser)
