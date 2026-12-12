@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import Agent
+from pydantic_ai.capabilities import BatchModelRequests, Caching
 
 from novelist.agents.telemetry import private_errors, private_instrumentation
 from novelist.application.routing import Role
@@ -114,7 +115,13 @@ _ROLES: dict[Role, tuple[type[RoleOutput], str, str]] = {
 }
 
 
-def role_agent(role: Role, language: Language) -> Agent[None, RoleOutput]:
+def role_agent(
+    role: Role,
+    language: Language,
+    *,
+    stable_prefix: str = "",
+    batch: BatchModelRequests | None = None,
+) -> Agent[None, RoleOutput]:
     schema, english, bangla = _ROLES[role]
     instructions = (
         "Write human-readable fields in English. Preserve supplied IDs. " + english
@@ -123,8 +130,13 @@ def role_agent(role: Role, language: Language) -> Agent[None, RoleOutput]:
     )
     return Agent(
         name=role.value,
-        instructions=instructions,
+        instructions=f"{instructions}\n\n{stable_prefix}" if stable_prefix else instructions,
         output_type=schema,
         deps_type=type(None),
-        capabilities=[private_errors(), private_instrumentation()],
+        capabilities=[
+            private_errors(),
+            private_instrumentation(),
+            Caching(messages=False),
+            *([batch] if batch is not None else []),
+        ],
     )
