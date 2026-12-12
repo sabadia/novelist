@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from pydantic import SecretStr
 from pydantic_ai import Agent
@@ -91,3 +93,33 @@ def test_unsafe_endpoints_are_rejected_without_echoing_them(url: str) -> None:
     with pytest.raises(ValueError, match="requires HTTPS") as error:
         ModelSpec(Provider.OPENAI_COMPATIBLE, "model", url)
     assert url not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("provider", "base_url"),
+    [
+        (Provider.ANTHROPIC, None),
+        (Provider.ANTHROPIC, "https://gateway.example"),
+        (Provider.GEMINI, None),
+        (Provider.OPENAI_COMPATIBLE, GATEWAY),
+        (Provider.OLLAMA, None),
+    ],
+)
+async def test_the_configured_key_reaches_the_sdk_as_plain_text(
+    provider, base_url, monkeypatch
+) -> None:
+    for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY"):
+        monkeypatch.setenv(name, "shell-key-must-not-be-sent")
+    model = build_model(ModelSpec(provider, "example", base_url, SecretStr("configured-key")))
+    async with model:
+        client: Any = getattr(model, "client")  # noqa: B009
+        key = getattr(client, "api_key", None) or client._api_client.api_key
+        assert key == "configured-key"
+        if base_url:
+            assert str(client.base_url).rstrip("/").startswith(base_url.rstrip("/"))
+
+
+def test_an_anthropic_gateway_needs_its_own_key_so_the_shell_key_is_never_sent() -> None:
+    with pytest.raises(ValueError, match="own API key"):
+        ModelSpec(Provider.ANTHROPIC, "claude-example", "https://gateway.example")
+    ModelSpec(Provider.ANTHROPIC, "claude-example", "https://gateway.example", SecretStr("k"))

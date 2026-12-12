@@ -66,10 +66,18 @@ class ModelSpec:
             raise ValueError("A model ID is required and cannot contain whitespace.")
         if self.provider == Provider.OPENAI_COMPATIBLE and not self.base_url:
             raise ValueError("An OpenAI-compatible endpoint requires an explicit base URL.")
-        if self.provider in (Provider.ANTHROPIC, Provider.GEMINI) and self.base_url is not None:
+        if self.provider == Provider.GEMINI and self.base_url is not None:
             raise ValueError("Use an OpenAI-compatible model spec for a gateway endpoint.")
+        if self.provider == Provider.ANTHROPIC and self.base_url is not None and not self.api_key:
+            # Without a key the SDK would read ANTHROPIC_API_KEY from the shell and send it there.
+            raise ValueError("An Anthropic-compatible gateway endpoint requires its own API key.")
         if self.base_url is not None:
             check_endpoint(self.base_url)
+
+
+def _secret(spec: ModelSpec) -> str | None:
+    """The key as the plain string an SDK sends."""
+    return spec.api_key.get_secret_value() if spec.api_key else None
 
 
 def build_model(spec: ModelSpec) -> Model:
@@ -81,14 +89,15 @@ def build_model(spec: ModelSpec) -> Model:
             return AnthropicModel(
                 spec.model,
                 provider=AnthropicProvider(
-                    api_key=spec.api_key, base_url="https://api.anthropic.com"
+                    api_key=_secret(spec),
+                    base_url=spec.base_url or "https://api.anthropic.com",
                 ),
             )
         case Provider.GEMINI:
             from pydantic_ai.models.google import GoogleModel
             from pydantic_ai.providers.google import GoogleProvider
 
-            return GoogleModel(spec.model, provider=GoogleProvider(api_key=spec.api_key))
+            return GoogleModel(spec.model, provider=GoogleProvider(api_key=_secret(spec)))
         case Provider.OPENAI_COMPATIBLE:
             from pydantic_ai.models.openai import OpenAIChatModel
             from pydantic_ai.providers.openai_compatible import OpenAICompatibleProvider
@@ -96,7 +105,7 @@ def build_model(spec: ModelSpec) -> Model:
             return OpenAIChatModel(
                 spec.model,
                 provider=OpenAICompatibleProvider(
-                    "openai-compatible", base_url=spec.base_url or "", api_key=spec.api_key
+                    "openai-compatible", base_url=spec.base_url or "", api_key=_secret(spec)
                 ),
             )
         case Provider.OLLAMA:
@@ -106,7 +115,7 @@ def build_model(spec: ModelSpec) -> Model:
             return OllamaModel(
                 spec.model,
                 provider=OllamaProvider(
-                    base_url=spec.base_url or "http://127.0.0.1:11434/v1", api_key=spec.api_key
+                    base_url=spec.base_url or "http://127.0.0.1:11434/v1", api_key=_secret(spec)
                 ),
             )
 

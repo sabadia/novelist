@@ -73,11 +73,37 @@ carry a provider body. A test plants canary strings in prompts, output and a pro
 and asserts they appear in no span, log record or traceback. Setting `include_content=True` makes
 that test fail. Ledger rows hold the role, model name, amounts and token counts only.
 
+## Measured on the maintainer's gateway
+All figures are list prices (`genai-prices`) applied to the token counts the provider reported, not a
+gateway invoice. Model `cc/claude-haiku-4-5-20251001`, a 15,022-token synthetic prefix that was new
+for each run (so no earlier entry could help), eight requests (`python -m evaluation.cache_savings`):
+
+| Request | Tokens the provider reported | Cost with the cache | Cost without it (computed) |
+|---|---|---|---|
+| 1 and 2 | 13,007 written to the cache | USD 0.0183 each | USD 0.0150 |
+| 3 to 8 | 13,007 read from the cache | USD 0.0033 each | USD 0.0150 |
+| All eight | | USD 0.0566 | USD 0.1203 |
+
+The cache saved 53.0% over the eight requests and 77.8% on each hit. The first two requests cost
+22% more than uncached because a cache write is dearer than a plain input token; the second request
+wrote again instead of reading in every run (four runs), which looks like a gateway behaviour
+rather than something Novelist does. A stable prefix therefore pays back from the third request.
+Three things this does and does not show:
+- **The no-cache cost is computed.** The gateway cached a prefix even when Novelist did not ask it
+  to, so a request without our cache setting is not an uncached baseline.
+- **Use the gateway's Anthropic-native route for `cc/*` models** (`provider = "anthropic"` with the
+  gateway's base URL and its own key). Its usage includes cache tokens. The gateway's
+  OpenAI-compatible route reported only the uncached remainder for the same request (2,015 of
+  15,022 tokens) and no cache fields, so a ledger settling from it would under-count a cached
+  prefix. The metered chain's reservation is unaffected, but its settlement would be low.
+- **Batch savings were not measured.** The gateway has no batch endpoint (`/v1/batches` and
+  `/v1/messages/batches` return 404), and the maintainer's own Anthropic key was not used. The
+  half price for batches is the published list price in the catalogue, unverified here.
+
 ## Not yet covered
 - **Streaming, remote token counting and compaction are refused** on a metered model, because
   they would reach the provider without a reservation. The workflow does not need them yet.
-- **Measured savings from caching and batching are not recorded.** That needs paid calls
-  (issue #26) and the remaining evaluation budget is the maintainer's to release.
+- **Batch savings are not measured**, only priced from the catalogue (see above).
 - **Settlement failures are logged by attempt ID and not retried.** The reservation keeps
   counting, which errs toward pausing early.
 - Prices for gateway models are only as accurate as the declared rates.
