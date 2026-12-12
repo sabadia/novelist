@@ -11,7 +11,15 @@ Thanks for helping. The project is in early development; see the
    (`feat(api): add job events`). It becomes the squash-merge commit and drives release notes.
    Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, eval, revert.
 4. Run the checks below. CI runs the same commands.
-5. Pull requests are squash-merged once CI is green.
+5. Pull requests are squash-merged once CI is green. The branch is deleted when the pull request
+   merges (the repository does it); delete your local copy with `git branch -D <branch>` after
+   `git pull`, because a squash merge leaves it looking unmerged.
+6. For a change of 30 lines or more, record why it exists with Intentline
+   before you commit: `intentline capture --goal "..." --falsifier "..." --file <path>`, then
+   `intentline link <id>`. The installed `prepare-commit-msg` hook adds an `Intentline-Id` trailer
+   to your next commit, and the record under `.intentline/records/` goes in the same pull request.
+   Records stay drafts; a maintainer affirms them. When merging, keep the trailer in the squash
+   message. `intentline why <file>` then explains the change.
 
 ## Local checks
 
