@@ -478,3 +478,66 @@ async def test_no_prose_reaches_any_span_across_a_whole_run(sessions, capfire) -
     assert not names & {"SELECT", "INSERT", "UPDATE", "BEGIN;", "COMMIT;", "ROLLBACK;"}  # quiet
     for canary in (SENTENCE, "BRIEF_CANARY_7741", "Plain and quiet.", "Learn something"):
         assert canary not in dump, canary
+
+
+HAND_SCENE = SCENE.replace(
+    "The keeper watched the water and said nothing.",
+    "The Keeper's right hand rested in her lap.",
+    1,
+)
+
+
+async def test_the_validator_is_told_to_check_every_sentence_about_an_injured_part(
+    sessions,
+) -> None:
+    script = Script(
+        prose=HAND_SCENE,
+        bible_extra_facts=[{"subject": "Harbor", "predicate": "lamp", "value": "extinguished"}],
+    )
+    services, novel_id = await run_setup(sessions, script)
+    await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    # Scene 1 has the Keeper on stage; scene 2 does not.
+    extractor = script.all_prompts["extractor"][0]
+    validator, focused = script.all_prompts["validator"][0], script.all_prompts["validator"][1]
+    # The extractor is told which parts are out of action, so it can report them as used.
+    assert "right_hand, lost" in extractor
+    # The injury is a hard constraint of the open-ended check, and the sentence that names the part
+    # gets its own narrow question.
+    assert "Hard constraints" in validator and "Keeper injury right_hand:lost" in validator
+    assert "Keeper (right_hand, lost): The Keeper's right hand rested in her lap." in focused
+    # A place named in the text brings its facts to the validator, though it is not a character.
+    assert "Harbor lamp extinguished" in validator
+
+
+async def test_a_scene_that_never_names_the_part_adds_no_mention_block(sessions) -> None:
+    script = Script()
+    services, novel_id = await run_setup(sessions, script)
+    await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    prompts_seen = script.all_prompts["validator"]
+    assert len(prompts_seen) == 2  # one open-ended check per scene, and no narrow question
+    assert all("body part out of action" not in p for p in prompts_seen)
+    assert "Hard constraints" in prompts_seen[0]  # the constraints are always stated
+
+
+async def test_a_finding_about_the_hand_is_repaired_by_the_editor(sessions) -> None:
+    def findings(n: int) -> list[dict[str, str]]:
+        if n != 2:  # call 1 is the open-ended check; call 2 is the narrow injury question
+            return []
+        return [
+            {
+                "evidence": "The Keeper's right hand rested in her lap.",
+                "reason": "The Keeper lost her right hand.",
+                "repair": "Put the left hand in her lap.",
+            }
+        ]
+
+    script = Script(
+        prose=HAND_SCENE,
+        findings=findings,
+        editor_prose=HAND_SCENE.replace("right hand", "left hand"),
+    )
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    committed = [e for e in events if e.type == "scene.committed"]
+    assert committed[0].data["repairs"] == 1 and committed[0].data["unresolved"] == 0

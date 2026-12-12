@@ -36,6 +36,7 @@ class Script:
     editor_prose: str = SCENE + " The tide turned."
     bible_extra_facts: list[dict[str, Any]] = field(default_factory=list)
     last_prompts: dict[str, str] = field(default_factory=dict)
+    all_prompts: dict[str, list[str]] = field(default_factory=dict)
 
     def count(self, role: Role) -> int:
         return self.calls.get(role.value, 0)
@@ -46,6 +47,7 @@ class Script:
         n = self.calls[role.value] = self.calls.get(role.value, 0) + 1
         text = _prompt(messages)
         self.last_prompts[role.value] = text
+        self.all_prompts.setdefault(role.value, []).append(text)
         args: dict[str, Any]
         match role:
             case Role.ARCHITECT:
