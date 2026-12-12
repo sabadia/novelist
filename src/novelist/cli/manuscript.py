@@ -25,8 +25,8 @@ def base(novel_id: str) -> str:
 @operation("manuscript.create_chapter")
 def add_chapter(
     novel_id: str,
-    title: Annotated[str, typer.Option()] = "",
-    outline: Annotated[str, typer.Option()] = "",
+    title: Annotated[str, typer.Option(help="The chapter's title.")] = "",
+    outline: Annotated[str, typer.Option(help="What happens in the chapter.")] = "",
     json: Json = False,
 ) -> None:
     """Add a chapter at the end and print its id."""
@@ -50,8 +50,8 @@ def show_chapter(novel_id: str, chapter_id: str, json: Json = False) -> None:
 def edit_chapter(
     novel_id: str,
     chapter_id: str,
-    title: Annotated[str | None, typer.Option()] = None,
-    outline: Annotated[str | None, typer.Option()] = None,
+    title: Annotated[str | None, typer.Option(help="The chapter's title.")] = None,
+    outline: Annotated[str | None, typer.Option(help="What happens in the chapter.")] = None,
     if_match: IfMatch = None,
     json: Json = False,
 ) -> None:
@@ -137,8 +137,8 @@ def write_text(
 def list_revisions(
     novel_id: str,
     scene_id: str,
-    cursor: Annotated[str | None, typer.Option()] = None,
-    limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+    cursor: Annotated[str | None, typer.Option(help="The previous page's next cursor.")] = None,
+    limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
     json: Json = False,
 ) -> None:
     """A scene's revisions, oldest first."""

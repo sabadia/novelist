@@ -1,14 +1,34 @@
 [project]
 site_name = "Novelist"
 site_description = "Open-source AI novelist backend for long, consistent novels in English and Bangla."
-site_url = "https://sabadia.github.io/novelist/"
+site_url = "https://novelist.slog.cloud/"
 repo_url = "https://github.com/sabadia/novelist"
+edit_uri = "edit/main/documentation/"
 docs_dir = "docs"
 nav = [
   "index.md",
   "getting-started.md",
-  "architecture.md",
-  "threat-model.md",
+  { "Guides" = [
+    "guides/writing-a-novel.md",
+    "guides/api.md",
+    "guides/models.md",
+    "guides/operating.md",
+  ] },
+  { "Concepts" = [
+    "concepts/how-it-works.md",
+    "architecture.md",
+    "threat-model.md",
+  ] },
+  { "Reference" = [
+    "reference/cli.md",
+    "reference/api.md",
+    "reference/configuration.md",
+    "reference/errors.md",
+  ] },
+  { "Project" = [
+    "roadmap.md",
+    "development.md",
+  ] },
   { "Decisions" = [
     "adr/index.md",
     "adr/0001-modular-monolith.md",
@@ -22,5 +42,9 @@ nav = [
     "adr/0009-llm-layer.md",
     "adr/0010-generation-pipeline.md",
   ] },
-  { "Reference" = ["reference/configuration.md"] },
+]
+
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]

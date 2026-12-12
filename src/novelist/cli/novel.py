@@ -39,7 +39,7 @@ def create(
 @operation("novels.list_novels")
 def list_novels(
     cursor: Annotated[str | None, typer.Option(help="The previous page's next cursor.")] = None,
-    limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+    limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
     json: Json = False,
 ) -> None:
     """The novels this token can reach."""
@@ -57,9 +57,9 @@ def show(novel_id: str, json: Json = False) -> None:
 @operation("novels.patch_novel")
 def edit(
     novel_id: str,
-    title: Annotated[str | None, typer.Option()] = None,
-    premise: Annotated[str | None, typer.Option()] = None,
-    style_guide: Annotated[str | None, typer.Option()] = None,
+    title: Annotated[str | None, typer.Option(help="The novel's title.")] = None,
+    premise: Annotated[str | None, typer.Option(help="What the novel is about.")] = None,
+    style_guide: Annotated[str | None, typer.Option(help="Voice and style notes.")] = None,
     if_match: Annotated[
         str | None, typer.Option(help="The version you read; default: current.")
     ] = None,
@@ -99,7 +99,7 @@ def delete(
 def setup(
     novel_id: str,
     brief: Annotated[str, typer.Option(help="What the novel is about.")],
-    chapters: Annotated[int, typer.Option(min=1, max=40)] = 3,
+    chapters: Annotated[int, typer.Option(min=1, max=40, help="Chapters to outline.")] = 3,
     scenes: Annotated[int, typer.Option(min=1, max=12, help="Scenes per chapter.")] = 3,
     gate_bible: Annotated[bool, typer.Option(help="Pause for approval after the bible.")] = False,
     gate_outline: Annotated[
@@ -169,8 +169,8 @@ def start(novel_id: str, kind: str, body: dict, key: str | None, json: bool) -> 
 def jobs(
     novel_id: str,
     status: Annotated[str | None, typer.Option(help="Only jobs in this status.")] = None,
-    cursor: Annotated[str | None, typer.Option()] = None,
-    limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+    cursor: Annotated[str | None, typer.Option(help="The previous page's next cursor.")] = None,
+    limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
     json: Json = False,
 ) -> None:
     """A novel's jobs, newest first."""
@@ -201,7 +201,9 @@ def set_settings(
     remove_tier: Annotated[
         list[str] | None, typer.Option(help="A role to put back on its default.")
     ] = None,
-    if_match: Annotated[str | None, typer.Option()] = None,
+    if_match: Annotated[
+        str | None, typer.Option(help="The version you read; default: the current one.")
+    ] = None,
     json: Json = False,
 ) -> None:
     """Change the cap or the tiers; whatever you do not mention stays as it is."""

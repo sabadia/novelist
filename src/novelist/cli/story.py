@@ -34,7 +34,7 @@ def item_group(group: typer.Typer, path: str, predicate: str) -> None:
         novel_id: str,
         state: Annotated[str, typer.Option(help="open, resolved or all.")] = "all",
         cursor: Annotated[int | None, typer.Option(help="The last position seen.")] = None,
-        limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+        limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
         json: Json = False,
     ) -> None:
         """List them."""

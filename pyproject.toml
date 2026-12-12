@@ -63,6 +63,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
 "tests/**" = ["S101"]
 "tests/conftest.py" = ["S101", "S603"]
 "evaluation/review_page.py" = ["E501"]  # embedded HTML and JavaScript
+"scripts/build_docs.py" = ["E501"]  # generated prose
 
 [tool.importlinter]
 root_packages = ["novelist"]

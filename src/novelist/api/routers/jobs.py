@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
-import re
 from collections.abc import AsyncGenerator
 from decimal import Decimal
 from typing import Annotated, Any
@@ -34,7 +33,6 @@ from novelist.domain.jobs import TERMINAL, Job, JobKind, JobStatus
 
 router = APIRouter(tags=["jobs"])
 _ERRORS = problem_responses(401, 403, 404, 409, 422)
-_KEY = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 Key = Annotated[
     str | None,
     Header(
@@ -112,17 +110,6 @@ def view(job: Job) -> JobView:
     )
 
 
-def check_key(key: str | None) -> str | None:
-    if key is not None and not _KEY.match(key):
-        raise ApiError(
-            422,
-            "idempotency.invalid_key",
-            "The Idempotency-Key is not valid",
-            detail="Use 1 to 128 letters, digits, dots, colons, dashes or underscores.",
-        )
-    return key
-
-
 async def start(
     request: Request,
     caller: Principal,
@@ -136,7 +123,6 @@ async def start(
     body: dict[str, Any],
 ) -> JSONResponse:
     """Create the job row, queue it, and answer 202. With a key, a retry finds the same job."""
-    key = check_key(key)
     path = request.url.path
     if key is not None:
         outcome = await uow.idempotency.begin(

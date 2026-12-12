@@ -22,9 +22,9 @@ IfMatch = Annotated[str | None, typer.Option(help="The version you read; default
 def add(
     novel_id: str,
     kind: Annotated[str, typer.Option(help="character, location, item or group.")],
-    name: Annotated[str, typer.Option()],
+    name: Annotated[str, typer.Option(help="The entity's name.")],
     alias: Annotated[list[str] | None, typer.Option(help="Another name. Repeatable.")] = None,
-    description: Annotated[str, typer.Option()] = "",
+    description: Annotated[str, typer.Option(help="A description.")] = "",
     json: Json = False,
 ) -> None:
     """Add an entity and print its id."""
@@ -37,9 +37,9 @@ def add(
 @operation("bible.list_entities")
 def list_entities(
     novel_id: str,
-    kind: Annotated[str | None, typer.Option()] = None,
-    cursor: Annotated[str | None, typer.Option()] = None,
-    limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+    kind: Annotated[str | None, typer.Option(help="character, location, item or group.")] = None,
+    cursor: Annotated[str | None, typer.Option(help="The previous page's next cursor.")] = None,
+    limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
     json: Json = False,
 ) -> None:
     """The novel's entities."""
@@ -59,11 +59,11 @@ def show(novel_id: str, entity_id: str, json: Json = False) -> None:
 def edit(
     novel_id: str,
     entity_id: str,
-    name: Annotated[str | None, typer.Option()] = None,
+    name: Annotated[str | None, typer.Option(help="The entity's name.")] = None,
     alias: Annotated[
         list[str] | None, typer.Option(help="Replaces the aliases. Repeatable.")
     ] = None,
-    description: Annotated[str | None, typer.Option()] = None,
+    description: Annotated[str | None, typer.Option(help="A description.")] = None,
     if_match: IfMatch = None,
     json: Json = False,
 ) -> None:

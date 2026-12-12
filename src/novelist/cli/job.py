@@ -33,7 +33,7 @@ def show(job_id: str, json: Json = False) -> None:
 def events(
     job_id: str,
     after: Annotated[int, typer.Option(min=0, help="The last event id you saw.")] = 0,
-    limit: Annotated[int, typer.Option(min=1, max=500)] = 200,
+    limit: Annotated[int, typer.Option(min=1, max=500, help="Items per page.")] = 200,
     json: Json = False,
 ) -> None:
     """Events after a cursor, once. Use `watch` to keep following."""

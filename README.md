@@ -1,45 +1,101 @@
 # Novelist
 
-An open-source (Apache-2.0) backend for an AI novelist: it plans, writes, edits and revises long
-novels in English and Bangla, keeps canon consistent across hundreds of chapters, and can resume
-interrupted work.
+[![CI](https://github.com/sabadia/novelist/actions/workflows/ci.yml/badge.svg)](https://github.com/sabadia/novelist/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
+[![Docs](https://img.shields.io/badge/docs-novelist.slog.cloud-informational.svg)](https://novelist.slog.cloud/)
 
-**Status: early development.** A durable pipeline writes a novel from the command line against a
-local PostgreSQL and a worker; the REST API does not exist yet. Built so far:
+**An open-source backend that writes long, consistent novels with AI, in English and Bangla.**
 
-- a PostgreSQL schema with migrations, an evidence-linked canon, continuity validators and a
-  budgeted context builder with hybrid (entity, full-text, similar-word, vector) recall;
-- an LLM layer: role and tier routing with fallback across Anthropic, OpenAI-compatible, Gemini
-  and Ollama models, English and Bangla role prompts, a spend ledger that reserves before each
-  call, prompt caching, batch runs, and metadata-only telemetry;
-- a generation pipeline: setup (story bible and outlines, with approval gates), a scene loop (plan,
-  draft, extract, validate, repair, commit) whose commit is one fenced transaction, chapter summaries
-  and an editor pass, run by a DBOS worker that survives being killed.
+Novelist plans a story, writes it scene by scene, checks every scene against what the story has already
+established, and keeps each fact and its supporting passage in a database. A novel can therefore grow
+past any model's context window without a dead character speaking or a lost hand reappearing. You host
+it yourself and drive it through a REST API or an equivalent command line; it is built to sit behind a
+future Flutter app.
 
-It has not yet been run against real models end to end (issue #35). See
-[Getting started](documentation/getting-started.md) for the commands.
+## Features
 
-Progress is tracked in the [Novelist Backend project](https://github.com/users/sabadia/projects/7)
-and its milestones.
+- **Two languages, first class.** English and Bangla have their own prompts, script checks and search
+  handling.
+- **Canon, not model memory.** Facts are evidence-linked assertions: who knows them, when they hold,
+  which passage says so. Deterministic validators catch dead or absent characters, contradicted
+  injuries, leaked secrets and conflicts, and a scene is repaired (up to twice) before it is committed.
+- **Setup and generation as durable jobs.** A story bible and chapter outline from a brief, then a scene
+  loop (plan, draft, extract, validate, repair, commit), optional approval gates, chapter summaries and
+  an editor pass. Kill the worker mid-scene and the job resumes without publishing twice.
+- **Spend you control.** Every model call reserves its cost first; a job or a whole novel can have a USD
+  cap, and a job that reaches it pauses instead of overspending. Pick a model tier per role and per novel
+  across Anthropic, Gemini, OpenAI-compatible endpoints (gateways included) and Ollama.
+- **One contract for every client.** A REST API under `/v1` with an interactive reference at `/docs`, and
+  a command line with one command per operation. CI blocks breaking API changes and compiles the generated
+  Dart client.
+- **Private by construction.** Prose and prompts never reach logs, traces or error responses, and tests
+  fail if they do.
+
+## Status
+
+Pre-1.0. The pipeline, API and command line are built and tested, and the pipeline has written complete
+three-chapter novels in English and Bangla with real models. **Not yet available:** a container image or
+PyPI package (run it from a clone), prose editing that re-checks canon, branches, EPUB/DOCX export, and
+backup tooling. See the [roadmap](https://novelist.slog.cloud/roadmap/).
+
+## Quick start
+
+You need Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 18 with `pgvector`
+(one `podman run` command is in the guide) and an API key for a model provider.
+
+```sh
+git clone https://github.com/sabadia/novelist.git && cd novelist
+uv sync
+
+export NOVELIST_DATABASE_URL='postgresql+asyncpg://postgres:change-me@127.0.0.1:5432/novelist'
+export NOVELIST_MODELS_FILE=models.toml        # copy models.example.toml, keep the entries you use, set their keys
+uv run novelist db migrate
+uv run novelist admin token create me --role owner   # prints a token once
+
+uv run novelist serve &                         # the API on 127.0.0.1:8000
+uv run novelist worker &                        # runs the jobs
+uv run novelist login                           # paste the token
+
+NOVEL=$(uv run novelist novel create --title "Tide" --language en)
+JOB=$(uv run novelist novel setup "$NOVEL" --brief "A ferry clerk finds the same crossing written twice." | head -1)
+uv run novelist job watch "$JOB"
+JOB=$(uv run novelist novel generate "$NOVEL" --budget 5 | head -1)
+uv run novelist job watch "$JOB"
+uv run novelist novel export "$NOVEL" --out tide.md
+```
+
+The [getting started guide](https://novelist.slog.cloud/getting-started/) explains each step, including
+how to start PostgreSQL and choose models.
+
+## Documentation
+
+Full documentation is at **<https://novelist.slog.cloud/>**:
+[Getting started](https://novelist.slog.cloud/getting-started/) ·
+[Writing a novel](https://novelist.slog.cloud/guides/writing-a-novel/) ·
+[Using the REST API](https://novelist.slog.cloud/guides/api/) ·
+[Models and spend](https://novelist.slog.cloud/guides/models/) ·
+[How it works](https://novelist.slog.cloud/concepts/how-it-works/) ·
+[Architecture](https://novelist.slog.cloud/architecture/) ·
+[Decisions](https://novelist.slog.cloud/adr/) ·
+[Security](https://novelist.slog.cloud/threat-model/).
+The sources are in [`documentation/`](documentation/); the command-line, REST and configuration references
+are generated from the code.
 
 ## Development
-
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
 uv run ruff format --check . && uv run ruff check .
 uv run ty check
-uv run lint-imports   # hexagonal layering contract
-uv run pytest
-uv run novelist version
+uv run lint-imports      # the layers import only downward
+uv run pytest            # integration tests start a throwaway PostgreSQL via podman or docker
 ```
 
-## Layout
-
-`src/novelist` is split into layers that may only import downward (enforced by import-linter):
-`api | cli` → `adapters` → `workflows` → `agents | memory` → `application` → `domain`.
+Work is tracked in the [Novelist Backend project](https://github.com/users/sabadia/projects/7). Read
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and report vulnerabilities privately as
+described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE).

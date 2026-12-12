@@ -1,13 +1,37 @@
-# Threat model
+# Security and threat model
 
-Scope: a self-hosted deployment for one owner and a few collaborators. Nothing below is built yet: these are design commitments for later milestones, and each says how it will be verified.
+Scope: a **self-hosted** deployment for one owner and a few collaborators. The service holds private
+manuscripts and your model providers' API keys. This page says what the design defends against, what
+is built and tested today, and what is not. To report a vulnerability, see
+[SECURITY.md](https://github.com/sabadia/novelist/blob/main/SECURITY.md); do not open a public issue.
 
-| Threat | Planned mitigation and verification |
-|---|---|
-| Stolen or revoked token, guessed object ID | Token digests will be stored, credentials will expire and be revocable, and every object and stream will be authorised. Integration tests will cover revocation and cross-user access. |
-| Credential or manuscript exposure | Model keys will stay server-side, remote installs will use TLS, and telemetry will carry metadata only, never prose or prompts. A test will fail if content reaches logs, spans or errors, and a mutation check will show the test catches removal of the protection. |
-| Instructions hidden in imported or generated text | Authored and generated text will be treated as data. Writer agents will get no shell or credential tools. Structured proposals will be validated and policy-checked before any write. A hostile fixture must fail to publish canon or gain tools. |
-| Duplicate spending or conflicting publication | Attempts will be bounded, spend reserved before each call, worker leases fenced, and input revisions compared before publication. Tests will cover lease expiry and ambiguous timeouts. |
-| Data loss or leftover copies | Backups will be verified by restoring into an empty instance. Deletion of project data and temporary exports, and backup expiry, will be defined and tested. |
+## What is built
 
-The API will bind to loopback by default; exposing it will be an explicit operator choice. (The settings module already defaults to `127.0.0.1`.)
+| Threat | Defence | Evidence |
+|---|---|---|
+| Stolen token | A token is 256 random bits; only its SHA-256 digest is stored. Tokens can expire and be revoked, and revocation applies at once, including to open event streams. An unknown, revoked or expired token gets the same `401`. | Integration tests for every token state and for revocation ending a live stream |
+| Reading or changing someone else's novel | Every route checks the caller's role on the specific novel. A novel the token was not granted is `404`, so its existence is not revealed. A grant never lifts a token above its own role. | A per-route authorisation matrix over every novel route; each check was confirmed by temporarily removing it and watching tests fail |
+| Credentials in files or logs | Model keys are read from environment variables named in the models file, never stored in it, in the database or in a response. The client keeps its token in a file only the user can read, refuses a file others can read, and has no command-line argument for a token. | Tests for each |
+| Manuscript or prompt exposure | Logs, traces, job events and error responses carry identifiers, counts and durations, never prose, prompts, model output, SQL text or request values. A validation error names the field, not the value; an unexpected error says nothing about its cause. | A test plants prose in a whole run and searches every exported span; response tests send canary text and look for it; each was confirmed the same way |
+| Malformed or hostile requests | Ids must be UUIDs, text may not contain NUL, sizes are bounded, `If-Match` values are bounded, the job backend is not touched until a request is valid. | Schemathesis sends generated valid and invalid requests to a real server and fails on any server error, undocumented status or response outside the document |
+| Hidden instructions in text | Role agents are given no tools: they can only return a typed result. Output is parsed against a schema, drafts pass a draft guard, and an extracted claim is dropped unless its quote is found in the text and it names a known entity. | Unit and pipeline tests. A dedicated hostile-input suite is not built |
+| Duplicate spend or conflicting publication | Spend is reserved before each call; a job's worker holds a fenced lease, so a late commit from an older holder is refused; a replayed step does not run twice; a job start with an `Idempotency-Key` creates one job. | A suite that kills real worker processes at each stage and compares with an undisturbed run |
+| Exposure of the API | It binds to loopback by default; exposing it is an explicit choice (`--host`). | A settings test |
+
+## What is not built
+
+- **Transport security.** The API speaks plain HTTP. For remote use, run it behind a TLS reverse proxy.
+- **Rate limiting, CORS and request-size limits** at the HTTP layer (field sizes are bounded).
+- **Tracing of the API process.** The worker exports traces when Logfire is configured; the API does not.
+- **Backups and a tested restore.** Use PostgreSQL's own tools (see [Running Novelist](guides/operating.md)).
+- **Audit log** of who changed what.
+- **A hostile-input test suite** for prompt injection, and a formal threat-model review before 1.0
+  ([roadmap](roadmap.md)).
+- **Scalar's script** on `/docs` is loaded from a CDN, pinned; see
+  [Running Novelist](guides/operating.md#the-api-reference-page).
+
+## What you are trusting
+
+The model providers you configure receive the prompts for your novel, including your text. Choose them
+accordingly; `ollama` keeps everything on your machine. Anyone with shell access to the server can make
+an owner token (`novelist admin token create`) and read the database.

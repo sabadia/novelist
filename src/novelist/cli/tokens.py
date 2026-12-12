@@ -20,7 +20,12 @@ def create(
     novel: Annotated[
         list[str] | None, typer.Option(help="NOVEL_ID or NOVEL_ID:role. Repeatable.")
     ] = None,
-    expires_in_days: Annotated[int | None, typer.Option(min=1, max=3650)] = None,
+    expires_in_days: Annotated[
+        int | None,
+        typer.Option(
+            min=1, max=3650, help="Days until the token stops working. Default: it does not expire."
+        ),
+    ] = None,
     json: Json = False,
 ) -> None:
     """Make a token. The secret is printed once and cannot be shown again."""
@@ -39,8 +44,8 @@ def create(
 @app.command("list")
 @operation("tokens.list_tokens")
 def list_tokens(
-    cursor: Annotated[str | None, typer.Option()] = None,
-    limit: Annotated[int, typer.Option(min=1, max=200)] = 50,
+    cursor: Annotated[str | None, typer.Option(help="The previous page's next cursor.")] = None,
+    limit: Annotated[int, typer.Option(min=1, max=200, help="Items per page.")] = 50,
     json: Json = False,
 ) -> None:
     """Tokens, never their secrets."""

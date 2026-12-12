@@ -1,0 +1,101 @@
+# Development
+
+Contributions follow [CONTRIBUTING.md](https://github.com/sabadia/novelist/blob/main/CONTRIBUTING.md):
+one issue, one branch, one pull request, a [Conventional Commit](https://www.conventionalcommits.org/)
+title, and green CI before a squash merge. This page is the practical side.
+
+## Set up
+
+Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+
+```sh
+git clone https://github.com/sabadia/novelist.git
+cd novelist
+uv sync
+uv run novelist version
+```
+
+## The checks
+
+CI runs exactly these.
+
+```sh
+uv run ruff format --check .
+uv run ruff check .
+uv run ty check
+uv run lint-imports          # layers import only downward
+uv run pytest
+```
+
+Tests marked `integration` need PostgreSQL 18 with pgvector. If `podman` or `docker` is installed,
+`pytest` starts a throwaway `pgvector/pgvector:pg18` container (about 520 MB to pull the first time) and
+removes it afterwards. To use your own empty, disposable database instead, set
+`NOVELIST_TEST_DATABASE_URL=postgresql+asyncpg://user:password@host:5432/dbname`; the tests empty its
+tables. With neither available those tests are skipped. A full run takes several minutes: it starts
+real servers and workers.
+
+### Tests that call real models
+
+Three test files skip themselves unless their environment is set; each sends only short synthetic
+text. Keep the variables in your git-ignored `.env` and load it for the run.
+
+| Test | Needs |
+|---|---|
+| `tests/test_local_embedder.py` | `NOVELIST_TEST_EMBEDDING_MODEL=BAAI/bge-m3`, `HF_HOME` for the weights, and `uv run --with sentence-transformers` |
+| `tests/test_gateway_embedder_live.py` | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `NOVELIST_TEST_GATEWAY_EMBEDDING_MODEL` |
+| `tests/integration/test_live_models.py` | `NOVELIST_LIVE_MODELS_FILE=models.toml` and the key variables that file names |
+
+## What CI checks
+
+| Job | Fails when |
+|---|---|
+| Lint, types and layering | formatting, `ruff`, `ty` or the import-linter contract fails |
+| Tests (Python 3.12 and 3.13) | any test fails, against a real PostgreSQL |
+| API contract | `openapi/openapi.json` differs from what the code produces, or (on a pull request) the change breaks the base branch's contract without the `breaking-change` label |
+| Generated Dart client compiles | the `dart-dio` client generated from the contract has a compile error |
+| Conventional Commit title (its own workflow) | the pull request title is not one |
+| Build site (the docs workflow, run when docs, scripts, the contract or the code change) | the site does not build in strict mode: a broken link or anchor fails it |
+
+`CI passed` is the single check required on `main`; it covers the first four jobs.
+
+## Working on the API and CLI
+
+- A new or changed route changes the contract: run `uv run python scripts/export_openapi.py` and commit
+  `openapi/openapi.json`. A test and CI fail until you do.
+- Every API operation needs a CLI command: decorate it with `@operation("tag.function")`, give every
+  option help text and a `--json` flag. `tests/test_cli_parity.py` fails if one is missing, if two
+  commands claim one operation, or if any command takes a credential as an argument.
+- Error responses go through `novelist.api.problems`; give a new failure a stable `code` and list it in
+  [Errors](reference/errors.md) (a test fails if a documented code does not exist in the source).
+- Authorisation is per novel: use the `novel_role(...)` dependency and add the route to the role
+  matrix tests.
+- Never put prose, prompts, model output or request values in a log, a span, an event or an error. Use
+  identifiers and counts. Tests use synthetic fixtures.
+
+## Working on these docs
+
+Hand-written pages are in `documentation/`. Three reference pages are generated from the code by
+`scripts/build_docs.py` (settings, command line, REST operations) and must not be edited by hand.
+
+```sh
+uv run python scripts/build_docs.py     # writes the git-ignored docs/
+uv run zensical build --clean --strict  # builds site/; a broken link or anchor fails
+uv run zensical serve                   # a live preview
+```
+
+The site is published to GitHub Pages by `.github/workflows/docs.yml` on every push to `main`.
+Documentation must be true of the code: take facts from the code, not memory, and do not describe a
+planned feature as built.
+
+## Layout
+
+```text
+src/novelist/        the package (layers: see Architecture)
+tests/               unit tests; tests/integration needs PostgreSQL; tests/support has the scripted worker
+documentation/       the hand-written docs and the decision records
+scripts/             docs build, OpenAPI export and breaking-change check, Dart client check
+openapi/             the committed OpenAPI contract
+clients/dart/        the pinned OpenAPI Generator version for the Dart client
+.github/workflows/   CI and docs publishing
+models.example.toml  a documented model configuration to copy
+```

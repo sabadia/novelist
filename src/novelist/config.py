@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,18 +21,32 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: SecretStr = SecretStr(
-        "postgresql+asyncpg://novelist:novelist@localhost:5432/novelist"
+    database_url: SecretStr = Field(
+        default=SecretStr("postgresql+asyncpg://novelist:novelist@localhost:5432/novelist"),
+        description="The PostgreSQL database, as an asyncpg URL. Used by the API, the worker "
+        "and the operator commands.",
     )
     # Loopback by default: exposing the API is an explicit operator decision.
-    api_host: str = "127.0.0.1"
-    api_port: int = 8000
-    models_file: Path | None = None
-    # The script that draws the API reference at /docs: a pinned version from a CDN. Point it at a
-    # copy you serve yourself if the server (or the reader's browser) cannot reach the internet.
-    docs_js_url: str = "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0"
-    # Where DBOS keeps workflow state. Defaults to the application database.
-    dbos_database_url: SecretStr | None = None
+    api_host: str = Field(
+        default="127.0.0.1", description="The interface `novelist serve` listens on."
+    )
+    api_port: int = Field(default=8000, description="The port `novelist serve` listens on.")
+    models_file: Path | None = Field(
+        default=None,
+        description="The TOML file of model tiers. The worker needs it; the API uses it only "
+        "to check requested tiers.",
+    )
+    docs_js_url: str = Field(
+        default="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0",
+        description="The script that draws the API reference at /docs: a pinned version from "
+        "a CDN. Point it at a copy you serve yourself if the server or the reader's browser "
+        "has no internet access.",
+    )
+    dbos_database_url: SecretStr | None = Field(
+        default=None,
+        description="Where DBOS keeps workflow state, as a PostgreSQL URL. Default: the "
+        "application database.",
+    )
 
 
 def get_settings() -> Settings:
