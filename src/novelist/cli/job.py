@@ -11,7 +11,7 @@ import typer
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.durable.runtime import client_for, sessions_for
-from novelist.cli.common import CONFLICT, FAILED, OK, emit, run
+from novelist.cli.common import CONFLICT, FAILED, OK, emit, parse_id, run
 from novelist.config import get_settings
 from novelist.domain.jobs import TERMINAL, JobStatus
 
@@ -28,6 +28,7 @@ _STOPS = TERMINAL | {
 @app.command()
 def show(job_id: str, json: Json = False) -> None:
     """Status, workflow id and the latest events."""
+    job_id = parse_id(job_id)
 
     async def go():  # type: ignore[no-untyped-def]
         async with SqlUnitOfWork(sessions_for(get_settings())) as uow:
@@ -59,6 +60,7 @@ def watch(
     Exit code: 0 succeeded, 1 failed or timed out, 4 cancelled, waiting for approval, or paused
     for budget.
     """
+    job_id = parse_id(job_id)
 
     async def go() -> int:
         sessions = sessions_for(get_settings())
@@ -91,6 +93,7 @@ def watch(
 @app.command()
 def cancel(job_id: str) -> None:
     """Stop a job. A late write from its worker is refused."""
+    job_id = parse_id(job_id)
     run(lambda: client_for(get_settings()).cancel(job_id))
     typer.echo("cancelled")
 
@@ -98,6 +101,7 @@ def cancel(job_id: str) -> None:
 @app.command()
 def resume(job_id: str) -> None:
     """Continue a job that failed, is paused for budget, or lost its worker."""
+    job_id = parse_id(job_id)
     typer.echo(run(lambda: client_for(get_settings()).resume(job_id)))
 
 
@@ -108,6 +112,7 @@ def approve(
     reject: Annotated[bool, typer.Option(help="Reject instead of approve.")] = False,
 ) -> None:
     """Answer a gate the job is waiting at."""
+    job_id = parse_id(job_id)
     run(lambda: client_for(get_settings()).approve(job_id, gate, approved=not reject))
     typer.echo("rejected" if reject else "approved")
 
@@ -115,5 +120,6 @@ def approve(
 @app.command()
 def budget(job_id: str, usd: Decimal) -> None:
     """Set a job's USD cap (raise it, then resume a job paused for budget)."""
+    job_id = parse_id(job_id)
     run(lambda: client_for(get_settings()).set_budget(job_id, usd))
     typer.echo(f"budget ${usd}")

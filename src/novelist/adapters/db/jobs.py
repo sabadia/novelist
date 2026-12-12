@@ -58,7 +58,8 @@ class SqlJobs:
                 novel_id=job.novel_id,
                 kind=job.kind.value,
                 status=job.status.value,
-                params=metadata_only(dict(job.params)),
+                # The author's own input (a brief) lives in the database, never in the event log.
+                params=dict(job.params),
             )
         )
         await self._s.flush()
