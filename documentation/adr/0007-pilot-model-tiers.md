@@ -1,7 +1,8 @@
 # 0007. Provisional model tiers from the first bilingual pilot
 
 **Status:** provisional. Three reviewers rated the same small sample. More reviewers do not add
-more scenes.
+more scenes. Round two (below) has generated its scenes but **has no human ratings yet**, so it
+changes no decision about quality.
 
 ## Context
 The plan routes work to a premium or an economy model and wraps drafting in a structured pipeline
@@ -70,6 +71,47 @@ Until a larger test says otherwise:
   Sonnet scene needed a retry after a gateway timeout. Review copies had titles and horizontal rules
   stripped so formatting did not reveal the approach; raw outputs were kept.
 
+## Round two: generated, not yet rated
+Round one left three open questions: economy-tier English drafting, the Gemini tier, and a larger
+English sample. Six new English fixtures (`en-07` to `en-12`: historical, romance, horror, science
+fiction, fantasy, literary) were added, each with the same kind of planted canon (an injury or limit,
+a secret, a deadline). The review form also gained one shared 1 to 5 score for impact-check
+accuracy, so every reviewer scores it, not only the first.
+
+What was generated, and what it cost, with estimates at list price from reported tokens
+(not receipts) and the cost guard's conservative request-size rates (issue #77):
+
+| Run | Scenes generated | Estimated cost | Notes |
+|---|---|---|---|
+| Haiku, six new English fixtures | 6 direct, 6 structured | USD 0.33 | one batch hit its spend cap and was finished in a second run |
+| Sonnet, six new English fixtures | 5 direct and 5 structured paired, plus 1 unpaired direct | USD 1.14 | the sixth fixture's structured arm hit the cap |
+| Gemini 3.5 flash, all 18 fixtures | 16 direct, 1 structured | USD 0.96 | 19 of 36 cases failed or were cut off |
+
+Measured without any human rating:
+
+| Scenes | Mean words | Words in the 500 to 800 target | Estimated cost per 1,000 words |
+|---|---|---|---|
+| Haiku direct (6) | 656 | 6 of 6 | USD 0.017 |
+| Haiku structured (6) | 785 (up to 1,161) | 5 of 6 | USD 0.044 |
+| Sonnet direct (5) | 766 | 5 of 5 | USD 0.067 |
+| Sonnet structured (5) | 758 | 4 of 5 | USD 0.192 |
+| Gemini 3.5 flash direct (16) | 658 | 12 of 16 | USD 0.056 |
+
+- **Gemini 3.5 flash is not a cheaper tier here.** Per 1,000 words it cost 3.3 times Haiku direct and
+  about the same as Sonnet direct. Of its 36 cases, 4 failed with HTTP 503, 2 failed output
+  validation after one retry, and 13 were refused by the spend cap. It stays in the economy tier's
+  chain as a second candidate for transient failures; it is not a primary on this evidence, and its
+  prose quality was not rated.
+- **Haiku structured still writes longer** than Haiku direct (785 against 656 words), and one scene
+  ran to 1,161 words. A preference for the structured arm may partly be a preference for length.
+- **The cap was too tight, not the models too dear.** The guard prices every call at the dearest
+  size tier, so a cap sized from round one's estimates ran out.
+
+Review files for the two Haiku and Sonnet sets are local (`eval-runs/round2-haiku-merged` and
+`eval-runs/round2-sonnet-merged`, each with a `review.html`); reviewers rate them as in round one, and
+`python -m evaluation score <dir> --reviewers 3` summarises the returned `ratings.json`. The Gemini
+set is unpaired, so it cannot be reviewed with the current pairing tool.
+
 ## Alternatives considered
 - **Adopt the structured approach everywhere.** Rejected: it roughly tripled Sonnet cost and did
   not improve rubric scores in both languages.
@@ -77,5 +119,5 @@ Until a larger test says otherwise:
 - **Set permanent tiers per language from this pilot.** Rejected: the sample is too small.
 
 ## Revisit when
-A larger and jointly blinded model comparison is available, reviewers use a shared impact rubric,
+Round two's Haiku and Sonnet ratings are in, a jointly blinded model comparison is available, reviewers use a shared impact rubric,
 or provider pricing changes.

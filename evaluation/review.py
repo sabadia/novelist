@@ -12,7 +12,7 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from evaluation.arms import ARMS
 from evaluation.fixtures import load_fixtures
@@ -34,6 +34,8 @@ class Rating(BaseModel):
     sample: str
     reviewer: str
     scores: dict[str, int]
+    # Impact-check accuracy on one shared 1-5 scale; the first pilot round had it from one person.
+    impact_score: int | None = Field(default=None, ge=1, le=5)
     critical_defect: str = ""
     continuity_notes: str = ""
     impact_notes: str = ""
@@ -176,6 +178,11 @@ def score(run_dir: Path, reviewers_per_sample: int = 2) -> dict[str, Any]:
                 "language": language,
                 "arm": arm,
                 "medians": {d: median(r.scores[d] for r in ratings) for d in DIMENSIONS},
+                "impact_check_median": (
+                    median(r.impact_score for r in ratings if r.impact_score is not None)
+                    if all(r.impact_score is not None for r in ratings)
+                    else None
+                ),
                 "reviews_with_critical_defects": sum(
                     bool(r.critical_defect.strip()) for r in ratings
                 ),

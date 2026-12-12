@@ -50,9 +50,9 @@ def synthetic_model() -> FunctionModel:
 
 def test_fixtures_are_balanced_and_unique() -> None:
     fixtures = load_fixtures()
-    assert len(fixtures) == 12
-    assert Counter(f.language for f in fixtures) == {"en": 6, "bn": 6}
-    assert len({f.id for f in fixtures}) == 12
+    assert len(fixtures) == 18
+    assert Counter(f.language for f in fixtures) == {"en": 12, "bn": 6}
+    assert len({f.id for f in fixtures}) == 18
 
 
 def test_script_ratio_detects_wrong_language() -> None:
@@ -88,7 +88,7 @@ async def test_offline_comparison_blind_and_score_end_to_end(tmp_path: Path) -> 
     reports = await run_comparison(synthetic_model(), run_dir)
 
     rows = json.loads((run_dir / "outputs.json").read_text("utf-8"))
-    assert len(rows) == 24
+    assert len(rows) == 36
     assert {row["settled_usd"] for row in rows} == {None}
     requests = {(row["arm"]): row["requests"] for row in rows}
     assert requests == {"direct": 2, "structured": 5}  # plan, draft, review, rewrite, impact
@@ -96,8 +96,8 @@ async def test_offline_comparison_blind_and_score_end_to_end(tmp_path: Path) -> 
 
     blind(run_dir, seed=19)
     key = json.loads((run_dir / "private-key.json").read_text("utf-8"))
-    assert len(key) == 24
-    assert Counter(entry["arm"] for entry in key.values()) == {"direct": 12, "structured": 12}
+    assert len(key) == 36
+    assert Counter(entry["arm"] for entry in key.values()) == {"direct": 18, "structured": 18}
     review = (run_dir / "review.json").read_text("utf-8")
     assert '"arm"' not in review  # the review file must not reveal which sample is which arm
 
@@ -124,6 +124,7 @@ async def test_offline_comparison_blind_and_score_end_to_end(tmp_path: Path) -> 
         ("bn", "structured"),
     }
     assert all(row["medians"]["voice"] == 4 for row in summary)
+    assert all(row["impact_check_median"] is None for row in summary)  # nobody supplied one
     assert all(row["settled_usd"] is None for row in summary)
 
 
@@ -200,10 +201,10 @@ def test_single_reviewer_scoring_is_flagged_and_counts_preferences(tmp_path: Pat
     result = score(run_dir, reviewers_per_sample=1)
     assert result["single_reviewer"] is True
     by_arm = {(g["language"], g["arm"]): g for g in result["groups"]}
-    assert by_arm["en", "structured"]["preferred"] == 6
+    assert by_arm["en", "structured"]["preferred"] == 12
     assert by_arm["en", "direct"]["preferred"] == 0
     assert by_arm["bn", "structured"]["medians"]["voice"] == 5
-    assert by_arm["en", "direct"]["estimated_usd_at_list_price"] == pytest.approx(0.06)
+    assert by_arm["en", "direct"]["estimated_usd_at_list_price"] == pytest.approx(0.12)
     assert by_arm["en", "direct"]["settled_usd"] is None
 
 
@@ -315,3 +316,25 @@ def test_blind_rejects_outputs_for_unknown_fixture(tmp_path: Path) -> None:
     (run_dir / "outputs.json").write_text(json.dumps(rows), encoding="utf-8")
     with pytest.raises(ValueError, match="known fixture"):
         blind(run_dir, seed=1)
+
+
+def test_shared_impact_scores_are_summarised_only_when_every_review_has_one(tmp_path: Path) -> None:
+    run_dir, key = _blinded_run(tmp_path)
+
+    def ratings(impact: int | None) -> list[dict]:
+        return [
+            {
+                "sample": sample,
+                "reviewer": reviewer,
+                "scores": dict.fromkeys(DIMENSIONS, 4),
+                "impact_score": impact,
+            }
+            for sample in key
+            for reviewer in ("r1", "r2")
+        ]
+
+    (run_dir / "ratings.json").write_text(json.dumps(ratings(3)), encoding="utf-8")
+    assert {g["impact_check_median"] for g in score(run_dir)["groups"]} == {3}
+    (run_dir / "ratings.json").write_text(json.dumps(ratings(6)), encoding="utf-8")
+    with pytest.raises(ValueError, match="Malformed rating"):
+        score(run_dir)

@@ -1,4 +1,4 @@
-"""The twelve original English and Bangla scene fixtures."""
+"""English and Bangla scene fixtures: the original twelve, then six more English ones."""
 
 import json
 from pathlib import Path

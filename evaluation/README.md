@@ -66,6 +66,9 @@ hits the cap writes its partial `outputs.json` and `usage.json` and then fails.
 
 ## Status
 
+Fixtures: the original twelve (six English, six Bangla) plus six English ones (`en-07` to `en-12`)
+added for round two. Review ratings may include a shared `impact_score` (1 to 5) per scene.
+
 The harness is verified offline with a synthetic model. The first paid pilot (two Anthropic models,
 six fixtures, three reviewers) is recorded in [ADR 0007](../documentation/adr/0007-pilot-model-tiers.md).
 Run output stays in the git-ignored `eval-runs/` directory.
