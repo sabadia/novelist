@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a267a8-8925-71ac-9b82-577545b591d5
+status: draft
+created_at: '2026-12-12T00:30:28Z'
+updated_at: '2026-12-12T00:30:28Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Recall earlier passages by entity mentions, full-text and similar-word matching merged by rank fusion, never showing the future or superseded text, with Bangla handled by simple search plus trigrams because PostgreSQL has no Bengali configuration.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: recall returns a scene at or after the one being written, a superseded revision, or misses an inflected Bangla form that trigram matching should find
+evidence: []
+links:
+- path: src/novelist/memory/retrieval.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

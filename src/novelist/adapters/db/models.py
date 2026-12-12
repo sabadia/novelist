@@ -9,6 +9,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     Identity,
@@ -22,7 +23,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 ID = Uuid(as_uuid=False)
@@ -252,4 +253,42 @@ class MembershipRow(Base):
     __table_args__ = (
         PrimaryKeyConstraint("token_id", "novel_id"),
         CheckConstraint("role in ('owner', 'editor', 'viewer')", name="memberships_role"),
+    )
+
+
+class PassageRow(Base):
+    """Indexed prose for recall. Searches join ``branch_heads`` so only current text is found.
+
+    There is no Bengali text-search configuration in PostgreSQL, so every language uses
+    ``simple``; trigram matching on ``text`` covers inflected and misspelt forms.
+    """
+
+    __tablename__ = "passages"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    scene_id: Mapped[str] = mapped_column(ID, ForeignKey("scenes.id", ondelete="CASCADE"))
+    revision_id: Mapped[str] = mapped_column(
+        ID, ForeignKey("scene_revisions.id", ondelete="CASCADE")
+    )
+    scene_ordinal: Mapped[int] = mapped_column(Integer)
+    start_offset: Mapped[int] = mapped_column(Integer)
+    end_offset: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    language: Mapped[str] = mapped_column(Text)
+    fts: Mapped[str] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('simple', text)", persisted=True)
+    )
+
+    __table_args__ = (
+        UniqueConstraint("revision_id", "start_offset", "end_offset", name="passages_span"),
+        Index("passages_scope", "novel_id", "branch_id", "scene_ordinal"),
+        Index("passages_fts", "fts", postgresql_using="gin"),
+        Index(
+            "passages_trgm",
+            "text",
+            postgresql_using="gin",
+            postgresql_ops={"text": "gin_trgm_ops"},
+        ),
     )

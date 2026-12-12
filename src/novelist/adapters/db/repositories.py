@@ -7,7 +7,16 @@ from types import TracebackType
 from typing import Any, Self, cast
 
 from pydantic import TypeAdapter
-from sqlalchemy import CursorResult, insert, select, update
+from sqlalchemy import (
+    ARRAY,
+    CursorResult,
+    Text,
+    bindparam,
+    insert,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -19,6 +28,7 @@ from novelist.adapters.db.models import (
     ChapterRow,
     EntityRow,
     NovelRow,
+    PassageRow,
     SceneRevisionRow,
     SceneRow,
 )
@@ -39,6 +49,7 @@ from novelist.domain.manuscript import (
     Entity,
     EntityKind,
     Novel,
+    Passage,
     Scene,
     SceneRevision,
 )
@@ -317,11 +328,172 @@ def _upsert(novel_id: str, branch_id: str, a: Assertion):
     )
 
 
+_FROM = """
+    FROM passages p
+    JOIN branch_heads h
+      ON h.branch_id = p.branch_id AND h.scene_id = p.scene_id AND h.revision_id = p.revision_id
+"""
+_WHERE = (
+    "WHERE p.novel_id = CAST(:novel AS uuid) AND p.branch_id = CAST(:branch AS uuid) "
+    "AND p.scene_ordinal < :before"
+)
+_SCOPE = f"{_FROM} {_WHERE}"
+SIMILARITY_FLOOR = 0.6  # pg_trgm's own default for word similarity
+_COLUMNS = (
+    "p.id, p.novel_id, p.branch_id, p.scene_id, p.revision_id, p.scene_ordinal, "
+    "p.start_offset, p.end_offset, p.text, p.language"
+)
+_TEXT_ARRAY = ARRAY(Text())
+
+
+def _like_pattern(name: str) -> str:
+    escaped = name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+class SqlPassages:
+    def __init__(self, session: AsyncSession) -> None:
+        self._s = session
+
+    async def index(self, passages: Sequence[Passage]) -> None:
+        if not passages:
+            return
+        rows = [
+            {
+                "id": p.id,
+                "novel_id": p.novel_id,
+                "branch_id": p.branch_id,
+                "scene_id": p.scene_id,
+                "revision_id": p.revision_id,
+                "scene_ordinal": p.scene_ordinal,
+                "start_offset": p.start,
+                "end_offset": p.end,
+                "text": p.text,
+                "language": p.language,
+            }
+            for p in passages
+        ]
+        await self._s.execute(pg_insert(PassageRow).values(rows).on_conflict_do_nothing())
+
+    async def _fetch(
+        self,
+        sql: str,
+        novel_id: str,
+        branch_id: str,
+        before_ordinal: int,
+        limit: int,
+        **params: object,
+    ) -> list[Passage]:
+        statement = text(sql)
+        for name, value in params.items():
+            if isinstance(value, list):
+                statement = statement.bindparams(bindparam(name, value, type_=_TEXT_ARRAY))
+            else:
+                statement = statement.bindparams(**{name: value})
+        rows = await self._s.execute(
+            statement.bindparams(
+                novel=novel_id, branch=branch_id, before=before_ordinal, limit=limit
+            )
+        )
+        return [
+            Passage.model_validate(
+                {
+                    "id": str(r.id),
+                    "novel_id": str(r.novel_id),
+                    "branch_id": str(r.branch_id),
+                    "scene_id": str(r.scene_id),
+                    "revision_id": str(r.revision_id),
+                    "scene_ordinal": r.scene_ordinal,
+                    "start": r.start_offset,
+                    "end": r.end_offset,
+                    "text": r.text,
+                    "language": r.language,
+                }
+            )
+            for r in rows
+        ]
+
+    async def by_entity_names(
+        self,
+        novel_id: str,
+        branch_id: str,
+        names: Sequence[str],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        patterns = [_like_pattern(n) for n in dict.fromkeys(names) if n.strip()]
+        if not patterns:
+            return []
+        sql = f"""
+            SELECT {_COLUMNS},
+                   (SELECT count(*) FROM unnest(CAST(:patterns AS text[])) pat
+                    WHERE p.text ILIKE pat) AS hits
+            {_SCOPE} AND p.text ILIKE ANY (CAST(:patterns AS text[]))
+            ORDER BY hits DESC, p.scene_ordinal DESC, p.start_offset, p.id
+            LIMIT :limit
+        """  # noqa: S608 - the only interpolated parts are module constants
+        return await self._fetch(sql, novel_id, branch_id, before_ordinal, limit, patterns=patterns)
+
+    async def by_fulltext(
+        self,
+        novel_id: str,
+        branch_id: str,
+        terms: Sequence[str],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        if not terms:
+            return []
+        query = " | ".join(f"'{t}'" for t in terms)  # terms are letters, marks and digits only
+        sql = f"""
+            SELECT {_COLUMNS}, ts_rank_cd(p.fts, to_tsquery('simple', :query)) AS rank
+            {_SCOPE} AND p.fts @@ to_tsquery('simple', :query)
+            ORDER BY rank DESC, p.scene_ordinal DESC, p.start_offset, p.id
+            LIMIT :limit
+        """
+        return await self._fetch(sql, novel_id, branch_id, before_ordinal, limit, query=query)
+
+    async def by_similar_words(
+        self,
+        novel_id: str,
+        branch_id: str,
+        terms: Sequence[str],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        if not terms:
+            return []
+        sql = f"""
+            SELECT {_COLUMNS}, sim.score
+            {_FROM}
+            CROSS JOIN LATERAL (
+                SELECT max(word_similarity(t, p.text)) AS score
+                FROM unnest(CAST(:terms AS text[])) t
+            ) sim
+            {_WHERE} AND sim.score >= :floor
+            ORDER BY sim.score DESC, p.scene_ordinal DESC, p.start_offset, p.id
+            LIMIT :limit
+        """  # noqa: S608
+        return await self._fetch(
+            sql,
+            novel_id,
+            branch_id,
+            before_ordinal,
+            limit,
+            terms=list(terms),
+            floor=SIMILARITY_FLOOR,
+        )
+
+
 class SqlUnitOfWork:
     """One transaction over both repositories. Nothing is saved unless ``commit()`` is called."""
 
     manuscript: SqlManuscript
     canon: SqlCanon
+    passages: SqlPassages
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -331,6 +503,7 @@ class SqlUnitOfWork:
         self._session = self._factory()
         self.manuscript = SqlManuscript(self._session)
         self.canon = SqlCanon(self._session)
+        self.passages = SqlPassages(self._session)
         return self
 
     async def __aexit__(
