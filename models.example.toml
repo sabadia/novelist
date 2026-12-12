@@ -26,3 +26,11 @@ output_usd_per_mtok = "4.00"
 [[tiers.local]]
 provider = "ollama"
 model = "qwen3:8b"
+
+# Hosted embeddings for recall. Chosen by Bangla and English recall (ADR 0008); the database
+# column is 1024 wide, so keep dimension at 1024. Omit this table to use a local model instead.
+[embedding]
+model = "gemini/gemini-embedding-001"
+base_url = "https://gateway.example/v1"
+api_key_env = "GATEWAY_API_KEY"
+dimension = 1024

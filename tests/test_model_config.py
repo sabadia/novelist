@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from novelist.adapters.model_config import ModelConfigError, load_registry
+from novelist.adapters.model_config import ModelConfigError, load_embedder, load_registry
 from novelist.adapters.model_registry import Provider
 from novelist.application.routing import Role, Tier
 
@@ -85,3 +85,22 @@ def test_unreadable_file_is_a_config_error(tmp_path: Path) -> None:
 def test_keys_are_hidden_from_repr(tmp_path: Path) -> None:
     registry = load_registry(EXAMPLE, ENV)
     assert "KEY_CANARY" not in repr(registry.candidates(Role.NOVELIST, "en"))
+
+
+def test_embedding_table_builds_the_hosted_embedder() -> None:
+    embedder = load_embedder(EXAMPLE, ENV)
+    assert embedder is not None
+    assert embedder.name == "gemini/gemini-embedding-001@1024" and embedder.dimension == 1024
+    assert "KEY_CANARY" not in repr(embedder.__dict__.get("_url", ""))
+
+
+def test_a_file_without_an_embedding_table_has_no_hosted_embedder(tmp_path: Path) -> None:
+    assert (
+        load_embedder(write(tmp_path, '[[tiers.premium]]\nprovider = "ollama"\nmodel = "m"\n'), ENV)
+        is None
+    )
+
+
+def test_the_embedding_key_variable_must_be_set() -> None:
+    with pytest.raises(ModelConfigError, match="GATEWAY_API_KEY"):
+        load_embedder(EXAMPLE, {})
