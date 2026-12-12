@@ -142,3 +142,45 @@ last column covers only the scenes with two human reviewers: 34 English and 12 B
 **What it does not show.** The acceptance target was two fluent reviewers per language; most scenes have
 fewer. The humans were the maintainer and a few reviewers of the pilot rounds, and the scenes come from
 four model configurations, so the judge is calibrated on a narrow slice. One judge model, one run.
+
+## Does a literary polish raise a scene's score, and at what cost?
+
+**Question.** The pipeline's editor pass repairs flagged problems; it does not polish prose. Would a
+dedicated *polish* instruction (improve voice, dialogue, pacing, emotion and prose; change no fact, event or
+name; stay within 20% of the length) raise a scene's rubric score, and what does it cost?
+
+**Method.** 20 of the scenes in the judge run (14 English, 6 Bangla, all drafted by the economy model,
+so with room to improve) were passed once through the editor role with the polish instruction and scored again
+by the same judge. A polished text outside the length bound is discarded. No human saw the polished text.
+
+```sh
+uv run python -m evaluation editor eval-runs/pilot-haiku eval-runs/round2-haiku-merged \\
+  --baseline judge-run.json --models-file models.toml --database-url postgresql+asyncpg://… \\
+  --max-usd 1.8 --limit 20
+```
+
+| | Result |
+|---|---|
+| Mean change in the judge's score (five-point scale) | +0.20 |
+| Scenes whose score rose / fell / stayed | 11 / 3 / 6 |
+| Largest gains | voice +0.35, dialogue +0.40 |
+| Smallest gains | pacing +0.05, emotion +0.10 |
+| Change by starting score | below 3.0: +0.29 (4 scenes); 3.0 to 3.9: +0.18 (16 scenes); 4.0 and over: none in the sample |
+| Length change | -2% on average |
+| Spend (polish and re-scoring, scenes discarded for length included) | USD 1.85 for 20 scenes |
+
+**What it shows.** By the judge's measure a polish pass helps economy-tier scenes a little, mostly in voice and
+dialogue, and costs about USD 0.09 per scene (the editor call and the re-score together). The gain is larger
+the weaker the scene starts.
+
+**What it does not show, and what was not changed.**
+
+- **No threshold can be set from this.** Every scene in the sample scored below 4.0 to begin with, so we do not
+  know where the gain disappears. Nothing in the pipeline's default editor behaviour was changed.
+- **The judge is an unreliable measure.** It agrees with humans exactly 38% of the time (see above), and there is
+  no control that re-scores the *unedited* text to show how much the judge's score moves by chance. +0.20 may be
+  partly noise. No human compared the polished and original texts.
+- **The polish prompt exists only in the evaluation** (`evaluation/editor_eval.py`); there is no `polish` job in
+  the product yet.
+- The first attempt at this experiment failed after spending USD 2.49 because the judge's output limit was too
+  small and the run kept no partial results; it now saves per scene.

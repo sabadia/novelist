@@ -88,6 +88,17 @@ def main(argv: list[str] | None = None) -> int:
     judge.add_argument("--database-url", required=True, help="An empty, disposable database.")
     judge.add_argument("--max-usd", type=float, required=True, help="Hard cap for the whole run.")
     judge.add_argument("--out", type=Path, help="Write the scores and the report as JSON here.")
+    ed = sub.add_parser(
+        "editor",
+        help="Polish human-rated samples with the editor role and re-judge (spends money).",
+    )
+    ed.add_argument("runs", type=Path, nargs="+")
+    ed.add_argument("--baseline", type=Path, required=True, help="A saved judge run (JSON).")
+    ed.add_argument("--models-file", type=Path, required=True)
+    ed.add_argument("--database-url", required=True, help="An empty, disposable database.")
+    ed.add_argument("--max-usd", type=float, required=True)
+    ed.add_argument("--limit", type=int, help="Polish at most this many scenes.")
+    ed.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.action == "impact":
@@ -133,6 +144,38 @@ def main(argv: list[str] | None = None) -> int:
             print(f"spent USD {spent:.4f} on {len(scored)} of {len(items)} samples")
             if args.out:
                 judge_eval.save(scored, spent, args.out)
+        elif args.action == "editor":
+            import asyncio
+            import json as _json
+
+            from evaluation import editor_eval
+
+            base = editor_eval.load_baseline(args.baseline, args.runs)[: args.limit]
+            pairs, spent = asyncio.run(
+                editor_eval.run_polish(
+                    base,
+                    models_file=args.models_file,
+                    environ=dict(os.environ),
+                    database_url=args.database_url,
+                    max_usd=args.max_usd,
+                )
+            )
+            report = {"spent_usd": round(spent, 4), "summary": editor_eval.summarize(pairs)}
+            print(_json.dumps(report, ensure_ascii=False, indent=1))
+            if args.out:
+                rows = [
+                    {
+                        "run": p.item.run,
+                        "sample": p.item.sample,
+                        "language": p.item.language,
+                        "before": p.before,
+                        "after": p.after,
+                        "words": [p.words_before, p.words_after],
+                    }
+                    for p in pairs
+                ]
+                text = _json.dumps({**report, "pairs": rows}, ensure_ascii=False, indent=1)
+                args.out.write_text(text + "\n", encoding="utf-8")
         elif args.action == "run":
             budget = _budget(args, parser)
             fixtures = _fixtures(args.fixtures, parser)
