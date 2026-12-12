@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26bc2-349e-7eeb-8254-4dd92373c8d2
+status: draft
+created_at: '2026-12-12T19:36:59Z'
+updated_at: '2026-12-12T19:36:59Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A model judge's agreement with the recorded human reviews is measured, and the reported numbers are the recorded run's
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The documented agreement differs from the recorded run, the judge sees a human score or an arm label, or the run exceeds its cap without saying so
+evidence: []
+links:
+- path: evaluation/judge_eval.py
+  start_line: null
+  end_line: null
+- path: evaluation/results/judge-2026-12-13.json
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

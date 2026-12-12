@@ -104,3 +104,41 @@ moves from run to run, and a single result can change with a different draw. The
 purpose, so these rates describe a stress test, not ordinary generation. The regular expressions are crude.
 The Bangla fixtures were written by a non-native writer and have not been checked by a second fluent reader.
 Only one model pairing was tried.
+
+## An LLM judge against the human reviewers
+
+**Question.** Can a model score a scene on the rubric the human reviewers used (voice, dialogue, pacing,
+emotion, prose, brief; 1 to 5), well enough to stand in for them when a human review is not available?
+
+**Method.** The 70 scenes that human reviewers rated in the earlier pilot rounds (46 English, 24 Bangla)
+were scored blind by a model (Claude Sonnet 5.5 through the maintainer's gateway), which saw the brief,
+the canon and the scene, and no human score and no arm label. 46 of the scenes were rated by two humans
+and 24 by one, so the ceiling for any judge is how well the humans agree with each other.
+
+```sh
+uv run python -m evaluation judge eval-runs/pilot-haiku eval-runs/pilot-sonnet \\
+  eval-runs/round2-haiku-merged eval-runs/round2-gemini4h-paired eval-runs/round2-sonnet-merged \\
+  --models-file models.toml --database-url postgresql+asyncpg://… --max-usd 3
+```
+
+| | Samples | Judge = human (exact) | Within one point | Rank correlation with humans | Humans = each other (exact / within one) |
+|---|---|---|---|---|---|
+| English | 46 | 0.37 | 0.92 | 0.46 | 0.67 / 1.00 |
+| Bangla | 24 | 0.39 | 0.88 | 0.63 | 0.58 / 1.00 |
+| Both | 70 | 0.38 | 0.91 | 0.53 | 0.65 / 1.00 |
+
+(Rank correlation is Spearman's, between the judge's mean score and the humans' mean score per scene. The
+last column covers only the scenes with two human reviewers: 34 English and 12 Bangla.) Spend: USD 3.09.
+
+**What it shows.**
+
+- **The judge is not a substitute for a person.** It matches a human exactly 38% of the time where two
+  humans match each other 65% of the time, though it is within a point 91% of the time.
+- **It is systematically harsher.** Its mean score is lower than the humans' on every dimension, by 0.4 to
+  0.9 points (largest for dialogue, 0.9). Compare judge scores with judge scores, not with human ones.
+- **It ranks scenes moderately well.** The rank correlation is 0.53 overall, strongest for dialogue (0.60)
+  and emotion (0.56), weakest for pacing (0.33) and brief fulfilment (0.33).
+
+**What it does not show.** The acceptance target was two fluent reviewers per language; most scenes have
+fewer. The humans were the maintainer and a few reviewers of the pilot rounds, and the scenes come from
+four model configurations, so the judge is calibrated on a narrow slice. One judge model, one run.

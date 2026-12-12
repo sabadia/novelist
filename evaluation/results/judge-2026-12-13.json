@@ -1,0 +1,2123 @@
+{
+ "spent_usd": 3.0923,
+ "report": {
+  "all": {
+   "samples": 70,
+   "judge_vs_human": {
+    "pairs": 696,
+    "exact": 0.378,
+    "within_one": 0.911
+   },
+   "human_vs_human": {
+    "pairs": 276,
+    "exact": 0.645,
+    "within_one": 1.0
+   },
+   "per_dimension": {
+    "voice": {
+     "spearman": 0.492,
+     "mean_error": -0.664,
+     "mean_abs_error": 0.664
+    },
+    "dialogue": {
+     "spearman": 0.599,
+     "mean_error": -0.886,
+     "mean_abs_error": 0.9
+    },
+    "pacing": {
+     "spearman": 0.334,
+     "mean_error": -0.436,
+     "mean_abs_error": 0.521
+    },
+    "emotion": {
+     "spearman": 0.56,
+     "mean_error": -0.6,
+     "mean_abs_error": 0.657
+    },
+    "prose": {
+     "spearman": 0.414,
+     "mean_error": -0.471,
+     "mean_abs_error": 0.514
+    },
+    "brief": {
+     "spearman": 0.328,
+     "mean_error": -0.486,
+     "mean_abs_error": 0.914
+    }
+   },
+   "overall_spearman": 0.532
+  },
+  "en": {
+   "samples": 46,
+   "judge_vs_human": {
+    "pairs": 480,
+    "exact": 0.371,
+    "within_one": 0.923
+   },
+   "human_vs_human": {
+    "pairs": 204,
+    "exact": 0.667,
+    "within_one": 1.0
+   },
+   "per_dimension": {
+    "voice": {
+     "spearman": 0.381,
+     "mean_error": -0.674,
+     "mean_abs_error": 0.674
+    },
+    "dialogue": {
+     "spearman": 0.649,
+     "mean_error": -0.891,
+     "mean_abs_error": 0.891
+    },
+    "pacing": {
+     "spearman": 0.268,
+     "mean_error": -0.402,
+     "mean_abs_error": 0.489
+    },
+    "emotion": {
+     "spearman": 0.496,
+     "mean_error": -0.641,
+     "mean_abs_error": 0.685
+    },
+    "prose": {
+     "spearman": 0.262,
+     "mean_error": -0.554,
+     "mean_abs_error": 0.576
+    },
+    "brief": {
+     "spearman": 0.233,
+     "mean_error": -0.402,
+     "mean_abs_error": 0.967
+    }
+   },
+   "overall_spearman": 0.464
+  },
+  "bn": {
+   "samples": 24,
+   "judge_vs_human": {
+    "pairs": 216,
+    "exact": 0.394,
+    "within_one": 0.884
+   },
+   "human_vs_human": {
+    "pairs": 72,
+    "exact": 0.583,
+    "within_one": 1.0
+   },
+   "per_dimension": {
+    "voice": {
+     "spearman": 0.475,
+     "mean_error": -0.646,
+     "mean_abs_error": 0.646
+    },
+    "dialogue": {
+     "spearman": 0.546,
+     "mean_error": -0.875,
+     "mean_abs_error": 0.917
+    },
+    "pacing": {
+     "spearman": 0.135,
+     "mean_error": -0.5,
+     "mean_abs_error": 0.583
+    },
+    "emotion": {
+     "spearman": 0.447,
+     "mean_error": -0.521,
+     "mean_abs_error": 0.604
+    },
+    "prose": {
+     "spearman": 0.407,
+     "mean_error": -0.312,
+     "mean_abs_error": 0.396
+    },
+    "brief": {
+     "spearman": 0.554,
+     "mean_error": -0.646,
+     "mean_abs_error": 0.812
+    }
+   },
+   "overall_spearman": 0.633
+  }
+ },
+ "scores": [
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-01-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 3,
+     "dialogue": 2,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-01-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-02-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 3,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-02-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-03-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 3,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 2,
+     "prose": 3,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "bn-03-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-01-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-01-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-02-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-02-B",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-03-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-haiku",
+   "sample": "en-03-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "bn-01-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "bn-01-B",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 2
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "bn-02-A",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "bn-02-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "bn-03-A",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "bn-03-B",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "en-01-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "en-01-B",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "en-02-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "en-02-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "en-03-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "pilot-sonnet",
+   "sample": "en-03-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-01-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 1,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 3,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-01-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-02-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-02-B",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-03-A",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 3,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-03-B",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-04-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-04-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-05-A",
+   "language": "bn",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-05-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-06-A",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 1,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 3,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "bn-06-B",
+   "language": "bn",
+   "judge": {
+    "voice": 3,
+    "dialogue": 1,
+    "pacing": 3,
+    "emotion": 2,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 3,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-07-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-07-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-08-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-08-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 3,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 4
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-09-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 1,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-09-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 5,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-10-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-10-B",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-11-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 2
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-11-B",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 3,
+     "dialogue": 3,
+     "pacing": 3,
+     "emotion": 3,
+     "prose": 3,
+     "brief": 3
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 3,
+     "prose": 4,
+     "brief": 2
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-12-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-gemini4h-paired",
+   "sample": "en-12-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-07-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-07-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-08-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 3,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-08-B",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-09-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 2,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 2
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 2
+    },
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 1
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-09-B",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 2,
+    "pacing": 3,
+    "emotion": 3,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-10-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 3
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 2
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 3,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 1
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-10-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 3,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-11-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 3,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-11-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 3,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-12-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 4
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-haiku-merged",
+   "sample": "en-12-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 5
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-07-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 5,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-07-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 3,
+     "brief": 3
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 3,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-08-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-08-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-09-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-09-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 3,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 2
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 2
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-10-A",
+   "language": "en",
+   "judge": {
+    "voice": 3,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-10-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 4,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 4,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 4,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 5,
+     "brief": 4
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-11-A",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 4
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 4
+    },
+    {
+     "voice": 5,
+     "dialogue": 4,
+     "pacing": 4,
+     "emotion": 4,
+     "prose": 4,
+     "brief": 3
+    }
+   ]
+  },
+  {
+   "run": "round2-sonnet-merged",
+   "sample": "en-11-B",
+   "language": "en",
+   "judge": {
+    "voice": 4,
+    "dialogue": 4,
+    "pacing": 4,
+    "emotion": 3,
+    "prose": 4,
+    "brief": 5
+   },
+   "human": [
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 5,
+     "brief": 5
+    },
+    {
+     "voice": 5,
+     "dialogue": 5,
+     "pacing": 5,
+     "emotion": 5,
+     "prose": 4,
+     "brief": 5
+    }
+   ]
+  }
+ ]
+}
