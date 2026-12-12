@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2690e-6cbd-71c4-b8de-5bdb99ec1c51
+status: draft
+created_at: '2026-12-12T07:01:22Z'
+updated_at: '2026-12-12T07:01:22Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A DBOS worker runs setup and generate jobs from a queue, durable across a kill, with approval gates and a client to steer them
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A killed worker's replacement repeats a completed model call or scene, or a gate answers without a message
+evidence: []
+links:
+- path: src/novelist/adapters/durable/app.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/durable/client.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26946-b5d8-762c-aaa7-a3b098604987
+status: draft
+created_at: '2026-12-12T08:02:51Z'
+updated_at: '2026-12-12T08:02:51Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The worker exports traces to Logfire when it has a token, and no prose can reach a span
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Any scene text, brief, bible or prompt appears in an exported span, or a test or token-less run sends data
+evidence: []
+links:
+- path: src/novelist/application/telemetry.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/telemetry.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

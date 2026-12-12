@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26863-04e4-786c-82c7-ebf2e6c9ba8d
+status: draft
+created_at: '2026-12-12T03:54:09Z'
+updated_at: '2026-12-12T03:54:09Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Round two of the pilot adds English fixtures, a shared impact score and generated scenes ready for blinded review, without claiming quality results that have no ratings
+constraints: []
+rejected: []
+assumptions: []
+falsifier: ADR 0007 states a quality conclusion for round-two scenes that no reviewer has rated
+evidence: []
+links:
+- path: evaluation/fixtures.json
+  start_line: null
+  end_line: null
+- path: documentation/adr/0007-pilot-model-tiers.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

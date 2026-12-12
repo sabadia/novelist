@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26912-d4e8-7bb2-8457-8b72e41a53c3
+status: draft
+created_at: '2026-12-12T07:06:11Z'
+updated_at: '2026-12-12T07:06:11Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can run the whole slice from the command line against a worker, with exit codes and JSON output a script can rely on
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A command exits 0 on failure, prints prose or secrets, or the slice needs code instead of commands
+evidence: []
+links:
+- path: src/novelist/cli/job.py
+  start_line: null
+  end_line: null
+- path: src/novelist/cli/novel.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

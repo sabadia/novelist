@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26969-346e-7ad7-9909-2b800b239c10
+status: draft
+created_at: '2026-12-12T08:40:32Z'
+updated_at: '2026-12-12T08:40:32Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Database telemetry is quiet and no error message reaches a span
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A routine statement makes a span, a slow or failed one is silent, or a bound value or error message appears in any span, log or metric
+evidence: []
+links:
+- path: src/novelist/adapters/db/telemetry.py
+  start_line: null
+  end_line: null
+- path: src/novelist/application/telemetry.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

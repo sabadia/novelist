@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a267f9-ce6c-7f12-8ddd-e19bfcfdd291
+status: draft
+created_at: '2026-12-12T01:59:14Z'
+updated_at: '2026-12-12T01:59:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Enable stable-prefix cache hints and opt-in bulk model requests without implicit resubmission
+constraints: []
+rejected: []
+assumptions: []
+falsifier: Unsupported endpoints issue unbatched calls or a batch error resubmits automatically
+evidence: []
+links:
+- path: src/novelist/agents/batch.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

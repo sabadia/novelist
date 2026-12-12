@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a267eb-ff83-7083-8e17-09c329fe6362
+status: draft
+created_at: '2026-12-12T01:44:09Z'
+updated_at: '2026-12-12T01:44:09Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Record anonymized second and third reviewer results and live embedding compatibility without overstating either
+constraints: []
+rejected: []
+assumptions: []
+falsifier: ADR claims cross-model preference, a hosted recall benchmark, or contains raw reviewer data
+evidence: []
+links:
+- path: documentation/adr/0007-pilot-model-tiers.md
+  start_line: null
+  end_line: null
+- path: documentation/adr/0008-embedding-model.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
