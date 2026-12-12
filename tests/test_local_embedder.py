@@ -4,6 +4,7 @@
         uv run --with sentence-transformers pytest tests/test_local_embedder.py
 """
 
+import importlib.util
 import math
 import os
 import sys
@@ -28,9 +29,13 @@ def test_creating_the_embedder_loads_nothing() -> None:
 
 
 MODEL = os.environ.get("NOVELIST_TEST_EMBEDDING_MODEL")
+HAS_LIBRARY = importlib.util.find_spec("sentence_transformers") is not None
 
 
-@pytest.mark.skipif(MODEL is None, reason="set NOVELIST_TEST_EMBEDDING_MODEL to run")
+@pytest.mark.skipif(
+    MODEL is None or not HAS_LIBRARY,
+    reason="set NOVELIST_TEST_EMBEDDING_MODEL and run with --with sentence-transformers",
+)
 async def test_the_real_model_embeds_english_and_bangla_into_unit_vectors() -> None:
     assert MODEL is not None
     embedder = SentenceTransformerEmbedder(MODEL)
