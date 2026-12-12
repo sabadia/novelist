@@ -12,6 +12,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.api.models import IdPath
 from novelist.api.problems import ApiError
+from novelist.application.ports import JobControl
 from novelist.domain.auth import Principal, Role, allows, digest, looks_like_a_token
 
 _BEARER = {"WWW-Authenticate": "Bearer"}
@@ -27,13 +28,31 @@ async def get_uow(request: Request) -> AsyncIterator[SqlUnitOfWork]:
 Uow = Annotated[SqlUnitOfWork, Depends(get_uow)]
 
 
+def get_jobs(request: Request) -> JobControl:
+    """The durable job client: one per process, built on first use because it needs the
+    workflow database to exist."""
+    state = request.app.state
+    if state.jobs is None:
+        state.jobs = state.jobs_factory()
+    return state.jobs
+
+
+Jobs = Annotated[JobControl, Depends(get_jobs)]
+
+
 async def get_principal(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_scheme)], uow: Uow
+    request: Request,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_scheme)],
 ) -> Principal:
+    """Check the token in a transaction of its own, so a long response (an event stream) does not
+    hold a database connection just because it needed to know who is calling."""
     if credentials is None:
         raise ApiError(401, "auth.missing_token", "Authentication is required", headers=_BEARER)
     token = credentials.credentials
-    record = await uow.tokens.find(digest(token)) if looks_like_a_token(token) else None
+    record = None
+    if looks_like_a_token(token):
+        async with SqlUnitOfWork(request.app.state.sessions) as uow:
+            record = await uow.tokens.find(digest(token))
     if record is None or not record.usable(dt.datetime.now(dt.UTC)):
         # One answer for unknown, revoked and expired, so a caller learns nothing about a token.
         raise ApiError(401, "auth.invalid_token", "The token is not valid", headers=_BEARER)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
+from decimal import Decimal
 from types import TracebackType
 from typing import Any, Protocol, Self
 
@@ -380,6 +381,22 @@ class TokenRepository(Protocol):
     async def grant(self, token_id: str, novel_id: str, role: Role) -> None: ...
 
     async def ungrant(self, token_id: str, novel_id: str) -> None: ...
+
+
+class JobControl(Protocol):
+    """What the API needs to start and steer jobs; the durable client implements it."""
+
+    async def enqueue(self, job: Job) -> None:
+        """Queue a job whose row exists. Safe to repeat: the workflow id is the job id."""
+        ...
+
+    async def set_budget(self, job_id: str, usd_budget: Decimal | None) -> None: ...
+
+    async def approve(self, job_id: str, gate: str, *, approved: bool = True) -> None: ...
+
+    async def resume(self, job_id: str) -> str: ...
+
+    async def cancel(self, job_id: str) -> None: ...
 
 
 class IdempotencyRepository(Protocol):

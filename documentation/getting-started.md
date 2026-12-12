@@ -107,6 +107,23 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
   with words added and removed.
 - **Not yet.** A prose edit made through the API is not yet checked against canon or re-indexed for
   recall: impact analysis and repair proposals arrive with revision (M5).
+- **Jobs.** `POST /v1/novels/{id}/jobs/setup` and `/jobs/generate` answer `202` with the job and its
+  `Location`; the worker does the work. A novel runs one job at a time (`409` otherwise). Send an
+  `Idempotency-Key` (1 to 128 letters, digits, `.`, `:`, `-`, `_`) to make a submission safe to
+  repeat: the same key and body return the first answer (marked `Idempotency-Replayed: true`), the
+  same key with a different request is `409 idempotency.key_reused`, and a retry while the first
+  is still being handled is `409 idempotency.in_progress` with `Retry-After`. A key belongs to the
+  token that used it. If a request died after creating the job but before queueing it, a retry
+  after five minutes finishes that same job instead of starting another.
+- **Following a job.** `GET /v1/jobs/{id}/events?after=N` returns events after a cursor, the new
+  cursor and the job's status, for polling. `GET /v1/jobs/{id}/events/stream` is a server-sent
+  event stream of the same events: each carries its id, a reconnecting client sends `Last-Event-ID`
+  (or `?after=`) and gets only what it missed, a final `end` event carries the status, and a
+  comment every 15 seconds keeps proxies from closing it. A job waiting at a gate or paused for
+  budget keeps its stream open; one stream lasts at most an hour. The stream checks the token again
+  on every poll, so revoking a token ends it. Events carry counts and ids, never prose.
+  `POST /v1/jobs/{id}/cancel`, `/resume`, `/approve` and `PUT /v1/jobs/{id}/budget` steer a job
+  (editor role).
 - **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
   its schema is at the latest migration.
 - Server-side tracing of API requests is not set up yet.

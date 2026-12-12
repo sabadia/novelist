@@ -48,6 +48,9 @@ class JobClient:
             dict(job.params),
         )
 
+    async def enqueue(self, job: Job) -> None:
+        await asyncio.to_thread(self._enqueue, job, job.id)
+
     async def submit(self, job: Job, *, usd_budget: Decimal | None = None) -> None:
         async with SqlUnitOfWork(self._sessions) as uow:
             await uow.jobs.create(job)

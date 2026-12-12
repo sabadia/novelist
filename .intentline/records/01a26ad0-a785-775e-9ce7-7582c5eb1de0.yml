@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26ad0-a785-775e-9ce7-7582c5eb1de0
+status: draft
+created_at: '2026-12-12T15:13:08Z'
+updated_at: '2026-12-12T15:13:08Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A job started over HTTP is queued exactly once however many times the request is retried, and its events can be followed and resumed without loss or repeat
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A repeated Idempotency-Key starts a second job, the same key with another body is accepted, a stream repeats or skips an event after Last-Event-ID, a revoked token keeps a stream open, or two jobs run on one novel
+evidence: []
+links:
+- path: src/novelist/api/routers/jobs.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/deps.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/durable/client.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
