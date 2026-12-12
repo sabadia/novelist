@@ -45,11 +45,38 @@ bge-m3 (the download fetched bge-m3 in two formats, 4.5 GB, of which one is enou
 2. **The vector column is 1024 wide**, which both models share, so switching models later means
    re-embedding but not changing the schema.
 3. **The model stays configurable**, as a port, so the choice is not wired into the code.
-4. **Fusion weights are not settled.** An equal-weight fusion of lexical and vector results was
-   *worse* than vectors alone in English (0.64 to 0.69 against 0.77 to 0.79 recall@5) and about equal
-   in Bangla. Lexical search helps where vectors are weak and drags where they are strong. The vector
-   channel's weight should be tuned on a larger set before it is fixed; it is not tuned here, because
-   20 queries would only overfit.
+4. **The vector channel gets weight 2 against 1 for full-text, as a provisional default.** See the
+   sweep below. It is configurable per `Retriever`, and the default should be revisited once real
+   novels exist.
+5. **Exact search, no vector index yet.** Recall always searches one novel's one branch, and the
+   planner answers that by walking the branch's current passages directly, so an HNSW index is not
+   even chosen for it (confirmed with `EXPLAIN` in PostgreSQL 18 with pgvector). Measured on a
+   laptop container, an exact cosine scan with `LIMIT 8` took about 70 to 160 ms over 20,000
+   random 1024-number vectors. A scene takes seconds or minutes to generate, so that cost is
+   negligible, and an exact scan has no recall loss. Add an HNSW index, with iterative scanning so
+   the branch filter does not starve it, only when a measurement on a real novel shows searches
+   becoming slow. (A cold first scan over 100,000 vectors took 1.7 s, far beyond one novel.)
+
+## Fusion weight sweep
+Same corpus, lexical channels (full-text and similar-word, without the entity channel) fused with
+the vector channel at different vector weights. Each cell is recall@5 / MRR@10. "Vector alone" is
+the row to beat.
+
+| Model, language | Vector alone | 1 | 1.5 | 2 | 3 | 5 |
+|---|---|---|---|---|---|---|
+| bge-m3, English | 0.77 / 0.78 | 0.64 / 0.70 | 0.69 / 0.70 | 0.69 / 0.70 | 0.69 / 0.73 | 0.72 / 0.76 |
+| bge-m3, Bangla | 0.66 / 0.71 | 0.64 / 0.72 | 0.64 / 0.73 | 0.64 / 0.73 | 0.64 / 0.73 | 0.67 / 0.74 |
+| Qwen3, English | 0.79 / 0.84 | 0.69 / 0.67 | 0.69 / 0.67 | 0.72 / 0.69 | 0.72 / 0.71 | 0.77 / 0.74 |
+| Qwen3, Bangla | 0.57 / 0.57 | 0.62 / 0.60 | 0.62 / 0.62 | 0.60 / 0.64 | 0.57 / 0.63 | 0.60 / 0.62 |
+
+What this shows: in this corpus, adding the lexical channels never beat vectors alone in English,
+even at weight 5, and made no clear difference in Bangla. That is expected here, because the
+queries were written as paraphrases that share few words with their passages, the case lexical
+search handles worst. Real scene plans name people and places, which the entity and full-text
+channels find exactly, so the corpus understates what they add. The default of 2 is therefore a
+cautious middle: it moves the ranking toward the vector channel, as the data supports, without
+discarding the channels that guard exact names. Weights between 1.5 and 5 are within noise of each
+other at 20 queries per language.
 
 ## Limits of this evidence
 - 20 queries per language: a gap under about 0.1 is within noise, so Qwen3 and bge-m3 are tied in
@@ -59,6 +86,7 @@ bge-m3 (the download fetched bge-m3 in two formats, 4.5 GB, of which one is enou
 - The Bangla text and queries are the assistant's drafts and have not been reviewed by a fluent
   reader. If the review changes them, the benchmark should be re-run.
 - No API embedder was tested, so this says nothing about hosted models.
+- The fusion sweep leaves out the entity channel and has no exact-name queries.
 - Retrieval quality was measured on passages, not on whether recalled passages improve generated
   prose. That belongs to the M6 evaluation.
 

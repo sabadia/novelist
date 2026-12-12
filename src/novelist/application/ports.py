@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from types import TracebackType
 from typing import Protocol, Self
 
@@ -130,6 +130,38 @@ class PassageStore(Protocol):
     ) -> list[Passage]:
         """Passages with a word close to any term (handles Bangla inflection and typos)."""
         ...
+
+    async def unembedded(self, novel_id: str, model: str, *, limit: int) -> list[Passage]:
+        """Current passages of the novel with no vector from ``model`` yet, oldest scene first."""
+        ...
+
+    async def store_embeddings(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        """Save one vector per passage id, replacing any from another model."""
+        ...
+
+    async def by_vector(
+        self,
+        novel_id: str,
+        branch_id: str,
+        model: str,
+        vector: Sequence[float],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        """Passages nearest to ``vector`` by cosine distance. Only vectors from ``model`` count."""
+        ...
+
+
+class Embedder(Protocol):
+    """Turns text into vectors. Vectors from different ``name``s are never compared."""
+
+    name: str
+    dimension: int
+
+    async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]: ...
+
+    async def embed_query(self, text: str) -> list[float]: ...
 
 
 class UnitOfWork(Protocol):

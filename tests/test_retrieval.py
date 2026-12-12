@@ -1,9 +1,10 @@
 import itertools
+from collections.abc import Mapping, Sequence
 
 import pytest
 
 from novelist.domain.manuscript import Author, Passage, SceneRevision
-from novelist.memory.indexing import passages_for_revision
+from novelist.memory.indexing import embed_pending, passages_for_revision
 from novelist.memory.retrieval import (
     RecallRequest,
     Retriever,
@@ -103,6 +104,16 @@ class FakeStore:
     async def by_similar_words(self, *_a: object, **_k: object) -> list[Passage]:
         return await self._hit("similar")
 
+    async def by_vector(self, *args: object, **_k: object) -> list[Passage]:
+        self.vector_model = args[2]
+        return await self._hit("vector")
+
+    async def unembedded(self, novel_id: str, model: str, *, limit: int) -> list[Passage]:
+        return []
+
+    async def store_embeddings(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        raise AssertionError("not used")
+
     async def index(self, *_a: object, **_k: object) -> None:
         raise AssertionError("not used")
 
@@ -117,7 +128,7 @@ def passage(id_: str, ordinal: int = 1) -> Passage:
 async def test_the_retriever_fuses_channels_and_reports_who_found_what() -> None:
     a, b, c = passage("a"), passage("b"), passage("c")
     store = FakeStore(entities=[b, a], fulltext=[a, c], similar=[c])
-    found = await Retriever(store).recall(  # type: ignore[arg-type]
+    found = await Retriever(store).recall(
         RecallRequest("n", "b", "bell tower climb", before_ordinal=5, entity_names=["Mara"])
     )
     assert next(r.passage.id for r in found) == "a"
@@ -128,13 +139,13 @@ async def test_the_retriever_fuses_channels_and_reports_who_found_what() -> None
 
 async def test_channels_with_nothing_to_search_are_not_called() -> None:
     store = FakeStore()
-    found = await Retriever(store).recall(RecallRequest("n", "b", "ab", before_ordinal=1))  # type: ignore[arg-type]
+    found = await Retriever(store).recall(RecallRequest("n", "b", "ab", before_ordinal=1))
     assert found == [] and store.calls == []
 
 
 async def test_the_limit_is_applied_after_fusion() -> None:
     store = FakeStore(fulltext=[passage(f"p{i}") for i in range(10)])
-    found = await Retriever(store).recall(  # type: ignore[arg-type]
+    found = await Retriever(store).recall(
         RecallRequest("n", "b", "bell tower", before_ordinal=9, limit=3)
     )
     assert [r.passage.id for r in found] == ["p0", "p1", "p2"]
@@ -143,3 +154,104 @@ async def test_the_limit_is_applied_after_fusion() -> None:
 @pytest.mark.parametrize("text", ["", "a b"])
 def test_short_queries_yield_no_terms(text: str) -> None:
     assert query_terms(text) == []
+
+
+class FakeEmbedder:
+    name = "fake-1"
+    dimension = 1024
+
+    def __init__(self) -> None:
+        self.queries: list[str] = []
+
+    async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[0.0] * 1024 for _ in texts]
+
+    async def embed_query(self, text: str) -> list[float]:
+        self.queries.append(text)
+        return [0.0] * 1024
+
+
+async def test_the_vector_channel_is_fused_in_and_named_when_an_embedder_is_given() -> None:
+    a, b = passage("a"), passage("b")
+    store = FakeStore(fulltext=[a], vector=[b, a])
+    embedder = FakeEmbedder()
+    found = await Retriever(store, embedder=embedder).recall(
+        RecallRequest("n", "b", "a paraphrase of the scene", before_ordinal=5)
+    )
+    by_id = {r.passage.id: r for r in found}
+    assert by_id["a"].channels == ("fulltext", "vector")
+    assert by_id["b"].channels == ("vector",)
+    assert embedder.queries == ["a paraphrase of the scene"]
+    assert store.vector_model == "fake-1", "vectors are only compared within one model"
+    assert found[0].passage.id == "a", "found by both channels beats found by one"
+
+
+async def test_without_an_embedder_or_a_query_the_vector_channel_does_not_run() -> None:
+    store = FakeStore(vector=[passage("a")])
+    assert (
+        await Retriever(store).recall(RecallRequest("n", "b", "bell tower", before_ordinal=5)) == []
+    )
+    embedder = FakeEmbedder()
+    blank = await Retriever(store, embedder=embedder).recall(
+        RecallRequest("n", "b", "   ", before_ordinal=5)
+    )
+    assert blank == [] and embedder.queries == []
+
+
+async def test_a_weight_can_silence_the_vector_channel_below_the_others() -> None:
+    a, b = passage("a"), passage("b")
+    store = FakeStore(fulltext=[a], vector=[b])
+    found = await Retriever(store, embedder=FakeEmbedder(), weights={"vector": 0.1}).recall(
+        RecallRequest("n", "b", "bell tower", before_ordinal=5)
+    )
+    assert [r.passage.id for r in found] == ["a", "b"]
+
+
+class BackfillStore(FakeStore):
+    """Holds passages and which model embedded them, like the real store."""
+
+    def __init__(self, count: int) -> None:
+        super().__init__()
+        self.passages = [passage(f"p{i}", ordinal=i) for i in range(count)]
+        self.vectors: dict[str, tuple[str, list[float]]] = {}
+        self.batches = 0
+
+    async def unembedded(self, novel_id: str, model: str, *, limit: int) -> list[Passage]:
+        todo = [p for p in self.passages if self.vectors.get(p.id, ("", []))[0] != model]
+        self.batches += 1
+        return todo[:limit]
+
+    async def store_embeddings(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        for pid, vec in vectors.items():
+            self.vectors[pid] = (model, list(vec))
+
+
+async def test_embed_pending_fills_in_batches_and_a_second_run_does_nothing() -> None:
+    store = BackfillStore(5)
+    assert await embed_pending(store, FakeEmbedder(), "n", batch_size=2) == 5
+    assert set(store.vectors) == {p.id for p in store.passages}
+    assert store.batches == 4, "three batches of work and the empty one that ends the loop"
+    assert await embed_pending(store, FakeEmbedder(), "n", batch_size=2) == 0
+
+
+async def test_a_new_model_re_embeds_everything() -> None:
+    store = BackfillStore(3)
+    await embed_pending(store, FakeEmbedder(), "n")
+    other = FakeEmbedder()
+    other.name = "fake-2"
+    assert await embed_pending(store, other, "n") == 3
+    assert {m for m, _ in store.vectors.values()} == {"fake-2"}
+
+
+async def test_embed_pending_refuses_the_wrong_width_and_a_short_answer() -> None:
+    narrow = FakeEmbedder()
+    narrow.dimension = 384
+    with pytest.raises(ValueError, match="384"):
+        await embed_pending(BackfillStore(1), narrow, "n")
+
+    class Lossy(FakeEmbedder):
+        async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+            return [[0.0] * 1024]
+
+    with pytest.raises(ValueError, match="asked for 2"):
+        await embed_pending(BackfillStore(2), Lossy(), "n")

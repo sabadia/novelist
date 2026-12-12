@@ -79,6 +79,10 @@ class SceneRevision(_Frozen):
     author: Author = Author.MODEL
 
 
+EMBEDDING_DIMENSIONS = 1024
+"""Width of stored passage vectors. Both models benchmarked in ADR 0008 produce 1024 numbers."""
+
+
 class Passage(_Frozen):
     """A stretch of a scene revision's prose, indexed for recall and usable as evidence.
 

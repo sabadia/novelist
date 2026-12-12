@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a267ba-1df2-7f84-93aa-e09853adcedd
+status: draft
+created_at: '2026-12-12T00:49:40Z'
+updated_at: '2026-12-12T00:49:40Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Add a vector channel to recall so paraphrased passages are found, using the embedding model and width chosen in ADR 0008, without ever comparing vectors from different models or showing the future.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: a passage from a later scene, another novel, a superseded revision, or another model's vector is returned by the vector channel; or the ADR claims a plan or timing the code or measurements do not show
+evidence: []
+links:
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+- path: src/novelist/memory/retrieval.py
+  start_line: null
+  end_line: null
+- path: src/novelist/memory/indexing.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

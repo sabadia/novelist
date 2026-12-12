@@ -84,9 +84,10 @@ uv run python -m evaluation.recall_bench eval-runs/recall --lexical-only
 
 # Models. sentence-transformers is deliberately not a project dependency, so it is added ad hoc.
 uv run --with sentence-transformers python -m evaluation.recall_bench eval-runs/recall \
-    --models Qwen/Qwen3-Embedding-0.6B BAAI/bge-m3
+    --models Qwen/Qwen3-Embedding-0.6B BAAI/bge-m3 --vector-weights 1 2 5
 ```
 
+`--vector-weights` also reports fusion with the vector channel weighted that much (lexical is 1).
 Model files are cached in `eval-runs/recall/hf-cache` (git-ignored), not in your home folder; deleting
 that folder removes them. `sentence-transformers` and PyTorch themselves go into uv's cache.
 
