@@ -45,9 +45,12 @@ from novelist.application.ports import (
 from novelist.domain.canon import (
     Asserted,
     Assertion,
+    AssertionKind,
+    AssertionStatus,
     CanonError,
     CanonErrorCode,
     CanonEvent,
+    Origin,
     apply_event,
 )
 from novelist.domain.ids import new_id
@@ -497,6 +500,49 @@ class SqlCanon:
             .order_by(CanonEventRow.seq)
         )
         return [_EVENT.validate_python(payload) for (payload,) in rows]
+
+    async def search(
+        self,
+        novel_id: str,
+        branch_id: str,
+        *,
+        text: str | None = None,
+        subject: str | None = None,
+        predicate: str | None = None,
+        kind: AssertionKind | None = None,
+        status: AssertionStatus | None = None,
+        origin: Origin | None = None,
+        as_of: int | None = None,
+        after_seq: int | None = None,
+        limit: int = 50,
+    ) -> list[Assertion]:
+        query = select(AssertionRow).where(
+            AssertionRow.novel_id == novel_id, AssertionRow.branch_id == branch_id
+        )
+        if text:
+            pattern = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            query = query.where(
+                AssertionRow.predicate.ilike(pattern, escape="\\")
+                | AssertionRow.object_value.ilike(pattern, escape="\\")
+            )
+        for column, value in (
+            (AssertionRow.subject, subject),
+            (AssertionRow.predicate, predicate),
+            (AssertionRow.kind, kind.value if kind else None),
+            (AssertionRow.status, status.value if status else None),
+            (AssertionRow.origin, origin.value if origin else None),
+        ):
+            if value is not None:
+                query = query.where(column == value)
+        if as_of is not None:
+            query = query.where(
+                AssertionRow.valid_from <= as_of,
+                (AssertionRow.valid_to.is_(None)) | (AssertionRow.valid_to > as_of),
+            )
+        if after_seq is not None:
+            query = query.where(AssertionRow.seq > after_seq)
+        rows = (await self._s.execute(query.order_by(AssertionRow.seq).limit(limit))).scalars()
+        return [_assertion(r) for r in rows]
 
     async def assertions(
         self,

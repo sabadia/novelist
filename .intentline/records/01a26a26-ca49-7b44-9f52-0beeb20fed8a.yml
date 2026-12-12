@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26a26-ca49-7b44-9f52-0beeb20fed8a
+status: draft
+created_at: '2026-12-12T12:07:36Z'
+updated_at: '2026-12-12T12:07:36Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Canon can be searched by text and filters, as of a scene, and paged, without wildcard surprises
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A % or _ in the query acts as a wildcard, as_of includes an assertion closed at that scene, or paging skips or repeats a result
+evidence: []
+links:
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

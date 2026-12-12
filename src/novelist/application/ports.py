@@ -6,7 +6,13 @@ from collections.abc import Mapping, Sequence
 from types import TracebackType
 from typing import Any, Protocol, Self
 
-from novelist.domain.canon import Assertion, CanonEvent
+from novelist.domain.canon import (
+    Assertion,
+    AssertionKind,
+    AssertionStatus,
+    CanonEvent,
+    Origin,
+)
 from novelist.domain.idempotency import Outcome
 from novelist.domain.jobs import Job, JobEvent, JobStatus, Lease
 from novelist.domain.manuscript import (
@@ -180,6 +186,26 @@ class ManuscriptRepository(Protocol):
 
 
 class CanonRepository(Protocol):
+    async def search(
+        self,
+        novel_id: str,
+        branch_id: str,
+        *,
+        text: str | None = None,
+        subject: str | None = None,
+        predicate: str | None = None,
+        kind: AssertionKind | None = None,
+        status: AssertionStatus | None = None,
+        origin: Origin | None = None,
+        as_of: int | None = None,
+        after_seq: int | None = None,
+        limit: int = 50,
+    ) -> list[Assertion]:
+        """Assertions matching every given filter, in log order. ``text`` is a case-insensitive
+        substring of the predicate or the value; ``as_of`` keeps those valid at that scene
+        ordinal; ``after_seq`` is the last position already seen."""
+        ...
+
     async def append(self, novel_id: str, branch_id: str, events: Sequence[CanonEvent]) -> None:
         """Apply events to a branch's canon, all or none.
 
