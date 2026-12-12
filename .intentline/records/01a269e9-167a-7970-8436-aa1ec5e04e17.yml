@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a269e9-167a-7970-8436-aa1ec5e04e17
+status: draft
+created_at: '2026-12-12T11:00:13Z'
+updated_at: '2026-12-12T11:00:13Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A scene that shows a lost body part in use is caught and repaired; the validator sees facts about the places and objects the scene names
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A sentence naming an injured part reaches a committed scene unchecked, or a fact about a named place or object is absent from the validator prompt
+evidence: []
+links:
+- path: src/novelist/domain/injuries.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/prompts.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

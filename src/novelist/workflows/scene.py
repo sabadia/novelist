@@ -17,10 +17,11 @@ from novelist.application.routing import Role
 from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion, CanonEvent, Retracted
 from novelist.domain.drafts import check_draft
+from novelist.domain.injuries import injury_mentions
 from novelist.domain.jobs import Lease
 from novelist.domain.manuscript import Chapter, EntityKind, Novel, Scene, SceneRevision
 from novelist.domain.projection import entering
-from novelist.domain.validation import Violation, validate_scene
+from novelist.domain.validation import DISABLING_CONDITIONS, Violation, validate_scene
 from novelist.memory.context import Budget, SceneContextInputs, Summary, build_scene_context
 from novelist.memory.context import Passage as ContextPassage
 from novelist.memory.indexing import embed_pending, passages_for_revision
@@ -180,6 +181,29 @@ def _canon_lines(inputs: SceneInputs, ids: Sequence[str]) -> list[str]:
     ]
 
 
+def _named_ids(inputs: SceneInputs, text: str) -> list[str]:
+    """Entities of any kind (a place, a ledger, a lamp) that the text names, by name or alias."""
+    haystack = text.casefold()
+    return [
+        entity_id
+        for entity_id, name in inputs.entities.items()
+        if any(label.casefold() in haystack for label in (name, *inputs.aliases.get(entity_id, ())))
+    ]
+
+
+def _watched_injuries(inputs: SceneInputs, ids: Sequence[str]) -> list[tuple[str, str, str]]:
+    """(character, part, condition) for each disabling injury of a character on stage."""
+    ordinal = entering(inputs.scene.ordinal)
+    watched = []
+    for a in inputs.canon:
+        if a.predicate != "injury" or a.subject not in ids or not a.holds_at(ordinal):
+            continue
+        part, _, condition = a.object.partition(":")
+        if condition in DISABLING_CONDITIONS:
+            watched.append((a.subject, part, condition))
+    return watched
+
+
 def _problem_lines(
     violations: Sequence[Violation], review: Review | None, inputs: SceneInputs
 ) -> list[str]:
@@ -196,6 +220,12 @@ def _problem_lines(
     return lines
 
 
+# Predicates whose violation breaks a story, so the validator is told to check every sentence
+# that touches one. The cap keeps the validator's prompt bounded in a long novel.
+HARD_PREDICATES = frozenset({"injury", "secret"})
+MAX_FACTS = 80
+
+
 async def _check(
     services: Services,
     inputs: SceneInputs,
@@ -207,6 +237,7 @@ async def _check(
     """Extract from the text, then validate it deterministically and, if enabled, with a model."""
     novel_id, language = inputs.novel.id, inputs.novel.language
     canon_ids = {a.id for a in inputs.canon}
+    watched = _watched_injuries(inputs, ids)
     extraction = await services.runner.run_as(
         Extraction,
         Role.EXTRACTOR,
@@ -217,6 +248,7 @@ async def _check(
             ordinal=inputs.scene.ordinal,
             entities=inputs.entities,
             canon_lines=_canon_lines(inputs, list(inputs.entities)),
+            watch=[f"{who}: {part}, {condition}" for who, part, condition in watched],
         ),
         novel_id=novel_id,
         job_id=job_id,
@@ -237,20 +269,46 @@ async def _check(
     violations = list(validate_scene(inputs.canon, delta))
     review: Review | None = None
     if services.config.llm_validation:
-        facts = [
-            _render(a, inputs.entities)
+        focus = {*ids, *_named_ids(inputs, f"{inputs.scene.brief}\n{text}")}
+        holding = [
+            a
             for a in inputs.canon
             if a.holds_at(entering(inputs.scene.ordinal))
-            and (a.subject in ids or a.kind.value == "rule")
+            and (a.subject in focus or a.kind.value == "rule")
         ]
+        hard = [a for a in holding if a.predicate in HARD_PREDICATES or a.kind.value == "rule"]
+        facts = [_render(a, inputs.entities) for a in holding if a not in hard]
+        mentions = injury_mentions(text, watched)
         review = await services.runner.run_as(
             Review,
             Role.VALIDATOR,
             language,
-            prompts.validate(text, facts, language),
+            prompts.validate(
+                text,
+                facts[:MAX_FACTS],
+                language,
+                constraints=[_render(a, inputs.entities) for a in hard],
+            ),
             novel_id=novel_id,
             job_id=job_id,
         )
+        if mentions:
+            # A narrow question per sentence: the open-ended check above does not catch these.
+            asked = await services.runner.run_as(
+                Review,
+                Role.VALIDATOR,
+                language,
+                prompts.injury_check(
+                    [
+                        (inputs.entities.get(m.character, ""), m.part, m.condition, m.sentence)
+                        for m in mentions
+                    ],
+                    language,
+                ),
+                novel_id=novel_id,
+                job_id=job_id,
+            )
+            review = Review(findings=[*review.findings, *asked.findings])
     return converted.assertions, violations, review, converted.dropped
 
 

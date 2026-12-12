@@ -54,7 +54,10 @@ def plan(
         f"Chapter {chapter.ordinal}: {chapter.title}. {chapter.outline}\n"
         f"Earlier chapters:\n{earlier}\nEnd of the previous scene:\n{tail}\n"
         f"Scene brief: {scene.brief}\n"
-        "Plan this scene: its goal, whose viewpoint it is told from, and ordered beats."
+        "Plan this scene: its goal, whose viewpoint it is told from, and ordered beats. Name the "
+        "concrete stake (who loses what if a character acts, or does not), and say what the "
+        "viewpoint character knows for certain and what only suspects. If a document, record or "
+        "object decides the scene, make one beat show the exact detail that convinces them."
     )
 
 
@@ -66,7 +69,10 @@ def render_plan(plan_: ScenePlan) -> str:
 def draft(context: str, plan_text: str, language: Language, words: tuple[int, int]) -> str:
     return (
         f"Write in {_lang(language)}.\n{context}\n\nScene plan:\n{plan_text}\n\n"
-        f"Write the scene as {words[0]} to {words[1]} words of prose. Return only the prose."
+        f"Write the scene as {words[0]} to {words[1]} words of prose. When a character writes, "
+        "signs or says the decisive thing, print the exact words. Let a repeated physical gesture "
+        "carry what a character feels, instead of a paragraph that speculates about what they "
+        "fear or know. Return only the prose."
     )
 
 
@@ -77,13 +83,21 @@ def extract(
     ordinal: int,
     entities: dict[str, str],
     canon_lines: Sequence[str],
+    watch: Sequence[str] = (),
 ) -> str:
     table = "\n".join(f"{i}: {name}" for i, name in entities.items()) or "(none)"
     known = "\n".join(canon_lines) or "(none)"
+    watched = (
+        "Body parts canon says are out of action (character id: part, condition). Put one in uses "
+        "whenever the scene shows that part of that character used, held, resting, pointing or "
+        "otherwise working:\n" + "\n".join(watch) + "\n"
+        if watch
+        else ""
+    )
     return (
         f"Revision id: {revision_id}. Scene ordinal: {ordinal}.\n"
         f"Entities (use these ids, never names):\n{table}\n"
-        f"Canon the scene may rely on (assertion id: fact):\n{known}\n\n"
+        f"Canon the scene may rely on (assertion id: fact):\n{known}\n{watched}\n"
         f"Scene text:\n{text}\n\n"
         "Fill delta with who appears (present means on stage), the entity id of the place the "
         "scene is set in, which body parts or things characters use, and which canon facts a "
@@ -96,13 +110,49 @@ def extract(
     )
 
 
-def validate(text: str, facts: Sequence[str], language: Language) -> str:
+def validate(
+    text: str,
+    facts: Sequence[str],
+    language: Language,
+    *,
+    constraints: Sequence[str] = (),
+) -> str:
     listed = "\n".join(f"- {f}" for f in facts) or "- none"
+    hard = (
+        "Hard constraints (injuries, secrets, rules). Check every sentence that touches one:\n"
+        + "\n".join(f"- {c}" for c in constraints)
+        + "\n\n"
+        if constraints
+        else ""
+    )
     return (
-        f"Relevant canon:\n{listed}\n\nScene text:\n{text}\n\n"
+        f"{hard}Relevant canon:\n{listed}\n\nScene text:\n{text}\n\n"
         "Flag only contradictions with this canon, with the exact words from the scene as "
         f"evidence and a targeted repair, written in {_lang(language)}. "
         "Return no findings if there are none."
+    )
+
+
+def injury_check(mentions: Sequence[tuple[str, str, str, str]], language: Language) -> str:
+    """A narrow question for each sentence that names an out-of-action body part.
+
+    An open-ended validator missed a lost hand resting in a lap even when told which sentence to
+    read; asked this one yes-or-no question per sentence, it found the offender every time and
+    left sentences about the loss itself alone.
+    """
+    lines = "\n".join(
+        f"- {name} ({part}, {condition}): {sentence}"
+        for name, part, condition, sentence in mentions
+    )
+    return (
+        "Canon says each character below has a body part out of action (the part and its "
+        f"condition are in brackets).\nSentences from the scene:\n{lines}\n\n"
+        "For each sentence, decide whether it shows that body part present, intact, working or in "
+        "use (resting, holding, pointing, gripping, moving). A sentence about the loss itself (the "
+        "stump, the empty or knotted sleeve, remembering the part, its absence) is fine. Return "
+        "one finding per offending sentence, quoting it exactly as evidence, with a repair that "
+        "keeps the rest of the sentence and moves the action to the other hand, the stump or the "
+        f"sleeve, written in {_lang(language)}. Return no findings if every sentence is consistent."
     )
 
 
