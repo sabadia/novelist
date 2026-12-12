@@ -51,6 +51,9 @@ class ModelRunFailedError(RuntimeError):
         # One bit about the failure, so a caller can retry without seeing the provider's error.
         self.transient = transient
 
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (), {"transient": self.transient})
+
 
 async def _private_errors(
     _context: RunContext[Any],

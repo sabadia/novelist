@@ -106,6 +106,10 @@ class JobClient:
         if alive:
             return "already running"
         workflow_id = f"{job_id}-r-{new_id()[:8]}"
+        # Say so first, so a watcher sees the job queued again rather than its old failure.
+        async with SqlUnitOfWork(self._sessions) as uow:
+            await uow.jobs.transition(job_id, JobStatus.QUEUED)
+            await uow.commit()
         await asyncio.to_thread(self._enqueue, job, workflow_id)
         return f"queued a new workflow {workflow_id}"
 

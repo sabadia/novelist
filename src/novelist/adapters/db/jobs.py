@@ -83,6 +83,9 @@ class SqlJobs:
         row.error_code = error_code if target is JobStatus.FAILED else None
         if target in TERMINAL:
             row.finished_at = func.now()
+        if target is not JobStatus.RUNNING:
+            # Nobody is working on it now, so the next workflow may take over at once. The fence
+            # is kept: whoever held the old lease is still refused once a newer one exists.
             row.lease_owner = None
             row.lease_expires_at = None
         self._s.add(
