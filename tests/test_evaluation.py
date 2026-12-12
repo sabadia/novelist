@@ -233,6 +233,28 @@ def test_budget_reserves_before_the_call_and_blocks_overspend() -> None:
     assert cost < reservation  # the reservation is a worst case; real spend is lower
 
 
+def test_budget_applies_the_higher_tier_when_reserving_and_settling(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    def tiered(usage, **_kwargs):
+        multiplier = 5 if usage.input_tokens >= 100_000 else 1
+        input_price = usage.input_tokens * multiplier / 1_000_000
+        output_price = usage.output_tokens * multiplier * 2 / 1_000_000
+        return SimpleNamespace(
+            input_price=input_price,
+            output_price=output_price,
+            total_price=input_price + output_price,
+        )
+
+    monkeypatch.setattr("evaluation.budget.calc_price", tiered)
+    budget = Budget(max_usd=0.034, provider="test", model="test", overhead_tokens=0)
+    with pytest.raises(BudgetExceededError):
+        budget.reserve(prompt_chars=5_000, max_output_tokens=1_000)
+    held = budget.reserve(prompt_chars=4_000, max_output_tokens=1_000)
+    assert held == pytest.approx(0.03)
+    assert budget.settle(held, input_tokens=3_000, output_tokens=500) == pytest.approx(0.02)
+
+
 def test_failed_call_keeps_its_reservation_as_spent() -> None:
     budget = Budget(max_usd=5.0, provider="anthropic", model="claude-sonnet-5-5")
     reservation = budget.reserve(prompt_chars=1_000, max_output_tokens=1_000)

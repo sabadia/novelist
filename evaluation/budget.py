@@ -10,7 +10,7 @@ Prices come from ``genai-prices`` list prices. A gateway can bill differently, s
 is an estimate at list price, never a receipt.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from genai_prices import Usage, calc_price
 
@@ -29,17 +29,28 @@ class Budget:
     overhead_tokens: int = 4_000
     spent_usd: float = 0.0
     reserved_usd: float = 0.0
+    _input_rate: float = field(init=False, repr=False)
+    _output_rate: float = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self.price(1, 1)  # fail at startup, not mid-run, if the model has no known price
+        # Large-input contexts may change both the input and output rates.
+        large = self._price(1_000_000, 1_000_000)
+        self._input_rate = float(large.input_price) / 1_000_000
+        self._output_rate = float(large.output_price) / 1_000_000
 
-    def price(self, input_tokens: int, output_tokens: int) -> float:
-        result = calc_price(
+    def _price(self, input_tokens: int, output_tokens: int):  # type comes from genai-prices
+        return calc_price(
             Usage(input_tokens=input_tokens, output_tokens=output_tokens),
             model_ref=self.model,
             provider_id=self.provider,
         )
-        return float(result.total_price)
+
+    def price(self, input_tokens: int, output_tokens: int) -> float:
+        request = self._price(input_tokens, output_tokens)
+        return max(
+            float(request.total_price),
+            input_tokens * self._input_rate + output_tokens * self._output_rate,
+        )
 
     def reserve(self, prompt_chars: int, max_output_tokens: int) -> float:
         worst = self.price(self.overhead_tokens + prompt_chars, max_output_tokens)
