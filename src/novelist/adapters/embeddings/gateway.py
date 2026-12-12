@@ -15,6 +15,7 @@ import httpx2
 from pydantic import SecretStr
 
 from novelist.adapters.endpoint import check_endpoint
+from novelist.adapters.telemetry import instrument_http_client
 
 _RETRY_STATUS = {408, 429, 500, 502, 503, 504}
 
@@ -53,6 +54,7 @@ class GatewayEmbedder:
         self._model, self._url = model, base_url.rstrip("/") + "/embeddings"
         self._key, self._batch, self._attempts = api_key, batch_size, attempts
         self._client = httpx2.AsyncClient(timeout=timeout, transport=transport)
+        instrument_http_client(self._client)
 
     async def aclose(self) -> None:
         await self._client.aclose()

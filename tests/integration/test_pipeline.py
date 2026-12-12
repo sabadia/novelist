@@ -462,8 +462,10 @@ async def test_no_prose_reaches_any_span_across_a_whole_run(sessions, capfire) -
     text, the plan, the bible and the brief are all planted as canaries and must appear nowhere."""
     import json
 
+    from novelist.adapters.telemetry import instrument_libraries
     from tests.support.scripted import SENTENCE
 
+    instrument_libraries()  # the same switches the worker sets: Pydantic AI, asyncpg, HTTP
     script = Script()
     services, novel_id = await run_setup(
         sessions, script, params=SetupParams(brief="BRIEF_CANARY_7741 a ferry clerk.")
@@ -473,5 +475,6 @@ async def test_no_prose_reaches_any_span_across_a_whole_run(sessions, capfire) -
     dump = json.dumps(spans, default=str)
     names = {s["name"] for s in spans}
     assert {"scene.write", "job.generate", "job.setup"} <= names  # the exporter really saw the run
+    assert any(s["attributes"].get("db.system") == "postgresql" for s in spans)  # and the database
     for canary in (SENTENCE, "BRIEF_CANARY_7741", "Plain and quiet.", "Learn something"):
         assert canary not in dump, canary
