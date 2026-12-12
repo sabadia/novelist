@@ -27,6 +27,7 @@ class _Entry(BaseModel):
     output_usd_per_mtok: Decimal | None = None
     price_ref: str | None = None
     batch_cost_factor: Decimal = Decimal(1)
+    reasoning_in_output: bool | None = None
 
 
 class _Embedding(BaseModel):
@@ -64,6 +65,7 @@ def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
         rates=rates,
         price_ref=entry.price_ref,
         batch_cost_factor=entry.batch_cost_factor,
+        reasoning_in_output=entry.reasoning_in_output,
     )
 
 

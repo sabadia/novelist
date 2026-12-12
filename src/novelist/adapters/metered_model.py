@@ -27,7 +27,7 @@ from pydantic_ai.usage import RequestUsage
 
 from novelist.adapters.db.usage import UsageLedger
 from novelist.adapters.model_registry import ModelRegistry, ModelSpec, retryable
-from novelist.adapters.pricing import PriceBook
+from novelist.adapters.pricing import PriceBook, billable_output
 from novelist.application.routing import Role, Tier
 from novelist.application.spend import current_spend_scope
 from novelist.domain.manuscript import Language
@@ -101,7 +101,7 @@ class MeteredModel(WrapperModel):
                 attempt_id,
                 actual_usd=cost,
                 input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
+                output_tokens=billable_output(self._spec, usage),
             )
         except Exception:
             # The paid response is worth more than the refund. Record the attempt ID only; the

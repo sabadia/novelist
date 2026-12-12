@@ -119,3 +119,15 @@ def test_price_reference_and_batch_factor_come_from_the_file(tmp_path: Path) -> 
     assert spec.price_ref == "anthropic:claude-haiku-4-5" and spec.batch_cost_factor == Decimal(
         "0.5"
     )
+
+
+def test_reasoning_in_output_comes_from_the_file(tmp_path: Path) -> None:
+    body = (
+        '[[tiers.economy]]\nprovider = "openai-compatible"\nmodel = "gemini-3.5-flash-lite"\n'
+        'base_url = "https://gw.test/v1"\ninput_usd_per_mtok = "0.30"\n'
+        'output_usd_per_mtok = "2.50"\nreasoning_in_output = false\n'
+    )
+    spec = load_registry(write(tmp_path, body), ENV).candidates(Role.EXTRACTOR, "en")[0]
+    assert spec.reasoning_in_output is False
+    plain = write(tmp_path, body.replace("reasoning_in_output = false\n", ""))
+    assert load_registry(plain, ENV).candidates(Role.EXTRACTOR, "en")[0].reasoning_in_output is None
