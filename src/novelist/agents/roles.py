@@ -185,7 +185,7 @@ OUTPUT_RETRIES = 3
 # Output ceilings keep a worst-case reservation finite. Prose roles get room for a long scene.
 OUTPUT_TOKEN_LIMITS: dict[Role, int] = {
     Role.ARCHITECT: 8_000,
-    Role.OUTLINER: 6_000,
+    Role.OUTLINER: 16_000,  # a 40-chapter outline of two scenes each did not fit in 6,000
     Role.PLANNER: 3_000,
     Role.NOVELIST: 12_000,
     Role.EXTRACTOR: 6_000,
