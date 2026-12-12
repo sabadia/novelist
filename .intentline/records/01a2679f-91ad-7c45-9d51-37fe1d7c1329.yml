@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2679f-91ad-7c45-9d51-37fe1d7c1329
+status: draft
+created_at: '2026-12-12T00:20:40Z'
+updated_at: '2026-12-12T00:20:40Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Persist the manuscript and canon in PostgreSQL 18 with a reviewed migration, a write path that cannot lose or fork history (append-only canon log, compare-and-swap scene heads), and tests that run against the real database.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: a stale scene revision is accepted, a canon batch half-applies, a revision or log row can be updated, or the stored canon differs from folding its log
+evidence: []
+links:
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/migrations/versions/0001_baseline_schema.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

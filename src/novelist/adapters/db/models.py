@@ -1,0 +1,255 @@
+"""SQLAlchemy table definitions. These are storage shapes; the domain models are in ``domain``."""
+
+from __future__ import annotations
+
+import datetime as dt
+from typing import Any
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Integer,
+    LargeBinary,
+    Numeric,
+    PrimaryKeyConstraint,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+ID = Uuid(as_uuid=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+def _created() -> Mapped[dt.datetime]:
+    return mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class NovelRow(Base):
+    __tablename__ = "novels"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    title: Mapped[str] = mapped_column(Text)
+    language: Mapped[str] = mapped_column(Text)
+    premise: Mapped[str] = mapped_column(Text, server_default="")
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (CheckConstraint("language in ('en', 'bn')", name="novels_language"),)
+
+
+class BranchRow(Base):
+    __tablename__ = "branches"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(Text)
+    parent_id: Mapped[str | None] = mapped_column(ID, ForeignKey("branches.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (UniqueConstraint("novel_id", "name", name="branches_novel_name"),)
+
+
+class EntityRow(Base):
+    __tablename__ = "entities"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    aliases: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    description: Mapped[str] = mapped_column(Text, server_default="")
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (
+        CheckConstraint("kind in ('character', 'location', 'item', 'group')", name="entities_kind"),
+        Index("entities_novel_kind", "novel_id", "kind"),
+    )
+
+
+class ChapterRow(Base):
+    __tablename__ = "chapters"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    ordinal: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(Text, server_default="")
+    outline: Mapped[str] = mapped_column(Text, server_default="")
+    summary: Mapped[str] = mapped_column(Text, server_default="")
+
+    __table_args__ = (UniqueConstraint("novel_id", "ordinal", name="chapters_novel_ordinal"),)
+
+
+class SceneRow(Base):
+    __tablename__ = "scenes"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    chapter_id: Mapped[str] = mapped_column(ID, ForeignKey("chapters.id", ondelete="CASCADE"))
+    ordinal: Mapped[int] = mapped_column(Integer)
+
+    __table_args__ = (UniqueConstraint("novel_id", "ordinal", name="scenes_novel_ordinal"),)
+
+
+class SceneRevisionRow(Base):
+    """Immutable: a database trigger refuses UPDATE and DELETE (see the baseline migration)."""
+
+    __tablename__ = "scene_revisions"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    scene_id: Mapped[str] = mapped_column(ID, ForeignKey("scenes.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    parent_id: Mapped[str | None] = mapped_column(
+        ID, ForeignKey("scene_revisions.id"), nullable=True
+    )
+    text: Mapped[str] = mapped_column(Text)
+    language: Mapped[str] = mapped_column(Text)
+    author: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (
+        CheckConstraint("author in ('model', 'human')", name="revisions_author"),
+        Index("revisions_scene_branch", "scene_id", "branch_id"),
+    )
+
+
+class BranchHeadRow(Base):
+    """Which revision is current for a scene on a branch."""
+
+    __tablename__ = "branch_heads"
+
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    scene_id: Mapped[str] = mapped_column(ID, ForeignKey("scenes.id", ondelete="CASCADE"))
+    revision_id: Mapped[str] = mapped_column(ID, ForeignKey("scene_revisions.id"))
+
+    __table_args__ = (PrimaryKeyConstraint("branch_id", "scene_id"),)
+
+
+class CanonEventRow(Base):
+    """The append-only canon log. ``seq`` is the order events were recorded in."""
+
+    __tablename__ = "canon_events"
+
+    seq: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    type: Mapped[str] = mapped_column(Text)
+    assertion_id: Mapped[str] = mapped_column(ID)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (Index("canon_events_branch", "novel_id", "branch_id", "seq"),)
+
+
+class AssertionRow(Base):
+    """Current canon, kept equal to folding ``canon_events`` and written in the same transaction."""
+
+    __tablename__ = "assertions"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    branch_id: Mapped[str] = mapped_column(ID, ForeignKey("branches.id", ondelete="CASCADE"))
+    subject: Mapped[str] = mapped_column(Text)
+    predicate: Mapped[str] = mapped_column(Text)
+    object_entity: Mapped[str | None] = mapped_column(Text, nullable=True)
+    object_value: Mapped[str | None] = mapped_column(Text, nullable=True)
+    kind: Mapped[str] = mapped_column(Text)
+    valid_from: Mapped[int] = mapped_column(Integer)
+    valid_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    story_time: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    known_to: Mapped[list[str] | None] = mapped_column(ARRAY(Text), nullable=True)
+    status: Mapped[str] = mapped_column(Text)
+    origin: Mapped[str] = mapped_column(Text)
+    evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    seq: Mapped[int] = mapped_column(BigInteger)
+
+    __table_args__ = (
+        CheckConstraint(
+            "(object_entity is null) <> (object_value is null)", name="assertions_one_object"
+        ),
+        Index("assertions_subject", "novel_id", "branch_id", "subject"),
+        Index("assertions_predicate", "novel_id", "branch_id", "predicate"),
+    )
+
+
+class JobRow(Base):
+    """Schema only for now: the repositories arrive with the generation workflow."""
+
+    __tablename__ = "jobs"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    params: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    created_at: Mapped[dt.datetime] = _created()
+    finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class JobEventRow(Base):
+    __tablename__ = "job_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    job_id: Mapped[str] = mapped_column(ID, ForeignKey("jobs.id", ondelete="CASCADE"))
+    type: Mapped[str] = mapped_column(Text)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (Index("job_events_job", "job_id", "id"),)
+
+
+class UsageEntryRow(Base):
+    """Money and tokens per model call: reserved before the call, settled after it."""
+
+    __tablename__ = "usage_entries"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    job_id: Mapped[str | None] = mapped_column(ID, ForeignKey("jobs.id"), nullable=True)
+    role: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+    input_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    output_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    usd_reserved: Mapped[float] = mapped_column(Numeric(12, 6))
+    usd_settled: Mapped[float | None] = mapped_column(Numeric(12, 6), nullable=True)
+    created_at: Mapped[dt.datetime] = _created()
+
+
+class ApiTokenRow(Base):
+    """Only a digest of the token is stored, never the token."""
+
+    __tablename__ = "api_tokens"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    digest: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    role: Mapped[str] = mapped_column(Text)
+    revoked: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    created_at: Mapped[dt.datetime] = _created()
+    expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (CheckConstraint("role in ('owner', 'editor', 'viewer')", name="tokens_role"),)
+
+
+class MembershipRow(Base):
+    __tablename__ = "memberships"
+
+    token_id: Mapped[str] = mapped_column(ID, ForeignKey("api_tokens.id", ondelete="CASCADE"))
+    novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
+    role: Mapped[str] = mapped_column(Text)
+
+    __table_args__ = (
+        PrimaryKeyConstraint("token_id", "novel_id"),
+        CheckConstraint("role in ('owner', 'editor', 'viewer')", name="memberships_role"),
+    )

@@ -210,6 +210,45 @@ CanonEvent = Annotated[
 ]
 
 
+def apply_event(canon: dict[str, Assertion], event: CanonEvent, position: int) -> None:
+    """Apply one event to ``canon`` in place. ``position`` is the event's place in the log.
+
+    This is the single definition of what each event means: :func:`fold` replays a log through it,
+    and the database applies new events through it before writing them.
+    """
+    if isinstance(event, Asserted):
+        if event.assertion.id in canon:
+            raise CanonError(
+                CanonErrorCode.DUPLICATE_ASSERTION,
+                f"assertion {event.assertion.id!r} is already in canon",
+            )
+        canon[event.assertion.id] = event.assertion.model_copy(update={"seq": position})
+        return
+    current = _existing(canon, event.assertion_id)
+    if current.status is AssertionStatus.RETRACTED:
+        raise CanonError(
+            CanonErrorCode.ALREADY_RETRACTED,
+            f"assertion {current.id!r} was retracted and cannot change",
+        )
+    if isinstance(event, Closed):
+        if event.valid_to <= current.valid_from or (
+            current.valid_to is not None and event.valid_to > current.valid_to
+        ):
+            raise CanonError(
+                CanonErrorCode.INVALID_CLOSE,
+                f"cannot close {current.id!r} at {event.valid_to}: it holds from "
+                f"{current.valid_from} to {current.valid_to}",
+            )
+        update: dict[str, object] = {"valid_to": event.valid_to}
+    elif isinstance(event, Retracted):
+        update = {"status": AssertionStatus.RETRACTED}
+    elif isinstance(event, MarkedStale):
+        update = {"status": AssertionStatus.STALE}
+    else:
+        update = {"status": AssertionStatus.ACTIVE}
+    canon[current.id] = current.model_copy(update=update)
+
+
 def fold(events: Iterable[CanonEvent]) -> dict[str, Assertion]:
     """Rebuild canon by applying events in order.
 
@@ -218,37 +257,7 @@ def fold(events: Iterable[CanonEvent]) -> dict[str, Assertion]:
     """
     canon: dict[str, Assertion] = {}
     for position, event in enumerate(events, start=1):
-        if isinstance(event, Asserted):
-            if event.assertion.id in canon:
-                raise CanonError(
-                    CanonErrorCode.DUPLICATE_ASSERTION,
-                    f"assertion {event.assertion.id!r} is already in canon",
-                )
-            canon[event.assertion.id] = event.assertion.model_copy(update={"seq": position})
-            continue
-        current = _existing(canon, event.assertion_id)
-        if current.status is AssertionStatus.RETRACTED:
-            raise CanonError(
-                CanonErrorCode.ALREADY_RETRACTED,
-                f"assertion {current.id!r} was retracted and cannot change",
-            )
-        if isinstance(event, Closed):
-            if event.valid_to <= current.valid_from or (
-                current.valid_to is not None and event.valid_to > current.valid_to
-            ):
-                raise CanonError(
-                    CanonErrorCode.INVALID_CLOSE,
-                    f"cannot close {current.id!r} at {event.valid_to}: it holds from "
-                    f"{current.valid_from} to {current.valid_to}",
-                )
-            update: dict[str, object] = {"valid_to": event.valid_to}
-        elif isinstance(event, Retracted):
-            update = {"status": AssertionStatus.RETRACTED}
-        elif isinstance(event, MarkedStale):
-            update = {"status": AssertionStatus.STALE}
-        else:
-            update = {"status": AssertionStatus.ACTIVE}
-        canon[current.id] = current.model_copy(update=update)
+        apply_event(canon, event, position)
     return canon
 
 
