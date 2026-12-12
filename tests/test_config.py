@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from novelist.config import Settings
@@ -9,7 +7,7 @@ def test_defaults_bind_to_loopback() -> None:
     settings = Settings(_env_file=None)
     assert settings.api_host == "127.0.0.1"
     assert settings.api_port == 8000
-    assert settings.data_dir == Path("data")
+    assert not hasattr(settings, "data_dir")  # a setting nothing read was removed
 
 
 def test_environment_overrides_use_prefix(monkeypatch: pytest.MonkeyPatch) -> None:

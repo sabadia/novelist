@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26b56-2322-7a15-a8a8-d249b0436d87
+status: draft
+created_at: '2026-12-12T17:38:56Z'
+updated_at: '2026-12-12T17:38:56Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every setting the docs list does something
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A setting in the configuration reference is read by no code
+evidence: []
+links:
+- path: src/novelist/config.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
