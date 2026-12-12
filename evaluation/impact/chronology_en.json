@@ -1,0 +1,337 @@
+{
+ "id": "lantern-ferry-en",
+ "language": "en",
+ "title": "The Lantern Ferry",
+ "note": "Labels were written from the story, before the detector was run: a later scene is affected if what it says would have to change were the edited fact not so.",
+ "entities": {
+  "keeper": [
+   "Keeper",
+   "the old man"
+  ],
+  "mara": [
+   "Mara"
+  ],
+  "pell": [
+   "Pell",
+   "the ferryman"
+  ],
+  "ines": [
+   "Ines",
+   "the doctor"
+  ],
+  "roe": [
+   "Captain Roe",
+   "Roe"
+  ],
+  "harbor": [
+   "Harbor"
+  ],
+  "lighthouse": [
+   "Lighthouse"
+  ],
+  "ledger": [
+   "ledger"
+  ],
+  "lantern": [
+   "lantern"
+  ]
+ },
+ "scenes": [
+  {
+   "n": 1,
+   "text": "Mara took the clerk's post at the harbor and counted the morning's tickets.",
+   "facts": [
+    {
+     "subject": "mara",
+     "predicate": "role",
+     "value": "clerk"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "text": "At the lighthouse the Keeper showed her the ledger. His right hand was gone at the wrist, and he turned the pages with his left.",
+   "facts": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "text": "Pell the ferryman laughed at the harbor gate and told Mara the Keeper had been difficult for thirty years.",
+   "facts": [
+    {
+     "subject": "pell",
+     "predicate": "located_at",
+     "value": "harbor"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "text": "Mara copied the ledger by lamplight, and the numbers did not agree.",
+   "facts": []
+  },
+  {
+   "n": 5,
+   "text": "The Keeper climbed the lighthouse stairs one step at a time, gripping the rail with his only hand.",
+   "facts": []
+  },
+  {
+   "n": 6,
+   "text": "Captain Roe came ashore and asked after the lantern oil.",
+   "facts": []
+  },
+  {
+   "n": 7,
+   "text": "Pell rowed Mara across the bay while the fog thickened.",
+   "facts": []
+  },
+  {
+   "n": 8,
+   "text": "Ines the doctor examined the old man's bandaged stump and shook her head.",
+   "facts": []
+  },
+  {
+   "n": 9,
+   "text": "Mara asked the Keeper who had written the second ledger entry, and he said nothing.",
+   "facts": [
+    {
+     "subject": "keeper",
+     "predicate": "secret",
+     "value": "wrote the second entry"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "text": "The tide came in early and flooded the lower dock.",
+   "facts": []
+  },
+  {
+   "n": 11,
+   "text": "Roe's men searched the harbor for the missing ledger page.",
+   "facts": []
+  },
+  {
+   "n": 12,
+   "text": "Mara found the torn page inside the lantern housing.",
+   "facts": []
+  },
+  {
+   "n": 13,
+   "text": "That night the Keeper rowed out alone, and Pell watched him pull at the oars with one arm.",
+   "facts": []
+  },
+  {
+   "n": 14,
+   "text": "Ines asked Mara whether a clerk's wages were enough to stay on.",
+   "facts": []
+  },
+  {
+   "n": 15,
+   "text": "Roe accused Pell of smuggling lamp oil.",
+   "facts": []
+  },
+  {
+   "n": 16,
+   "text": "Pell denied it and pointed toward the Keeper's cottage.",
+   "facts": []
+  },
+  {
+   "n": 17,
+   "text": "He still could not close his fist on the missing hand, though it ached in the cold.",
+   "facts": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "text": "Mara read the torn page aloud: a date, and a name she did not know.",
+   "facts": []
+  },
+  {
+   "n": 19,
+   "text": "Ines left on the evening boat.",
+   "facts": []
+  },
+  {
+   "n": 20,
+   "text": "Roe arrested the Keeper at dawn, and the old man held out only one wrist for the iron.",
+   "facts": []
+  },
+  {
+   "n": 21,
+   "text": "Mara visited the Keeper in the room above the customs house.",
+   "facts": []
+  },
+  {
+   "n": 22,
+   "text": "The Keeper told Mara that the second entry was in his own writing.",
+   "facts": []
+  },
+  {
+   "n": 23,
+   "text": "Pell sold his boat and went inland.",
+   "facts": [
+    {
+     "subject": "pell",
+     "predicate": "located_at",
+     "value": "inland"
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "text": "Mara signed the clerk's receipt for the Keeper's belongings.",
+   "facts": []
+  },
+  {
+   "n": 25,
+   "text": "She tried not to look at the empty sleeve.",
+   "facts": []
+  },
+  {
+   "n": 26,
+   "text": "Roe offered Mara the inspector's badge.",
+   "facts": []
+  },
+  {
+   "n": 27,
+   "text": "The lighthouse went dark for the first time in forty years.",
+   "facts": []
+  },
+  {
+   "n": 28,
+   "text": "Mara lit the lantern herself.",
+   "facts": []
+  },
+  {
+   "n": 29,
+   "text": "Pell wrote from the inland town to say he was well.",
+   "facts": []
+  },
+  {
+   "n": 30,
+   "text": "Ines returned and asked about the old man's iron hook.",
+   "facts": []
+  },
+  {
+   "n": 31,
+   "text": "The Keeper was released and went home to his lighthouse.",
+   "facts": []
+  },
+  {
+   "n": 32,
+   "text": "Mara closed the ledger and went home.",
+   "facts": []
+  }
+ ],
+ "edits": [
+  {
+   "id": "E1",
+   "scene": 2,
+   "describes": "The Keeper keeps both hands.",
+   "removed": [
+    {
+     "subject": "keeper",
+     "predicate": "injury",
+     "value": "right_hand:lost"
+    }
+   ],
+   "added": [],
+   "affected": [
+    5,
+    8,
+    13,
+    17,
+    20,
+    25,
+    30
+   ],
+   "why": {
+    "5": "he grips the rail with his only hand",
+    "8": "the doctor examines a stump",
+    "13": "he rows with one arm",
+    "17": "the missing hand aches",
+    "20": "he holds out one wrist",
+    "25": "the empty sleeve (a pronoun, no name)",
+    "30": "an iron hook for a missing hand"
+   }
+  },
+  {
+   "id": "E2",
+   "scene": 9,
+   "describes": "There is no secret about the second ledger entry.",
+   "removed": [
+    {
+     "subject": "keeper",
+     "predicate": "secret",
+     "value": "wrote the second entry"
+    }
+   ],
+   "added": [],
+   "affected": [
+    22
+   ],
+   "why": {
+    "22": "the confession is the secret coming out"
+   }
+  },
+  {
+   "id": "E3",
+   "scene": 1,
+   "describes": "Mara is an inspector, not a clerk.",
+   "removed": [
+    {
+     "subject": "mara",
+     "predicate": "role",
+     "value": "clerk"
+    }
+   ],
+   "added": [
+    {
+     "subject": "mara",
+     "predicate": "role",
+     "value": "inspector"
+    }
+   ],
+   "affected": [
+    14,
+    24,
+    26
+   ],
+   "why": {
+    "14": "asks about a clerk's wages",
+    "24": "signs a clerk's receipt",
+    "26": "is offered an inspector's badge"
+   }
+  },
+  {
+   "id": "E4",
+   "scene": 23,
+   "describes": "Pell stays and keeps his boat.",
+   "removed": [
+    {
+     "subject": "pell",
+     "predicate": "located_at",
+     "value": "inland"
+    }
+   ],
+   "added": [],
+   "affected": [
+    29
+   ],
+   "why": {
+    "29": "he writes from the inland town"
+   }
+  }
+ ]
+}
