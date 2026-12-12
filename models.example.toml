@@ -8,6 +8,16 @@ provider = "anthropic"
 model = "claude-sonnet-5-5"
 api_key_env = "ANTHROPIC_API_KEY"
 
+# A gateway that speaks the Anthropic protocol: give the gateway's root URL (no /v1) and its own key.
+# Prefer this route over the OpenAI-compatible one for Claude models, because its usage reports
+# cache tokens. price_ref borrows the catalogue price for a model name the catalogue does not know.
+[[tiers.premium]]
+provider = "anthropic"
+model = "gateway/claude-sonnet-5-5"
+base_url = "https://gateway.example"
+api_key_env = "GATEWAY_API_KEY"
+price_ref = "anthropic:claude-sonnet-5-5"
+
 [[tiers.economy]]
 provider = "gemini"
 model = "gemini-3.5-flash"

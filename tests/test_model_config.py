@@ -23,7 +23,9 @@ def write(tmp_path: Path, text: str) -> Path:
 
 def test_example_file_loads_and_routes_default_roles() -> None:
     registry = load_registry(EXAMPLE, ENV)
-    assert [s.provider for s in registry.candidates(Role.NOVELIST, "bn")] == [Provider.ANTHROPIC]
+    assert [s.provider for s in registry.candidates(Role.NOVELIST, "bn")] == [
+        Provider.ANTHROPIC
+    ] * 2
     assert registry.candidates(Role.EXTRACTOR, "en")[0].provider == Provider.GEMINI
 
 
