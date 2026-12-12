@@ -24,6 +24,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
+from sqlalchemy import text as sql_text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -48,6 +49,9 @@ class NovelRow(Base):
     title: Mapped[str] = mapped_column(Text)
     language: Mapped[str] = mapped_column(Text)
     premise: Mapped[str] = mapped_column(Text, server_default="")
+    style_guide: Mapped[str] = mapped_column(Text, server_default="")
+    world_rules: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    arcs: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     usd_budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
     created_at: Mapped[dt.datetime] = _created()
@@ -104,6 +108,7 @@ class SceneRow(Base):
     novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
     chapter_id: Mapped[str] = mapped_column(ID, ForeignKey("chapters.id", ondelete="CASCADE"))
     ordinal: Mapped[int] = mapped_column(Integer)
+    brief: Mapped[str] = mapped_column(Text, server_default="")
 
     __table_args__ = (UniqueConstraint("novel_id", "ordinal", name="scenes_novel_ordinal"),)
 
@@ -122,11 +127,21 @@ class SceneRevisionRow(Base):
     text: Mapped[str] = mapped_column(Text)
     language: Mapped[str] = mapped_column(Text)
     author: Mapped[str] = mapped_column(Text)
+    # No foreign key: the table is append-only, and a job's deletion must not touch it.
+    job_id: Mapped[str | None] = mapped_column(ID, nullable=True)
     created_at: Mapped[dt.datetime] = _created()
 
     __table_args__ = (
         CheckConstraint("author in ('model', 'human')", name="revisions_author"),
         Index("revisions_scene_branch", "scene_id", "branch_id"),
+        Index(
+            "revisions_one_per_job_scene",
+            "job_id",
+            "scene_id",
+            "branch_id",
+            unique=True,
+            postgresql_where=sql_text("job_id is not null"),
+        ),
     )
 
 
@@ -190,7 +205,7 @@ class AssertionRow(Base):
 
 
 class JobRow(Base):
-    """Schema only for now: the repositories arrive with the generation workflow."""
+    """A unit of long-running work. The lease columns fence publishing: see ``JobRepository``."""
 
     __tablename__ = "jobs"
 
@@ -202,6 +217,21 @@ class JobRow(Base):
     params: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     created_at: Mapped[dt.datetime] = _created()
     finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    workflow_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_code: Mapped[str | None] = mapped_column(Text, nullable=True)
+    lease_owner: Mapped[str | None] = mapped_column(Text, nullable=True)
+    lease_fence: Mapped[int] = mapped_column(BigInteger, server_default="0")
+    lease_expires_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "status in ('queued', 'running', 'waiting_for_approval', 'paused_for_budget', "
+            "'succeeded', 'failed', 'cancelled')",
+            name="jobs_status",
+        ),
+    )
 
 
 class JobEventRow(Base):

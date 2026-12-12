@@ -31,6 +31,9 @@ class Novel(_Frozen):
     title: str = Field(min_length=1)
     language: Language
     premise: str = ""
+    style_guide: str = ""
+    world_rules: tuple[str, ...] = ()
+    arcs: tuple[str, ...] = ()
 
 
 class Branch(_Frozen):
@@ -65,6 +68,7 @@ class Scene(_Frozen):
     novel_id: str
     chapter_id: str
     ordinal: int = Field(ge=0)
+    brief: str = ""
 
 
 class SceneRevision(_Frozen):
@@ -77,6 +81,7 @@ class SceneRevision(_Frozen):
     text: str
     language: Language
     author: Author = Author.MODEL
+    job_id: str | None = None  # the job that wrote it; one revision per job and scene
 
 
 EMBEDDING_DIMENSIONS = 1024

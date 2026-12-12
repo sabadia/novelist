@@ -20,6 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from novelist.adapters.db.jobs import SqlJobs
 from novelist.adapters.db.models import (
     AssertionRow,
     BranchHeadRow,
@@ -65,7 +66,15 @@ class SqlManuscript:
 
     async def create_novel(self, novel: Novel) -> Branch:
         self._s.add(
-            NovelRow(id=novel.id, title=novel.title, language=novel.language, premise=novel.premise)
+            NovelRow(
+                id=novel.id,
+                title=novel.title,
+                language=novel.language,
+                premise=novel.premise,
+                style_guide=novel.style_guide,
+                world_rules=list(novel.world_rules),
+                arcs=list(novel.arcs),
+            )
         )
         await self._s.flush()  # the branch row references the novel
         branch = Branch(id=new_id(), novel_id=novel.id, name="main")
@@ -78,7 +87,62 @@ class SqlManuscript:
         if row is None:
             return None
         return Novel.model_validate(
-            {"id": row.id, "title": row.title, "language": row.language, "premise": row.premise}
+            {
+                "id": row.id,
+                "title": row.title,
+                "language": row.language,
+                "premise": row.premise,
+                "style_guide": row.style_guide,
+                "world_rules": tuple(row.world_rules),
+                "arcs": tuple(row.arcs),
+            }
+        )
+
+    async def set_bible(
+        self,
+        novel_id: str,
+        *,
+        premise: str,
+        style_guide: str,
+        world_rules: Sequence[str],
+        arcs: Sequence[str],
+    ) -> None:
+        result = await self._s.execute(
+            update(NovelRow)
+            .where(NovelRow.id == novel_id)
+            .values(
+                premise=premise,
+                style_guide=style_guide,
+                world_rules=list(world_rules),
+                arcs=list(arcs),
+            )
+        )
+        if cast("CursorResult[Any]", result).rowcount != 1:
+            raise NotFoundError(f"novel {novel_id} not found")
+
+    async def chapters(self, novel_id: str) -> list[Chapter]:
+        rows = (
+            await self._s.execute(
+                select(ChapterRow)
+                .where(ChapterRow.novel_id == novel_id)
+                .order_by(ChapterRow.ordinal)
+            )
+        ).scalars()
+        return [
+            Chapter(
+                id=r.id,
+                novel_id=r.novel_id,
+                ordinal=r.ordinal,
+                title=r.title,
+                outline=r.outline,
+                summary=r.summary,
+            )
+            for r in rows
+        ]
+
+    async def set_chapter_summary(self, chapter_id: str, summary: str) -> None:
+        await self._s.execute(
+            update(ChapterRow).where(ChapterRow.id == chapter_id).values(summary=summary)
         )
 
     async def main_branch(self, novel_id: str) -> Branch:
@@ -137,7 +201,13 @@ class SqlManuscript:
             )
         ).scalars()
         return [
-            Scene(id=r.id, novel_id=r.novel_id, chapter_id=r.chapter_id, ordinal=r.ordinal)
+            Scene(
+                id=r.id,
+                novel_id=r.novel_id,
+                chapter_id=r.chapter_id,
+                ordinal=r.ordinal,
+                brief=r.brief,
+            )
             for r in rows
         ]
 
@@ -153,6 +223,7 @@ class SqlManuscript:
                     text=revision.text,
                     language=revision.language,
                     author=revision.author.value,
+                    job_id=revision.job_id,
                 )
             )
             if revision.parent_id is None:
@@ -206,6 +277,7 @@ def _revision(row: SceneRevisionRow) -> SceneRevision:
             "text": row.text,
             "language": row.language,
             "author": Author(row.author),
+            "job_id": row.job_id,
         }
     )
 
@@ -556,6 +628,7 @@ class SqlUnitOfWork:
     manuscript: SqlManuscript
     canon: SqlCanon
     passages: SqlPassages
+    jobs: SqlJobs
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -566,6 +639,7 @@ class SqlUnitOfWork:
         self.manuscript = SqlManuscript(self._session)
         self.canon = SqlCanon(self._session)
         self.passages = SqlPassages(self._session)
+        self.jobs = SqlJobs(self._session)
         return self
 
     async def __aexit__(
