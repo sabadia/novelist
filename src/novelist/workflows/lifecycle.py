@@ -11,6 +11,7 @@ from novelist.application.spend import BudgetExceededError
 from novelist.application.telemetry import span
 from novelist.domain.jobs import JobStatus, Lease
 from novelist.workflows.generate import GenerateParams, run_generate
+from novelist.workflows.revise import revise_scene
 from novelist.workflows.services import Gates, Services, Steps
 from novelist.workflows.setup import SetupParams, SetupRejectedError, run_setup
 
@@ -87,6 +88,41 @@ async def run_generate_job(
             lease = await begin(services, job_id, owner)
             await run_generate(
                 services, steps, gates, job_id=job_id, lease=lease, novel_id=novel_id, params=params
+            )
+        async with services.uow() as uow:
+            status = (await uow.jobs.get(job_id)).status
+        if status is JobStatus.RUNNING:
+            await _finish(services, job_id, JobStatus.SUCCEEDED)
+    except (LeaseLostError, JobStateError):
+        return
+    except BudgetExceededError:
+        return
+    except Exception as error:
+        await _finish(services, job_id, JobStatus.FAILED, _code(error))
+        raise
+
+
+async def run_revise_job(
+    services: Services,
+    steps: Steps,
+    gates: Gates,
+    *,
+    job_id: str,
+    novel_id: str,
+    owner: str,
+    scene_id: str,
+) -> None:
+    try:
+        with span("job.revise", job_id=job_id, novel_id=novel_id):
+            lease = await begin(services, job_id, owner)
+            await revise_scene(
+                services,
+                steps,
+                gates,
+                job_id=job_id,
+                lease=lease,
+                novel_id=novel_id,
+                scene_id=scene_id,
             )
         async with services.uow() as uow:
             status = (await uow.jobs.get(job_id)).status

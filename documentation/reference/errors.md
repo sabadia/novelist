@@ -17,6 +17,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `http.not_found`, `http.method_not_allowed` | 404, 405 | An unknown route, or a method it does not allow | |
 | `request.invalid` | 422 | A parameter, header or body is not valid. This includes an `Idempotency-Key` that is not 1 to 128 letters, digits, `.`, `:`, `-` or `_` | `errors`: `[{location, type}]`, never the value |
 | `settings.tier_unconfigured` | 422 | A requested model tier is not in the worker's models file | `tiers` |
+| `canon.unknown_entity` | 422 | A canon edit names an entity that is not in this novel | `entities` |
 | `canon.duplicate_assertion`, `canon.unknown_assertion`, `canon.invalid_close`, `canon.already_retracted` | 422 | A canon change cannot be applied to the current state | |
 | `precondition.required` | 428 | A write needs `If-Match` | |
 | `precondition.invalid` | 400 | `If-Match` is not a version or revision id you were given | |

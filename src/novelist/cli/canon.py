@@ -55,3 +55,68 @@ def search(
         as_json=json,
         text=render,
     )
+
+
+@app.command("show")
+@operation("canon.get_assertion")
+def show(novel_id: str, assertion_id: str, json: Json = False) -> None:
+    """One assertion, with its evidence."""
+    emit(api().get(f"/v1/novels/{parse_id(novel_id)}/canon/{parse_id(assertion_id)}"), as_json=json)
+
+
+@app.command("add")
+@operation("canon.add_assertion")
+def add(
+    novel_id: str,
+    subject: Annotated[str, typer.Option(help="The entity it is about (an id).")],
+    predicate: Annotated[str, typer.Option(help="What is said of it, in lower snake case.")],
+    object_entity: Annotated[
+        str | None, typer.Option(help="The entity it points to (an id).")
+    ] = None,
+    value: Annotated[
+        str | None, typer.Option(help="A literal value, if it points to no entity.")
+    ] = None,
+    kind: Annotated[str, typer.Option(help="fact, belief, plan, rule or foreshadow.")] = "fact",
+    valid_from: Annotated[int, typer.Option(min=0, help="The scene it starts to hold at.")] = 0,
+    valid_to: Annotated[
+        int | None, typer.Option(min=1, help="The scene it stops holding at.")
+    ] = None,
+    known_to: Annotated[
+        list[str] | None, typer.Option(help="A character who knows it (an id). Repeatable.")
+    ] = None,
+    json: Json = False,
+) -> None:
+    """State a fact the story must keep to."""
+    body = {
+        "subject": parse_id(subject),
+        "predicate": predicate,
+        "object_entity": parse_id(object_entity) if object_entity else None,
+        "object_value": value,
+        "kind": kind,
+        "valid_from": valid_from,
+        "valid_to": valid_to,
+        "known_to": [parse_id(k) for k in known_to] if known_to else None,
+    }
+    result = api().request("POST", f"/v1/novels/{parse_id(novel_id)}/canon", body=body).json()
+    emit(result, as_json=json, text=lambda d: d["id"])
+
+
+@app.command("close")
+@operation("canon.close_assertion")
+def close(
+    novel_id: str,
+    assertion_id: str,
+    at: Annotated[int, typer.Option(min=1, help="The scene it stops holding at (exclusive).")],
+    json: Json = False,
+) -> None:
+    """Say a fact stops holding at a scene."""
+    path = f"/v1/novels/{parse_id(novel_id)}/canon/{parse_id(assertion_id)}/close"
+    emit(api().request("POST", path, body={"at": at}).json(), as_json=json)
+
+
+@app.command("retract")
+@operation("canon.retract_assertion")
+def retract(novel_id: str, assertion_id: str, json: Json = False) -> None:
+    """Take back a fact that was wrong."""
+    api().request("DELETE", f"/v1/novels/{parse_id(novel_id)}/canon/{parse_id(assertion_id)}")
+    emit({"retracted": assertion_id}, as_json=json, text="retracted")

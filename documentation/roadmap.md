@@ -24,8 +24,8 @@ milestones. This page says where things stand; the issues are the source of trut
 ## Known limits today
 
 - **No packaged release.** Run from a clone; there is no image, PyPI package or deploy tooling.
-- **Prose edits are not re-checked against canon.** A scene can be rewritten, but canon is not
-  re-extracted and later scenes are not marked as affected.
+- **An edit does not yet tell you which later scenes it affects.** `scene revise` re-reads the
+  edited scene and updates canon, but later scenes that relied on the old text are not marked.
 - **Chapters and scenes can only be appended.** Nothing can be inserted or removed in the middle.
 - **One job per novel at a time**, and the outline cannot change while a job works on it.
 - **Export is Markdown only**, composed by the command line from the outline and prose; the API has no

@@ -21,6 +21,7 @@ from novelist.adapters.durable.app import (
     APPROVE_TOPIC_PREFIX,
     GENERATE_WORKFLOW,
     QUEUE_NAME,
+    REVISE_WORKFLOW,
     SETUP_WORKFLOW,
 )
 from novelist.application.spend import usd
@@ -28,7 +29,11 @@ from novelist.domain.ids import new_id
 from novelist.domain.jobs import Job, JobKind, JobStatus
 
 _ALIVE = {"PENDING", "ENQUEUED", "DELAYED"}
-_WORKFLOW = {JobKind.SETUP: SETUP_WORKFLOW, JobKind.GENERATE: GENERATE_WORKFLOW}
+_WORKFLOW = {
+    JobKind.SETUP: SETUP_WORKFLOW,
+    JobKind.GENERATE: GENERATE_WORKFLOW,
+    JobKind.REVISE: REVISE_WORKFLOW,
+}
 
 
 class JobClient:
