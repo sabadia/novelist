@@ -106,7 +106,11 @@ def extract(
         "text. Use only entity ids. Prefer these predicates, which the continuity checks use: "
         "located_at (object_entity is a place id), status (object_value such as alive, dead, "
         "missing), injury (object_value like right_hand:lost), possesses and knows. Add another "
-        "snake_case predicate only for a fact that matters later."
+        "snake_case predicate only for a fact that matters later. A scene may begin after time or "
+        "travel has passed: set arrives on a character shown somewhere other than where canon last "
+        "put them. List a disclosure only when a character states a canon fact as known, or acts "
+        "on it; asking about it, guessing or suspecting it is not a disclosure, and set "
+        "learned_here when they find it out in this scene."
     )
 
 
@@ -153,6 +157,25 @@ def injury_check(mentions: Sequence[tuple[str, str, str, str]], language: Langua
         "one finding per offending sentence, quoting it exactly as evidence, with a repair that "
         "keeps the rest of the sentence and moves the action to the other hand, the stump or the "
         f"sleeve, written in {_lang(language)}. Return no findings if every sentence is consistent."
+    )
+
+
+def leak_check(
+    suspects: Sequence[tuple[str, str, Sequence[str]]], text: str, language: Language
+) -> str:
+    """Confirm a suspected knowledge leak. The extractor reports a character as acting on a secret
+    when they only study a clue to it; this asks the one question that separates the two."""
+    lines = "\n".join(
+        f"- {name} does not know that {fact} (only {', '.join(knowers) or 'nobody'} know it)"
+        for name, fact, knowers in suspects
+    )
+    return (
+        f"Canon:\n{lines}\n\nScene text:\n{text}\n\n"
+        "For each character above, decide whether the scene shows them stating this as something "
+        "they know, or acting as if they know it. Investigating, asking, noticing a clue, guessing "
+        "or suspecting is not knowing. Return one finding per character who does know it, quoting "
+        "the exact words as evidence, with a repair that makes them ask, suspect or notice "
+        f"instead, written in {_lang(language)}. Return no findings if no one knows it."
     )
 
 
