@@ -27,7 +27,6 @@ class Settings(BaseSettings):
     # Loopback by default: exposing the API is an explicit operator decision.
     api_host: str = "127.0.0.1"
     api_port: int = 8000
-    data_dir: Path = Path("data")
     models_file: Path | None = None
     # The script that draws the API reference at /docs: a pinned version from a CDN. Point it at a
     # copy you serve yourself if the server (or the reader's browser) cannot reach the internet.
