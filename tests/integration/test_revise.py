@@ -6,7 +6,7 @@ from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.application.ports import LeaseLostError
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobKind, JobStatus
-from novelist.domain.manuscript import SceneRevision
+from novelist.domain.manuscript import Author, SceneRevision
 from novelist.workflows.lifecycle import begin, run_revise_job
 from novelist.workflows.revise import commit_revision
 from novelist.workflows.scene import gather
@@ -41,6 +41,7 @@ async def human_edit(sessions, branch, scene, text: str) -> str:
             parent_id=head.id,
             text=text,
             language="en",
+            author=Author.HUMAN,
         )
         await uow.manuscript.add_revision(revision)
         await uow.commit()

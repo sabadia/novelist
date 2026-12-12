@@ -162,13 +162,13 @@ def resume(job_id: str, json: Json = False) -> None:
 @operation("jobs.approve_job")
 def approve(
     job_id: str,
-    gate: Annotated[str, typer.Argument(help="bible, outline or budget.")],
+    gate: Annotated[str, typer.Argument(help="bible, outline, budget, scene or chapter.")],
     reject: Annotated[bool, typer.Option(help="Reject instead of approve.")] = False,
     json: Json = False,
 ) -> None:
     """Answer a gate the job is waiting at."""
-    if gate not in {"bible", "outline", "budget"}:
-        fail("The gate is bible, outline or budget.", INVALID)
+    if gate not in {"bible", "outline", "budget", "scene", "chapter"}:
+        fail("The gate is bible, outline, budget, scene or chapter.", INVALID)
     body = {"gate": gate, "approved": not reject}
     response = api().request("POST", f"/v1/jobs/{parse_id(job_id)}/approve", body=body).json()
     emit(response, as_json=json, text="rejected" if reject else "approved")

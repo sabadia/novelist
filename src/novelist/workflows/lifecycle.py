@@ -10,7 +10,7 @@ from novelist.application.ports import JobStateError, LeaseLostError
 from novelist.application.spend import BudgetExceededError
 from novelist.application.telemetry import span
 from novelist.domain.jobs import JobStatus, Lease
-from novelist.workflows.generate import GenerateParams, run_generate
+from novelist.workflows.generate import GenerateParams, GenerationStoppedError, run_generate
 from novelist.workflows.repair import propose_repairs
 from novelist.workflows.revise import revise_scene
 from novelist.workflows.services import Gates, Services, Steps
@@ -97,6 +97,9 @@ async def run_generate_job(
     except (LeaseLostError, JobStateError):
         return
     except BudgetExceededError:
+        return
+    except GenerationStoppedError:
+        await _finish(services, job_id, JobStatus.CANCELLED)
         return
     except Exception as error:
         await _finish(services, job_id, JobStatus.FAILED, _code(error))
