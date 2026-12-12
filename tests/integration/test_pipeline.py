@@ -361,3 +361,97 @@ async def test_a_budget_pause_waits_for_a_person_then_resumes_the_same_scene(ses
             )
         ).scalar()
     assert rows and rows > 0
+
+
+def metered_services(sessions, script):
+    from decimal import Decimal
+
+    from novelist.adapters.db.usage import UsageLedger
+    from novelist.adapters.metered_model import MeteredModel
+    from novelist.adapters.model_registry import ModelRates, ModelSpec, Provider
+    from novelist.adapters.pricing import PriceBook
+
+    spec = ModelSpec(
+        Provider.OPENAI_COMPATIBLE,
+        "m",
+        base_url="https://gw.test/v1",
+        rates=ModelRates(Decimal(1), Decimal(1)),
+    )
+    ledger = UsageLedger(sessions)
+
+    def metered(role: Role, language: str):
+        return MeteredModel(
+            script.model_for(role, language), spec, ledger, None, None, role.value, PriceBook()
+        )
+
+    return Services(
+        uow=lambda: SqlUnitOfWork(sessions), runner=RoleRunner(metered), config=PipelineConfig()
+    )
+
+
+async def cap_job(sessions, job_id: str, value: str) -> None:
+    from sqlalchemy import text
+
+    async with sessions.begin() as session:
+        await session.execute(
+            text("update jobs set usd_budget = :v where id = :i"), {"v": value, "i": job_id}
+        )
+
+
+async def test_setup_waits_out_a_budget_pause_and_then_finishes(sessions) -> None:
+    script = Script()
+    services = metered_services(sessions, script)
+    novel_id, job_id = await new_job(sessions, JobKind.SETUP)
+    await cap_job(sessions, job_id, "0.000001")
+
+    async def raise_the_cap(_name: str) -> None:
+        await cap_job(sessions, job_id, "5")
+
+    gate = Gate(True, raise_the_cap)
+    await run_setup_job(
+        services,
+        InlineSteps(),
+        gate,
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="s",
+        params=SetupParams(brief="x"),
+    )
+    finished, _ = await job(sessions, job_id)
+    assert gate.asked == ["budget"] and finished.status is JobStatus.SUCCEEDED
+    assert script.count(Role.ARCHITECT) == 1  # the refused call never reached the model
+
+
+async def test_declining_the_budget_pause_leaves_the_job_paused_not_failed(sessions) -> None:
+    services = metered_services(sessions, Script())
+    novel_id, job_id = await new_job(sessions, JobKind.SETUP)
+    await cap_job(sessions, job_id, "0.000001")
+    await run_setup_job(
+        services,
+        InlineSteps(),
+        Gate(False),
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="s",
+        params=SetupParams(brief="x"),
+    )
+    finished, _ = await job(sessions, job_id)
+    assert finished.status is JobStatus.PAUSED_FOR_BUDGET and finished.error_code is None
+
+
+async def test_a_second_setup_job_does_not_pay_for_work_the_first_finished(sessions) -> None:
+    script = Script()
+    services, novel_id = await run_setup(sessions, script)
+    _, again = await new_job(sessions, JobKind.SETUP, novel_id=novel_id)
+    await run_setup_job(
+        services,
+        InlineSteps(),
+        AutoApprove(),
+        job_id=again,
+        novel_id=novel_id,
+        owner="s2",
+        params=SetupParams(brief="x"),
+    )
+    finished, _ = await job(sessions, again)
+    assert finished.status is JobStatus.SUCCEEDED
+    assert (script.count(Role.ARCHITECT), script.count(Role.OUTLINER)) == (1, 1)

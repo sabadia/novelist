@@ -7,6 +7,7 @@ which is what makes a stale holder's late write refused.
 from __future__ import annotations
 
 from novelist.application.ports import JobStateError, LeaseLostError
+from novelist.application.spend import BudgetExceededError
 from novelist.domain.jobs import JobStatus, Lease
 from novelist.workflows.generate import GenerateParams, run_generate
 from novelist.workflows.services import Gates, Services, Steps
@@ -62,6 +63,8 @@ async def run_setup_job(
         await _finish(services, job_id, JobStatus.SUCCEEDED)
     except (LeaseLostError, JobStateError):
         return  # cancelled or superseded: another party owns the job's status now
+    except BudgetExceededError:
+        return  # the job stays paused for budget until a person raises the cap
     except SetupRejectedError as error:
         await _finish(services, job_id, JobStatus.CANCELLED)
         raise error from None
@@ -90,6 +93,8 @@ async def run_generate_job(
         if status is JobStatus.RUNNING:
             await _finish(services, job_id, JobStatus.SUCCEEDED)
     except (LeaseLostError, JobStateError):
+        return
+    except BudgetExceededError:
         return
     except Exception as error:
         await _finish(services, job_id, JobStatus.FAILED, _code(error))

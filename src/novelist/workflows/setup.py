@@ -15,6 +15,7 @@ from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobStatus
 from novelist.domain.manuscript import Chapter, Entity, EntityKind, Scene
 from novelist.workflows import prompts
+from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.services import Gates, Services, Steps
 
 FIRST_SCENE_ORDINAL = 1  # canon at ordinal N is read as of N-1, so author facts at 0 show from 1
@@ -174,30 +175,52 @@ async def run_setup(
         if not approved:
             raise SetupRejectedError(name)
 
-    bible = await services.runner.run_as(
-        StoryBible,
-        Role.ARCHITECT,
-        novel.language,
-        prompts.bible(novel.title, novel.language, params.brief),
-        novel_id=novel_id,
-        job_id=job_id,
-    )
-    kept = await steps.step("persist-bible", lambda: persist_bible(services, novel_id, bible))
-    await say("setup.bible", characters=len(bible.characters), facts=kept)
+    async def has_bible() -> bool:
+        async with services.uow() as uow:
+            return bool(await uow.manuscript.entities(novel_id))
+
+    async def has_outline() -> bool:
+        async with services.uow() as uow:
+            return bool(await uow.manuscript.chapters(novel_id))
+
+    # A resumed job must not pay for work an earlier attempt finished. The checks are steps so a
+    # replay takes the same branch it took the first time.
+    if not await steps.step("has-bible", has_bible):
+        bible = await retrying_when_funded(
+            services,
+            gates,
+            job_id,
+            lambda: services.runner.run_as(
+                StoryBible,
+                Role.ARCHITECT,
+                novel.language,
+                prompts.bible(novel.title, novel.language, params.brief),
+                novel_id=novel_id,
+                job_id=job_id,
+            ),
+        )
+        kept = await steps.step("persist-bible", lambda: persist_bible(services, novel_id, bible))
+        await say("setup.bible", characters=len(bible.characters), facts=kept)
     await gate("bible", params.gate_bible)
 
-    async with services.uow() as uow:
-        novel = await uow.manuscript.get_novel(novel_id) or novel
-    result = await services.runner.run_as(
-        Outline,
-        Role.OUTLINER,
-        novel.language,
-        prompts.outline(novel, novel.language, params.chapters, params.scenes_per_chapter),
-        novel_id=novel_id,
-        job_id=job_id,
-    )
-    scenes = await steps.step(
-        "persist-outline", lambda: persist_outline(services, novel_id, result)
-    )
-    await say("setup.outline", chapters=len(result.chapters), scenes=scenes)
+    if not await steps.step("has-outline", has_outline):
+        async with services.uow() as uow:
+            novel = await uow.manuscript.get_novel(novel_id) or novel
+        result = await retrying_when_funded(
+            services,
+            gates,
+            job_id,
+            lambda: services.runner.run_as(
+                Outline,
+                Role.OUTLINER,
+                novel.language,
+                prompts.outline(novel, novel.language, params.chapters, params.scenes_per_chapter),
+                novel_id=novel_id,
+                job_id=job_id,
+            ),
+        )
+        scenes = await steps.step(
+            "persist-outline", lambda: persist_outline(services, novel_id, result)
+        )
+        await say("setup.outline", chapters=len(result.chapters), scenes=scenes)
     await gate("outline", params.gate_outline)
