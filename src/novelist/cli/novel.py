@@ -11,7 +11,7 @@ import typer
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.durable.runtime import client_for, sessions_for
 from novelist.adapters.reports import cost_report, export_markdown
-from novelist.cli.common import INVALID, emit, fail, run
+from novelist.cli.common import INVALID, emit, fail, parse_id, run
 from novelist.config import get_settings
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import Job, JobKind, JobStatus
@@ -68,6 +68,7 @@ def setup(
     json: Json = False,
 ) -> None:
     """Queue the setup job: story bible, then chapter outlines."""
+    novel_id = parse_id(novel_id)
     job = Job(
         id=new_id(),
         novel_id=novel_id,
@@ -93,6 +94,7 @@ def generate(
     json: Json = False,
 ) -> None:
     """Queue the generate job: write the scenes of the outlined chapters."""
+    novel_id = parse_id(novel_id)
     try:
         chapters = [int(c) for c in only.split(",")] if only else None
     except ValueError:
@@ -113,6 +115,7 @@ def export(
     out: Annotated[Path | None, typer.Option(help="Write here instead of printing.")] = None,
 ) -> None:
     """The manuscript as Markdown."""
+    novel_id = parse_id(novel_id)
     text = run(lambda: export_markdown(sessions_for(get_settings()), novel_id))
     if out is None:
         typer.echo(text)
@@ -124,6 +127,7 @@ def export(
 @app.command()
 def cost(novel_id: str, json: Json = False) -> None:
     """Spend so far by role, and per thousand words written."""
+    novel_id = parse_id(novel_id)
     report = run(lambda: cost_report(sessions_for(get_settings()), novel_id))
     per_k = report.usd_per_thousand_words
     data = {

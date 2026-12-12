@@ -70,6 +70,8 @@ async def test_create_setup_generate_export_and_cost_through_the_cli(database_ur
         assert code == 0 and '"status": "succeeded"' in out
         code, out = await novelist(env, "job", "show", str(uuid.uuid4()))
         assert code == 1  # an unknown job is a failure, not a crash
+        code, out = await novelist(env, "job", "show", "not-an-id")
+        assert code == 2 and "SELECT" not in out  # a bad id is rejected before any query
         code, out = await novelist(env, "novel", "create", "--title", "X", "--language", "fr")
         assert code == 2  # input validation
     finally:

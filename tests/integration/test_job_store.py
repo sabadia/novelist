@@ -196,3 +196,24 @@ async def test_bible_and_chapter_summary_round_trip(sessions) -> None:
         ("Loss",),
     )
     assert [(c.title, c.summary) for c in chapters] == [("One", "It rained.")]
+
+
+async def test_job_params_may_hold_the_authors_long_brief_but_events_may_not(sessions) -> None:
+    novel_id, job_id = new_id(), new_id()
+    brief = "A ferry clerk and a keeper. " * 40
+    async with SqlUnitOfWork(sessions) as uow:
+        await uow.manuscript.create_novel(Novel(id=novel_id, title="T", language="en"))
+        await uow.jobs.create(
+            Job(
+                id=job_id,
+                novel_id=novel_id,
+                kind=JobKind.SETUP,
+                status=JobStatus.QUEUED,
+                params={"brief": brief},
+            )
+        )
+        await uow.commit()
+    async with SqlUnitOfWork(sessions) as uow:
+        assert (await uow.jobs.get(job_id)).params["brief"] == brief
+        with pytest.raises(ValueError, match="metadata"):
+            await uow.jobs.append_event(job_id, "setup.started", {"brief": brief})
