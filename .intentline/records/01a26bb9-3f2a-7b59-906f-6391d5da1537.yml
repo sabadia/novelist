@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26bb9-3f2a-7b59-906f-6391d5da1537
+status: draft
+created_at: '2026-12-12T19:27:12Z'
+updated_at: '2026-12-12T19:27:12Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A retracted assertion is never closed and its fact can be stated again
+constraints: []
+rejected: []
+assumptions: []
+falsifier: canon_events emits Closed for a retracted assertion, or drops a re-stated fact because a retracted twin exists
+evidence: []
+links:
+- path: src/novelist/workflows/claims.py
+  start_line: null
+  end_line: null
+- path: tests/test_canon_events.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

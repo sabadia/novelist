@@ -12,6 +12,7 @@ from novelist.domain.canon import (
     Asserted,
     Assertion,
     AssertionKind,
+    AssertionStatus,
     CanonEvent,
     Closed,
     EvidenceSpan,
@@ -150,7 +151,8 @@ def canon_events(
 ) -> list[CanonEvent]:
     """Events to record: skip repeats, and close the old value of a one-valued predicate."""
     events: list[CanonEvent] = []
-    live = [a for a in existing if a.valid_to is None]
+    # A retracted assertion is gone: it cannot be closed, and its fact may be stated again.
+    live = [a for a in existing if a.valid_to is None and a.status is not AssertionStatus.RETRACTED]
     seen = {(a.subject, a.predicate, a.object) for a in live}
     for assertion in new:
         key = (assertion.subject, assertion.predicate, assertion.object)
