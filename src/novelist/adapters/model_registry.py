@@ -6,7 +6,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
-from urllib.parse import urlsplit
 
 from pydantic import SecretStr
 from pydantic_ai.exceptions import (
@@ -21,6 +20,7 @@ from pydantic_ai.exceptions import (
 from pydantic_ai.models import Model
 from pydantic_ai.models.fallback import FallbackModel
 
+from novelist.adapters.endpoint import check_endpoint
 from novelist.application.routing import Role, Tier, role_tier
 from novelist.domain.manuscript import Language
 
@@ -64,19 +64,7 @@ class ModelSpec:
         if self.provider in (Provider.ANTHROPIC, Provider.GEMINI) and self.base_url is not None:
             raise ValueError("Use an OpenAI-compatible model spec for a gateway endpoint.")
         if self.base_url is not None:
-            url = urlsplit(self.base_url)
-            loopback = url.hostname in {"localhost", "127.0.0.1", "::1"}
-            transport_ok = url.scheme == "https" or (url.scheme == "http" and loopback)
-            if (
-                not transport_ok
-                or not url.hostname
-                or url.username is not None
-                or url.query
-                or url.fragment
-            ):
-                raise ValueError(
-                    "Model base URL requires HTTPS or loopback HTTP, without credentials or query."
-                )
+            check_endpoint(self.base_url)
 
 
 def build_model(spec: ModelSpec) -> Model:

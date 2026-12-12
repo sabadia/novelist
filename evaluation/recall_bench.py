@@ -117,6 +117,28 @@ def vector_rankings(model: Any, data: dict[str, Any]) -> dict[str, list[str]]:
     }
 
 
+def api_vector_rankings(make_embedder: Any, data: dict[str, Any]) -> dict[str, list[str]]:
+    """Rank with a hosted embedder. The client lives and dies inside one event loop."""
+    ids = [p["id"] for p in data["passages"]]
+
+    async def encode() -> tuple[list[list[float]], list[list[float]]]:
+        embedder = make_embedder()
+        try:
+            docs = await embedder.embed_documents([p["text"] for p in data["passages"]])
+            queries = [await embedder.embed_query(q["text"]) for q in data["queries"]]
+        finally:
+            await embedder.aclose()
+        return docs, queries
+
+    docs, queries = asyncio.run(encode())
+    ranked = {}
+    for q, vector in zip(data["queries"], queries, strict=True):
+        scores = [sum(a * b for a, b in zip(vector, doc, strict=True)) for doc in docs]
+        order = sorted(range(len(ids)), key=lambda i: -scores[i])[:POOL]  # stable on ties
+        ranked[q["id"]] = [ids[i] for i in order]
+    return ranked
+
+
 def fuse(
     lexical: dict[str, list[str]], vector: dict[str, list[str]], vector_weight: float = 1.0
 ) -> dict[str, list[str]]:
@@ -169,12 +191,50 @@ async def wait_and_migrate(url: str) -> None:
         await engine.dispose()
 
 
+def api_entry(
+    name: str,
+    corpus: dict[str, Any],
+    lex: dict[str, dict[str, list[str]]],
+    vector_weights: Sequence[float],
+) -> dict[str, Any]:
+    """Score one gateway model. A refusal is recorded so the table shows what failed."""
+    from pydantic import SecretStr
+
+    from novelist.adapters.embeddings.gateway import EmbeddingRequestError, GatewayEmbedder
+
+    def make() -> GatewayEmbedder:
+        return GatewayEmbedder(
+            name,
+            base_url=os.environ["OPENAI_BASE_URL"],
+            api_key=SecretStr(os.environ["OPENAI_API_KEY"]),
+        )
+
+    entry: dict[str, Any] = {"dimension": make().dimension, "hosted": True}
+    try:
+        for lang in ("en", "bn"):
+            started = time.monotonic()
+            vec = api_vector_rankings(make, corpus[lang])
+            entry[lang] = {
+                "encode_seconds": round(time.monotonic() - started, 1),
+                "vector": summarise(vec, judgements(corpus[lang])),
+                "fused": summarise(fuse(lex[lang], vec), judgements(corpus[lang])),
+                "fused_by_vector_weight": {
+                    str(w): summarise(fuse(lex[lang], vec, w), judgements(corpus[lang]))
+                    for w in vector_weights
+                },
+            }
+    except EmbeddingRequestError as error:
+        entry = {"hosted": True, "error": str(error)}
+    return entry
+
+
 def run(
     out: Path,
     models: Sequence[str],
     *,
     lexical_only: bool,
     vector_weights: Sequence[float] = (1.0,),
+    api_models: Sequence[str] = (),
 ) -> dict[str, Any]:
     corpus = load_corpus()
     check_corpus(corpus)
@@ -189,7 +249,9 @@ def run(
             channels = asyncio.run(lexical_rankings(url, lang, corpus[lang]))  # type: ignore[arg-type]
             lex[lang] = fuse_lexical(channels)
             results["lexical"][lang] = summarise(lex[lang], judgements(corpus[lang]))
-        if not lexical_only:
+        for name in api_models:
+            results["models"][name] = api_entry(name, corpus, lex, vector_weights)
+        if models and not lexical_only:
             from sentence_transformers import SentenceTransformer  # ty: ignore[import-not-found]
 
             for name in models:
@@ -222,6 +284,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m evaluation.recall_bench")
     parser.add_argument("out", type=Path)
     parser.add_argument("--models", nargs="*", default=[])
+    parser.add_argument(
+        "--api-models",
+        nargs="*",
+        default=[],
+        help="Gateway models; reads OPENAI_BASE_URL and OPENAI_API_KEY from the environment.",
+    )
     parser.add_argument("--lexical-only", action="store_true")
     parser.add_argument(
         "--vector-weights",
@@ -231,10 +299,14 @@ def main(argv: Sequence[str] | None = None) -> None:
         help="Also report fusion with the vector channel weighted this much (lexical is 1).",
     )
     args = parser.parse_args(argv)
-    if not args.lexical_only and not args.models:
-        parser.error("give --models, or --lexical-only")
+    if not args.lexical_only and not args.models and not args.api_models:
+        parser.error("give --models, --api-models, or --lexical-only")
     results = run(
-        args.out, args.models, lexical_only=args.lexical_only, vector_weights=args.vector_weights
+        args.out,
+        args.models,
+        lexical_only=args.lexical_only,
+        vector_weights=args.vector_weights,
+        api_models=args.api_models,
     )
     print(json.dumps(results, indent=2))
 

@@ -1,12 +1,13 @@
 """Read the operator's model chains from TOML. Keys come from the environment, not the file."""
 
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from decimal import Decimal
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
 
+from novelist.adapters.embeddings.gateway import GatewayEmbedder
 from novelist.adapters.model_registry import ModelRates, ModelRegistry, ModelSpec, Provider
 from novelist.application.routing import Tier
 
@@ -26,10 +27,20 @@ class _Entry(BaseModel):
     output_usd_per_mtok: Decimal | None = None
 
 
+class _Embedding(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    model: str
+    base_url: str
+    api_key_env: str
+    dimension: int = 1024
+
+
 class _File(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
-    tiers: dict[Tier, list[_Entry]]
+    tiers: dict[Tier, list[_Entry]] = {}
+    embedding: _Embedding | None = None
 
 
 def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
@@ -48,11 +59,36 @@ def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
 
 def load_registry(path: Path, environ: Mapping[str, str]) -> ModelRegistry:
     """Fail with a message that names the problem but never echoes a value from the file."""
-    try:
-        parsed = _File.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
-        return ModelRegistry(
-            {tier: [_spec(e, environ) for e in entries] for tier, entries in parsed.tiers.items()}
+    return _guarded(
+        path,
+        lambda f: ModelRegistry(
+            {tier: [_spec(e, environ) for e in entries] for tier, entries in f.tiers.items()}
+        ),
+    )
+
+
+def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | None:
+    """The hosted embedder in the file's ``[embedding]`` table, or ``None`` if it has none."""
+
+    def build(f: _File) -> GatewayEmbedder | None:
+        if f.embedding is None:
+            return None
+        key = environ.get(f.embedding.api_key_env)
+        if not key:
+            raise ModelConfigError(f"Environment variable {f.embedding.api_key_env} is not set.")
+        return GatewayEmbedder(
+            f.embedding.model,
+            base_url=f.embedding.base_url,
+            api_key=SecretStr(key),
+            dimension=f.embedding.dimension,
         )
+
+    return _guarded(path, build)
+
+
+def _guarded[T](path: Path, build: Callable[[_File], T]) -> T:
+    try:
+        return build(_File.model_validate(tomllib.loads(path.read_text(encoding="utf-8"))))
     except OSError:
         raise ModelConfigError("The model configuration file cannot be read.") from None
     except tomllib.TOMLDecodeError:

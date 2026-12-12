@@ -87,6 +87,10 @@ uv run --with sentence-transformers python -m evaluation.recall_bench eval-runs/
     --models Qwen/Qwen3-Embedding-0.6B BAAI/bge-m3 --vector-weights 1 2 5
 ```
 
+Hosted models from the gateway are scored with `--api-models gemini/gemini-embedding-001 ...`, which
+reads `OPENAI_BASE_URL` and `OPENAI_API_KEY` from the environment and sends the corpus text (synthetic)
+to that endpoint; a model the gateway refuses is recorded as an error in `results.json`.
+
 `--vector-weights` also reports fusion with the vector channel weighted that much (lexical is 1).
 Model files are cached in `eval-runs/recall/hf-cache` (git-ignored), not in your home folder; deleting
 that folder removes them. `sentence-transformers` and PyTorch themselves go into uv's cache.
