@@ -25,7 +25,7 @@ milestones. This page says where things stand; the issues are the source of trut
 
 - **No release has been published.** There is a Dockerfile and a Compose stack you build yourself. The
   release workflow (wheel, GHCR image with SBOM and provenance, optional PyPI) exists and has not run yet;
-  the first run happens when the first release PR is merged. There is no deploy workflow.
+  the first run happens when the first release PR is merged. There is no automated deploy to a remote server; `deploy/deploy.sh` deploys on the machine that runs it.
 - **No point-in-time recovery or encrypted backups.** Backups are plain logical dumps; see
   [Running Novelist](guides/operating.md#backups-and-restores).
 - **Stale detection uses facts and names.** `scene revise` marks the later scenes that relied on the old

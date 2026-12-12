@@ -32,6 +32,20 @@ What the stack does, and what it deliberately does not:
 
 CI builds the image and runs `deploy/smoke.sh` against this stack on every change.
 
+### Deploying and upgrading on this machine
+
+`deploy/deploy.sh` is the whole procedure: it checks `.env` and `models.toml` exist, **takes a backup first**
+when a database is already running (`BACKUP_DIR`, default `backups/`), builds the image from your checkout
+(or, with a version such as `deploy/deploy.sh 1.0.0`, pulls `ghcr.io/sabadia/novelist:1.0.0`), applies
+migrations and restarts, runs `deploy/smoke.sh`, and **puts the previous image back if the smoke test
+fails**. Use `COMPOSE="podman compose" RUNTIME=podman` for Podman.
+
+A rollback restores the previous *image* only. Migrations are not undone: to go back past one, restore the
+backup the script printed into an empty database (`deploy/restore.sh`). Deploying to a separate server over
+SSH is not built; this procedure runs on the machine that hosts the stack, so a remote host today means
+running it there. (A tested rollback: the smoke command was replaced by a failing one and the previous
+image came back and passed the smoke test.)
+
 ## Backups and restores
 
 ```sh
@@ -133,14 +147,14 @@ Both processes log to standard error. The **worker** can export traces and metri
 [Logfire](https://pydantic.dev/logfire) when `LOGFIRE_TOKEN` (or the project's Logfire credentials) is
 present, and only then. They describe model calls, jobs and slow or failed database statements by
 identifiers, counts and durations: never prose, prompts, SQL text or values. The API process does not
-export traces yet.
+export traces yet. A Logfire dashboard definition and alert queries are in `deploy/logfire/`.
 
-## Backups and data
+## Where the data is
 
 Everything is in PostgreSQL: novels, prose and its revisions, canon, jobs, the spend ledger and tokens
-(as digests), plus the worker's workflow state. Back it up with the tools you already use for
-PostgreSQL (`pg_dump` or physical backups). A tested backup and restore procedure is not built yet.
-The only files outside the database are your `models.toml`, your `.env` and the saved client credentials.
+(as digests), stored exports, plus the worker's workflow state. The only files outside the database are
+your `models.toml`, your `.env` and the saved client credentials. See
+[Backups and restores](#backups-and-restores).
 
 ## Troubleshooting
 

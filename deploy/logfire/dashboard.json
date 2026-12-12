@@ -1,0 +1,246 @@
+{
+ "kind": "Dashboard",
+ "metadata": {
+  "name": "novelist-jobs-scenes-models"
+ },
+ "spec": {
+  "display": {
+   "name": "Novelist: jobs, scenes and model use",
+   "description": "Worker telemetry only: ids, counts and durations. No prose or prompts are exported."
+  },
+  "variables": [
+   {
+    "kind": "ListVariable",
+    "spec": {
+     "name": "resolution",
+     "allowMultiple": false,
+     "allowAllValue": false,
+     "plugin": {
+      "kind": "TimeBucketVariable",
+      "spec": {}
+     }
+    }
+   }
+  ],
+  "panels": {
+   "jobs": {
+    "kind": "Panel",
+    "spec": {
+     "display": {
+      "name": "Jobs started, by kind"
+     },
+     "plugin": {
+      "kind": "TimeSeriesChart",
+      "spec": {
+       "visual": {
+        "display": "bar",
+        "stack": "all"
+       },
+       "legend": {
+        "position": "bottom"
+       }
+      }
+     },
+     "queries": [
+      {
+       "kind": "TimeSeriesQuery",
+       "spec": {
+        "plugin": {
+         "kind": "LogfireTimeSeriesQuery",
+         "spec": {
+          "query": "select time_bucket($resolution, start_timestamp) as time, span_name, count(*) as jobs from records where span_name like 'job.%' group by 1, 2 order by 1",
+          "groupBy": "span_name",
+          "metrics": [
+           "jobs"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "failed": {
+    "kind": "Panel",
+    "spec": {
+     "display": {
+      "name": "Failed jobs"
+     },
+     "plugin": {
+      "kind": "TimeSeriesChart",
+      "spec": {
+       "visual": {
+        "display": "bar"
+       }
+      }
+     },
+     "queries": [
+      {
+       "kind": "TimeSeriesQuery",
+       "spec": {
+        "plugin": {
+         "kind": "LogfireTimeSeriesQuery",
+         "spec": {
+          "query": "select time_bucket($resolution, start_timestamp) as time, count(*) as failed from records where span_name like 'job.%' and is_exception group by 1 order by 1",
+          "metrics": [
+           "failed"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "scenes": {
+    "kind": "Panel",
+    "spec": {
+     "display": {
+      "name": "Scenes: repairs and unresolved problems"
+     },
+     "plugin": {
+      "kind": "TimeSeriesChart",
+      "spec": {
+       "legend": {
+        "position": "bottom"
+       }
+      }
+     },
+     "queries": [
+      {
+       "kind": "TimeSeriesQuery",
+       "spec": {
+        "plugin": {
+         "kind": "LogfireTimeSeriesQuery",
+         "spec": {
+          "query": "select time_bucket($resolution, start_timestamp) as time, sum(cast(attributes->>'scene.repairs' as double)) as repairs, sum(cast(attributes->>'scene.unresolved' as double)) as unresolved from records where span_name = 'scene.write' group by 1 order by 1",
+          "metrics": [
+           "repairs",
+           "unresolved"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "tokens": {
+    "kind": "Panel",
+    "spec": {
+     "display": {
+      "name": "Model tokens, by model"
+     },
+     "plugin": {
+      "kind": "TimeSeriesChart",
+      "spec": {
+       "visual": {
+        "display": "bar",
+        "stack": "all"
+       },
+       "legend": {
+        "position": "bottom"
+       }
+      }
+     },
+     "queries": [
+      {
+       "kind": "TimeSeriesQuery",
+       "spec": {
+        "plugin": {
+         "kind": "LogfireTimeSeriesQuery",
+         "spec": {
+          "query": "select time_bucket($resolution, start_timestamp) as time, span_name as model, sum(cast(attributes->>'gen_ai.usage.input_tokens' as double) + cast(attributes->>'gen_ai.usage.output_tokens' as double)) as tokens from records where span_name like 'chat %' group by 1, 2 order by 1",
+          "groupBy": "model",
+          "metrics": [
+           "tokens"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "slow": {
+    "kind": "Panel",
+    "spec": {
+     "display": {
+      "name": "Slowest jobs"
+     },
+     "plugin": {
+      "kind": "Table",
+      "spec": {}
+     },
+     "queries": [
+      {
+       "kind": "NonTimeSeriesQuery",
+       "spec": {
+        "plugin": {
+         "kind": "LogfireNonTimeSeriesQuery",
+         "spec": {
+          "query": "select span_name as job, start_timestamp, duration as seconds, is_exception as failed from records where span_name like 'job.%' order by duration desc limit 15"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  "layouts": [
+   {
+    "kind": "Grid",
+    "spec": {
+     "items": [
+      {
+       "x": 0,
+       "y": 0,
+       "width": 12,
+       "height": 8,
+       "content": {
+        "$ref": "#/spec/panels/jobs"
+       }
+      },
+      {
+       "x": 12,
+       "y": 0,
+       "width": 12,
+       "height": 8,
+       "content": {
+        "$ref": "#/spec/panels/failed"
+       }
+      },
+      {
+       "x": 0,
+       "y": 8,
+       "width": 12,
+       "height": 8,
+       "content": {
+        "$ref": "#/spec/panels/scenes"
+       }
+      },
+      {
+       "x": 12,
+       "y": 8,
+       "width": 12,
+       "height": 8,
+       "content": {
+        "$ref": "#/spec/panels/tokens"
+       }
+      },
+      {
+       "x": 0,
+       "y": 16,
+       "width": 24,
+       "height": 8,
+       "content": {
+        "$ref": "#/spec/panels/slow"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

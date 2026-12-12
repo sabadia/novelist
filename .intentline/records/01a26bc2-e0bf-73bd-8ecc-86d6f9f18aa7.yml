@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26bc2-e0bf-73bd-8ecc-86d6f9f18aa7
+status: draft
+created_at: '2026-12-12T19:37:43Z'
+updated_at: '2026-12-12T19:37:43Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A deploy on this machine takes a backup, applies migrations, restarts, smoke-tests, and puts the previous image back if the smoke test fails
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An upgrade runs without a backup of a live database, a failed smoke test leaves the new image running, or the script needs a remote host
+evidence: []
+links:
+- path: deploy/deploy.sh
+  start_line: null
+  end_line: null
+- path: deploy/logfire/dashboard.json
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
