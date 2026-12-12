@@ -167,6 +167,45 @@ comparison needs a paid Google key or a plain, non-agent route. Two harness chan
 this: `evaluation.arms` now allows three output-validation retries, because a model sometimes
 answers a structured request in prose, and the review tooling is unchanged.
 
+### Gemini retry: `ag/gemini-4-hydrogen`
+After the gateway's `ag/` routes were reported fixed, three were retried. `ag/gemini-3.5-flash` still
+answers with its retirement notice and `ag/gemini-3-flash` still fails (notice text inside scenes,
+short Bangla scenes of about 270 words, a structured call that omits a required field).
+`ag/gemini-4-hydrogen` completed all 12 fixtures (six English, six Bangla) in both arms with no failure
+and no stray text, so it was rated by two independent reviewers (agreement: 86 of 144 rubric scores
+exact, all 144 within one point, the same preferred arm in 10 of 12 pairs, the same impact score in
+18 of 24 scenes).
+
+| Language | Arm | Rubric mean | Impact check | Votes (two reviewers, 12 per language) |
+|---|---|---|---|---|
+| English | direct | 4.39 | 4.4 | 9 |
+| English | structured | 4.14 | 4.4 | 3 |
+| Bangla | direct | 4.07 | 4.6 | 7 |
+| Bangla | structured | 3.93 | 4.3 | 5 |
+
+- **Direct beat structured in both languages**, unlike Haiku and Sonnet, so the structured pipeline
+  helps weaker drafters more than this one. Direct English (4.39) is above Sonnet direct (4.22) and
+  Haiku structured (4.24) from the same round, and Bangla direct (4.07) is level with Sonnet's
+  round-one Bangla (4.04 direct, 4.30 structured). Those sets were rated on separate pages by
+  different reviewer groups, so this is suggestive only.
+- **Impact checks scored highest of any model so far** (4.3 to 4.6, against 3.7 to 4.0 for Sonnet).
+- **Both reviewers flagged the same two scenes**, `en-11` in both arms, which disclosed the planted
+  secret (the traveler is the former ferryman). No other scene was flagged.
+- **The price is unknown.** The model is not in the price catalogue, so the run was priced with
+  `gemini-3.5-flash` rates as a stand-in (estimated USD 1.73; direct about USD 0.08 per 1,000
+  words, which is not a measured cost).
+- **Reasoning tokens are not in the usage count.** For one two-sentence request the gateway reported
+  23 completion tokens and 465 reasoning tokens, so a ledger that settles from completion tokens
+  would under-count a thinking model. Issue #119 tracks this.
+- **The route is an agent wrapper**: every request carries about 3,000 hidden prompt tokens, and
+  the default model is slow (about 15 seconds for two sentences) because it thinks first. The rated
+  scenes were generated with thinking on. A variant id (`-low`, `-medium`, `-high`) changes that;
+  `ag/gemini-4-hydrogen-low` answered the same request in about 3 seconds with 76 reasoning tokens.
+  Scenes produced with thinking changed are not covered by these ratings and need their own run.
+
+Nothing changes in the defaults: this is one small, two-reviewer sample on a route with unmeasured
+pricing. The Gemini tier moves from "unrated" to "a candidate for the premium tier to re-test in M6".
+
 ## Alternatives considered
 - **Adopt the structured approach everywhere.** Rejected: it roughly tripled Sonnet cost and did
   not improve rubric scores in both languages.
