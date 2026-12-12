@@ -12,7 +12,8 @@ The code under `src/novelist` is split into layers. A layer may import only from
 | `application` | Use cases and the ports that outer layers implement. |
 | `domain` | Pure narrative rules with no input or output. |
 
-Today every layer except `api` holds code; `api` is empty until M4. What each layer holds:
+Every layer holds code; the `api` layer so far holds the app, tokens and problems, health and the
+token endpoints (M4 adds the rest). What each layer holds:
 
 - `domain`: canon assertions, projections as of a scene, continuity validators, the manuscript, jobs
   and their status machine, and the draft guard.
@@ -20,6 +21,9 @@ Today every layer except `api` holds code; `api` is empty until M4. What each la
 - `memory`: text and token handling, hybrid retrieval and the context builder.
 - `agents`: the nine role agents with English and Bangla instructions, the role runner, privacy hooks
   and the opt-in batch runner.
+- `api`: the FastAPI app (`create_app`), problem responses with stable codes and request ids, bearer
+  tokens with roles, health, and token management. The OpenAPI document names every operation
+  `tag.function`.
 - `workflows`: setup, the scene loop, the chapter loop and the job lifecycle, written against ports and
   two seams (`Steps`, `Gates`) so they run with or without durability.
 - `adapters`: the PostgreSQL schema, repositories, job store and usage ledger; the embedders; the

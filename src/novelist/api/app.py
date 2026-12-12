@@ -1,0 +1,59 @@
+"""The REST API. One app per process; `create_app` takes storage so tests can supply their own."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+
+from novelist import __version__
+from novelist.adapters.db.engine import create_engine, session_factory
+from novelist.api import problems
+from novelist.api.requests import RequestIdMiddleware
+from novelist.api.routers import health, tokens
+from novelist.config import Settings, get_settings
+
+
+def operation_id(route: APIRoute) -> str:
+    """``tag.function``: stable, readable, and the key the CLI parity test matches on."""
+    return f"{route.tags[0]}.{route.name}" if route.tags else route.name
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    engine: AsyncEngine | None = None,
+    sessions: async_sessionmaker | None = None,
+) -> FastAPI:
+    own_engine = engine is None and sessions is None
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        if own_engine:
+            app.state.engine = create_engine(settings or get_settings())
+            app.state.sessions = session_factory(app.state.engine)
+        yield
+        if own_engine:
+            await app.state.engine.dispose()
+
+    app = FastAPI(
+        title="Novelist",
+        version=__version__,
+        summary="Write long novels in English and Bangla.",
+        lifespan=lifespan,
+        generate_unique_id_function=operation_id,
+    )
+    if engine is not None:
+        app.state.engine = engine
+        app.state.sessions = sessions or session_factory(engine)
+    elif sessions is not None:
+        app.state.sessions = sessions
+        app.state.engine = sessions.kw["bind"]
+    app.add_middleware(RequestIdMiddleware)
+    problems.install(app)
+    app.include_router(health.router)
+    app.include_router(tokens.router)
+    return app

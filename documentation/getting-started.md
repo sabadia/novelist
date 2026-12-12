@@ -63,6 +63,31 @@ uv run novelist novel cost "$NOVEL"
 `job budget JOB USD` raises it, `job resume JOB` continues the same scene. `job cancel` stops a job.
 Commands exit with 0 for success, 1 for a failure, 2 for invalid input and 4 when a job needs you.
 
+## Run the API
+The API is a FastAPI app under `/v1`; the interactive documentation is at `/docs` and the OpenAPI
+document at `/openapi.json`. It listens on loopback unless you say otherwise.
+
+```sh
+uv run novelist db migrate
+uv run novelist token create "ops" --role owner     # prints the token once: keep it
+uv run novelist serve                               # NOVELIST_API_HOST and NOVELIST_API_PORT, or --host and --port
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
+```
+
+- **Tokens.** A token is 256 random bits. Only its SHA-256 digest is stored, so it cannot be shown
+  again; make another and revoke the old one. A token has a role (`owner`, `editor`, `viewer`), an
+  optional expiry, and, for `editor` and `viewer`, the novels it may reach with a role for each
+  (never above the token's own). An `owner` token reaches every novel and manages tokens (`/v1/tokens`).
+  A novel a token has no grant on is answered as not found, so its existence stays private.
+- **Errors** are [RFC 9457](https://www.rfc-editor.org/info/rfc9457/) problems with a stable `code`
+  (for example `auth.invalid_token`, `manuscript.stale_version`) and the request's id. A problem names
+  the field and the kind of mistake for a bad request, never the value, and says nothing about an
+  unexpected failure. Send `X-Request-ID` (8 to 64 letters, digits, `.`, `_` or `-`) to use your own id;
+  the response always carries one.
+- **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
+  its schema is at the latest migration.
+- Server-side tracing of API requests is not set up yet.
+
 ## Observability (optional)
 
 The worker exports traces to [Logfire](https://pydantic.dev/logfire) when it has a write token:

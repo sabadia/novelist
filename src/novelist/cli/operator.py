@@ -1,14 +1,22 @@
-"""Commands for whoever runs the system: migrate the database, run the worker."""
+"""Commands for whoever runs the system: serve the API, run the worker, migrate, manage tokens."""
 
 from __future__ import annotations
 
+import datetime as dt
+import json
+from typing import Annotated
+
 import typer
 
-from novelist.adapters.db.engine import create_engine
+from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.adapters.db.migrate import upgrade
+from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.durable.runtime import run_worker
-from novelist.cli.common import run
+from novelist.application.ports import NotFoundError
+from novelist.cli.common import INVALID, fail, parse_id, run
 from novelist.config import get_settings
+from novelist.domain.auth import Role, TokenRecord, new_token
+from novelist.domain.ids import new_id
 
 
 def register(app: typer.Typer) -> None:
@@ -34,3 +42,122 @@ def register(app: typer.Typer) -> None:
     def worker() -> None:
         """Run the worker that executes queued jobs. It needs NOVELIST_MODELS_FILE."""
         run_worker(get_settings())
+
+    @app.command()
+    def serve(
+        host: Annotated[str | None, typer.Option(help="Interface to listen on.")] = None,
+        port: Annotated[int | None, typer.Option(help="Port to listen on.")] = None,
+    ) -> None:
+        """Run the REST API. It listens on loopback unless you say otherwise."""
+        import uvicorn
+
+        settings = get_settings()
+        uvicorn.run(
+            "novelist.api.app:create_app",
+            factory=True,
+            host=host or settings.api_host,
+            port=port or settings.api_port,
+            log_level="info",
+        )
+
+    tokens = typer.Typer(help="API tokens: who can call the API.", no_args_is_help=True)
+
+    def parse_grant(value: str) -> tuple[str, Role]:
+        novel, _, role = value.partition(":")
+        try:
+            return parse_id(novel), Role(role or Role.EDITOR.value)
+        except ValueError:
+            fail(f"{value!r} is not NOVEL_ID or NOVEL_ID:viewer|editor|owner.", INVALID)
+
+    @tokens.command("create")
+    def token_create(
+        name: Annotated[str, typer.Argument(help="What the token is for, e.g. 'flutter app'.")],
+        role: Annotated[Role, typer.Option(help="The most the token can do.")] = Role.EDITOR,
+        novel: Annotated[
+            list[str] | None,
+            typer.Option(help="A novel it may reach: NOVEL_ID or NOVEL_ID:role. Repeatable."),
+        ] = None,
+        expires_in_days: Annotated[int | None, typer.Option(min=1, max=3650)] = None,
+        as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
+    ) -> None:
+        """Make a token and print it once. Only its digest is kept, so it cannot be shown again."""
+        grants = dict(parse_grant(v) for v in novel or [])
+
+        async def go() -> tuple[str, str]:
+            secret, digest = new_token()
+            record = TokenRecord(
+                id=new_id(),
+                name=name,
+                role=role,
+                expires_at=None
+                if expires_in_days is None
+                else dt.datetime.now(dt.UTC) + dt.timedelta(days=expires_in_days),
+                grants=grants,
+            )
+            engine = create_engine(get_settings())
+            try:
+                async with SqlUnitOfWork(session_factory(engine)) as uow:
+                    for novel_id in grants:
+                        if await uow.manuscript.get_novel(novel_id) is None:
+                            raise NotFoundError(f"novel {novel_id} not found")
+                    await uow.tokens.create(record, digest)
+                    await uow.commit()
+            finally:
+                await engine.dispose()
+            return record.id, secret
+
+        token_id, secret = run(go)
+        typer.echo(json.dumps({"id": token_id, "token": secret}) if as_json else secret)
+
+    @tokens.command("list")
+    def token_list(as_json: Annotated[bool, typer.Option("--json")] = False) -> None:
+        """List tokens (never their secrets)."""
+
+        async def go() -> list[TokenRecord]:
+            engine = create_engine(get_settings())
+            try:
+                async with SqlUnitOfWork(session_factory(engine)) as uow:
+                    return await uow.tokens.page(limit=200)
+            finally:
+                await engine.dispose()
+
+        records = run(go)
+        if as_json:
+            typer.echo(
+                json.dumps(
+                    [
+                        {
+                            "id": r.id,
+                            "name": r.name,
+                            "role": r.role.value,
+                            "revoked": r.revoked,
+                            "expires_at": r.expires_at and r.expires_at.isoformat(),
+                            "grants": {k: v.value for k, v in r.grants.items()},
+                        }
+                        for r in records
+                    ]
+                )
+            )
+            return
+        for r in records:
+            state = "revoked" if r.revoked else "active"
+            typer.echo(f"{r.id}  {r.role.value:<7} {state:<8} {r.name}")
+
+    @tokens.command("revoke")
+    def token_revoke(token_id: Annotated[str, typer.Argument()]) -> None:
+        """Stop a token working, at once."""
+        token_id = parse_id(token_id)
+
+        async def go() -> None:
+            engine = create_engine(get_settings())
+            try:
+                async with SqlUnitOfWork(session_factory(engine)) as uow:
+                    await uow.tokens.revoke(token_id)
+                    await uow.commit()
+            finally:
+                await engine.dispose()
+
+        run(go)
+        typer.echo("revoked")
+
+    app.add_typer(tokens, name="token")

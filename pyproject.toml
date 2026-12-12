@@ -12,6 +12,7 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "fastapi>=0.168.0",
     "genai-prices>=0.3",
     "httpx2>=2.18.1",
     "logfire-sdk[httpx]>=6.2.0",
@@ -20,6 +21,7 @@ dependencies = [
     "pydantic[email,timezone]>=2.14.4",
     "sqlalchemy[asyncio]>=2.0",
     "typer>=0.15",
+    "uvicorn>=0.56.0",
 ]
 
 [project.scripts]

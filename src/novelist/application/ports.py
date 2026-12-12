@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from types import TracebackType
 from typing import Any, Protocol, Self
 
+from novelist.domain.auth import Role, TokenRecord
 from novelist.domain.canon import (
     Assertion,
     AssertionKind,
@@ -354,6 +355,26 @@ class JobRepository(Protocol):
         ...
 
 
+class TokenRepository(Protocol):
+    async def create(self, record: TokenRecord, digest: bytes) -> None:
+        """Store a token by its digest, with its grants."""
+        ...
+
+    async def find(self, digest: bytes) -> TokenRecord | None: ...
+
+    async def get(self, token_id: str) -> TokenRecord | None: ...
+
+    async def page(self, *, after: str | None = None, limit: int = 50) -> list[TokenRecord]: ...
+
+    async def revoke(self, token_id: str) -> None:
+        """Raises :class:`NotFoundError`."""
+        ...
+
+    async def grant(self, token_id: str, novel_id: str, role: Role) -> None: ...
+
+    async def ungrant(self, token_id: str, novel_id: str) -> None: ...
+
+
 class IdempotencyRepository(Protocol):
     async def begin(
         self,
@@ -393,6 +414,9 @@ class UnitOfWork(Protocol):
 
     @property
     def idempotency(self) -> IdempotencyRepository: ...
+
+    @property
+    def tokens(self) -> TokenRepository: ...
 
     async def __aenter__(self) -> Self: ...
 
