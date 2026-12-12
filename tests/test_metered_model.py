@@ -179,7 +179,7 @@ async def test_ceiling_grows_with_request_and_output_limit() -> None:
     assert book.ceiling(HAIKU, PROMPT, ModelSettings(max_tokens=10_000), PARAMS) > small
 
 
-@pytest.mark.parametrize("operation", ["stream", "batch", "compact", "count"])
+@pytest.mark.parametrize("operation", ["stream", "compact", "count"])
 async def test_unmetered_paths_are_refused(operation: str) -> None:
     model = metered(Spy(), FakeLedger())
     with pytest.raises(NotImplementedError):
@@ -187,13 +187,10 @@ async def test_unmetered_paths_are_refused(operation: str) -> None:
             case "stream":
                 async with model.request_stream(PROMPT, LIMIT, PARAMS):
                     pass
-            case "batch":
-                await model.batch_create([])
             case "compact":
                 await model.compact_messages(None, instructions=None)  # ty: ignore[invalid-argument-type]
             case _:
                 await model.count_tokens(PROMPT, LIMIT, PARAMS)
-    assert model.batch_max_requests is None
 
 
 async def test_ledger_rows_carry_metadata_but_never_prose() -> None:

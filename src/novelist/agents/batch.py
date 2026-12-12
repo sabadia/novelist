@@ -25,8 +25,8 @@ async def run_bulk(
 ) -> list[RoleOutput | BaseException]:
     """Run independent extraction, summary, or eval inputs; retain their input order.
 
-    Only call with free/test models or after reserving each request's undiscounted cost.
-    The caller retains those reservations where final charges are not known.
+    Pass a ``MeteredModel`` so every request reserves spend before submission. An unmetered model
+    bypasses the usage ledger and budgets.
     """
     if not inputs:
         return []

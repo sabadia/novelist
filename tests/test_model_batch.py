@@ -1,16 +1,21 @@
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
 from pydantic_ai.capabilities import Caching
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
-from pydantic_ai.models.batch import Batch, EncodedBatchRequest
+from pydantic_ai.models.batch import Batch, BatchResult, EncodedBatchRequest
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 
+from novelist.adapters.metered_model import MeteredModel
+from novelist.adapters.pricing import PriceBook
 from novelist.agents.batch import run_bulk
 from novelist.agents.roles import Summary, role_agent
 from novelist.application.routing import Role
+from novelist.application.spend import BudgetExceededError
+from tests.test_metered_model import HAIKU, FakeLedger
 
 
 async def test_cache_marks_stable_instructions_not_per_scene_messages() -> None:
@@ -53,3 +58,76 @@ async def test_bulk_never_silently_falls_back_to_unbatched_calls() -> None:
 
     with pytest.raises(ValueError, match="does not support batch"):
         await run_bulk(Role.EXTRACTOR, "bn", NoBatch(), ["synthetic passage"])
+
+
+SUMMARY = {"summary": "Rain ended.", "unresolved_threads": []}
+
+
+class Recorder(TestModel):
+    def __init__(self, *, fail_create: bool = False, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.submitted: list[int] = []
+        self._fail_create = fail_create
+
+    async def batch_create(self, requests: Sequence[EncodedBatchRequest]) -> Batch:
+        self.submitted.append(len(requests))
+        if self._fail_create:
+            raise ConnectionError("provider unreachable")
+        return await super().batch_create(requests)
+
+
+def metered(model: TestModel, ledger: FakeLedger) -> MeteredModel:
+    return MeteredModel(model, HAIKU, ledger, "novel", "job", "summarizer", PriceBook())
+
+
+async def run(model: MeteredModel, inputs: list[str]) -> list:
+    return await run_bulk(
+        Role.SUMMARIZER,
+        "en",
+        model,
+        inputs,
+        poll_interval=timedelta(milliseconds=5),
+    )
+
+
+async def test_metered_batch_reserves_each_request_then_settles_from_results() -> None:
+    ledger, inner = FakeLedger(), Recorder(custom_output_args=SUMMARY)
+    results = await run(metered(inner, ledger), ["first", "second"])
+    assert inner.submitted == [2]
+    assert results == [Summary(summary="Rain ended.", unresolved_threads=[])] * 2
+    assert len(ledger.reserved) == len(ledger.settled) == 2
+    assert {s["attempt"] for s in ledger.settled} == {"attempt-1", "attempt-2"}
+
+
+async def test_refused_budget_submits_nothing() -> None:
+    ledger, inner = FakeLedger(refuse=True), Recorder(custom_output_args=SUMMARY)
+    results = await run(metered(inner, ledger), ["first", "second"])
+    assert inner.submitted == []
+    assert all(isinstance(item, BudgetExceededError) for item in results)
+
+
+async def test_failed_submission_keeps_every_reservation() -> None:
+    ledger, inner = FakeLedger(), Recorder(custom_output_args=SUMMARY, fail_create=True)
+    results = await run(metered(inner, ledger), ["first", "second"])
+    assert inner.submitted == [2] and all(isinstance(item, BaseException) for item in results)
+    assert len(ledger.reserved) == 2 and ledger.settled == []
+
+
+async def test_a_request_without_a_reservation_is_never_submitted() -> None:
+    inner = Recorder(custom_output_args=SUMMARY)
+    foreign = EncodedBatchRequest(custom_id="x", group="g", body="{}")
+    with pytest.raises(ValueError, match="no spend reservation"):
+        await metered(inner, FakeLedger()).batch_create([foreign])
+    assert inner.submitted == []
+
+
+async def test_an_errored_result_keeps_its_full_reservation() -> None:
+    class OneErrors(Recorder):
+        async def batch_results(self, batch: Batch) -> list[BatchResult]:
+            first, *rest = await super().batch_results(batch)
+            return [replace(first, status="errored", body='{"error": {"message": "x"}}'), *rest]
+
+    ledger = FakeLedger()
+    results = await run(metered(OneErrors(custom_output_args=SUMMARY), ledger), ["a", "b"])
+    assert sum(isinstance(item, BaseException) for item in results) == 1
+    assert len(ledger.reserved) == 2 and len(ledger.settled) == 1
