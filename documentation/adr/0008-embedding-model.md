@@ -9,8 +9,13 @@ The model's output size also fixes the width of the database vector column, so t
 come before the vector channel is built.
 
 Two local models were compared with `python -m evaluation.recall_bench`: `Qwen/Qwen3-Embedding-0.6B`
-and `BAAI/bge-m3`. The third planned arm, an API embedder, was not run: the maintainer's model
-gateway exposes no embedding models, and no other embedding API key was available.
+and `BAAI/bge-m3`. The third planned arm, an API embedder, was not run. The initial check queried
+9Router's chat catalog (`GET /v1/models`), not its embedding catalog (`GET /v1/models/embedding`).
+A follow-up listed eight `jina/*` and five `gemini/*` entries. A live request to
+`POST /v1/embeddings` for `jina/jina-embeddings-v5-text-small`, with `dimensions: 1024` and one
+synthetic sentence, returned HTTP 200 and one finite, nonzero 1024-element vector. This verifies
+column-width compatibility for that request, not that other widths work, other models honor the
+parameter, or hosted recall improves.
 
 The corpus is a synthetic parallel story, 30 passages and 20 queries in each language, with the same
 relevance judgements in both. Many queries are paraphrases that share few words with the passage
@@ -85,7 +90,7 @@ other at 20 queries per language.
   harder to tell apart.
 - The Bangla text and queries are the assistant's drafts and have not been reviewed by a fluent
   reader. If the review changes them, the benchmark should be re-run.
-- No API embedder was tested, so this says nothing about hosted models.
+- The hosted smoke test checked response shape only; no hosted model ran the recall benchmark.
 - The fusion sweep leaves out the entity channel and has no exact-name queries.
 - Retrieval quality was measured on passages, not on whether recalled passages improve generated
   prose. That belongs to the M6 evaluation.
@@ -93,8 +98,8 @@ other at 20 queries per language.
 ## Alternatives considered
 - **Qwen3-Embedding-0.6B as the default.** Smaller and slightly better in English, but behind in
   Bangla in this benchmark.
-- **A hosted embedding API.** Not tested; it also sends manuscript text to a third party, which the
-  self-hosted design avoids by default.
+- **A hosted embedding API.** Width verified for one Jina model; recall quality not measured. Hosted
+  embeddings send input text to a third party, which the self-hosted design avoids by default.
 
 ## Revisit when
 A fluent reviewer has checked the Bangla corpus, the corpus grows, or an API embedder can be tested.
