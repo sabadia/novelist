@@ -23,8 +23,9 @@ milestones. This page says where things stand; the issues are the source of trut
 
 ## Known limits today
 
-- **No published release.** There is a Dockerfile and a Compose stack you build yourself, but no image on a
-  registry, no PyPI package and no deploy workflow yet.
+- **No release has been published.** The release workflow (wheel, GHCR image with SBOM and provenance,
+  optional PyPI) exists and has not run yet; the first run happens when the first release PR is merged.
+  There is no deploy workflow.
 - **Stale detection uses facts and names.** `scene revise` marks the later scenes that relied on the old
   text (`impact list`); a scene that depends on an edit without naming the entity or having a fact about
   it is missed. Repairs are proposed one scene at a time and are not re-checked against the scenes after.
