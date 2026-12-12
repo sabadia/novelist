@@ -112,6 +112,8 @@ class DurableApp:
                     chapters=tuple(chapters) if chapters else None,
                     force_editor=bool(params.get("force_editor", False)),
                     branch_id=params.get("branch_id"),
+                    mode=str(params.get("mode", "autonomous")),
+                    gates=tuple(params.get("gates") or ()),
                 ),
             )
 

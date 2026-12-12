@@ -11,7 +11,7 @@ import asyncio
 import datetime as dt
 from collections.abc import AsyncGenerator
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import JSONResponse
@@ -72,6 +72,16 @@ class GenerateRequest(RequestModel):
         default=None, max_length=1000, description="Chapter numbers to write; all if omitted."
     )
     force_editor: bool = False
+    mode: Literal["autonomous", "gated", "cowrite"] = Field(
+        default="autonomous",
+        description="`gated` pauses where `gates` says; `cowrite` pauses before each scene so a "
+        "person can direct it or write it, and the job then reads what they wrote.",
+    )
+    gates: list[Literal["scene", "chapter"]] = Field(
+        default_factory=list,
+        max_length=2,
+        description="For `gated`: pause after each `scene` and/or each `chapter`.",
+    )
     budget_usd: JobBudget | None = None
 
 
@@ -100,7 +110,7 @@ class EventPage(BaseModel):
 
 
 class Approval(RequestModel):
-    gate: str = Field(pattern=r"^(bible|outline|budget)$")
+    gate: str = Field(pattern=r"^(bible|outline|budget|scene|chapter)$")
     approved: bool = True
 
 
@@ -266,7 +276,12 @@ async def start_generate(
     idempotency_key: Key = None,
 ) -> JSONResponse:
     editor_on(caller, novel_id)
-    params: dict[str, Any] = {"chapters": body.chapters, "force_editor": body.force_editor}
+    params: dict[str, Any] = {
+        "chapters": body.chapters,
+        "force_editor": body.force_editor,
+        "mode": body.mode,
+        "gates": body.gates,
+    }
     if branch_name is not None:
         params["branch_id"] = (await branch_of(uow, novel_id, branch_name)).id
     return await start(

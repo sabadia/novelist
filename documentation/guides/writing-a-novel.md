@@ -77,6 +77,25 @@ continues after the last finished scene. Options: `--only 1,2` writes only those
 caps the job. A novel runs **one job at a time**: starting another while one is queued, running,
 waiting or paused is refused (exit code 4).
 
+### Gated and co-write generation
+
+By default generation runs without stopping. Two other modes pause for you:
+
+```sh
+novelist novel generate "$NOVEL" --gate chapter        # pause after each chapter
+novelist novel generate "$NOVEL" --gate scene          # pause after each scene (repeat --gate for both)
+novelist novel generate "$NOVEL" --cowrite             # pause before each scene
+novelist job approve "$JOB" scene                      # or: chapter; add --reject to stop
+```
+
+While the job waits (status `waiting_for_approval`, `job watch` exits 4) you can read, edit prose, change
+the next scene's brief or write the next scene yourself. When you approve, the job **reads what you wrote**
+(the same job as `scene revise`: it re-extracts canon, and marks later scenes that depended on an edit
+stale) and carries on. In **co-write** the pause comes *before* each scene, so you can direct it by
+editing its brief or write it by hand, in which case the model skips it. Rejecting a gate, or letting it
+time out after 24 hours, **cancels** the job; the scenes already written stay, and another `generate`
+continues after the last one. Gates work on a branch too (`--branch`).
+
 Each scene commit is an event, so progress is visible: `scene.committed` reports the scene's number
 and word count, how many repairs it needed, how many problems were left unresolved, and how many claims
 were kept or dropped.

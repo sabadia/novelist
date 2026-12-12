@@ -127,16 +127,41 @@ def generate(
     novel_id: str,
     only: Annotated[str | None, typer.Option(help="Chapter numbers, like 1,2.")] = None,
     editor: Annotated[bool, typer.Option(help="Force the editor pass.")] = False,
+    cowrite: Annotated[
+        bool,
+        typer.Option(
+            help="Pause before each scene so you can direct it (edit its brief) or write it "
+            "yourself; approve with `job approve JOB scene`."
+        ),
+    ] = False,
+    gate: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Pause after each `scene` or `chapter` for you to review or edit. Repeatable."
+        ),
+    ] = None,
     budget: Annotated[str | None, typer.Option(help="USD cap for this job.")] = None,
     idempotency_key: Key = None,
     json: Json = False,
 ) -> None:
     """Queue the generate job: write the scenes of the outlined chapters."""
+    gates = gate or []
+    if any(g not in {"scene", "chapter"} for g in gates):
+        fail("--gate is scene or chapter.", INVALID)
+    if cowrite and gates:
+        fail("Use --cowrite or --gate, not both.", INVALID)
+    mode = "cowrite" if cowrite else "gated" if gates else "autonomous"
     try:
         chapters = [int(c) for c in only.split(",")] if only else None
     except ValueError:
         fail("--only takes chapter numbers like 1,2.", INVALID)
-    body = {"chapters": chapters, "force_editor": editor, "budget_usd": money(budget)}
+    body = {
+        "chapters": chapters,
+        "force_editor": editor,
+        "mode": mode,
+        "gates": gates,
+        "budget_usd": money(budget),
+    }
     start(parse_id(novel_id), "generate", body, idempotency_key, json)
 
 
