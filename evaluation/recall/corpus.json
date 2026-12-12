@@ -1,0 +1,571 @@
+{
+ "note": "Synthetic parallel corpus written for this benchmark. Draft: the Bangla needs the maintainer's review.",
+ "en": {
+  "passages": [
+   {
+    "id": "en-p01",
+    "text": "The signal bell hung in a green iron housing above the harbour. Its voice carried across three miles of water, and fishermen set their clocks by it."
+   },
+   {
+    "id": "en-p02",
+    "text": "Every dusk Mara climbed one hundred and twelve steps to ring the bell, as her mother had done before her. She counted each stroke aloud so that she would never lose the tally."
+   },
+   {
+    "id": "en-p03",
+    "text": "The rope snapped in the winter storm and the iron clapper fell. It took Mara's right hand at the wrist. She remembered no pain, only the strange silence afterwards."
+   },
+   {
+    "id": "en-p04",
+    "text": "Through spring Mara learned to ring with her left hand, wrapping the rope twice around her forearm. The strokes came out uneven at first, and the town noticed."
+   },
+   {
+    "id": "en-p05",
+    "text": "Pell sat on the quay mending nets and answering questions with questions. He had never once said where he had been the night the bell rang thirteen times."
+   },
+   {
+    "id": "en-p06",
+    "text": "On the night of the October gale the bell rang thirteen times, though Mara was asleep at home. Nobody in the harbour spoke of it afterwards."
+   },
+   {
+    "id": "en-p07",
+    "text": "Orsa Hale kept the harbour ledger in a locked drawer and trusted no one with the key. She wrote every departure and every return, even the boats that never came back."
+   },
+   {
+    "id": "en-p08",
+    "text": "Dov went out before light with the herring fleet, whistling off-key. He said the sea was the only place where nobody asked about his sister's hand."
+   },
+   {
+    "id": "en-p09",
+    "text": "Mara found that a page had been cut from the ledger, the entry for the October gale. The edge was clean, made with a sharp knife, not torn."
+   },
+   {
+    "id": "en-p10",
+    "text": "Mara asked Pell directly who had rung the bell that night. He kept his eyes on the knot in his hands and said that some questions were not meant to be answered."
+   },
+   {
+    "id": "en-p11",
+    "text": "Beyond the breakwater the lighthouse stood dark since the keeper drowned. Gulls nested in the lamp room and the stairs smelled of salt and old oil."
+   },
+   {
+    "id": "en-p12",
+    "text": "A fog came in so thick that Dov rowed home by the sound of the bell alone. He said afterwards it was the only time he was glad of its noise."
+   },
+   {
+    "id": "en-p13",
+    "text": "Orsa admitted she had cut the page herself, to protect the family of the man who rang the bell. She would not say his name, but she said he was already dead."
+   },
+   {
+    "id": "en-p14",
+    "text": "The lighthouse keeper, Anselm, had drowned on the night of the gale. His boat was found upside down with its anchor still stowed."
+   },
+   {
+    "id": "en-p15",
+    "text": "Mara counted back the tally in her head: a keeper who could not climb the tower would not have rung thirteen. Someone strong, and someone who knew the rope."
+   },
+   {
+    "id": "en-p16",
+    "text": "Dov took the ledger key from Orsa's coat while she slept in the harbour office, and put it in Mara's hand without a word."
+   },
+   {
+    "id": "en-p17",
+    "text": "By lantern light Mara read the entries for the weeks before the gale. Anselm's name appeared beside Pell's three times, always on nights the fleet stayed in."
+   },
+   {
+    "id": "en-p18",
+    "text": "The entries showed the two men had been bringing in crates under cover of the storm warnings, paid for by an owner in the city."
+   },
+   {
+    "id": "en-p19",
+    "text": "Pell finally told her: Anselm had rung the thirteenth stroke as a warning that the customs boat was near, and had died rowing out to lead it away."
+   },
+   {
+    "id": "en-p20",
+    "text": "She was angry that the town had let her believe the bell was haunted, and angrier that her uncle had watched her scrub the iron housing for a year."
+   },
+   {
+    "id": "en-p21",
+    "text": "A customs officer arrived on the Tuesday ferry asking about crates, polite and unhurried, with a notebook he never opened."
+   },
+   {
+    "id": "en-p22",
+    "text": "Pell and Dov moved the last crates into the bell tower's lower room, where the damp would hide the smell of tar."
+   },
+   {
+    "id": "en-p23",
+    "text": "Mara could ring the bell to warn the town, or leave it silent and let the officer find nothing. She stood with the rope wound around her arm for a long time."
+   },
+   {
+    "id": "en-p24",
+    "text": "At dusk she rang the bell, but with a pattern she invented: two slow strokes, a pause, two slow strokes. Every fisherman understood it meant hide the cargo."
+   },
+   {
+    "id": "en-p25",
+    "text": "The officer left on the morning ferry with an empty notebook, though he glanced once at the tower and smiled."
+   },
+   {
+    "id": "en-p26",
+    "text": "Dov and Mara sat on the quay and shared bread, and for the first time he asked about her hand without flinching, and she told him everything about the rope."
+   },
+   {
+    "id": "en-p27",
+    "text": "Orsa restored the missing page from memory, in her own hand, and added a line: a keeper lost, a bell rung true."
+   },
+   {
+    "id": "en-p28",
+    "text": "By the following spring the town had a new custom. Children learned the two-and-two pattern as a game, not knowing what it once meant."
+   },
+   {
+    "id": "en-p29",
+    "text": "Pell sold his boat and took the northbound ferry. He left his net needle on Mara's doorstep, wrapped in a piece of sailcloth."
+   },
+   {
+    "id": "en-p30",
+    "text": "Years later Mara trained a girl to take the rope, and showed her how to wind it round the forearm, and told her the bell is not to be trusted with secrets."
+   }
+  ],
+  "queries": [
+   {
+    "id": "en-q01",
+    "text": "Who was actually responsible for the strange extra strokes of the bell during the storm?",
+    "relevant": [
+     "en-p19",
+     "en-p06"
+    ]
+   },
+   {
+    "id": "en-q02",
+    "text": "How did the protagonist cope after her injury?",
+    "relevant": [
+     "en-p04",
+     "en-p03"
+    ]
+   },
+   {
+    "id": "en-q03",
+    "text": "A scene where someone tampers with official records",
+    "relevant": [
+     "en-p09",
+     "en-p13"
+    ]
+   },
+   {
+    "id": "en-q04",
+    "text": "The brother helps his sister get access to the harbour records",
+    "relevant": [
+     "en-p16"
+    ]
+   },
+   {
+    "id": "en-q05",
+    "text": "Evidence of illegal trade carried out during bad weather",
+    "relevant": [
+     "en-p17",
+     "en-p18",
+     "en-p22"
+    ]
+   },
+   {
+    "id": "en-q06",
+    "text": "The abandoned tower by the sea",
+    "relevant": [
+     "en-p11",
+     "en-p14"
+    ]
+   },
+   {
+    "id": "en-q07",
+    "text": "Mara decides how to deal with the inspector",
+    "relevant": [
+     "en-p23",
+     "en-p24",
+     "en-p21"
+    ]
+   },
+   {
+    "id": "en-q08",
+    "text": "What does the bell's sound pattern mean",
+    "relevant": [
+     "en-p24",
+     "en-p28"
+    ]
+   },
+   {
+    "id": "en-q09",
+    "text": "Her uncle finally tells the truth about the night of the gale",
+    "relevant": [
+     "en-p19",
+     "en-p10"
+    ]
+   },
+   {
+    "id": "en-q10",
+    "text": "Dov's feelings about his sister's disability",
+    "relevant": [
+     "en-p08",
+     "en-p26"
+    ]
+   },
+   {
+    "id": "en-q11",
+    "text": "The man who drowned",
+    "relevant": [
+     "en-p14",
+     "en-p19"
+    ]
+   },
+   {
+    "id": "en-q12",
+    "text": "A person who answers questions with questions",
+    "relevant": [
+     "en-p05",
+     "en-p10"
+    ]
+   },
+   {
+    "id": "en-q13",
+    "text": "Mara trains her successor",
+    "relevant": [
+     "en-p30"
+    ]
+   },
+   {
+    "id": "en-q14",
+    "text": "Finding the way home in poor visibility",
+    "relevant": [
+     "en-p12"
+    ]
+   },
+   {
+    "id": "en-q15",
+    "text": "Pell abandons the village",
+    "relevant": [
+     "en-p29"
+    ]
+   },
+   {
+    "id": "en-q16",
+    "text": "The old harbour logbook kept under lock",
+    "relevant": [
+     "en-p07",
+     "en-p16",
+     "en-p17"
+    ]
+   },
+   {
+    "id": "en-q17",
+    "text": "Resentment at being deceived about the bell being haunted",
+    "relevant": [
+     "en-p20",
+     "en-p06"
+    ]
+   },
+   {
+    "id": "en-q18",
+    "text": "What happened after the customs officer's visit",
+    "relevant": [
+     "en-p25",
+     "en-p28"
+    ]
+   },
+   {
+    "id": "en-q19",
+    "text": "The bell's physical appearance",
+    "relevant": [
+     "en-p01"
+    ]
+   },
+   {
+    "id": "en-q20",
+    "text": "The ritual of counting strokes",
+    "relevant": [
+     "en-p02",
+     "en-p15"
+    ]
+   }
+  ]
+ },
+ "bn": {
+  "passages": [
+   {
+    "id": "bn-p01",
+    "text": "বন্দরের ওপরে সবুজ লোহার খোলের ভেতরে সংকেত-ঘণ্টাটা ঝুলত। তার আওয়াজ তিন মাইল জলের ওপর দিয়ে পৌঁছে যেত, আর জেলেরা ওই আওয়াজ শুনেই ঘড়ি মেলাত।"
+   },
+   {
+    "id": "bn-p02",
+    "text": "প্রতিদিন সন্ধ্যায় মারা একশো বারোটা সিঁড়ি ভেঙে ঘণ্টা বাজাতে উঠত, ঠিক যেমন তার মা উঠতেন। প্রতিটি ঘা সে জোরে জোরে গুনত, যাতে হিসেব কখনো না হারায়।"
+   },
+   {
+    "id": "bn-p03",
+    "text": "শীতের ঝড়ে দড়িটা ছিঁড়ে গেল, আর লোহার জিভটা খসে পড়ল। মারার ডান হাতটা কবজি থেকে কেটে নিয়ে গেল। ব্যথার কথা তার মনে নেই, মনে আছে শুধু তারপরের অদ্ভুত নীরবতা।"
+   },
+   {
+    "id": "bn-p04",
+    "text": "বসন্ত জুড়ে মারা বাঁ হাতে ঘণ্টা বাজাতে শিখল; দড়িটা দুবার কবজিতে পেঁচিয়ে নিত। শুরুতে ঘাগুলো এলোমেলো পড়ত, আর শহরের লোক তা টের পেত।"
+   },
+   {
+    "id": "bn-p05",
+    "text": "পেল ঘাটে বসে জাল সেলাই করত আর প্রশ্নের জবাবে প্রশ্ন করত। যে রাতে ঘণ্টা তেরোবার বেজেছিল, সে রাতে সে কোথায় ছিল তা সে কাউকে বলেনি।"
+   },
+   {
+    "id": "bn-p06",
+    "text": "অক্টোবরের সেই ঝড়ের রাতে ঘণ্টা তেরোবার বেজেছিল, অথচ মারা তখন বাড়িতে ঘুমিয়ে। এরপর বন্দরের কেউ সে কথা তোলেনি।"
+   },
+   {
+    "id": "bn-p07",
+    "text": "ওরসা হেল বন্দরের খাতা তালাবন্ধ দেরাজে রাখত, আর চাবিটা কাউকে বিশ্বাস করে দিত না। প্রতিটি যাত্রা আর প্রতিটি ফেরা সে লিখে রাখত, এমনকি যে নৌকাগুলো আর ফেরেনি সেগুলোও।"
+   },
+   {
+    "id": "bn-p08",
+    "text": "দোভ ভোর হওয়ার আগেই মাছধরা বহরের সঙ্গে বেরিয়ে যেত, বেসুরো শিস দিতে দিতে। সে বলত সমুদ্রই একমাত্র জায়গা যেখানে কেউ তার বোনের হাতের কথা জিজ্ঞেস করে না।"
+   },
+   {
+    "id": "bn-p09",
+    "text": "মারা দেখল খাতা থেকে একটা পাতা কেটে নেওয়া হয়েছে, ঝড়ের রাতের হিসেবের পাতাটা। কিনারাটা পরিষ্কার, ছুরি দিয়ে কাটা, ছেঁড়া নয়।"
+   },
+   {
+    "id": "bn-p10",
+    "text": "মারা সরাসরি পেলকে জিজ্ঞেস করল সেই রাতে কে ঘণ্টা বাজিয়েছিল। পেল হাতের গিঁটের দিকে তাকিয়ে রইল, আর বলল কিছু প্রশ্নের উত্তর দেওয়ার জন্য নয়।"
+   },
+   {
+    "id": "bn-p11",
+    "text": "ঢেউভাঙার ওপারে বাতিঘরটা অন্ধকার দাঁড়িয়ে ছিল, রক্ষী ডুবে যাওয়ার পর থেকে। বাতির ঘরে গাংচিল বাসা বেঁধেছিল, আর সিঁড়িতে নুন আর পুরোনো তেলের গন্ধ।"
+   },
+   {
+    "id": "bn-p12",
+    "text": "এমন ঘন কুয়াশা নামল যে দোভ শুধু ঘণ্টার শব্দ শুনে শুনে নৌকা বেয়ে ফিরল। পরে সে বলেছিল, ওই একবারই সে ঘণ্টার আওয়াজের জন্য কৃতজ্ঞ ছিল।"
+   },
+   {
+    "id": "bn-p13",
+    "text": "ওরসা স্বীকার করল পাতাটা সে নিজেই কেটেছে, যে লোকটা ঘণ্টা বাজিয়েছিল তার পরিবারকে বাঁচানোর জন্য। সে নাম বলল না, শুধু বলল লোকটা আগেই মারা গেছে।"
+   },
+   {
+    "id": "bn-p14",
+    "text": "বাতিঘরের রক্ষী আনসেল্ম ঝড়ের রাতেই ডুবে গিয়েছিল। তার নৌকা উল্টো অবস্থায় পাওয়া গেল, নোঙরটা তখনও গোছানো।"
+   },
+   {
+    "id": "bn-p15",
+    "text": "মারা মনে মনে ঘণ্টার হিসেব মিলিয়ে দেখল। যে মানুষ সিঁড়ি ভাঙতে পারে না সে তেরো বার বাজাতে পারত না; কাউকে হতে হবে শক্তিশালী, আর দড়িটা তার চেনা।"
+   },
+   {
+    "id": "bn-p16",
+    "text": "ওরসা যখন অফিসে ঘুমিয়ে ছিল তখন দোভ তার কোটের পকেট থেকে খাতার চাবিটা সরিয়ে নিল, আর একটা কথাও না বলে মারার হাতে তুলে দিল।"
+   },
+   {
+    "id": "bn-p17",
+    "text": "লণ্ঠনের আলোয় মারা ঝড়ের আগের কয়েক সপ্তাহের হিসেব পড়ল। আনসেল্মের নাম তিনবার পেলের পাশে ছিল, প্রতিবারই সেসব রাতে যখন বহর বন্দরে বসে ছিল।"
+   },
+   {
+    "id": "bn-p18",
+    "text": "হিসেবে দেখা গেল দুজন মিলে ঝড়ের সতর্কবার্তার আড়ালে বাক্স আনছিল, যার দাম দিচ্ছিল শহরের এক মালিক।"
+   },
+   {
+    "id": "bn-p19",
+    "text": "অবশেষে পেল বলল: আনসেল্ম তেরোতম ঘা বাজিয়েছিল শুল্ক-নৌকা কাছে আসার সতর্কতা হিসেবে, আর সেটাকে দূরে সরাতে দাঁড় টানতে গিয়েই সে মারা গেছে।"
+   },
+   {
+    "id": "bn-p20",
+    "text": "মারা রেগে গিয়েছিল যে শহর তাকে ঘণ্টাটা ভূতুড়ে বলে বিশ্বাস করতে দিয়েছিল, আর আরও রেগে গিয়েছিল যে তার কাকা এক বছর ধরে তাকে লোহার খোল ঘষতে দেখেছে।"
+   },
+   {
+    "id": "bn-p21",
+    "text": "মঙ্গলবারের খেয়ায় এক শুল্ক কর্মকর্তা এলেন, বাক্সের খোঁজে; ভদ্র আর তাড়াহুড়োহীন, হাতে একটা খাতা যেটা তিনি কখনো খোলেননি।"
+   },
+   {
+    "id": "bn-p22",
+    "text": "পেল আর দোভ শেষ বাক্সগুলো ঘণ্টাঘরের নিচের ঘরে সরিয়ে নিল, যেখানে স্যাঁতসেঁতে ভাব আলকাতরার গন্ধ ঢেকে দেবে।"
+   },
+   {
+    "id": "bn-p23",
+    "text": "মারা চাইলে ঘণ্টা বাজিয়ে শহরকে সতর্ক করতে পারত, নয়তো চুপ থেকে কর্মকর্তাকে খালি হাতে ফেরাতে পারত। দড়িটা হাতে পেঁচিয়ে সে অনেকক্ষণ দাঁড়িয়ে রইল।"
+   },
+   {
+    "id": "bn-p24",
+    "text": "সন্ধ্যায় সে ঘণ্টা বাজাল, কিন্তু নিজের বানানো এক ছন্দে: দুটো ধীর ঘা, বিরতি, আবার দুটো। প্রতিটি জেলে বুঝল এর মানে মাল লুকাও।"
+   },
+   {
+    "id": "bn-p25",
+    "text": "কর্মকর্তা সকালের খেয়ায় খালি খাতা নিয়ে ফিরে গেলেন, যদিও একবার ঘণ্টাঘরের দিকে তাকিয়ে মুচকি হেসেছিলেন।"
+   },
+   {
+    "id": "bn-p26",
+    "text": "দোভ আর মারা ঘাটে বসে রুটি ভাগ করে খেল, আর এই প্রথম দোভ কোনো সংকোচ ছাড়া তার হাতের কথা জিজ্ঞেস করল, আর মারা তাকে দড়ির সবটা বলল।"
+   },
+   {
+    "id": "bn-p27",
+    "text": "ওরসা হারানো পাতাটা স্মৃতি থেকে নিজের হাতে আবার লিখল, আর শেষে এক লাইন যোগ করল: একজন রক্ষী হারিয়েছে, একটি ঘণ্টা সত্যি বেজেছে।"
+   },
+   {
+    "id": "bn-p28",
+    "text": "পরের বসন্তে শহরে নতুন এক রীতি চালু হল। শিশুরা দুই-দুই ছন্দটা খেলার মতো শিখত, জানত না একদিন এর মানে কী ছিল।"
+   },
+   {
+    "id": "bn-p29",
+    "text": "পেল তার নৌকা বিক্রি করে উত্তরের খেয়ায় চলে গেল। তার জাল সেলাইয়ের সুঁচটা সে পালের কাপড়ে জড়িয়ে মারার দরজার সামনে রেখে গেল।"
+   },
+   {
+    "id": "bn-p30",
+    "text": "বহু বছর পরে মারা একটা মেয়েকে দড়ি ধরতে শেখাল, দেখাল কীভাবে কবজিতে পেঁচাতে হয়, আর বলল ঘণ্টাকে কখনো গোপন কথা বিশ্বাস করতে নেই।"
+   }
+  ],
+  "queries": [
+   {
+    "id": "bn-q01",
+    "text": "ঝড়ের রাতে ঘণ্টার বাড়তি আওয়াজের পেছনে আসলে কে ছিল?",
+    "relevant": [
+     "bn-p19",
+     "bn-p06"
+    ]
+   },
+   {
+    "id": "bn-q02",
+    "text": "আঘাতের পর মেয়েটি কীভাবে নিজেকে মানিয়ে নিল?",
+    "relevant": [
+     "bn-p04",
+     "bn-p03"
+    ]
+   },
+   {
+    "id": "bn-q03",
+    "text": "সরকারি নথিতে কারও কারসাজির দৃশ্য",
+    "relevant": [
+     "bn-p09",
+     "bn-p13"
+    ]
+   },
+   {
+    "id": "bn-q04",
+    "text": "ভাই বোনকে বন্দরের নথি দেখার সুযোগ করে দেয়",
+    "relevant": [
+     "bn-p16"
+    ]
+   },
+   {
+    "id": "bn-q05",
+    "text": "খারাপ আবহাওয়ার সুযোগে অবৈধ ব্যবসার প্রমাণ",
+    "relevant": [
+     "bn-p17",
+     "bn-p18",
+     "bn-p22"
+    ]
+   },
+   {
+    "id": "bn-q06",
+    "text": "সমুদ্রের ধারে পরিত্যক্ত মিনার",
+    "relevant": [
+     "bn-p11",
+     "bn-p14"
+    ]
+   },
+   {
+    "id": "bn-q07",
+    "text": "পরিদর্শক এলে মারা কী করবে তা ঠিক করে",
+    "relevant": [
+     "bn-p23",
+     "bn-p24",
+     "bn-p21"
+    ]
+   },
+   {
+    "id": "bn-q08",
+    "text": "ঘণ্টার ছন্দের মানে কী",
+    "relevant": [
+     "bn-p24",
+     "bn-p28"
+    ]
+   },
+   {
+    "id": "bn-q09",
+    "text": "ঝড়ের রাত নিয়ে কাকা অবশেষে সত্যি বলে",
+    "relevant": [
+     "bn-p19",
+     "bn-p10"
+    ]
+   },
+   {
+    "id": "bn-q10",
+    "text": "বোনের প্রতিবন্ধকতা নিয়ে দোভের অনুভূতি",
+    "relevant": [
+     "bn-p08",
+     "bn-p26"
+    ]
+   },
+   {
+    "id": "bn-q11",
+    "text": "যে লোকটি ডুবে মারা গেল",
+    "relevant": [
+     "bn-p14",
+     "bn-p19"
+    ]
+   },
+   {
+    "id": "bn-q12",
+    "text": "যে মানুষ প্রশ্নের জবাবে প্রশ্ন করে",
+    "relevant": [
+     "bn-p05",
+     "bn-p10"
+    ]
+   },
+   {
+    "id": "bn-q13",
+    "text": "মারা তার উত্তরসূরিকে প্রশিক্ষণ দেয়",
+    "relevant": [
+     "bn-p30"
+    ]
+   },
+   {
+    "id": "bn-q14",
+    "text": "কুয়াশার মধ্যে বাড়ি ফেরার পথ খুঁজে নেওয়া",
+    "relevant": [
+     "bn-p12"
+    ]
+   },
+   {
+    "id": "bn-q15",
+    "text": "পেল গ্রাম ছেড়ে চলে যায়",
+    "relevant": [
+     "bn-p29"
+    ]
+   },
+   {
+    "id": "bn-q16",
+    "text": "তালাবন্ধ বন্দরের হিসেবের খাতা",
+    "relevant": [
+     "bn-p07",
+     "bn-p16",
+     "bn-p17"
+    ]
+   },
+   {
+    "id": "bn-q17",
+    "text": "ঘণ্টা ভূতুড়ে বলে ঠকানো হয়েছে বলে ক্ষোভ",
+    "relevant": [
+     "bn-p20",
+     "bn-p06"
+    ]
+   },
+   {
+    "id": "bn-q18",
+    "text": "শুল্ক কর্মকর্তার যাওয়ার পর কী ঘটল",
+    "relevant": [
+     "bn-p25",
+     "bn-p28"
+    ]
+   },
+   {
+    "id": "bn-q19",
+    "text": "ঘণ্টাটার চেহারা কেমন",
+    "relevant": [
+     "bn-p01"
+    ]
+   },
+   {
+    "id": "bn-q20",
+    "text": "ঘা গোনার অভ্যাস",
+    "relevant": [
+     "bn-p02",
+     "bn-p15"
+    ]
+   }
+  ]
+ }
+}
