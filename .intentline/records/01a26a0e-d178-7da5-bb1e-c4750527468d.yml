@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26a0e-d178-7da5-bb1e-c4750527468d
+status: draft
+created_at: '2026-12-12T11:41:25Z'
+updated_at: '2026-12-12T11:41:25Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every object an API client can edit carries a version, and a stale edit is refused with the current version
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An edit based on an old version succeeds, two editors with the same version both win, or an entity canon still refers to is deleted
+evidence: []
+links:
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/migrations/versions/0007_versions_for_editing.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

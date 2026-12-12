@@ -34,6 +34,7 @@ class Novel(_Frozen):
     style_guide: str = ""
     world_rules: tuple[str, ...] = ()
     arcs: tuple[str, ...] = ()
+    version: int = 1  # the ETag: it goes up with every change
 
 
 class Branch(_Frozen):
@@ -50,6 +51,7 @@ class Entity(_Frozen):
     name: str = Field(min_length=1)
     aliases: tuple[str, ...] = ()
     description: str = ""
+    version: int = 1
 
 
 class Chapter(_Frozen):
@@ -59,6 +61,7 @@ class Chapter(_Frozen):
     title: str = ""
     outline: str = ""
     summary: str = ""
+    version: int = 1
 
 
 class Scene(_Frozen):
@@ -69,6 +72,7 @@ class Scene(_Frozen):
     chapter_id: str
     ordinal: int = Field(ge=0)
     brief: str = ""
+    version: int = 1
 
 
 class SceneRevision(_Frozen):

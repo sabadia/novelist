@@ -29,6 +29,25 @@ class NotFoundError(Exception):
     code = "storage.not_found"
 
 
+class StaleVersionError(Exception):
+    """An edit was based on a version that has since changed. Carries the current version."""
+
+    code = "manuscript.stale_version"
+
+    def __init__(self, current: int) -> None:
+        super().__init__("The object changed since it was read.")
+        self.current = current
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (self.current,))
+
+
+class EntityInUseError(Exception):
+    """An entity that canon still refers to cannot be deleted."""
+
+    code = "manuscript.entity_in_use"
+
+
 class JobStateError(Exception):
     code = "jobs.invalid_state"
 
@@ -52,6 +71,29 @@ class ManuscriptRepository(Protocol):
 
     async def get_novel(self, novel_id: str) -> Novel | None: ...
 
+    async def list_novels(self, *, after: str | None = None, limit: int = 50) -> list[Novel]:
+        """Novels in id order, after the given id: a cursor for paging."""
+        ...
+
+    async def update_novel(
+        self,
+        novel_id: str,
+        *,
+        expected_version: int,
+        title: str | None = None,
+        premise: str | None = None,
+        style_guide: str | None = None,
+        world_rules: Sequence[str] | None = None,
+        arcs: Sequence[str] | None = None,
+    ) -> Novel:
+        """Change the given fields. Raises :class:`StaleVersionError` unless the novel is still at
+        ``expected_version``, and :class:`NotFoundError` if there is no such novel."""
+        ...
+
+    async def delete_novel(self, novel_id: str) -> None:
+        """Remove the novel and everything under it. Raises :class:`NotFoundError`."""
+        ...
+
     async def main_branch(self, novel_id: str) -> Branch: ...
 
     async def set_bible(
@@ -74,9 +116,44 @@ class ManuscriptRepository(Protocol):
 
     async def entities(self, novel_id: str) -> list[Entity]: ...
 
+    async def get_entity(self, entity_id: str) -> Entity | None: ...
+
+    async def update_entity(
+        self,
+        entity_id: str,
+        *,
+        expected_version: int,
+        name: str | None = None,
+        aliases: Sequence[str] | None = None,
+        description: str | None = None,
+    ) -> Entity:
+        """Raises :class:`StaleVersionError` or :class:`NotFoundError`."""
+        ...
+
+    async def delete_entity(self, entity_id: str, *, expected_version: int) -> None:
+        """Raises :class:`EntityInUseError` while canon refers to the entity."""
+        ...
+
     async def add_chapter(self, chapter: Chapter) -> None: ...
 
+    async def get_chapter(self, chapter_id: str) -> Chapter | None: ...
+
+    async def update_chapter(
+        self,
+        chapter_id: str,
+        *,
+        expected_version: int,
+        title: str | None = None,
+        outline: str | None = None,
+    ) -> Chapter: ...
+
     async def add_scene(self, scene: Scene) -> None: ...
+
+    async def get_scene(self, scene_id: str) -> Scene | None: ...
+
+    async def update_scene(
+        self, scene_id: str, *, expected_version: int, brief: str | None = None
+    ) -> Scene: ...
 
     async def scenes(self, novel_id: str) -> list[Scene]:
         """Every scene of the novel in manuscript order."""
@@ -93,6 +170,12 @@ class ManuscriptRepository(Protocol):
     async def head_revision(self, branch_id: str, scene_id: str) -> SceneRevision | None: ...
 
     async def revision(self, revision_id: str) -> SceneRevision | None: ...
+
+    async def revisions(
+        self, branch_id: str, scene_id: str, *, after: str | None = None, limit: int = 50
+    ) -> list[SceneRevision]:
+        """A scene's revisions on a branch, oldest first, after the given id."""
+        ...
 
 
 class CanonRepository(Protocol):
