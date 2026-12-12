@@ -455,3 +455,23 @@ async def test_a_second_setup_job_does_not_pay_for_work_the_first_finished(sessi
     finished, _ = await job(sessions, again)
     assert finished.status is JobStatus.SUCCEEDED
     assert (script.count(Role.ARCHITECT), script.count(Role.OUTLINER)) == (1, 1)
+
+
+async def test_no_prose_reaches_any_span_across_a_whole_run(sessions, capfire) -> None:
+    """Setup and every scene run through scripted models with the telemetry exporter on. The scene
+    text, the plan, the bible and the brief are all planted as canaries and must appear nowhere."""
+    import json
+
+    from tests.support.scripted import SENTENCE
+
+    script = Script()
+    services, novel_id = await run_setup(
+        sessions, script, params=SetupParams(brief="BRIEF_CANARY_7741 a ferry clerk.")
+    )
+    await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    spans = capfire.exporter.exported_spans_as_dict()
+    dump = json.dumps(spans, default=str)
+    names = {s["name"] for s in spans}
+    assert {"scene.write", "job.generate", "job.setup"} <= names  # the exporter really saw the run
+    for canary in (SENTENCE, "BRIEF_CANARY_7741", "Plain and quiet.", "Learn something"):
+        assert canary not in dump, canary

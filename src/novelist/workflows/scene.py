@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 
 from novelist.agents.roles import Draft, Extraction, Review, ScenePlan
 from novelist.application.routing import Role
+from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion, CanonEvent, Retracted
 from novelist.domain.drafts import check_draft
 from novelist.domain.jobs import Lease
@@ -423,6 +424,25 @@ async def embed_new_passages(services: Services, novel_id: str) -> None:
 
 
 async def write_scene(
+    services: Services, steps: Steps, *, job_id: str, lease: Lease, novel_id: str, scene_id: str
+) -> SceneOutcome:
+    with span("scene.write", job_id=job_id, novel_id=novel_id, scene_id=scene_id) as active:
+        outcome = await _write_scene(
+            services, steps, job_id=job_id, lease=lease, novel_id=novel_id, scene_id=scene_id
+        )
+        active.set_attributes(
+            {
+                "scene.ordinal": outcome.ordinal,
+                "scene.words": outcome.words,
+                "scene.repairs": outcome.repairs,
+                "scene.unresolved": outcome.unresolved,
+                "scene.committed": outcome.committed,
+            }
+        )
+        return outcome
+
+
+async def _write_scene(
     services: Services, steps: Steps, *, job_id: str, lease: Lease, novel_id: str, scene_id: str
 ) -> SceneOutcome:
     inputs = await steps.step(f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id))

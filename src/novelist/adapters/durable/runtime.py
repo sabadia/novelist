@@ -17,6 +17,7 @@ from novelist.adapters.durable.app import Durability, DurableApp
 from novelist.adapters.durable.client import JobClient
 from novelist.adapters.model_config import load_embedder, load_registry
 from novelist.adapters.runtime import build_role_runner
+from novelist.adapters.telemetry import configure_telemetry
 from novelist.config import Settings, dbos_url
 from novelist.workflows.services import PipelineConfig, Services
 
@@ -50,6 +51,7 @@ def client_for(settings: Settings) -> JobClient:
 def run_worker(settings: Settings, environ: Mapping[str, str] | None = None) -> None:
     """Start the worker and block until interrupted."""
     env = environ if environ is not None else os.environ
+    configure_telemetry("novelist-worker")
     sessions = sessions_for(settings)
     app = DurableApp(
         lambda durability: services_for(settings, sessions, durability, env),
