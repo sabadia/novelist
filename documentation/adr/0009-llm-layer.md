@@ -118,6 +118,13 @@ Three things this does and does not show:
   `/v1/messages/batches` return 404), and the maintainer's own Anthropic key was not used. The
   half price for batches is the published list price in the catalogue, unverified here.
 
+## A gateway can return a notice as a completion
+`ag/gemini-3.5-flash` on the maintainer's gateway returns "no longer available, switch to ..." as a
+successful chat completion. Typed roles reject it, because it is not valid output, but a prose role
+(the novelist and the editor return free text) would accept it as a scene. M3 must check drafts
+before committing them: the language's script share, a minimum length, and a refusal or notice
+pattern. This is tracked in its own issue and is not done here.
+
 ## Not yet covered
 - **Streaming, remote token counting and compaction are refused** on a metered model, because
   they would reach the provider without a reservation. The workflow does not need them yet.
