@@ -19,6 +19,7 @@ nav = [
     "adr/0006-api-and-cli-contract.md",
     "adr/0007-pilot-model-tiers.md",
     "adr/0008-embedding-model.md",
+    "adr/0009-llm-layer.md",
   ] },
   { "Reference" = ["reference/configuration.md"] },
 ]

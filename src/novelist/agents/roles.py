@@ -5,6 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import BatchModelRequests, Caching
+from pydantic_ai.settings import ModelSettings
 
 from novelist.agents.telemetry import private_errors, private_instrumentation
 from novelist.application.routing import Role
@@ -115,6 +116,19 @@ _ROLES: dict[Role, tuple[type[RoleOutput], str, str]] = {
 }
 
 
+# Output ceilings keep a worst-case reservation finite. Prose roles get room for a long scene.
+OUTPUT_TOKEN_LIMITS: dict[Role, int] = {
+    Role.ARCHITECT: 8_000,
+    Role.PLANNER: 3_000,
+    Role.NOVELIST: 12_000,
+    Role.EXTRACTOR: 6_000,
+    Role.VALIDATOR: 3_000,
+    Role.IMPACT_CHECKER: 3_000,
+    Role.SUMMARIZER: 2_000,
+    Role.EDITOR: 12_000,
+}
+
+
 def role_agent(
     role: Role,
     language: Language,
@@ -133,6 +147,7 @@ def role_agent(
         instructions=f"{instructions}\n\n{stable_prefix}" if stable_prefix else instructions,
         output_type=schema,
         deps_type=type(None),
+        model_settings=ModelSettings(max_tokens=OUTPUT_TOKEN_LIMITS[role]),
         capabilities=[
             private_errors(),
             private_instrumentation(),

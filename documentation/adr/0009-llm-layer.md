@@ -1,0 +1,78 @@
+# 0009. The LLM layer: tiers, fallback, metering and privacy
+
+**Status:** accepted for the code that exists. Section "Not yet covered" lists what does not.
+
+## Context
+Every model call must be routed to a fit tier, survive a transient provider failure, never exceed
+a budget, and leave no prose in logs, traces or errors (ADRs 0002 and 0007). These are one
+mechanism seen from four sides, so they are decided together.
+
+## Decision
+**Roles and tiers.** Eight roles (architect, planner, novelist, extractor, validator,
+impact checker, summarizer, editor) map to a tier (`premium`, `standard`, `economy`, `local`).
+The defaults put the architect, novelist, validator, impact checker and editor on `premium`, and
+the planner, extractor and summarizer on `economy`. A novel can override a `(role, language)` pair.
+A tier that is not configured is an error: there is no silent fall-through to another tier.
+
+**Registry and fallback.** An operator configures an ordered chain of models per tier across four
+provider families (Anthropic, OpenAI-compatible gateway, Gemini, Ollama). A chain with several
+models becomes a Pydantic AI `FallbackModel`. It falls back only on transient failures (HTTP 408,
+429 and 5xx, connection errors, timeouts, quota, rate limit and unavailability) and never on a 400
+or 401, so a bad request or a bad key is reported, not retried against another vendor.
+An OpenAI-compatible endpoint is built with an explicit provider object, so a key in the shell
+environment is never sent to a gateway. Endpoints must be HTTPS (loopback HTTP is allowed) with no
+credentials, query or fragment.
+
+**Metering.** `metered_chain` wraps each candidate in `MeteredModel`. Before a request leaves the
+process it reserves a worst-case cost in the usage ledger; a refusal raises `BudgetExceededError`
+(`llm.budget_exceeded`), pauses the job (`paused_for_budget`, one event) and sends nothing.
+Because each candidate reserves on its own, a refused budget is not retried against another model,
+and a failed attempt keeps its reservation: the provider may have billed it. After a successful
+response the reservation is settled from the reported token usage. Client retries are switched
+off, so one reservation covers one attempt.
+
+The ceiling treats each byte of the serialized request as one token, adds 4,000 tokens for gateway
+overhead (about 3,000 were measured on a one-word prompt), assumes every output token up to the
+role's cap is produced, and takes the dearest of the request's own price, a million-token tier and
+an all-cache-write price. Prices come from `genai-prices` list prices. A gateway model absent from
+that catalogue must carry operator-declared `ModelRates`; with neither, the request is refused.
+Local Ollama models cost nothing. List prices are estimates, not receipts: a gateway can bill
+differently.
+
+**Locking.** A reservation locks the novel row, then the job row, so concurrent jobs cannot
+overshoot a shared novel cap. Amounts are `NUMERIC(12,6)`, rounded up. Settling the same values
+twice is a no-op; settling different values is rejected.
+
+**Caching and batch.** Role agents enable the `Caching` capability with `messages=False` and
+append the stable story prefix to their instructions. `run_bulk` is an opt-in batch path, available only for a model with
+provider batch support.
+
+**Privacy.** Role agents record spans without content, binary content, request parameters or
+message history. A hook replaces any provider exception with `ModelRunFailedError`
+(`llm.request_failed`) raised outside the handler, so neither the message nor `__context__` can
+carry a provider body. A test plants canary strings in prompts, output and a provider error body
+and asserts they appear in no span, log record or traceback. Setting `include_content=True` makes
+that test fail. Ledger rows hold the role, model name, amounts and token counts only.
+
+## Not yet covered
+- **Batch runs are not metered.** `MeteredModel` reports no batch support and refuses
+  `batch_create`, and `run_bulk` refuses models without batch support, so a batch run uses an
+  unmetered model and the ledger does not see it. Metering batches needs a reserve for the whole
+  submission and a settle per result.
+- **Streaming, remote token counting and compaction are refused** on a metered model for the same
+  reason. The workflow does not need them yet.
+- **Measured savings from caching and batching are not recorded.** That needs paid calls
+  (issue #26) and the remaining evaluation budget is the maintainer's to release.
+- **Settlement failures are logged by attempt ID and not retried.** The reservation keeps
+  counting, which errs toward pausing early.
+- Prices for gateway models are only as accurate as the declared rates.
+
+## Consequences
+The budget is a hard stop on estimates, so it will sometimes pause a job that would have fit, in
+exchange for never sending a request that could not be afforded. Every new way of reaching a
+provider must go through `MeteredModel`; the refusals above are there so a missed path fails
+loudly instead of spending unseen.
+
+## Revisit when
+Batch or streaming is needed in the generation workflow, or measured gateway invoices disagree
+with the ceiling by a wide margin.

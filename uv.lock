@@ -1154,6 +1154,7 @@ source = { editable = "." }
 dependencies = [
     { name = "alembic" },
     { name = "asyncpg" },
+    { name = "genai-prices" },
     { name = "httpx2" },
     { name = "logfire-sdk" },
     { name = "pydantic", extra = ["email", "timezone"] },
@@ -1178,6 +1179,7 @@ dev = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.20.1" },
     { name = "asyncpg", specifier = ">=0.32.0" },
+    { name = "genai-prices", specifier = ">=0.3" },
     { name = "httpx2", specifier = ">=2.18.1" },
     { name = "logfire-sdk", specifier = ">=6.2.0" },
     { name = "pydantic", extras = ["email", "timezone"], specifier = ">=2.14.4" },
