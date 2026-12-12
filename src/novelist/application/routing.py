@@ -8,6 +8,7 @@ from novelist.domain.manuscript import Language
 
 class Role(StrEnum):
     ARCHITECT = "architect"
+    OUTLINER = "outliner"
     PLANNER = "planner"
     NOVELIST = "novelist"
     EXTRACTOR = "extractor"
@@ -26,6 +27,7 @@ class Tier(StrEnum):
 
 _DEFAULTS = {
     Role.ARCHITECT: Tier.PREMIUM,
+    Role.OUTLINER: Tier.PREMIUM,
     Role.PLANNER: Tier.ECONOMY,
     Role.NOVELIST: Tier.PREMIUM,
     Role.EXTRACTOR: Tier.ECONOMY,
