@@ -89,7 +89,7 @@ def extract(
         "scene is set in, which body parts or things characters use, and which canon facts a "
         "character states or acts on (disclosures use assertion ids from the list). Then list "
         "claims: new facts the scene establishes, each with a quote copied exactly from the scene "
-        "text. Use only entity ids. Prefer these predicates, which the continuity checks understand: "
+        "text. Use only entity ids. Prefer these predicates, which the continuity checks use: "
         "located_at (object_entity is a place id), status (object_value such as alive, dead, "
         "missing), injury (object_value like right_hand:lost), possesses and knows. Add another "
         "snake_case predicate only for a fact that matters later."
