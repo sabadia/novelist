@@ -29,12 +29,16 @@ class UnpricedModelError(ValueError):
         super().__init__("The model has no price entry or declared rates, so it cannot be metered.")
 
 
-def _catalogue(spec: ModelSpec, usage: Usage) -> Decimal:
-    provider = _CATALOGUE_IDS.get(spec.provider)
+def _catalogue(spec: ModelSpec, usage: Usage, *, batch: bool = False) -> Decimal:
+    if spec.price_ref is not None:
+        provider, _, model = spec.price_ref.partition(":")
+    else:
+        provider, model = _CATALOGUE_IDS.get(spec.provider), spec.model
     if provider is None:
         raise UnpricedModelError
     try:
-        return calc_price(usage, spec.model, provider_id=provider).total_price
+        context = {"processing": "batch"} if batch else None
+        return calc_price(usage, model, provider_id=provider, price_context=context).total_price
     except LookupError:
         raise UnpricedModelError from None
 
@@ -86,10 +90,10 @@ class PriceBook:
         prices.append(input_rate * tokens + output_rate * max_output)
         return max(prices)
 
-    def cost(self, spec: ModelSpec, usage: RequestUsage) -> Decimal | None:
+    def cost(self, spec: ModelSpec, usage: RequestUsage, *, batch: bool = False) -> Decimal | None:
         """Cost of the usage the provider reported; ``None`` keeps the full reservation charged."""
         if (declared := _rates_cost(spec, usage.input_tokens, usage.output_tokens)) is not None:
-            return declared
+            return declared * (spec.batch_cost_factor if batch else 1)
         try:
             return _catalogue(
                 spec,
@@ -99,6 +103,7 @@ class PriceBook:
                     cache_write_tokens=usage.cache_write_tokens,
                     output_tokens=usage.output_tokens,
                 ),
+                batch=batch,
             )
         except (UnpricedModelError, ValueError):
             return None

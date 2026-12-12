@@ -86,8 +86,8 @@ class MeteredModel(WrapperModel):
         await self._settle(attempt_id, response.usage)
         return response
 
-    async def _settle(self, attempt_id: str, usage: RequestUsage) -> None:
-        cost = self._prices.cost(self._spec, usage)
+    async def _settle(self, attempt_id: str, usage: RequestUsage, *, batch: bool = False) -> None:
+        cost = self._prices.cost(self._spec, usage, batch=batch)
         if cost is None:
             return  # unknown price: the reservation stays charged
         try:
@@ -141,7 +141,7 @@ class MeteredModel(WrapperModel):
             except Exception:
                 _log.warning("batch usage unreadable", extra={"attempt_id": attempt_id})
                 continue
-            await self._settle(attempt_id, usage)
+            await self._settle(attempt_id, usage, batch=True)
         return results
 
     @asynccontextmanager
@@ -170,6 +170,25 @@ class MeteredModel(WrapperModel):
         raise NotImplementedError("Remote token counting is not metered.")
 
 
+def metered_candidates(
+    registry: ModelRegistry,
+    role: Role,
+    language: Language,
+    *,
+    ledger: UsageLedger,
+    novel_id: str,
+    job_id: str,
+    prices: PriceBook | None = None,
+    overrides: Mapping[tuple[Role, Language], Tier] | None = None,
+) -> list[MeteredModel]:
+    """Each model of the role's chain, wrapped so it reserves spend before dispatch."""
+    book = prices or PriceBook()
+    return [
+        MeteredModel(registry.build(spec), spec, ledger, novel_id, job_id, role.value, book)
+        for spec in registry.candidates(role, language, overrides=overrides)
+    ]
+
+
 def metered_chain(
     registry: ModelRegistry,
     role: Role,
@@ -182,10 +201,14 @@ def metered_chain(
     overrides: Mapping[tuple[Role, Language], Tier] | None = None,
 ) -> Model:
     """The routed chain for a role, with every candidate reserving spend before dispatch."""
-    book = prices or PriceBook()
-    wrapped = [
-        MeteredModel(registry.build(spec), spec, ledger, novel_id, job_id, role.value, book)
-        for spec in registry.candidates(role, language, overrides=overrides)
-    ]
-    first, *rest = wrapped
+    first, *rest = metered_candidates(
+        registry,
+        role,
+        language,
+        ledger=ledger,
+        novel_id=novel_id,
+        job_id=job_id,
+        prices=prices,
+        overrides=overrides,
+    )
     return FallbackModel(first, *rest, fallback_on=retryable) if rest else first

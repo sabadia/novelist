@@ -25,6 +25,8 @@ class _Entry(BaseModel):
     api_key_env: str | None = None
     input_usd_per_mtok: Decimal | None = None
     output_usd_per_mtok: Decimal | None = None
+    price_ref: str | None = None
+    batch_cost_factor: Decimal = Decimal(1)
 
 
 class _Embedding(BaseModel):
@@ -54,7 +56,15 @@ def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
     rates = None
     if entry.input_usd_per_mtok is not None and entry.output_usd_per_mtok is not None:
         rates = ModelRates(entry.input_usd_per_mtok, entry.output_usd_per_mtok)
-    return ModelSpec(entry.provider, entry.model, base_url=entry.base_url, api_key=key, rates=rates)
+    return ModelSpec(
+        entry.provider,
+        entry.model,
+        base_url=entry.base_url,
+        api_key=key,
+        rates=rates,
+        price_ref=entry.price_ref,
+        batch_cost_factor=entry.batch_cost_factor,
+    )
 
 
 def load_registry(path: Path, environ: Mapping[str, str]) -> ModelRegistry:

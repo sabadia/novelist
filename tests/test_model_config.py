@@ -104,3 +104,16 @@ def test_a_file_without_an_embedding_table_has_no_hosted_embedder(tmp_path: Path
 def test_the_embedding_key_variable_must_be_set() -> None:
     with pytest.raises(ModelConfigError, match="GATEWAY_API_KEY"):
         load_embedder(EXAMPLE, {})
+
+
+def test_price_reference_and_batch_factor_come_from_the_file(tmp_path: Path) -> None:
+    path = write(
+        tmp_path,
+        '[[tiers.premium]]\nprovider = "openai-compatible"\nmodel = "cc/m"\n'
+        'base_url = "https://gw.test/v1"\nprice_ref = "anthropic:claude-haiku-4-5"\n'
+        'batch_cost_factor = "0.5"\n',
+    )
+    spec = load_registry(path, ENV).candidates(Role.NOVELIST, "en")[0]
+    assert spec.price_ref == "anthropic:claude-haiku-4-5" and spec.batch_cost_factor == Decimal(
+        "0.5"
+    )

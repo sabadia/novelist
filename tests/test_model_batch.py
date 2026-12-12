@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import timedelta
+from decimal import Decimal
 
 import pytest
 from pydantic_ai.capabilities import Caching
@@ -8,11 +9,13 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.batch import Batch, BatchResult, EncodedBatchRequest
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
+from pydantic_ai.usage import RequestUsage
 
 from novelist.adapters.metered_model import MeteredModel
 from novelist.adapters.pricing import PriceBook
-from novelist.agents.batch import run_bulk
+from novelist.agents.batch import run_bulk, run_bulk_chain
 from novelist.agents.roles import Summary, role_agent
+from novelist.agents.telemetry import ModelRunFailedError
 from novelist.application.routing import Role
 from novelist.application.spend import BudgetExceededError
 from tests.test_metered_model import HAIKU, FakeLedger
@@ -97,6 +100,13 @@ async def test_metered_batch_reserves_each_request_then_settles_from_results() -
     assert results == [Summary(summary="Rain ended.", unresolved_threads=[])] * 2
     assert len(ledger.reserved) == len(ledger.settled) == 2
     assert {s["attempt"] for s in ledger.settled} == {"attempt-1", "attempt-2"}
+    # Settled at the catalogue's batch price: half the plain price, not the plain price.
+    book = PriceBook()
+    for item in ledger.settled:
+        usage = RequestUsage(input_tokens=item["in"], output_tokens=item["out"])
+        plain = book.cost(HAIKU, usage)
+        assert plain is not None and item["usd"] == book.cost(HAIKU, usage, batch=True)
+        assert isinstance(item["usd"], Decimal) and item["usd"] < plain
 
 
 async def test_refused_budget_submits_nothing() -> None:
@@ -131,3 +141,70 @@ async def test_an_errored_result_keeps_its_full_reservation() -> None:
     results = await run(metered(OneErrors(custom_output_args=SUMMARY), ledger), ["a", "b"])
     assert sum(isinstance(item, BaseException) for item in results) == 1
     assert len(ledger.reserved) == 2 and len(ledger.settled) == 1
+
+
+class Expires(Recorder):
+    async def batch_results(self, batch: Batch) -> list[BatchResult]:
+        return [replace(r, status="expired", body=None) for r in await super().batch_results(batch)]
+
+
+async def test_requests_that_expired_move_on_to_the_next_model_in_the_chain() -> None:
+    ledger = FakeLedger()
+    slow, good = Expires(custom_output_args=SUMMARY), Recorder(custom_output_args=SUMMARY)
+    results = await run_bulk_chain(
+        Role.SUMMARIZER,
+        "en",
+        [metered(slow, ledger), metered(good, ledger)],
+        ["a", "b"],
+        poll_interval=timedelta(milliseconds=5),
+    )
+    assert results == [Summary(summary="Rain ended.", unresolved_threads=[])] * 2
+    assert (slow.submitted, good.submitted) == ([2], [2])
+    # The expired attempts keep their reservations; only the second model's are settled.
+    assert len(ledger.reserved) == 4 and len(ledger.settled) == 2
+
+
+async def test_a_refused_budget_is_not_retried_on_another_model() -> None:
+    ledger = FakeLedger(refuse=True)
+    first, second = Recorder(custom_output_args=SUMMARY), Recorder(custom_output_args=SUMMARY)
+    results = await run_bulk_chain(
+        Role.SUMMARIZER,
+        "en",
+        [metered(first, ledger), metered(second, ledger)],
+        ["a"],
+        poll_interval=timedelta(milliseconds=5),
+    )
+    assert isinstance(results[0], BudgetExceededError)
+    assert (first.submitted, second.submitted) == ([], [])
+
+
+async def test_a_chain_that_runs_out_of_models_reports_the_last_failure() -> None:
+    ledger = FakeLedger()
+    results = await run_bulk_chain(
+        Role.SUMMARIZER,
+        "en",
+        [metered(Expires(custom_output_args=SUMMARY), ledger)],
+        ["a"],
+        poll_interval=timedelta(milliseconds=5),
+    )
+    assert isinstance(results[0], ModelRunFailedError) and results[0].transient
+
+
+async def test_a_request_the_provider_rejected_is_not_retried_on_another_model() -> None:
+    class Rejects(Recorder):
+        async def batch_results(self, batch: Batch) -> list[BatchResult]:
+            body = '{"type": "error", "error": {"type": "invalid_request_error", "message": "x"}}'
+            return [
+                replace(r, status="errored", body=body) for r in await super().batch_results(batch)
+            ]
+
+    ledger, good = FakeLedger(), Recorder(custom_output_args=SUMMARY)
+    results = await run_bulk_chain(
+        Role.SUMMARIZER,
+        "en",
+        [metered(Rejects(custom_output_args=SUMMARY), ledger), metered(good, ledger)],
+        ["a"],
+        poll_interval=timedelta(milliseconds=5),
+    )
+    assert isinstance(results[0], ModelRunFailedError) and not results[0].transient
+    assert good.submitted == []
