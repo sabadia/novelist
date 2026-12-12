@@ -61,4 +61,5 @@ Three related codes are **not** recorded as a failure:
 |---|---|
 | `llm.budget_exceeded` | A cap refused a call. The job is `paused_for_budget` and waits at the `budget` gate; it has no error code |
 | `setup.rejected` | You rejected the bible or the outline at an approval gate (or the gate timed out after 24 hours). The job ends `cancelled` |
+| `generate.stopped` | You declined a `scene` or `chapter` gate (or it timed out). The job ends `cancelled`; written scenes stay |
 | `config.models_invalid` | The models file is missing, unreadable or invalid. The **worker** refuses to start and names the problem (never a value); no job is involved |

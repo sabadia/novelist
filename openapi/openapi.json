@@ -9,7 +9,7 @@
             "type": "boolean"
           },
           "gate": {
-            "pattern": "^(bible|outline|budget)$",
+            "pattern": "^(bible|outline|budget|scene|chapter)$",
             "title": "Gate",
             "type": "string"
           }
@@ -947,6 +947,30 @@
             "default": false,
             "title": "Force Editor",
             "type": "boolean"
+          },
+          "gates": {
+            "description": "For `gated`: pause after each `scene` and/or each `chapter`.",
+            "items": {
+              "enum": [
+                "scene",
+                "chapter"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Gates",
+            "type": "array"
+          },
+          "mode": {
+            "default": "autonomous",
+            "description": "`gated` pauses where `gates` says; `cowrite` pauses before each scene so a person can direct it or write it, and the job then reads what they wrote.",
+            "enum": [
+              "autonomous",
+              "gated",
+              "cowrite"
+            ],
+            "title": "Mode",
+            "type": "string"
           }
         },
         "title": "GenerateRequest",

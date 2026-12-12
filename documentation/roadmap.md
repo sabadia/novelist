@@ -17,7 +17,7 @@ milestones. This page says where things stand; the issues are the source of trut
 
 | Milestone | Planned |
 |---|---|
-| M5 Revision | Editing prose and canon as new revisions with re-extraction; impact analysis and stale marking; repair proposals and approval; branches; gated and co-write modes; EPUB and DOCX export |
+| M5 Revision | Editing prose and canon as new revisions with re-extraction; impact analysis and stale marking; repair proposals and approval; EPUB and DOCX export |
 | M6 Quality and cost | Continuity-trap and impact-analysis evaluations in English and Bangla; an LLM-judge calibrated against human reviewers; a 60-chapter soak test and a cost-per-1,000-words report; editor-pass tuning |
 | M7 Production 1.0 | A container image and Compose stack; release pipeline (PyPI, GHCR); a deploy workflow; backups with a verified restore; security hardening and review; dashboards and alerts; the 1.0.0 release |
 

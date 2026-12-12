@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict
 
 from novelist.agents.roles import Summary
 from novelist.application.routing import Role
-from novelist.domain.jobs import Lease
+from novelist.domain.jobs import JobStatus, Lease
+from novelist.domain.manuscript import Author
 from novelist.workflows import prompts
 from novelist.workflows.budget import retrying_when_funded
+from novelist.workflows.revise import revise_scene
 from novelist.workflows.scene import (
     SceneOutcome,
     _branch,
@@ -28,6 +31,20 @@ class GenerateParams:
     chapters: tuple[int, ...] | None = None  # chapter ordinals; None means all
     force_editor: bool = False  # run the editor pass even when quality is acceptable
     branch_id: str | None = None  # write on this branch; None is main
+    mode: str = "autonomous"  # autonomous, gated (pause where `gates` says) or cowrite
+    gates: tuple[
+        str, ...
+    ] = ()  # for gated: "scene" (after each scene) and/or "chapter" (after each)
+
+
+class GenerationStoppedError(Exception):
+    """A person declined a gate (or let it time out), so generation stops where it is."""
+
+    code = "generate.stopped"
+
+    def __init__(self, gate: str) -> None:
+        super().__init__(f"The {gate} gate was not approved.")
+        self.gate = gate
 
 
 class _Plan(BaseModel):
@@ -169,13 +186,83 @@ async def run_generate(
     params: GenerateParams,
 ) -> list[SceneOutcome]:
     plan = await steps.step("plan", lambda: _plan(services, novel_id, params))
+    order = [scene_id for _, scene_ids in plan.chapters for scene_id in scene_ids]
+    known: dict[str, str] = {}  # scene id to the revision this job last saw or wrote
     done: list[SceneOutcome] = []
+
+    async def heads() -> dict[str, str]:
+        async with services.uow() as uow:
+            branch = (
+                await uow.manuscript.main_branch(novel_id)
+                if params.branch_id is None
+                else await _branch(uow, novel_id, params.branch_id)
+            )
+            return await uow.manuscript.heads(branch.id)
+
+    async def remember(tag: str, scene_ids: Sequence[str]) -> None:
+        seen = await steps.step(f"remember:{tag}", heads)
+        known.update({i: seen[i] for i in scene_ids if i in seen})
+
+    async def sync(tag: str) -> None:
+        """Read the scenes a person wrote or changed while the job waited, so canon follows."""
+
+        async def changed() -> list[tuple[str, str]]:
+            async with services.uow() as uow:
+                found = []
+                current = await heads()
+                for scene_id in order:
+                    revision_id = current.get(scene_id)
+                    if revision_id is None or known.get(scene_id) == revision_id:
+                        continue
+                    revision = await uow.manuscript.revision(revision_id)
+                    if revision is not None and revision.author is Author.HUMAN:
+                        found.append((scene_id, revision_id))
+                return found
+
+        for scene_id, revision_id in await steps.step(f"sync:{tag}", changed):
+            await retrying_when_funded(
+                services,
+                steps,
+                gates,
+                job_id,
+                lambda scene_id=scene_id: revise_scene(
+                    services,
+                    steps,
+                    gates,
+                    job_id=job_id,
+                    lease=lease,
+                    novel_id=novel_id,
+                    scene_id=scene_id,
+                    branch_id=params.branch_id,
+                ),
+            )
+            known[scene_id] = revision_id
+
+    async def gate(name: str, tag: str) -> None:
+        """Wait for a person at ``name``. Anything but approval stops the job here."""
+
+        async def to(status: JobStatus) -> None:
+            async with services.uow() as uow:
+                await uow.jobs.transition(job_id, status)
+                await uow.commit()
+
+        await steps.step(f"gate-open:{tag}", lambda: to(JobStatus.WAITING_FOR_APPROVAL))
+        approved = await gates.approve(name)
+        await steps.step(f"gate-close:{tag}", lambda: to(JobStatus.RUNNING))
+        if not approved:
+            raise GenerationStoppedError(name)
+        await sync(tag)
+
+    cowrite = params.mode == "cowrite"
+    gated = params.mode == "gated"
     for chapter_id, scene_ids in plan.chapters:
         outcomes: list[SceneOutcome] = []
         for scene_id in scene_ids:
             # Re-check the job before spending on a scene, so a cancel stops the next one.
             async with services.uow() as uow:
                 await uow.jobs.assert_lease(lease, waiting_ok=True)
+            if cowrite and scene_id not in await steps.step(f"has-prose:{scene_id}", heads):
+                await gate("scene", f"before:{scene_id}")  # direct the scene, or write it yourself
             outcome = await _write_with_budget(
                 services,
                 steps,
@@ -187,6 +274,9 @@ async def run_generate(
                 branch_id=params.branch_id,
             )
             outcomes.append(outcome)
+            await remember(f"scene:{scene_id}", [scene_id])
+            if gated and "scene" in params.gates:
+                await gate("scene", f"after:{scene_id}")
         await retrying_when_funded(
             services,
             steps,
@@ -220,5 +310,10 @@ async def run_generate(
                         branch_id=params.branch_id,
                     ),
                 )
+            await remember(f"edited:{chapter_id}", [o.scene_id for o in flagged])
         done.extend(outcomes)
+        if gated and "chapter" in params.gates:
+            await gate("chapter", f"after:{chapter_id}")
+    if cowrite or gated:
+        await sync("end")
     return done

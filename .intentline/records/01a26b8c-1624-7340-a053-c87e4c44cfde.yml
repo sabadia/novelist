@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26b8c-1624-7340-a053-c87e4c44cfde
+status: draft
+created_at: '2026-12-12T18:37:52Z'
+updated_at: '2026-12-12T18:37:52Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Generation can pause at chosen points (after each scene or chapter) or before each scene for co-writing, and what a person wrote or changed while it waited is read into canon before it continues
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A gate that is declined keeps generating, a scene the person wrote is rewritten by the model, a human edit made at a gate is not re-extracted, or an unanswered gate leaves the job running
+evidence: []
+links:
+- path: src/novelist/workflows/generate.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_gated_cowrite.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
