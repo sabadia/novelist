@@ -1,10 +1,12 @@
 """Bilingual role instructions and typed proposals; outputs do not mutate canon."""
 
+from collections.abc import Sequence
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
-from pydantic_ai import Agent
-from pydantic_ai.capabilities import BatchModelRequests, Caching
+from pydantic_ai import Agent, RunContext
+from pydantic_ai.capabilities import AbstractCapability, BatchModelRequests, Caching
+from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 
 from novelist.agents.telemetry import private_errors, private_instrumentation
@@ -129,13 +131,31 @@ OUTPUT_TOKEN_LIMITS: dict[Role, int] = {
 }
 
 
+class RoleDeps(BaseModel):
+    """What changes between runs of one agent. The prefix is the novel's stable foundation.
+
+    It is a run input, not a constructor argument, because a durable agent is built once at startup
+    and serves every novel.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    stable_prefix: str = ""
+
+
+def _prefix(context: RunContext[RoleDeps | None]) -> str:
+    return context.deps.stable_prefix if context.deps else ""
+
+
 def role_agent(
     role: Role,
     language: Language,
     *,
-    stable_prefix: str = "",
+    model: Model | None = None,
     batch: BatchModelRequests | None = None,
-) -> Agent[None, RoleOutput]:
+    capabilities: Sequence[AbstractCapability[RoleDeps | None]] = (),
+) -> Agent[RoleDeps | None, RoleOutput]:
+    """One agent per role and language. Its name is unique, as a durable runtime requires."""
     schema, english, bangla = _ROLES[role]
     instructions = (
         "Write human-readable fields in English. Preserve supplied IDs. " + english
@@ -143,15 +163,17 @@ def role_agent(
         else "পাঠযোগ্য অংশ বাংলায় লেখো। দেওয়া আইডি অপরিবর্তিত রাখো। " + bangla
     )
     return Agent(
-        name=role.value,
-        instructions=f"{instructions}\n\n{stable_prefix}" if stable_prefix else instructions,
+        model,
+        name=f"{role.value}-{language}",
+        instructions=[instructions, _prefix],
         output_type=schema,
-        deps_type=type(None),
+        deps_type=RoleDeps | None,
         model_settings=ModelSettings(max_tokens=OUTPUT_TOKEN_LIMITS[role]),
         capabilities=[
             private_errors(),
             private_instrumentation(),
             Caching(messages=False),
             *([batch] if batch is not None else []),
+            *capabilities,
         ],
     )

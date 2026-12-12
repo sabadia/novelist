@@ -63,7 +63,7 @@ A gateway model absent from the price catalogue can borrow a catalogue entry wit
 example `anthropic:claude-sonnet-5-5` for `cc/claude-sonnet-5-5`, instead of declaring rates.
 
 **Caching and batch.** Role agents enable the `Caching` capability with `messages=False` and
-append the stable story prefix to their instructions. `run_bulk` is an opt-in batch path for a model
+take the stable story prefix as a run input (`RoleDeps`), which is appended to their instructions. `run_bulk` is an opt-in batch path for a model
 with provider batch support; pass it a `MeteredModel` to meter it.
 
 **Privacy.** Role agents record spans without content, binary content, request parameters or
@@ -72,6 +72,24 @@ message history. A hook replaces any provider exception with `ModelRunFailedErro
 carry a provider body. A test plants canary strings in prompts, output and a provider error body
 and asserts they appear in no span, log record or traceback. Setting `include_content=True` makes
 that test fail. Ledger rows hold the role, model name, amounts and token counts only.
+
+## Use inside a durable workflow
+DBOS registers agents and models before it starts, and a model instance cannot cross a step
+boundary, so a per-job model is impossible. The layer is shaped for that:
+- `RoleRunner` builds all sixteen agents (eight roles, two languages) once at startup, each with a
+  unique name (`summarizer-en`), a fixed metered model, and an optional `DBOSDurability`.
+- A metered model built without a novel and job charges the active `spend_scope(novel, job)`, a
+  context variable that `RoleRunner.run` sets around each run. A request made outside a scope fails
+  rather than spending unattributed.
+- The story prefix is a run input, so one agent serves every novel.
+- Output-validation retries are bounded at four requests per run.
+
+Verified with a real PostgreSQL holding both the ledger and DBOS state
+(`tests/integration/test_durable_spend.py`): a worker process killed between two model calls was
+restarted, DBOS resumed the workflow, and the ledger held exactly two reservations, both settled, so
+the completed first call was not repeated. Removing the durability capability makes that test fail.
+Not tested: a kill during a model request. The step would run again and reserve again, leaving the
+first reservation unsettled at its ceiling, which over-counts and never under-counts.
 
 ## Measured on the maintainer's gateway
 All figures are list prices (`genai-prices`) applied to the token counts the provider reported, not a
