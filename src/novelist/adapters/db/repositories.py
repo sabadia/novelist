@@ -35,6 +35,7 @@ from novelist.adapters.db.models import (
     SceneRevisionRow,
     SceneRow,
 )
+from novelist.adapters.db.tokens import SqlTokens
 from novelist.adapters.db.vector import to_literal
 from novelist.application.ports import (
     EntityInUseError,
@@ -839,6 +840,7 @@ class SqlUnitOfWork:
     passages: SqlPassages
     jobs: SqlJobs
     idempotency: SqlIdempotency
+    tokens: SqlTokens
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -851,6 +853,7 @@ class SqlUnitOfWork:
         self.passages = SqlPassages(self._session)
         self.jobs = SqlJobs(self._session)
         self.idempotency = SqlIdempotency(self._session)
+        self.tokens = SqlTokens(self._session)
         return self
 
     async def __aexit__(

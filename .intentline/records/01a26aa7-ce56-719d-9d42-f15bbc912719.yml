@@ -1,0 +1,35 @@
+schema_version: 1
+id: 01a26aa7-ce56-719d-9d42-f15bbc912719
+status: draft
+created_at: '2026-12-12T14:28:31Z'
+updated_at: '2026-12-12T14:28:31Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A caller with a valid token reaches only what its role and grants allow, every error is a coded problem that repeats nothing the caller sent, and the server reports whether it is ready
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A revoked, expired or unknown token is accepted, an editor manages tokens, a novel without a grant is visible, an error response repeats a request value or an exception message, or readiness is true on a stale schema
+evidence: []
+links:
+- path: src/novelist/api/app.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/deps.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/problems.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/auth.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
