@@ -84,16 +84,20 @@ async def test_canon_edits_are_validated_and_authorised(client, world, sessions)
     unknown = await client.post(
         canon_url(world), json=good | {"subject": new_id()}, headers=world["editor"]
     )
-    assert unknown.status_code == 422 and unknown.json()["code"] == "canon.unknown_entity"
+    assert unknown.status_code == 404 and unknown.json()["code"] == "canon.unknown_entity"
     for bad in (
-        good | {"object_entity": ids["harbor"]},  # two objects
-        {"subject": ids["mara"], "predicate": "located_at"},  # no object
         good | {"predicate": "Bad Predicate"},
-        good | {"valid_from": 5, "valid_to": 5},
         good | {"kind": "not-a-kind"},
     ):
         response = await client.post(canon_url(world), json=bad, headers=world["editor"])
         assert response.status_code == 422 and response.json()["code"] == "request.invalid"
+    for incoherent in (
+        good | {"object_entity": ids["harbor"]},  # two objects
+        {"subject": ids["mara"], "predicate": "located_at"},  # no object
+        good | {"valid_from": 5, "valid_to": 5},
+    ):
+        response = await client.post(canon_url(world), json=incoherent, headers=world["editor"])
+        assert response.status_code == 409 and response.json()["code"] == "canon.invalid_assertion"
     assert AssertionKind.RULE.value == "rule"
     viewer = await client.post(canon_url(world), json=good, headers=world["viewer"])
     stranger = await client.post(canon_url(world), json=good, headers=world["stranger"])

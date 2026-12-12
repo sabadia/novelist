@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Self
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
 from novelist.api.models import NO_NUL, Id, IdPath, PageSize, RequestModel
@@ -146,14 +146,6 @@ class AssertionCreate(RequestModel):
     )
     story_time: int | None = None
 
-    @model_validator(mode="after")
-    def _one_object(self) -> Self:
-        if (self.object_entity is None) == (self.object_value is None):
-            raise ValueError("give exactly one of object_entity and object_value")
-        if self.valid_to is not None and self.valid_to <= self.valid_from:
-            raise ValueError("valid_to must be after valid_from")
-        return self
-
 
 class CloseBody(RequestModel):
     at: int = Field(ge=1, description="The scene it stops holding at (exclusive).")
@@ -189,11 +181,17 @@ async def add_assertion(
     unknown = sorted({i for i in referenced if i not in names})
     if unknown:
         raise ApiError(
-            422,
+            404,
             "canon.unknown_entity",
             "An entity named here is not in this novel",
             entities=unknown,
         )
+    if (body.object_entity is None) == (body.object_value is None):
+        raise ApiError(
+            409, "canon.invalid_assertion", "Give exactly one of object_entity and object_value"
+        )
+    if body.valid_to is not None and body.valid_to <= body.valid_from:
+        raise ApiError(409, "canon.invalid_assertion", "valid_to must be after valid_from")
     branch = await uow.manuscript.main_branch(novel_id)
     assertion = Assertion(
         id=new_id(),
