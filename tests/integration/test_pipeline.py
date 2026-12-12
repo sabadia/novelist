@@ -755,3 +755,63 @@ async def test_a_suspected_leak_the_validator_confirms_is_repaired(sessions) -> 
     first = next(e for e in events if e.type == "scene.committed").data
     assert first["repairs"] == 1  # the confirmed leak went to the editor
     assert script.count(Role.EDITOR) >= 1
+
+
+class ReportsTheLostHandAsUsed(Script):
+    """An extractor that reads a mention of the loss ('the sleeve where her hand was') as use."""
+
+    async def respond(self, role, messages, info):
+        response = await super().respond(role, messages, info)
+        if role is Role.EXTRACTOR:
+            text = "\n".join(str(getattr(p, "content", "")) for m in messages for p in m.parts)
+            ids = {n: i for i, n in re.findall(r"^([0-9a-f-]{36}): (\w+)$", text, flags=re.M)}
+            part = response.parts[0]
+            assert isinstance(part, ToolCallPart) and isinstance(part.args, dict)
+            if "Keeper" in ids:
+                part.args["delta"]["uses"] = [{"character": ids["Keeper"], "uses": "right_hand"}]
+        return response
+
+
+async def test_an_injury_use_the_validator_does_not_confirm_is_noted_not_repaired(
+    sessions,
+) -> None:
+    script = ReportsTheLostHandAsUsed()
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    first = next(e for e in events if e.type == "scene.committed").data
+    assert first["advisory"] == 1 and first["repairs"] == 0 and first["unresolved"] == 0
+    assert script.count(Role.EDITOR) == 0
+    assert any("suspected of Keeper using it" in p for p in script.all_prompts["validator"])
+
+
+async def test_an_injury_use_the_validator_confirms_is_repaired(sessions) -> None:
+    def findings(n: int) -> list[dict[str, object]]:
+        if n != 2:  # call 1 is the open-ended check, call 2 the question about the suspicion
+            return []
+        return [{"evidence": "x", "reason": "The Keeper has no right hand.", "repair": "Use left."}]
+
+    script = ReportsTheLostHandAsUsed(findings=findings)
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    assert next(e for e in events if e.type == "scene.committed").data["repairs"] == 1
+
+
+async def test_a_finding_that_says_it_agrees_with_canon_costs_no_repair(sessions) -> None:
+    def findings(n: int) -> list[dict[str, object]]:
+        return [
+            {
+                "evidence": "The sleeve was pinned.",
+                "reason": "This confirms the injury, consistent with canon.",
+                "repair": "None needed.",
+                "contradicts": False,
+            }
+        ]
+
+    script = Script(findings=findings)
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    first = next(e for e in events if e.type == "scene.committed").data
+    assert first["repairs"] == 0 and first["unresolved"] == 0 and script.count(Role.EDITOR) == 0

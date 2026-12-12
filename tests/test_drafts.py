@@ -58,3 +58,11 @@ def test_the_extractor_is_told_when_a_scene_moves_a_character_and_what_a_disclos
     text = prompts.extract("A scene.", revision_id="r", ordinal=2, entities={}, canon_lines=[])
     assert "set arrives" in text and "learned_here" in text
     assert "asking about it, guessing or suspecting it is not a disclosure" in text
+
+
+def test_the_validator_is_asked_to_report_only_contradictions() -> None:
+    from novelist.workflows import prompts
+
+    text = prompts.validate("A scene.", ["Mara is alive"], "en", constraints=["Mara injury lost"])
+    assert "report only a sentence that contradicts it" in text
+    assert "agrees with a constraint is not a finding" in text

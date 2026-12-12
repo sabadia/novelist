@@ -100,6 +100,11 @@ class Finding(RoleOutput):
     evidence: Text
     reason: Text
     repair: Text
+    # A weaker validator lists sentences that agree with canon ("this confirms the injury"). It can
+    # say so here, and such a finding is ignored.
+    contradicts: bool = Field(
+        default=True, description="false if the evidence is consistent with canon"
+    )
 
 
 class Review(RoleOutput):
