@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a267a2-ee38-7553-8d31-93189a86c5c0
+status: draft
+created_at: '2026-12-12T00:24:20Z'
+updated_at: '2026-12-12T00:24:20Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Build each model call's context deterministically from canon within a token budget, in a fixed priority order with a cacheable stable prefix and a manifest that records sources and sizes but no prose.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: the same state yields different text, the total exceeds the budget, the foundation or plan is silently dropped, or the manifest contains prose
+evidence: []
+links:
+- path: src/novelist/memory/context.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
