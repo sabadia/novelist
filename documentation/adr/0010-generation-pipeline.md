@@ -1,6 +1,6 @@
 # 0010. The generation pipeline: durable jobs, a fenced commit and a scene loop
 
-**Status:** accepted for the code that exists. The 3-chapter live slice (issue #35) is not yet run.
+**Status:** accepted for the code that exists. The live slice ran in English (three chapters) and in Bangla (one chapter, then the spending cap); see "Live run".
 
 ## Context
 M3 turns the memory layer (ADR 0005) and the LLM layer (ADR 0009) into a process that writes a
@@ -66,9 +66,42 @@ approve | budget`. Exit codes follow ADR 0006. The REST client mode replaces the
   makes that test fail.
 - The whole slice (create, setup, generate, export, cost) runs through the CLI against a real worker.
 
+## Live run
+Through the CLI and a real worker, a throwaway PostgreSQL, and the maintainer's gateway (Anthropic-
+native route). Costs are list-price estimates from reported tokens, not invoices. Each novel was one
+run with one brief: a ferry clerk, a double ledger entry, and a retired keeper who lost her right hand
+and knows who made the second entry (an injury fact and a secret), three chapters of two scenes.
+
+| | English | Bangla |
+|---|---|---|
+| Models | Haiku for every role | Sonnet for premium roles, Haiku for the rest |
+| Completed | 3 chapters, 6 scenes | chapter 1 (2 scenes), then the job paused at its cap |
+| Words written | 4,221 (663 to 728 a scene) | 1,033 (513 and 520) |
+| Estimated cost | USD 0.49 | USD 0.61, of which setup USD 0.10 |
+| Per 1,000 words | USD 0.116 | USD 0.587 |
+| Scenes needing repair | 3 of 6 (1, 2 and 0 attempts across them) | 1 of 2 (2 attempts) |
+| Left with findings after repair | 1 scene, which the editor pass reduced from 3 to 2 | 1 scene, which the editor pass cleared |
+
+- **Setup was cheap and sound.** English setup cost USD 0.02 and produced six characters, six places,
+  the injury as a rule and the secret restricted to the keeper; the keeper's missing hand was
+  respected in the prose (she writes with her left; the right sleeve is knotted). Nobody has rated
+  the prose or the plot, so this says the pipeline works, not that the novels are good.
+- **The extractor is the biggest cost** (41% of English spend, 15 calls for 6 scenes, counting
+  output-validation retries), ahead of the novelist itself (14%). On the Bangla run the premium-tier
+  editor was the dearest role per call (3 calls, USD 0.15), which is the case for routing the editor
+  to a cheaper tier or repairing less often.
+- **Bangla costs about five times as much per word as English** here, from the premium tier and from
+  Bangla's larger token counts. A full three-chapter Bangla novel at this setting would cost roughly
+  USD 1.7; the run stopped at its cap instead of completing.
+- **The budget gate worked live.** The Bangla generate job paused at `paused_for_budget` and waited.
+- **Six defects surfaced only against a real model and were fixed** (issues #126, #129, #131 and the
+  extractor prompt): a real brief was refused as non-metadata; the extractor produced none of the
+  predicates the validators read; a budget pause in setup failed the job; a resumed setup repeated
+  finished work; a resumed job hit its old lease; and DBOS could not read back five of our errors.
+
 ## Not yet covered
-- **No live run.** The 3-chapter English and Bangla slice against real models, with measured cost, is
-  issue #35.
+- **Bangla chapters 2 and 3** were not written: the remaining budget would not cover them (about USD 1).
+- **No human has rated either novel**, and each is one run of one brief.
 - **A kill between a commit and its step record** is covered by the idempotent commit but not by a
   dedicated test.
 - **Approval waits hold a worker slot** for up to a day (a DBOS `recv` timeout); long waits should use
