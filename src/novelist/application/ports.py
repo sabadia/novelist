@@ -102,6 +102,18 @@ class ManuscriptRepository(Protocol):
         ``expected_version``, and :class:`NotFoundError` if there is no such novel."""
         ...
 
+    async def set_novel_settings(
+        self,
+        novel_id: str,
+        *,
+        expected_version: int,
+        usd_budget: Decimal | None,
+        role_tiers: Mapping[str, str],
+    ) -> Novel:
+        """Replace the spending cap and the per-role tier choices together. Raises
+        :class:`StaleVersionError` or :class:`NotFoundError`."""
+        ...
+
     async def delete_novel(self, novel_id: str) -> None:
         """Remove the novel and everything under it. Raises :class:`NotFoundError`."""
         ...

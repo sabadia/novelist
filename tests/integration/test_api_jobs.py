@@ -32,8 +32,8 @@ class Recorder:
             raise ConnectionError("queue down password=secret")
         self.calls.append(("enqueue", job.id))
 
-    async def set_budget(self, job_id, usd) -> None:
-        self.calls.append(("budget", job_id, usd))
+    async def set_budget(self, job_id, usd_budget) -> None:
+        self.calls.append(("budget", job_id, usd_budget))
 
     async def approve(self, job_id, gate, *, approved=True) -> None:
         self.calls.append(("approve", job_id, gate, approved))

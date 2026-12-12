@@ -79,6 +79,18 @@ def load_registry(path: Path, environ: Mapping[str, str]) -> ModelRegistry:
     )
 
 
+def configured_tiers(path: Path) -> dict[Tier, list[tuple[str, str]]]:
+    """Which tiers the file configures and the provider and model of each entry, without reading
+    any key: enough for the API to check a request against what the worker can run."""
+    return _guarded(
+        path,
+        lambda f: {
+            tier: [(e.provider.value, e.model) for e in entries]
+            for tier, entries in f.tiers.items()
+        },
+    )
+
+
 def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | None:
     """The hosted embedder in the file's ``[embedding]`` table, or ``None`` if it has none."""
 

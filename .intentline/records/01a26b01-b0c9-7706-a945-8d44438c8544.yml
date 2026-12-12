@@ -1,0 +1,35 @@
+schema_version: 1
+id: 01a26b01-b0c9-7706-a945-8d44438c8544
+status: draft
+created_at: '2026-12-12T16:06:42Z'
+updated_at: '2026-12-12T16:06:42Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A novel's spending cap and per-role model tiers set through the API are what the worker actually enforces and uses, and usage shows which cost may still be billed
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A tier override or cap set over HTTP does not change the model or the limit, a replayed job picks different agents than its first run, a started job picks up a later setting, unresolved cost is hidden, or canon search leaks another novel
+evidence: []
+links:
+- path: src/novelist/agents/runner.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/usage.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/canon.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/runtime.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

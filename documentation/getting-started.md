@@ -124,6 +124,22 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
   on every poll, so revoking a token ends it. Events carry counts and ids, never prose.
   `POST /v1/jobs/{id}/cancel`, `/resume`, `/approve` and `PUT /v1/jobs/{id}/budget` steer a job
   (editor role).
+- **Canon.** `GET /v1/novels/{id}/canon` searches what the story has established: `text` (in the
+  predicate or value), `subject`, `predicate`, `kind`, `status`, `origin`, and `as_of` (only what
+  holds at a scene). Each result names its entities and cites the passages (revision id and span)
+  that support it. Page with `after` set to the last `position`.
+- **Spend.** `GET /v1/novels/{id}/usage` (and `/v1/jobs/{id}/usage`, editor role) splits cost three
+  ways: *settled* (billed and known), *in flight* (reserved for a call of a job still working) and
+  *unresolved* (reserved for a call that never settled after its job ended, so it may have been
+  billed; it still counts against the cap). The total is the same sum the budget check uses.
+- **Settings.** `GET` and `PUT /v1/novels/{id}/settings` hold a spending cap (`usd_budget`, null for
+  none) and `role_tiers`, which moves a role (say `novelist` or `validator`) to another model tier.
+  Reading needs an editor, writing an owner token with `If-Match`; the `PUT` replaces both. A tier
+  the worker's model file does not configure is refused (`settings.tier_unconfigured`) when this
+  server can read that file. **A job takes the tiers its novel had when the job started**, and a
+  later change applies to jobs started after it; `GET /v1/models` (owner) lists the configured
+  tiers and their models, never keys. Jobs started with the `novelist` command-line client do not
+  yet carry the novel's tiers: that client moves onto this API next.
 - **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
   its schema is at the latest migration.
 - Server-side tracing of API requests is not set up yet.

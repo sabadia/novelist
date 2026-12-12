@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from enum import StrEnum
 from typing import Literal
 
@@ -35,6 +36,8 @@ class Novel(_Frozen):
     world_rules: tuple[str, ...] = ()
     arcs: tuple[str, ...] = ()
     version: int = 1  # the ETag: it goes up with every change
+    usd_budget: Decimal | None = None  # a cap on everything this novel spends; None is no cap
+    role_tiers: dict[str, str] = Field(default_factory=dict)  # role name to the tier it should use
 
 
 class Branch(_Frozen):

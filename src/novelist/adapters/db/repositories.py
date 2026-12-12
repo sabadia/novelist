@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
+from decimal import Decimal
 from types import TracebackType
 from typing import Any, Self, cast
 
@@ -149,6 +150,25 @@ class SqlManuscript:
             novel_id,
             expected_version,
             {k: v for k, v in values.items() if v is not None},
+            "novel",
+        )
+        return _novel(row)
+
+    async def set_novel_settings(
+        self,
+        novel_id: str,
+        *,
+        expected_version: int,
+        usd_budget: Decimal | None,
+        role_tiers: Mapping[str, str],
+    ) -> Novel:
+        """Replace the novel's spending cap and tier choices together. Raises
+        :class:`StaleVersionError` or :class:`NotFoundError`."""
+        row = await self._edit(
+            NovelRow,
+            novel_id,
+            expected_version,
+            {"usd_budget": usd_budget, "role_tiers": dict(role_tiers)},
             "novel",
         )
         return _novel(row)
@@ -406,6 +426,8 @@ def _novel(row: NovelRow) -> Novel:
             "world_rules": tuple(row.world_rules),
             "arcs": tuple(row.arcs),
             "version": row.version,
+            "usd_budget": row.usd_budget,
+            "role_tiers": dict(row.role_tiers or {}),
         }
     )
 

@@ -55,6 +55,19 @@ class ModelRunFailedError(RuntimeError):
         return (type(self), (), {"transient": self.transient})
 
 
+class RoleTierUnavailableError(RuntimeError):
+    """A novel asks for a model tier the operator has not configured."""
+
+    code = "models.tier_unconfigured"
+
+    def __init__(self, role: str = "", tier: str = "") -> None:
+        super().__init__(f"The {tier} model tier, chosen for the {role} role, is not configured.")
+        self.role, self.tier = role, tier
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (self.role, self.tier))
+
+
 class ModelOutputInvalidError(RuntimeError):
     """The model kept answering in a shape the role's schema rejects."""
 
