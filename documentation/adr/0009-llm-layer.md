@@ -14,9 +14,10 @@ The defaults put the architect, novelist, validator, impact checker and editor o
 the planner, extractor and summarizer on `economy`. A novel can override a `(role, language)` pair.
 A tier that is not configured is an error: there is no silent fall-through to another tier.
 
-**Registry and fallback.** An operator configures an ordered chain of models per tier across four
-provider families (Anthropic, OpenAI-compatible gateway, Gemini, Ollama). A chain with several
-models becomes a Pydantic AI `FallbackModel`. It falls back only on transient failures (HTTP 408,
+**Registry and fallback.** An operator configures an ordered chain of models per tier in a TOML file
+(`NOVELIST_MODELS_FILE`; `models.example.toml` is the template, and keys are named by environment
+variable, never written in the file), across four provider families (Anthropic,
+OpenAI-compatible gateway, Gemini, Ollama). A chain with several models becomes a Pydantic AI `FallbackModel`. It falls back only on transient failures (HTTP 408,
 429 and 5xx, connection errors, timeouts, quota, rate limit and unavailability) and never on a 400
 or 401, so a bad request or a bad key is reported, not retried against another vendor.
 An OpenAI-compatible endpoint is built with an explicit provider object, so a key in the shell
