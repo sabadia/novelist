@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26a7a-2280-7804-be35-60bbdaec60c0
+status: draft
+created_at: '2026-12-12T13:38:38Z'
+updated_at: '2026-12-12T13:38:38Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A fact whose evidence differs from the text only in typography is kept, with the text's own span as evidence
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A quote with straight quotes, a hyphen for a dash or a different joiner is not found, or the returned span is not the original text's
+evidence: []
+links:
+- path: src/novelist/workflows/claims.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
