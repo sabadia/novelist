@@ -224,6 +224,7 @@ class SqlManuscript:
                     language=revision.language,
                     author=revision.author.value,
                     job_id=revision.job_id,
+                    step=revision.step,
                 )
             )
             if revision.parent_id is None:
@@ -278,6 +279,7 @@ def _revision(row: SceneRevisionRow) -> SceneRevision:
             "language": row.language,
             "author": Author(row.author),
             "job_id": row.job_id,
+            "step": row.step,
         }
     )
 

@@ -81,7 +81,10 @@ class SceneRevision(_Frozen):
     text: str
     language: Language
     author: Author = Author.MODEL
-    job_id: str | None = None  # the job that wrote it; one revision per job and scene
+    job_id: str | None = None  # the job that wrote it
+    step: int = (
+        0  # 0 is the scene loop's commit; 1 is the chapter editor pass. One per job and step.
+    )
 
 
 EMBEDDING_DIMENSIONS = 1024

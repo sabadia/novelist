@@ -1,0 +1,96 @@
+"""A job's life around its work: start under a lease, finish, or fail with a stable code.
+
+``begin`` is deliberately not a step. A restarted workflow runs it again and gets a newer fence,
+which is what makes a stale holder's late write refused.
+"""
+
+from __future__ import annotations
+
+from novelist.application.ports import JobStateError, LeaseLostError
+from novelist.domain.jobs import JobStatus, Lease
+from novelist.workflows.generate import GenerateParams, run_generate
+from novelist.workflows.services import Gates, Services, Steps
+from novelist.workflows.setup import SetupParams, SetupRejectedError, run_setup
+
+_STARTABLE = {
+    JobStatus.QUEUED,
+    JobStatus.PAUSED_FOR_BUDGET,
+    JobStatus.WAITING_FOR_APPROVAL,
+    JobStatus.FAILED,
+}
+
+
+async def begin(services: Services, job_id: str, owner: str) -> Lease:
+    """Mark the job running and take its lease. Raises ``JobStateError`` for a finished job."""
+    async with services.uow() as uow:
+        job = await uow.jobs.get(job_id)
+        if job.status in _STARTABLE:
+            await uow.jobs.transition(job_id, JobStatus.RUNNING)
+        lease = await uow.jobs.acquire_lease(
+            job_id, owner, ttl_seconds=services.config.lease_ttl_seconds
+        )
+        await uow.jobs.set_workflow(job_id, owner)
+        await uow.commit()
+    return lease
+
+
+async def _finish(
+    services: Services, job_id: str, status: JobStatus, code: str | None = None
+) -> None:
+    async with services.uow() as uow:
+        await uow.jobs.transition(job_id, status, error_code=code)
+        await uow.commit()
+
+
+def _code(error: BaseException) -> str:
+    return getattr(error, "code", None) or "internal.error"
+
+
+async def run_setup_job(
+    services: Services,
+    steps: Steps,
+    gates: Gates,
+    *,
+    job_id: str,
+    novel_id: str,
+    owner: str,
+    params: SetupParams,
+) -> None:
+    try:
+        await begin(services, job_id, owner)
+        await run_setup(services, steps, gates, job_id=job_id, novel_id=novel_id, params=params)
+        await _finish(services, job_id, JobStatus.SUCCEEDED)
+    except (LeaseLostError, JobStateError):
+        return  # cancelled or superseded: another party owns the job's status now
+    except SetupRejectedError as error:
+        await _finish(services, job_id, JobStatus.CANCELLED)
+        raise error from None
+    except Exception as error:
+        await _finish(services, job_id, JobStatus.FAILED, _code(error))
+        raise
+
+
+async def run_generate_job(
+    services: Services,
+    steps: Steps,
+    gates: Gates,
+    *,
+    job_id: str,
+    novel_id: str,
+    owner: str,
+    params: GenerateParams,
+) -> None:
+    try:
+        lease = await begin(services, job_id, owner)
+        await run_generate(
+            services, steps, gates, job_id=job_id, lease=lease, novel_id=novel_id, params=params
+        )
+        async with services.uow() as uow:
+            status = (await uow.jobs.get(job_id)).status
+        if status is JobStatus.RUNNING:
+            await _finish(services, job_id, JobStatus.SUCCEEDED)
+    except (LeaseLostError, JobStateError):
+        return
+    except Exception as error:
+        await _finish(services, job_id, JobStatus.FAILED, _code(error))
+        raise

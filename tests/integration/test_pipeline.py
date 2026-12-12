@@ -1,0 +1,363 @@
+"""The setup and scene workflows against a real PostgreSQL with scripted models."""
+
+import pytest
+
+from novelist.adapters.db.repositories import SqlUnitOfWork
+from novelist.agents.runner import RoleRunner
+from novelist.application.ports import LeaseLostError
+from novelist.application.routing import Role
+from novelist.domain.ids import new_id
+from novelist.domain.jobs import Job, JobKind, JobStatus
+from novelist.domain.manuscript import Novel
+from novelist.workflows.generate import GenerateParams
+from novelist.workflows.lifecycle import begin, run_generate_job, run_setup_job
+from novelist.workflows.scene import DraftRejectedError, Refined, commit_scene, gather
+from novelist.workflows.services import AutoApprove, InlineSteps, PipelineConfig, Services
+from novelist.workflows.setup import SetupParams, SetupRejectedError
+from tests.support.scripted import SCENE, Script
+
+pytestmark = pytest.mark.integration
+
+
+class Gate:
+    def __init__(self, answer: bool = True, on_ask=None) -> None:
+        self.answer, self.on_ask, self.asked = answer, on_ask, []
+
+    async def approve(self, name: str) -> bool:
+        self.asked.append(name)
+        if self.on_ask:
+            await self.on_ask(name)
+        return self.answer
+
+
+def services_for(sessions, script: Script, **config) -> Services:
+    return Services(
+        uow=lambda: SqlUnitOfWork(sessions),
+        runner=RoleRunner(script.model_for),
+        config=PipelineConfig(**config),
+    )
+
+
+async def new_job(sessions, kind: JobKind, language="en", novel_id: str | None = None):
+    novel_id = novel_id or new_id()
+    job_id = new_id()
+    async with SqlUnitOfWork(sessions) as uow:
+        if novel_id and await uow.manuscript.get_novel(novel_id) is None:
+            await uow.manuscript.create_novel(Novel(id=novel_id, title="Tide", language=language))
+        await uow.jobs.create(Job(id=job_id, novel_id=novel_id, kind=kind, status=JobStatus.QUEUED))
+        await uow.commit()
+    return novel_id, job_id
+
+
+async def run_setup(sessions, script, **kw):
+    services = services_for(sessions, script)
+    novel_id, job_id = await new_job(sessions, JobKind.SETUP)
+    await run_setup_job(
+        services,
+        InlineSteps(),
+        kw.get("gates", AutoApprove()),
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="wf-setup",
+        params=kw.get(
+            "params", SetupParams(brief="A clerk and a keeper.", chapters=2, scenes_per_chapter=2)
+        ),
+    )
+    return services, novel_id
+
+
+async def run_generate(sessions, services, novel_id, *, gates=None, params=None):
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    await run_generate_job(
+        services,
+        InlineSteps(),
+        gates or AutoApprove(),
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="wf-gen",
+        params=params or GenerateParams(),
+    )
+    return job_id
+
+
+async def job(sessions, job_id):
+    async with SqlUnitOfWork(sessions) as uow:
+        return await uow.jobs.get(job_id), await uow.jobs.events(job_id, limit=500)
+
+
+async def test_setup_creates_the_bible_entities_facts_and_outline(sessions) -> None:
+    script = Script()
+    services, novel_id = await run_setup(sessions, script)
+    async with SqlUnitOfWork(sessions) as uow:
+        novel = await uow.manuscript.get_novel(novel_id)
+        entities = await uow.manuscript.entities(novel_id)
+        branch = await uow.manuscript.main_branch(novel_id)
+        facts = await uow.canon.assertions(novel_id, branch.id)
+        chapters = await uow.manuscript.chapters(novel_id)
+        scenes = await uow.manuscript.scenes(novel_id)
+    assert novel is not None and novel.style_guide == "Plain and quiet."
+    assert {e.name for e in entities} == {"Mara", "Keeper", "Harbor"}
+    keeper = next(e.id for e in entities if e.name == "Keeper")
+    by_predicate = {a.predicate: a for a in facts}
+    assert (
+        by_predicate["injury"].object == "right_hand:lost"
+        and by_predicate["injury"].subject == keeper
+    )
+    assert by_predicate["secret"].known_to == (keeper,)  # a secret only its holder knows
+    assert [c.title for c in chapters] == ["Chapter 1", "Chapter 2"]
+    assert [s.ordinal for s in scenes] == [1, 2, 3, 4]  # canon at N is read as of N-1
+    assert services is not None
+
+
+async def test_setup_gate_pauses_the_job_for_approval_and_a_rejection_cancels_it(sessions) -> None:
+    seen: list[JobStatus] = []
+    job_ids: list[str] = []
+
+    async def peek(_name: str) -> None:
+        async with SqlUnitOfWork(sessions) as uow:
+            seen.append((await uow.jobs.get(job_ids[0])).status)
+
+    script = Script()
+    services = services_for(sessions, script)
+    novel_id, job_id = await new_job(sessions, JobKind.SETUP)
+    job_ids.append(job_id)
+    with pytest.raises(SetupRejectedError):
+        await run_setup_job(
+            services,
+            InlineSteps(),
+            Gate(False, peek),
+            job_id=job_id,
+            novel_id=novel_id,
+            owner="wf",
+            params=SetupParams(brief="x", gate_bible=True),
+        )
+    assert seen == [JobStatus.WAITING_FOR_APPROVAL]
+    finished, _ = await job(sessions, job_id)
+    assert finished.status is JobStatus.CANCELLED
+    assert script.count(Role.OUTLINER) == 0
+
+
+async def test_generate_writes_every_scene_with_evidence_summaries_and_a_clean_log(
+    sessions,
+) -> None:
+    script = Script()
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id)
+    finished, events = await job(sessions, job_id)
+    assert finished.status is JobStatus.SUCCEEDED
+    assert [e.type for e in events].count("scene.committed") == 4
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(novel_id)
+        scenes = await uow.manuscript.scenes(novel_id)
+        heads = [await uow.manuscript.head_revision(branch.id, s.id) for s in scenes]
+        assertions = await uow.canon.assertions(novel_id, branch.id, predicate="located_at")
+        chapters = await uow.manuscript.chapters(novel_id)
+    assert all(h is not None and h.job_id == job_id and h.text == SCENE for h in heads)
+    # Each extracted fact cites the exact span of its revision.
+    revisions = {h.id: h for h in heads if h}
+    for a in assertions:
+        span = a.evidence[0]
+        assert revisions[span.revision_id].text[span.start : span.end].startswith("Mara walked")
+    assert [c.summary for c in chapters] == ["Mara met the Keeper."] * 2
+    assert all(len(str(e.data)) < 300 for e in events)  # metadata only
+
+
+async def test_a_scene_is_repaired_once_then_committed_clean(sessions) -> None:
+    script = Script(
+        findings=lambda n: (
+            [{"evidence": "x", "reason": "A flaw.", "repair": "Fix it."}] if n == 1 else []
+        )
+    )
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    committed = [e for e in events if e.type == "scene.committed"]
+    assert committed[0].data["repairs"] == 1 and committed[0].data["unresolved"] == 0
+    assert script.count(Role.EDITOR) == 1
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(novel_id)
+        first = (await uow.manuscript.scenes(novel_id))[0]
+        head = await uow.manuscript.head_revision(branch.id, first.id)
+    assert head is not None and head.text == script.editor_prose
+
+
+async def test_unresolved_findings_are_committed_then_the_editor_pass_revises_them(
+    sessions,
+) -> None:
+    always = lambda _n: [{"evidence": "x", "reason": "Still wrong.", "repair": "Fix."}]  # noqa: E731
+    script = Script(findings=always)
+    services = services_for(sessions, script, max_repairs=1)
+    novel_id, setup_job = await new_job(sessions, JobKind.SETUP)
+    await run_setup_job(
+        services,
+        InlineSteps(),
+        AutoApprove(),
+        job_id=setup_job,
+        novel_id=novel_id,
+        owner="s",
+        params=SetupParams(brief="x", chapters=1, scenes_per_chapter=1),
+    )
+    job_id = await run_generate(sessions, services, novel_id)
+    _, events = await job(sessions, job_id)
+    types = [e.type for e in events]
+    # The scripted outline always has two chapters of two scenes; every scene stays unresolved.
+    assert types.count("scene.committed") == 4 and types.count("scene.edited") == 4
+    assert next(e for e in events if e.type == "scene.committed").data["unresolved"] == 1
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(novel_id)
+        scene = (await uow.manuscript.scenes(novel_id))[0]
+        head = await uow.manuscript.head_revision(branch.id, scene.id)
+        located = await uow.canon.assertions(novel_id, branch.id, predicate="located_at")
+    assert head is not None and head.step == 1 and head.parent_id is not None
+    # The edit replaced what the first text established: one live fact, from the new revision.
+    live = [a for a in located if a.status.value == "active" and a.valid_to is None]
+    assert [a.evidence[0].revision_id for a in live] == [head.id]
+
+
+async def test_a_notice_instead_of_a_scene_fails_the_job_and_saves_nothing(sessions) -> None:
+    notice = "Gemini 3.5 Flash is no longer available. Please switch to Gemini 3.7 Flash. " * 30
+    script = Script(prose=notice)
+    services, novel_id = await run_setup(sessions, script)
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    with pytest.raises(DraftRejectedError):
+        await run_generate_job(
+            services,
+            InlineSteps(),
+            AutoApprove(),
+            job_id=job_id,
+            novel_id=novel_id,
+            owner="g",
+            params=GenerateParams(),
+        )
+    finished, _ = await job(sessions, job_id)
+    assert finished.status is JobStatus.FAILED and finished.error_code == "draft.rejected"
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(novel_id)
+        scenes = await uow.manuscript.scenes(novel_id)
+        assert await uow.manuscript.head_revision(branch.id, scenes[0].id) is None
+
+
+async def test_a_stale_lease_cannot_publish_a_scene(sessions) -> None:
+    script = Script()
+    services, novel_id = await run_setup(sessions, script)
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+    old = await begin(services, job_id, "wf-1")
+    await begin(services, job_id, "wf-1")  # the workflow restarted: a newer fence now exists
+    async with SqlUnitOfWork(sessions) as uow:
+        scene = (await uow.manuscript.scenes(novel_id))[0]
+    inputs = await gather(services, novel_id, scene.id)
+    with pytest.raises(LeaseLostError):
+        await commit_scene(
+            services,
+            job_id=job_id,
+            lease=old,
+            inputs=inputs,
+            revision_id=new_id(),
+            refined=Refined(text=SCENE, assertions=(), repairs=0, unresolved=0, dropped=0),
+        )
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(novel_id)
+        assert await uow.manuscript.head_revision(branch.id, scene.id) is None
+
+
+async def test_cancelling_stops_the_next_scene_and_is_not_a_failure(sessions) -> None:
+    script = Script()
+    services, novel_id = await run_setup(sessions, script)
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+
+    async def cancel_during_second_draft(n: int) -> None:
+        if n == 2:
+            async with SqlUnitOfWork(sessions) as uow:
+                await uow.jobs.transition(job_id, JobStatus.CANCELLED)
+                await uow.commit()
+
+    script.on_draft = cancel_during_second_draft
+    await run_generate_job(
+        services,
+        InlineSteps(),
+        AutoApprove(),
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="g",
+        params=GenerateParams(),
+    )
+    finished, events = await job(sessions, job_id)
+    assert finished.status is JobStatus.CANCELLED
+    assert [e.type for e in events].count("scene.committed") <= 2
+    assert finished.error_code is None
+
+
+async def test_a_budget_pause_waits_for_a_person_then_resumes_the_same_scene(sessions) -> None:
+    from decimal import Decimal
+
+    from sqlalchemy import text
+
+    from novelist.adapters.db.usage import UsageLedger
+    from novelist.adapters.metered_model import MeteredModel
+    from novelist.adapters.model_registry import ModelRates, ModelSpec, Provider
+    from novelist.adapters.pricing import PriceBook
+
+    script = Script()
+    spec = ModelSpec(
+        Provider.OPENAI_COMPATIBLE,
+        "m",
+        base_url="https://gw.test/v1",
+        rates=ModelRates(Decimal(1), Decimal(1)),
+    )
+    ledger = UsageLedger(sessions)
+
+    def metered(role: Role, language: str):
+        return MeteredModel(
+            script.model_for(role, language), spec, ledger, None, None, role.value, PriceBook()
+        )
+
+    services = Services(
+        uow=lambda: SqlUnitOfWork(sessions), runner=RoleRunner(metered), config=PipelineConfig()
+    )
+    setup = Services(uow=services.uow, runner=RoleRunner(script.model_for), config=PipelineConfig())
+    novel_id, setup_job = await new_job(sessions, JobKind.SETUP)
+    await run_setup_job(
+        setup,
+        InlineSteps(),
+        AutoApprove(),
+        job_id=setup_job,
+        novel_id=novel_id,
+        owner="s",
+        params=SetupParams(brief="x"),
+    )
+    _, job_id = await new_job(sessions, JobKind.GENERATE, novel_id=novel_id)
+
+    async def set_budget(value: str) -> None:
+        async with sessions.begin() as session:
+            await session.execute(
+                text("update jobs set usd_budget = :v where id = :i"), {"v": value, "i": job_id}
+            )
+
+    await set_budget("0.000001")
+
+    async def raise_the_budget(name: str) -> None:
+        assert name == "budget"
+        async with SqlUnitOfWork(sessions) as uow:
+            assert (await uow.jobs.get(job_id)).status is JobStatus.PAUSED_FOR_BUDGET
+        await set_budget("5")
+
+    gate = Gate(True, raise_the_budget)
+    await run_generate_job(
+        services,
+        InlineSteps(),
+        gate,
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="g",
+        params=GenerateParams(chapters=(1,)),
+    )
+    finished, events = await job(sessions, job_id)
+    assert gate.asked == ["budget"] and finished.status is JobStatus.SUCCEEDED
+    assert [e.type for e in events].count("scene.committed") == 2
+    async with sessions() as session:
+        rows = (
+            await session.execute(
+                text("select count(*) from usage_entries where job_id = :i"), {"i": job_id}
+            )
+        ).scalar()
+    assert rows and rows > 0

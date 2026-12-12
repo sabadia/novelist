@@ -1,0 +1,119 @@
+"""Prompts for the pipeline steps. Instructions are in English and name the language to write in;
+the role agents carry the localized system instructions.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from novelist.agents.roles import ScenePlan
+from novelist.domain.manuscript import Chapter, Language, Novel, Scene
+
+LANGUAGE_NAMES: dict[str, str] = {"en": "English", "bn": "Bangla"}
+
+
+def _lang(language: Language) -> str:
+    return LANGUAGE_NAMES[language]
+
+
+def bible(title: str, language: Language, brief: str) -> str:
+    return (
+        f"Write in {_lang(language)}. Working title: {title}.\n"
+        f"Brief: {brief}\n"
+        "Create the story bible. List every named character and place with a short description. "
+        "Record hard facts the story must never break as facts: an injury has the predicate "
+        "'injury' and a value such as 'right_hand:lost'; a secret lists only the characters who "
+        "know it in known_to. Use character and place names exactly as listed."
+    )
+
+
+def outline(novel: Novel, language: Language, chapters: int, scenes_per_chapter: int) -> str:
+    rules = "\n".join(f"- {r}" for r in novel.world_rules) or "- none"
+    arcs = "\n".join(f"- {a}" for a in novel.arcs) or "- none"
+    return (
+        f"Write in {_lang(language)}.\nPremise: {novel.premise}\nStyle: {novel.style_guide}\n"
+        f"World rules:\n{rules}\nArcs:\n{arcs}\n"
+        f"Outline exactly {chapters} chapters with exactly {scenes_per_chapter} scenes each. "
+        "Give every scene a one-line brief that names who is on stage and where."
+    )
+
+
+def plan(
+    novel: Novel,
+    chapter: Chapter,
+    scene: Scene,
+    *,
+    language: Language,
+    previous_summaries: Sequence[str],
+    previous_tail: str,
+) -> str:
+    earlier = "\n".join(f"- {s}" for s in previous_summaries) or "- nothing yet"
+    tail = previous_tail or "(this is the first scene)"
+    return (
+        f"Write in {_lang(language)}.\nPremise: {novel.premise}\n"
+        f"Chapter {chapter.ordinal}: {chapter.title}. {chapter.outline}\n"
+        f"Earlier chapters:\n{earlier}\nEnd of the previous scene:\n{tail}\n"
+        f"Scene brief: {scene.brief}\n"
+        "Plan this scene: its goal, whose viewpoint it is told from, and ordered beats."
+    )
+
+
+def render_plan(plan_: ScenePlan) -> str:
+    beats = "\n".join(f"{i}. {b}" for i, b in enumerate(plan_.beats, start=1))
+    return f"Goal: {plan_.goal}\nViewpoint: {plan_.pov}\nBeats:\n{beats}"
+
+
+def draft(context: str, plan_text: str, language: Language, words: tuple[int, int]) -> str:
+    return (
+        f"Write in {_lang(language)}.\n{context}\n\nScene plan:\n{plan_text}\n\n"
+        f"Write the scene as {words[0]} to {words[1]} words of prose. Return only the prose."
+    )
+
+
+def extract(
+    text: str,
+    *,
+    revision_id: str,
+    ordinal: int,
+    entities: dict[str, str],
+    canon_lines: Sequence[str],
+) -> str:
+    table = "\n".join(f"{i}: {name}" for i, name in entities.items()) or "(none)"
+    known = "\n".join(canon_lines) or "(none)"
+    return (
+        f"Revision id: {revision_id}. Scene ordinal: {ordinal}.\n"
+        f"Entities (use these ids, never names):\n{table}\n"
+        f"Canon the scene may rely on (assertion id: fact):\n{known}\n\n"
+        f"Scene text:\n{text}\n\n"
+        "Fill delta with who appears (present means on stage), where it is set, which body parts "
+        "or things characters use, and which canon facts a character states or acts on "
+        "(disclosures use assertion ids from the list). Then list claims: new facts the scene "
+        "establishes, each with a quote copied exactly from the scene text. Use only entity ids."
+    )
+
+
+def validate(text: str, facts: Sequence[str], language: Language) -> str:
+    listed = "\n".join(f"- {f}" for f in facts) or "- none"
+    return (
+        f"Relevant canon:\n{listed}\n\nScene text:\n{text}\n\n"
+        "Flag only contradictions with this canon, with the exact words from the scene as "
+        f"evidence and a targeted repair, written in {_lang(language)}. "
+        "Return no findings if there are none."
+    )
+
+
+def repair(text: str, problems: Sequence[str], language: Language) -> str:
+    listed = "\n".join(f"- {p}" for p in problems)
+    return (
+        f"Write in {_lang(language)}.\nScene:\n{text}\n\nFix only these problems and keep the rest "
+        f"unchanged:\n{listed}\nReturn the full revised scene, with no notes. Keep its length "
+        "close to the original."
+    )
+
+
+def summarize(chapter: Chapter, scene_texts: Sequence[str], language: Language) -> str:
+    joined = "\n\n".join(scene_texts)
+    return (
+        f"Write in {_lang(language)}.\nChapter {chapter.ordinal}: {chapter.title}\n{joined}\n\n"
+        "Summarize the chapter in a short paragraph and list threads left open."
+    )
