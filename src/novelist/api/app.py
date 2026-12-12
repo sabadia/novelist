@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
-from novelist.api import problems
+from novelist.api import docs, problems
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
     bible,
@@ -57,7 +57,10 @@ def create_app(
         summary="Write long novels in English and Bangla.",
         lifespan=lifespan,
         generate_unique_id_function=operation_id,
+        docs_url=None,  # the reference is Scalar's, at the same address (api/docs.py)
+        redoc_url=None,
     )
+    docs.install(app, script_url=(settings or get_settings()).docs_js_url)
     if engine is not None:
         app.state.engine = engine
         app.state.sessions = sessions or session_factory(engine)

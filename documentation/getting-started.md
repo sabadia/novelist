@@ -88,8 +88,9 @@ uv run novelist novel usage "$NOVEL"
   `db migrate`, and `admin token create|list|revoke` for the first token or when none works.
 
 ## Run the API
-The API is a FastAPI app under `/v1`; the interactive documentation is at `/docs` and the OpenAPI
-document at `/openapi.json`. It listens on loopback unless you say otherwise.
+The API is a FastAPI app under `/v1`. The interactive reference is at `/docs` (drawn by
+[Scalar](https://scalar.com/docs-for/fastapi), in place of FastAPI's Swagger page) and the OpenAPI
+document at `/openapi.json`; neither needs a token. It listens on loopback unless you say otherwise.
 
 ```sh
 uv run novelist db migrate
@@ -182,6 +183,12 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
   requests to a real server and fails on any 5xx, any undocumented status or content type, and any
   response that is not in the document. One check is left out on purpose: a conditional write
   without `If-Match` answers 428 (RFC 6585), not the 400 or 422 the generic check expects.
+- **The reference page** loads one script from outside: a pinned Scalar version from the jsDelivr CDN,
+  so the reader's browser needs internet access for it. Serve your own copy and set
+  `NOVELIST_DOCS_JS_URL` to it if that is a problem. The page sends nothing else anywhere: Scalar's
+  telemetry, AI agent and request proxy are off, it does not fetch a remote icon, and a token you
+  paste to try a request is kept in the page only, not in the browser's storage. "Test request"
+  calls this server straight from your browser.
 - **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
   its schema is at the latest migration.
 - Server-side tracing of API requests is not set up yet.
