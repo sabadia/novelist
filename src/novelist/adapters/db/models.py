@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
@@ -48,6 +49,7 @@ class NovelRow(Base):
     language: Mapped[str] = mapped_column(Text)
     premise: Mapped[str] = mapped_column(Text, server_default="")
     version: Mapped[int] = mapped_column(Integer, server_default="1")
+    usd_budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
     created_at: Mapped[dt.datetime] = _created()
 
     __table_args__ = (CheckConstraint("language in ('en', 'bn')", name="novels_language"),)
@@ -196,6 +198,7 @@ class JobRow(Base):
     novel_id: Mapped[str] = mapped_column(ID, ForeignKey("novels.id", ondelete="CASCADE"))
     kind: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text)
+    usd_budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
     params: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     created_at: Mapped[dt.datetime] = _created()
     finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -225,9 +228,11 @@ class UsageEntryRow(Base):
     model: Mapped[str] = mapped_column(Text)
     input_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     output_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    usd_reserved: Mapped[float] = mapped_column(Numeric(12, 6))
-    usd_settled: Mapped[float | None] = mapped_column(Numeric(12, 6), nullable=True)
+    usd_reserved: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    usd_settled: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
     created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (Index("usage_entries_novel_job", "novel_id", "job_id"),)
 
 
 class ApiTokenRow(Base):
