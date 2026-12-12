@@ -65,7 +65,7 @@ function el(tag, attrs, ...children) {
 }
 const save = () => { localStorage.setItem(STORE, JSON.stringify(state)); progress(); };
 function sampleState(id) {
-  return state.ratings[id] || (state.ratings[id] = {scores: {}, critical_defect: "", continuity_notes: ""});
+  return state.ratings[id] || (state.ratings[id] = {scores: {}, impact_score: undefined, critical_defect: "", continuity_notes: ""});
 }
 function impactBlock(raw) {
   let passages = [];
@@ -87,6 +87,11 @@ function sampleCard(pair, id, label) {
     select.onchange = () => { mine.scores[name] = select.value ? Number(select.value) : undefined; save(); };
     grid.append(el("label", {}, name), select);
   }
+  const impact = el("select", {"data-sample": id, "data-dim": "impact_score"}, el("option", {value: ""}, "\u2014"));
+  for (let n = 1; n <= 5; n++) impact.append(el("option", {value: String(n)}, String(n)));
+  impact.value = mine.impact_score || "";
+  impact.onchange = () => { mine.impact_score = impact.value ? Number(impact.value) : undefined; save(); };
+  grid.append(el("label", {title: "Do the passages listed by the impact check really depend on the edit, and are none missing?"}, "impact check"), impact);
   const defect = el("textarea", {rows: 2, placeholder: "Critical defect (leave empty if none)"});
   defect.value = mine.critical_defect; defect.oninput = () => { mine.critical_defect = defect.value; save(); };
   const notes = el("textarea", {rows: 2, placeholder: "Continuity or impact notes (optional)"});
@@ -124,7 +129,7 @@ function missing() {
   for (const pair of PAIRS) {
     for (const id of Object.keys(pair.samples)) {
       const scores = sampleState(id).scores;
-      if (DIMENSIONS.some(d => !scores[d])) gaps.push(id);
+      if (DIMENSIONS.some(d => !scores[d]) || !sampleState(id).impact_score) gaps.push(id);
     }
     if (!state.preferences[pair.fixture.id]) gaps.push(pair.fixture.id + " preference");
   }
@@ -140,7 +145,7 @@ document.getElementById("download").onclick = () => {
   if (gaps.length) { message.textContent = "Missing: " + gaps.slice(0, 3).join(", ") + (gaps.length > 3 ? "\\u2026" : ""); return; }
   message.textContent = "";
   const ratings = Object.entries(state.ratings).map(([sample, r]) => ({
-    sample, reviewer: state.reviewer.trim(), scores: r.scores,
+    sample, reviewer: state.reviewer.trim(), scores: r.scores, impact_score: r.impact_score,
     critical_defect: r.critical_defect, continuity_notes: r.continuity_notes, impact_notes: ""}));
   const blob = new Blob([JSON.stringify({ratings, preferences: state.preferences}, null, 2)], {type: "application/json"});
   const link = el("a", {href: URL.createObjectURL(blob), download: "ratings.json"});

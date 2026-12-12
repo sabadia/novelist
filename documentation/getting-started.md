@@ -21,6 +21,23 @@ uv run lint-imports
 uv run pytest
 ```
 
+### Opt-in tests against real models
+
+Four tests skip themselves unless their environment is set. Each sends only short synthetic text.
+Keep the variables in your git-ignored `.env`, then load it for the run.
+
+| Test | Needs |
+|---|---|
+| `tests/test_local_embedder.py` | `NOVELIST_TEST_EMBEDDING_MODEL=BAAI/bge-m3`, `HF_HOME` for the weights, and `uv run --with sentence-transformers` |
+| `tests/test_gateway_embedder_live.py` | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `NOVELIST_TEST_GATEWAY_EMBEDDING_MODEL` |
+| `tests/integration/test_live_models.py` | the same gateway variables and `NOVELIST_LIVE_MODELS_FILE=models.toml` |
+
+```sh
+set -a; . ./.env; set +a
+uv run --with sentence-transformers pytest tests/test_local_embedder.py -rs
+uv run pytest tests/test_gateway_embedder_live.py tests/integration/test_live_models.py -rs
+```
+
 ## Configuration
 
 Settings come from `NOVELIST_*` environment variables or a `.env` file. See the
