@@ -145,7 +145,12 @@ async def test_generate_params_reach_the_job(client, world, sessions) -> None:
     assert response.status_code == 202
     async with SqlUnitOfWork(sessions) as uow:
         job = await uow.jobs.get(response.json()["id"])
-    assert job.params == {"chapters": [1, 2], "force_editor": True}
+    assert job.params == {
+        "chapters": [1, 2],
+        "force_editor": True,
+        "mode": "autonomous",
+        "gates": [],
+    }
 
 
 @pytest.mark.parametrize(
