@@ -69,3 +69,27 @@ hits the cap writes its partial `outputs.json` and `usage.json` and then fails.
 The harness is verified offline with a synthetic model. The first paid pilot (two Anthropic models, six fixtures, one reviewer) is recorded in
 [ADR 0007](../documentation/adr/0007-pilot-model-tiers.md). Run output stays in the git-ignored
 `eval-runs/` directory.
+
+## Embedding recall benchmark
+
+`recall_bench` chooses the embedding model for the vector recall channel by English and Bangla
+recall, as ADR 0004 requires. It indexes a small parallel corpus (30 passages and 20 queries per
+language, in `recall/corpus.json`) into a real PostgreSQL, then ranks every query three ways:
+**lexical** (the product's own full-text and similar-word channels), **vector** (cosine similarity of
+normalised embeddings) and **fused** (reciprocal rank fusion of the two).
+
+```sh
+# Lexical baseline only: needs podman or docker, downloads no model.
+uv run python -m evaluation.recall_bench eval-runs/recall --lexical-only
+
+# Models. sentence-transformers is deliberately not a project dependency, so it is added ad hoc.
+uv run --with sentence-transformers python -m evaluation.recall_bench eval-runs/recall \
+    --models Qwen/Qwen3-Embedding-0.6B BAAI/bge-m3
+```
+
+Model files are cached in `eval-runs/recall/hf-cache` (git-ignored), not in your home folder; deleting
+that folder removes them. `sentence-transformers` and PyTorch themselves go into uv's cache.
+
+The corpus is synthetic and small, so differences of a few points between models are noise; it is
+meant to expose large gaps, especially for Bangla. Its Bangla text was drafted by the assistant and
+needs a fluent reader's review before the result is relied on.

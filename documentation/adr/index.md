@@ -13,5 +13,6 @@ Status **provisional** means the decision rests on a small sample and is meant t
 | [0005](0005-narrative-memory.md) | Canon as evidence-linked assertions, not model memory |
 | [0006](0006-api-and-cli-contract.md) | One REST contract for the CLI and future Flutter clients |
 | [0007](0007-pilot-model-tiers.md) | Provisional model tiers from the first bilingual pilot |
+| [0008](0008-embedding-model.md) | Embedding model for vector recall |
 
 The [threat model](../threat-model.md) lists what the design defends against.

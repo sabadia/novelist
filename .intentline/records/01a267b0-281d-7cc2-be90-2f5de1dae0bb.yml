@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a267b0-281d-7cc2-be90-2f5de1dae0bb
+status: draft
+created_at: '2026-12-12T00:38:47Z'
+updated_at: '2026-12-12T00:38:47Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Choose the embedding model for vector recall from measured English and Bangla recall, and record the evidence and its limits so the vector column width and default model are not decided by reputation.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: the ADR states a figure the saved results.json does not support, or presents a 20-query difference as conclusive
+evidence: []
+links:
+- path: documentation/adr/0008-embedding-model.md
+  start_line: null
+  end_line: null
+- path: evaluation/recall_bench.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
