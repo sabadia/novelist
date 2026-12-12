@@ -206,6 +206,35 @@ exact, all 144 within one point, the same preferred arm in 10 of 12 pairs, the s
 Nothing changes in the defaults: this is one small, two-reviewer sample on a route with unmeasured
 pricing. The Gemini tier moves from "unrated" to "a candidate for the premium tier to re-test in M6".
 
+## Economy candidates: `gemini-3.5-flash-lite` and `cx/gpt-6.2-sol` (2026-12-12)
+The maintainer asked for `gemini-3.5-flash-lite` (a gateway "combo", priced as the Google AI Studio
+model: USD 0.30 and 2.50 per million tokens), and for `cx/gpt-6.2-sol` in its place if it failed our
+use case. The extractor is the economy role with the strictest schema and the largest share of spend
+(41% of the English live run), so it was the test. Eight real scenes (six English, two Bangla) went
+through the pipeline's own extractor prompt and agent, three trials each for the Gemini model and two
+for the other, with client retries off:
+
+| | `gemini-3.5-flash-lite` | `cx/gpt-6.2-sol` |
+|---|---|---|
+| Valid output | 9 of 24, each needing the one output retry | 16 of 16, no retry |
+| Claims per scene (kept after locating the quote) | 2.0 (1.4) | 7.1 (6.2) |
+| Seconds per call | 7.1 | 32.8 |
+| Estimated cost per call (list price) | USD 0.0036 | USD 0.0195 |
+
+- **`gemini-3.5-flash-lite` fails this use case.** It returned a string where the schema needs an
+  object and added a field the schema forbids, then died in the live pipeline run the same way (the
+  job failed as `internal.error`, now `llm.output_invalid`; issue #148). It cannot turn thinking off
+  and the gateway reported 2,170 input tokens for a one-sentence prompt. Through the gateway a bare
+  request is answered as a stream; the request the pipeline's client makes got an ordinary reply.
+- **`cx/gpt-6.2-sol` replaces it** as the economy fallback after Haiku in the maintainer's local
+  configuration. Its price is the catalogue's list price for `gpt-6.2-sol` (USD 2 and 10 per million,
+  tiered above 272,000 tokens); what the gateway's own route bills is not known.
+- **It is not cheaper than Haiku.** At list prices one extractor call costs more than the Haiku
+  extractor call measured in the live run (about USD 0.013), and takes four times as long. Haiku has
+  not been run on this exact harness, so the quality comparison is not like for like. Haiku stays the
+  first economy model; whether `gpt-6.2-sol` should lead is not decided.
+- The whole comparison cost about USD 0.35 at list prices.
+
 ## Alternatives considered
 - **Adopt the structured approach everywhere.** Rejected: it roughly tripled Sonnet cost and did
   not improve rubric scores in both languages.

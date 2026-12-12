@@ -1015,9 +1015,6 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-asyncpg = [
-    { name = "opentelemetry-instrumentation-asyncpg" },
-]
 httpx = [
     { name = "opentelemetry-instrumentation-httpx" },
 ]
@@ -1189,7 +1186,7 @@ dependencies = [
     { name = "asyncpg" },
     { name = "genai-prices" },
     { name = "httpx2" },
-    { name = "logfire-sdk", extra = ["asyncpg", "httpx"] },
+    { name = "logfire-sdk", extra = ["httpx"] },
     { name = "pydantic", extra = ["email", "timezone"] },
     { name = "pydantic-ai-slim", extra = ["anthropic", "dbos", "google", "logfire", "openai"] },
     { name = "pydantic-settings" },
@@ -1214,7 +1211,7 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.32.0" },
     { name = "genai-prices", specifier = ">=0.3" },
     { name = "httpx2", specifier = ">=2.18.1" },
-    { name = "logfire-sdk", extras = ["asyncpg", "httpx"], specifier = ">=6.2.0" },
+    { name = "logfire-sdk", extras = ["httpx"], specifier = ">=6.2.0" },
     { name = "pydantic", extras = ["email", "timezone"], specifier = ">=2.14.4" },
     { name = "pydantic-ai-slim", extras = ["anthropic", "dbos", "google", "logfire", "openai"], specifier = ">=2.80" },
     { name = "pydantic-settings", specifier = ">=2.16" },
@@ -1336,20 +1333,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/51/15/87dd11c84ef825a5def064c13dcd1c33bfc17f63411c12183c939700b03e/opentelemetry_instrumentation-0.66b3.tar.gz", hash = "sha256:1b180c16b783b9ad0ffbe95f5a31867df3a2957d4b79b7128e152b6fd31fff87", size = 43311, upload-time = "2026-12-01T09:41:18.059Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/5b/7aab3526be04fe7f1a538dc945d92d8a5951dedca9a11f2868d854138d59/opentelemetry_instrumentation-0.66b3-py3-none-any.whl", hash = "sha256:fed05fca3f372e28ef6d66e0ae128c33cdd822b6926fd9d6ca2a24948b0d3447", size = 36902, upload-time = "2026-12-01T09:40:29.627Z" },
-]
-
-[[package]]
-name = "opentelemetry-instrumentation-asyncpg"
-version = "0.66b3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "opentelemetry-api" },
-    { name = "opentelemetry-instrumentation" },
-    { name = "opentelemetry-semantic-conventions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/e1/34/b192b7d15510341ed6f21f480e4b8f04975d63f8d53e83309f76920c5cea/opentelemetry_instrumentation_asyncpg-0.66b3.tar.gz", hash = "sha256:bf331ecc01bbb71e84b5a82a126ceb9ae499ee91c071e6b426c27c197712ecea", size = 11413, upload-time = "2026-12-01T09:41:22.815Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/2c/106e8ca756f2df1a5813572f0376cdca3359378d9651e5e6e915173ad9bc/opentelemetry_instrumentation_asyncpg-0.66b3-py3-none-any.whl", hash = "sha256:0dd76332f43efbcf679364fa3b54c1d6eebc6d26c92907455d1796cd03cf674d", size = 9751, upload-time = "2026-12-01T09:40:38.01Z" },
 ]
 
 [[package]]

@@ -99,17 +99,60 @@ and knows who made the second entry (an injury fact and a secret), three chapter
   predicates the validators read; a budget pause in setup failed the job; a resumed setup repeated
   finished work; a resumed job hit its old lease; and DBOS could not read back five of our errors.
 
+## Human review of the live novels
+One reader (the maintainer) rated them against polished published mystery fiction: the Bangla first
+chapter **7.5 of 10** and the English three chapters **5.5 of 10**. The Bangla chapters 2 and 3 are
+headings only, so its ending and plot are unscored. One rater and one run of each: this is a signal,
+not a measurement.
+- **What worked:** the Bangla opening read as more human; a witness who answers the rule and not the
+  question ("the ferry does not run after dark") made the reader want to continue; the English
+  premise hooked.
+- **Continuity defects the pipeline missed.** The English chapter 3 had Margaret's right hand resting
+  in her lap after chapter 1 knotted her right sleeve (an `injury` rule), and the manifest listed one
+  midnight crossing in chapter 1 and a blank midnight slot in chapter 2. The injury check needs the
+  extractor to report the part as *used*, and an open-ended validator asked to find contradictions
+  returned nothing on that sentence even when handed it (0 of 3 on Haiku, old and new wording).
+- **Craft notes:** make the ledger clue concrete (the detail that proves two entries describe one
+  crossing); trust a repeated gesture over paragraphs of speculation; give the central choice a
+  specific cost; print the sentence the clerk finally signs.
+
+What changed in response (PRs #147 and #149): a deterministic finder of sentences that name an
+out-of-action body part, in English and Bangla (`domain/injuries.py`); a narrow per-sentence question
+to the validator, which found the offender 4 of 4 times with three consistent sentences left alone;
+the extractor is told which parts to watch; the validator is given injuries as hard constraints and
+the facts of every place or object the scene names, not only characters on stage; the planner and
+draft prompts ask for a concrete stake, the detail that convinces, the exact words of a decisive
+line, and a gesture over speculation. The injury net was measured on a probe with one sentence,
+not on a full novel, and the prompt changes about stakes, exact words and gestures **have not been
+measured live**: that needs another paid run.
+
+## Failure matrix
+`tests/integration/test_durability_matrix.py` starts real workers and breaks them. Each case runs the
+job twice, undisturbed and with the failure, and compares the book (one revision per scene, one
+announcement per scene, no duplicated bible) and the spend (the same settled calls and settled USD,
+the killed call still reserved). It covers a kill during the planner, novelist, extractor, validator,
+summarizer, editor, architect and outliner requests; after a commit and before DBOS records the step;
+two kills in a row; during an embedding call; while waiting at a gate (answered while no worker
+exists, and while a replacement waits); during a budget pause followed by a raised cap; a cancel while
+a request is in flight; and a stalled worker whose lease lapsed. It found two defects (issue #150): a
+worker restarted during a budget pause ended the job as `succeeded` with nothing written, and a
+declined pause on generate was reported as success. A killed call stays reserved and counts against
+the budget until someone settles it, which is the safe direction and is not yet reconcilable by an
+operator.
+
 ## Not yet covered
-- **Bangla chapters 2 and 3** were not written: the remaining budget would not cover them (about USD 1).
-- **No human has rated either novel**, and each is one run of one brief.
-- **A kill between a commit and its step record** is covered by the idempotent commit but not by a
-  dedicated test.
+- **Bangla chapters 2 and 3** were not written: the remaining budget would not cover them (about USD 1),
+  and the throwaway database that held the outline and chapter 1 is gone, so finishing it means a
+  fresh Bangla run.
+- **Quality is one rater and one run each**; the new prompts have not been re-measured on a novel.
 - **Approval waits hold a worker slot** for up to a day (a DBOS `recv` timeout); long waits should use
   suspend mode when it is available.
 - **Extraction quality is unmeasured.** How many claims a real model returns with a locatable quote,
   and how often repair loops converge, are findings for the live run.
 - The editor pass revalidates and repairs; it does not yet do a literary rewrite.
-- Lease expiry is covered at the storage level; no worker test lets a live lease lapse.
+- A killed call's reservation is never released; an operator command to settle stale reservations
+  does not exist yet.
+- A user-requested pause (as opposed to a budget pause) does not exist; cancel and resume do.
 
 ## Consequences
 Anything that can publish must go through `commit_scene`, and anything that waits must go through
