@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import AsyncIterator
-from typing import Annotated
+from decimal import Decimal
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -14,6 +15,7 @@ from novelist.api.models import IdPath
 from novelist.api.problems import ApiError
 from novelist.application.ports import JobControl
 from novelist.domain.auth import Principal, Role, allows, digest, looks_like_a_token
+from novelist.domain.jobs import Job
 
 _BEARER = {"WWW-Authenticate": "Bearer"}
 _scheme = HTTPBearer(auto_error=False, description="A token made with `novelist token create`.")
@@ -28,13 +30,39 @@ async def get_uow(request: Request) -> AsyncIterator[SqlUnitOfWork]:
 Uow = Annotated[SqlUnitOfWork, Depends(get_uow)]
 
 
+class LazyJobs:
+    """The durable job client, built the first time a job is actually started or steered.
+
+    It needs the workflow database to exist, so building it while a request is still being checked
+    would make a malformed or unauthorised request fail on a backend it never needed.
+    """
+
+    def __init__(self, state: Any) -> None:
+        self._state = state
+
+    def _client(self) -> JobControl:
+        if self._state.jobs is None:
+            self._state.jobs = self._state.jobs_factory()
+        return self._state.jobs
+
+    async def enqueue(self, job: Job) -> None:
+        await self._client().enqueue(job)
+
+    async def set_budget(self, job_id: str, usd_budget: Decimal | None) -> None:
+        await self._client().set_budget(job_id, usd_budget)
+
+    async def approve(self, job_id: str, gate: str, *, approved: bool = True) -> None:
+        await self._client().approve(job_id, gate, approved=approved)
+
+    async def resume(self, job_id: str) -> str:
+        return await self._client().resume(job_id)
+
+    async def cancel(self, job_id: str) -> None:
+        await self._client().cancel(job_id)
+
+
 def get_jobs(request: Request) -> JobControl:
-    """The durable job client: one per process, built on first use because it needs the
-    workflow database to exist."""
-    state = request.app.state
-    if state.jobs is None:
-        state.jobs = state.jobs_factory()
-    return state.jobs
+    return LazyJobs(request.app.state)
 
 
 Jobs = Annotated[JobControl, Depends(get_jobs)]

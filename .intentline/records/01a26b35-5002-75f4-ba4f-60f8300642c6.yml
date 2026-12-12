@@ -1,0 +1,35 @@
+schema_version: 1
+id: 01a26b35-5002-75f4-ba4f-60f8300642c6
+status: draft
+created_at: '2026-12-12T17:03:05Z'
+updated_at: '2026-12-12T17:03:05Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A change that would break an existing client, or a client that cannot be generated or compiled, fails CI before it merges
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A removed operation, new required field or retyped response passes the gate, the generated Dart client has a compile error and CI is green, or the committed OpenAPI document differs from what the code produces
+evidence: []
+links:
+- path: scripts/openapi_compat.py
+  start_line: null
+  end_line: null
+- path: scripts/export_openapi.py
+  start_line: null
+  end_line: null
+- path: scripts/check_dart_client.sh
+  start_line: null
+  end_line: null
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

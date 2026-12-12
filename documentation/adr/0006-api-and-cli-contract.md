@@ -44,6 +44,17 @@ Decisions the storage layer now assumes, found by auditing what the endpoints ne
   tiers (agents are registered once at start-up, so a per-call tier means one agent per tier), a
   user-requested pause, and releasing stale reservations.
 
+## Status of the contract gates (M4)
+`openapi/openapi.json` is committed and a test keeps it equal to what the code generates. CI compares
+it with the base branch's copy using `scripts/openapi_compat.py` and fails on a breaking change unless
+the pull request carries the `breaking-change` label. Schemathesis runs against a real server in the
+test suite, and CI generates the `dart-dio` client with a pinned OpenAPI Generator (7.28.0) and
+compiles it. Between them they found and fixed: errors documented as `application/json` while sent as
+`application/problem+json`; `If-Match` described as optional; a version too large for the database
+answered 500; the NUL character answered 500; the job backend needed to answer an invalid request; a
+money field documented as any string; and a response field named `identical` that no Dart client can
+compile.
+
 ## Status of the CLI (M4)
 The CLI is now an HTTP client: each of the API's operations is one command, registered with
 `@operation("tag.function")`, and `tests/test_cli_parity.py` fails if an operation has no command, if a

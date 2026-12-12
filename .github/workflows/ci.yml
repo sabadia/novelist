@@ -57,13 +57,54 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -q
 
+  contract:
+    name: API contract (snapshot and breaking changes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the base branch's copy of the contract is read from history
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: The committed OpenAPI document matches the code
+        run: uv run python scripts/export_openapi.py --check
+      - name: No breaking change against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          # A pull request that means to break the contract says so with this label.
+          ALLOW_BREAKING: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') && '1' || '0' }}
+        run: |
+          if git cat-file -e "origin/${BASE}:openapi/openapi.json" 2>/dev/null; then
+            git show "origin/${BASE}:openapi/openapi.json" > "${RUNNER_TEMP}/base-openapi.json"
+            uv run python scripts/openapi_compat.py "${RUNNER_TEMP}/base-openapi.json" openapi/openapi.json
+          else
+            echo "The base branch has no openapi/openapi.json yet, so there is nothing to compare with."
+          fi
+
+  dart-client:
+    name: Generated Dart client compiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - run: scripts/check_dart_client.sh "${RUNNER_TEMP}/novelist_client"
+
   # One stable name to require in branch protection, whatever the matrix grows into.
   ci-ok:
     name: CI passed
     if: always()
-    needs: [lint, test]
+    needs: [lint, test, contract, dart-client]
     runs-on: ubuntu-latest
     steps:
       - run: |
           test "${{ needs.lint.result }}" = "success"
           test "${{ needs.test.result }}" = "success"
+          test "${{ needs.contract.result }}" = "success"
+          test "${{ needs.dart-client.result }}" = "success"

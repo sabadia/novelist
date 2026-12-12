@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from novelist.adapters.reports import Usage, usage_summary
 from novelist.api.deps import Caller, Owner, Uow, novel_role
 from novelist.api.etags import etag, if_match
-from novelist.api.models import IdPath
+from novelist.api.models import IdPath, NovelBudget, RequestModel
 from novelist.api.problems import problem_responses
 from novelist.api.routers.jobs import job_for
 from novelist.api.routers.novels import load
@@ -51,12 +51,9 @@ class UsageView(BaseModel):
     roles: list[RoleUsageView]
 
 
-class NovelSettings(BaseModel):
-    usd_budget: Decimal | None = Field(
-        default=None,
-        gt=0,
-        le=1_000_000,
-        description="Cap on all spend on this novel; null for none.",
+class NovelSettings(RequestModel):
+    usd_budget: NovelBudget | None = Field(
+        default=None, description="Cap on all spend on this novel; null for none."
     )
     role_tiers: dict[Role, Tier] = Field(
         default_factory=dict,

@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
-from novelist.api.models import IdPath, PageSize
+from novelist.api.models import NO_NUL, IdPath, PageSize
 from novelist.api.problems import problem_responses
 from novelist.api.routers.novels import load
 from novelist.domain.auth import Principal, Role
@@ -83,10 +83,12 @@ async def search_canon(
     _: Viewer,
     uow: Uow,
     text: Annotated[
-        str | None, Query(max_length=200, description="In the predicate or value.")
+        str | None, Query(max_length=200, pattern=NO_NUL, description="In the predicate or value.")
     ] = None,
-    subject: Annotated[str | None, Query(max_length=64, description="An entity id.")] = None,
-    predicate: Annotated[str | None, Query(max_length=100)] = None,
+    subject: Annotated[
+        str | None, Query(max_length=64, pattern=NO_NUL, description="An entity id.")
+    ] = None,
+    predicate: Annotated[str | None, Query(max_length=100, pattern=NO_NUL)] = None,
     kind: AssertionKind | None = None,
     status: AssertionStatus | None = None,
     origin: Origin | None = None,

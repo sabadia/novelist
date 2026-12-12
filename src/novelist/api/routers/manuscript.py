@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
 from novelist.api.etags import etag, if_match, if_match_revision, revision_tag
-from novelist.api.models import UUID_PATTERN, Cursor, IdPath, Page, PageSize, page_of
+from novelist.api.models import UUID_PATTERN, Cursor, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import ensure_idle, load
 from novelist.application.ports import StaleRevisionError
@@ -32,21 +32,21 @@ Editor = Annotated[Principal, Depends(novel_role(Role.EDITOR))]
 MAX_PROSE = 200_000
 
 
-class ChapterCreate(BaseModel):
+class ChapterCreate(RequestModel):
     title: str = Field(default="", max_length=200)
     outline: str = Field(default="", max_length=20_000)
 
 
-class ChapterPatch(BaseModel):
+class ChapterPatch(RequestModel):
     title: str | None = Field(default=None, max_length=200)
     outline: str | None = Field(default=None, max_length=20_000)
 
 
-class SceneCreate(BaseModel):
+class SceneCreate(RequestModel):
     brief: str = Field(default="", max_length=20_000)
 
 
-class ScenePatch(BaseModel):
+class ScenePatch(RequestModel):
     brief: str | None = Field(default=None, max_length=20_000)
 
 
@@ -94,7 +94,7 @@ class SceneView(SceneSummary):
     author: Author | None
 
 
-class ProseWrite(BaseModel):
+class ProseWrite(RequestModel):
     text: str = Field(min_length=1, max_length=MAX_PROSE)
 
 
@@ -107,7 +107,8 @@ class ChangeView(BaseModel):
 class DiffView(BaseModel):
     before: str | None = Field(description="Revision the left side is; null for empty prose.")
     after: str
-    identical: bool
+    # Not named `identical`: that collides with a Dart built-in in generated clients.
+    unchanged: bool = Field(description="True when the two versions have the same paragraphs.")
     words_added: int
     words_removed: int
     changes: list[ChangeView]
@@ -446,7 +447,7 @@ async def get_diff(
     return DiffView(
         before=base.id if base else None,
         after=revision.id,
-        identical=result.identical,
+        unchanged=result.identical,
         words_added=result.words_added,
         words_removed=result.words_removed,
         changes=[

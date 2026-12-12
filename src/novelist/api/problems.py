@@ -105,7 +105,64 @@ _DOMAIN: dict[type[Exception], tuple[int, str]] = {
 }
 
 
+def describe_problems(app: FastAPI) -> None:
+    """Make the OpenAPI document say what the server sends for an error.
+
+    FastAPI documents an error body as ``application/json`` and adds its own 422 shape; both are
+    wrong here, since every error is a problem document with the ``application/problem+json`` type.
+    """
+    build = app.openapi
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is not None:
+            return app.openapi_schema
+        spec = build()
+        problem = {"$ref": "#/components/schemas/Problem"}
+        for operations in spec.get("paths", {}).values():
+            for operation in operations.values():
+                if "requestBody" in operation:
+                    # A body that is not JSON at all is refused before it is validated.
+                    operation["responses"].setdefault("400", {"description": _phrase(400)})
+                if any(
+                    p.get("name", "").lower() == "if-match" for p in operation.get("parameters", [])
+                ):
+                    # A conditional write can be refused for its header, or for being out of date.
+                    for status in ("400", "412", "428"):
+                        operation["responses"].setdefault(
+                            status, {"description": _phrase(int(status))}
+                        )
+                for status, response in operation.get("responses", {}).items():
+                    if not status.isdigit() or int(status) < 400:
+                        continue
+                    if status == "422":
+                        response["description"] = "The request is not valid"
+                    response["content"] = {PROBLEM_JSON: {"schema": problem}}
+        for operations in spec.get("paths", {}).values():
+            for operation in operations.values():
+                for response in operation.get("responses", {}).values():
+                    stream = response.get("content", {}).get("text/event-stream")
+                    if stream is not None:
+                        # `itemSchema` is OpenAPI 3.2; this document is 3.1, so generators balk.
+                        stream.pop("itemSchema", None)
+                        stream["schema"] = {"type": "string"}
+                        response["description"] = (
+                            "A server-sent event stream. Each event has an `id` (resume with "
+                            "Last-Event-ID), an `event` name and JSON `data`; the last is `end`."
+                        )
+        schemas = spec.get("components", {}).get("schemas", {})
+        schemas.setdefault(
+            "Problem", Problem.model_json_schema(ref_template="#/components/schemas/{model}")
+        )
+        for unused in ("HTTPValidationError", "ValidationError"):
+            schemas.pop(unused, None)
+        return spec
+
+    app.openapi = openapi  # type: ignore[method-assign]
+
+
 def install(app: FastAPI) -> None:
+    describe_problems(app)
+
     @app.exception_handler(ApiError)
     async def _api_error(request: Request, error: ApiError) -> JSONResponse:
         return respond(
@@ -145,8 +202,21 @@ def install(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(request: Request, error: RequestValidationError) -> JSONResponse:
+        found = error.errors()
+        if found and all(_is_if_match(e["loc"]) for e in found):
+            # The schema requires the header; HTTP has a better answer than 422 for it being absent.
+            if any(e["type"] == "missing" for e in found):
+                return respond(
+                    request,
+                    428,
+                    "precondition.required",
+                    "Send If-Match with the ETag you last read",
+                )
+            return respond(
+                request, 400, "precondition.invalid", "If-Match must be an ETag you were given"
+            )
         # Where and what kind of mistake, never the value: it may be the author's text.
-        problems = [{"location": list(e["loc"]), "type": e["type"]} for e in error.errors()]
+        problems = [{"location": list(e["loc"]), "type": e["type"]} for e in found]
         return respond(
             request, 422, "request.invalid", "The request is not valid", errors=problems[:20]
         )
@@ -164,6 +234,10 @@ def install(app: FastAPI) -> None:
     async def _unexpected(request: Request, error: Exception) -> JSONResponse:
         _log.error("unhandled %s on %s", type(error).__name__, request.url.path)  # class only
         return respond(request, 500, "internal.error", "Something went wrong on the server")
+
+
+def _is_if_match(location: tuple[Any, ...]) -> bool:
+    return len(location) == 2 and location[0] == "header" and str(location[1]).lower() == "if-match"
 
 
 def _phrase(status: int) -> str:

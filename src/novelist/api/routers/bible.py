@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from novelist.api.deps import Uow, novel_role
 from novelist.api.etags import etag, if_match
-from novelist.api.models import Cursor, IdPath, Page, PageSize, page_of
+from novelist.api.models import Cursor, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import Rule, load
 from novelist.domain.auth import Principal, Role
@@ -24,14 +24,14 @@ Viewer = Annotated[Principal, Depends(novel_role(Role.VIEWER))]
 Editor = Annotated[Principal, Depends(novel_role(Role.EDITOR))]
 
 
-class EntityCreate(BaseModel):
+class EntityCreate(RequestModel):
     kind: EntityKind
     name: Name
     aliases: Aliases = Field(default_factory=list)
     description: str = Field(default="", max_length=5000)
 
 
-class EntityPatch(BaseModel):
+class EntityPatch(RequestModel):
     name: Name | None = None
     aliases: Aliases | None = None
     description: str | None = Field(default=None, max_length=5000)
@@ -47,7 +47,7 @@ class EntityView(BaseModel):
     version: int
 
 
-class Items(BaseModel):
+class Items(RequestModel):
     items: list[Rule] = Field(max_length=200)
 
 
