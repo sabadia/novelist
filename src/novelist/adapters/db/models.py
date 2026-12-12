@@ -80,6 +80,7 @@ class EntityRow(Base):
     name: Mapped[str] = mapped_column(Text)
     aliases: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     description: Mapped[str] = mapped_column(Text, server_default="")
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
     created_at: Mapped[dt.datetime] = _created()
 
     __table_args__ = (
@@ -97,6 +98,7 @@ class ChapterRow(Base):
     title: Mapped[str] = mapped_column(Text, server_default="")
     outline: Mapped[str] = mapped_column(Text, server_default="")
     summary: Mapped[str] = mapped_column(Text, server_default="")
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
 
     __table_args__ = (UniqueConstraint("novel_id", "ordinal", name="chapters_novel_ordinal"),)
 
@@ -109,6 +111,7 @@ class SceneRow(Base):
     chapter_id: Mapped[str] = mapped_column(ID, ForeignKey("chapters.id", ondelete="CASCADE"))
     ordinal: Mapped[int] = mapped_column(Integer)
     brief: Mapped[str] = mapped_column(Text, server_default="")
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
 
     __table_args__ = (UniqueConstraint("novel_id", "ordinal", name="scenes_novel_ordinal"),)
 

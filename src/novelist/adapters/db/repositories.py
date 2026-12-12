@@ -12,6 +12,7 @@ from sqlalchemy import (
     CursorResult,
     Text,
     bindparam,
+    delete,
     insert,
     select,
     text,
@@ -34,7 +35,12 @@ from novelist.adapters.db.models import (
     SceneRow,
 )
 from novelist.adapters.db.vector import to_literal
-from novelist.application.ports import NotFoundError, StaleRevisionError
+from novelist.application.ports import (
+    EntityInUseError,
+    NotFoundError,
+    StaleRevisionError,
+    StaleVersionError,
+)
 from novelist.domain.canon import (
     Asserted,
     Assertion,
@@ -84,19 +90,64 @@ class SqlManuscript:
 
     async def get_novel(self, novel_id: str) -> Novel | None:
         row = await self._s.get(NovelRow, novel_id)
-        if row is None:
-            return None
-        return Novel.model_validate(
-            {
-                "id": row.id,
-                "title": row.title,
-                "language": row.language,
-                "premise": row.premise,
-                "style_guide": row.style_guide,
-                "world_rules": tuple(row.world_rules),
-                "arcs": tuple(row.arcs),
-            }
+        return _novel(row) if row else None
+
+    async def list_novels(self, *, after: str | None = None, limit: int = 50) -> list[Novel]:
+        query = select(NovelRow).order_by(NovelRow.id).limit(limit)
+        if after is not None:
+            query = query.where(NovelRow.id > after)
+        return [_novel(r) for r in (await self._s.execute(query)).scalars()]
+
+    async def _edit(
+        self, table: Any, object_id: str, expected_version: int, values: dict[str, Any], what: str
+    ) -> Any:
+        """Apply ``values`` only if the object is still at ``expected_version``, and bump it."""
+        row = (
+            await self._s.execute(
+                update(table)
+                .where(table.id == object_id, table.version == expected_version)
+                .values(**values, version=table.version + 1)
+                .returning(table)
+            )
+        ).scalar_one_or_none()
+        if row is not None:
+            return row
+        current = await self._s.scalar(select(table.version).where(table.id == object_id))
+        if current is None:
+            raise NotFoundError(f"{what} {object_id} not found")
+        raise StaleVersionError(current)
+
+    async def update_novel(
+        self,
+        novel_id: str,
+        *,
+        expected_version: int,
+        title: str | None = None,
+        premise: str | None = None,
+        style_guide: str | None = None,
+        world_rules: Sequence[str] | None = None,
+        arcs: Sequence[str] | None = None,
+    ) -> Novel:
+        values: dict[str, Any] = {
+            "title": title,
+            "premise": premise,
+            "style_guide": style_guide,
+            "world_rules": None if world_rules is None else list(world_rules),
+            "arcs": None if arcs is None else list(arcs),
+        }
+        row = await self._edit(
+            NovelRow,
+            novel_id,
+            expected_version,
+            {k: v for k, v in values.items() if v is not None},
+            "novel",
         )
+        return _novel(row)
+
+    async def delete_novel(self, novel_id: str) -> None:
+        result = await self._s.execute(delete(NovelRow).where(NovelRow.id == novel_id))
+        if cast("CursorResult[Any]", result).rowcount != 1:
+            raise NotFoundError(f"novel {novel_id} not found")
 
     async def set_bible(
         self,
@@ -115,6 +166,7 @@ class SqlManuscript:
                 style_guide=style_guide,
                 world_rules=list(world_rules),
                 arcs=list(arcs),
+                version=NovelRow.version + 1,
             )
         )
         if cast("CursorResult[Any]", result).rowcount != 1:
@@ -128,21 +180,30 @@ class SqlManuscript:
                 .order_by(ChapterRow.ordinal)
             )
         ).scalars()
-        return [
-            Chapter(
-                id=r.id,
-                novel_id=r.novel_id,
-                ordinal=r.ordinal,
-                title=r.title,
-                outline=r.outline,
-                summary=r.summary,
-            )
-            for r in rows
-        ]
+        return [_chapter(r) for r in rows]
+
+    async def get_chapter(self, chapter_id: str) -> Chapter | None:
+        row = await self._s.get(ChapterRow, chapter_id)
+        return _chapter(row) if row else None
+
+    async def update_chapter(
+        self,
+        chapter_id: str,
+        *,
+        expected_version: int,
+        title: str | None = None,
+        outline: str | None = None,
+    ) -> Chapter:
+        values = {k: v for k, v in {"title": title, "outline": outline}.items() if v is not None}
+        return _chapter(
+            await self._edit(ChapterRow, chapter_id, expected_version, values, "chapter")
+        )
 
     async def set_chapter_summary(self, chapter_id: str, summary: str) -> None:
         await self._s.execute(
-            update(ChapterRow).where(ChapterRow.id == chapter_id).values(summary=summary)
+            update(ChapterRow)
+            .where(ChapterRow.id == chapter_id)
+            .values(summary=summary, version=ChapterRow.version + 1)
         )
 
     async def main_branch(self, novel_id: str) -> Branch:
@@ -174,17 +235,52 @@ class SqlManuscript:
                 select(EntityRow).where(EntityRow.novel_id == novel_id).order_by(EntityRow.id)
             )
         ).scalars()
-        return [
-            Entity(
-                id=r.id,
-                novel_id=r.novel_id,
-                kind=EntityKind(r.kind),
-                name=r.name,
-                aliases=tuple(r.aliases),
-                description=r.description,
+        return [_entity(r) for r in rows]
+
+    async def get_entity(self, entity_id: str) -> Entity | None:
+        row = await self._s.get(EntityRow, entity_id)
+        return _entity(row) if row else None
+
+    async def update_entity(
+        self,
+        entity_id: str,
+        *,
+        expected_version: int,
+        name: str | None = None,
+        aliases: Sequence[str] | None = None,
+        description: str | None = None,
+    ) -> Entity:
+        values: dict[str, Any] = {
+            "name": name,
+            "aliases": None if aliases is None else list(aliases),
+            "description": description,
+        }
+        row = await self._edit(
+            EntityRow,
+            entity_id,
+            expected_version,
+            {k: v for k, v in values.items() if v is not None},
+            "entity",
+        )
+        return _entity(row)
+
+    async def delete_entity(self, entity_id: str, *, expected_version: int) -> None:
+        row = await self._s.get(EntityRow, entity_id)
+        if row is None:
+            raise NotFoundError(f"entity {entity_id} not found")
+        if row.version != expected_version:
+            raise StaleVersionError(row.version)
+        used = await self._s.scalar(
+            select(AssertionRow.id)
+            .where(
+                AssertionRow.novel_id == row.novel_id,
+                (AssertionRow.subject == entity_id) | (AssertionRow.object_entity == entity_id),
             )
-            for r in rows
-        ]
+            .limit(1)
+        )
+        if used is not None:
+            raise EntityInUseError(f"entity {entity_id} is still used by canon")
+        await self._s.execute(delete(EntityRow).where(EntityRow.id == entity_id))
 
     async def add_chapter(self, chapter: Chapter) -> None:
         self._s.add(ChapterRow(**chapter.model_dump()))
@@ -200,16 +296,17 @@ class SqlManuscript:
                 select(SceneRow).where(SceneRow.novel_id == novel_id).order_by(SceneRow.ordinal)
             )
         ).scalars()
-        return [
-            Scene(
-                id=r.id,
-                novel_id=r.novel_id,
-                chapter_id=r.chapter_id,
-                ordinal=r.ordinal,
-                brief=r.brief,
-            )
-            for r in rows
-        ]
+        return [_scene(r) for r in rows]
+
+    async def get_scene(self, scene_id: str) -> Scene | None:
+        row = await self._s.get(SceneRow, scene_id)
+        return _scene(row) if row else None
+
+    async def update_scene(
+        self, scene_id: str, *, expected_version: int, brief: str | None = None
+    ) -> Scene:
+        values = {} if brief is None else {"brief": brief}
+        return _scene(await self._edit(SceneRow, scene_id, expected_version, values, "scene"))
 
     async def add_revision(self, revision: SceneRevision) -> None:
         # A savepoint, so a stale write undoes only itself and the caller's transaction survives.
@@ -266,6 +363,69 @@ class SqlManuscript:
     async def revision(self, revision_id: str) -> SceneRevision | None:
         row = await self._s.get(SceneRevisionRow, revision_id)
         return _revision(row) if row else None
+
+    async def revisions(
+        self, branch_id: str, scene_id: str, *, after: str | None = None, limit: int = 50
+    ) -> list[SceneRevision]:
+        query = (
+            select(SceneRevisionRow)
+            .where(SceneRevisionRow.branch_id == branch_id, SceneRevisionRow.scene_id == scene_id)
+            .order_by(SceneRevisionRow.id)
+            .limit(limit)
+        )
+        if after is not None:
+            query = query.where(SceneRevisionRow.id > after)
+        return [_revision(r) for r in (await self._s.execute(query)).scalars()]
+
+
+def _novel(row: NovelRow) -> Novel:
+    return Novel.model_validate(
+        {
+            "id": row.id,
+            "title": row.title,
+            "language": row.language,
+            "premise": row.premise,
+            "style_guide": row.style_guide,
+            "world_rules": tuple(row.world_rules),
+            "arcs": tuple(row.arcs),
+            "version": row.version,
+        }
+    )
+
+
+def _entity(row: EntityRow) -> Entity:
+    return Entity(
+        id=row.id,
+        novel_id=row.novel_id,
+        kind=EntityKind(row.kind),
+        name=row.name,
+        aliases=tuple(row.aliases),
+        description=row.description,
+        version=row.version,
+    )
+
+
+def _chapter(row: ChapterRow) -> Chapter:
+    return Chapter(
+        id=row.id,
+        novel_id=row.novel_id,
+        ordinal=row.ordinal,
+        title=row.title,
+        outline=row.outline,
+        summary=row.summary,
+        version=row.version,
+    )
+
+
+def _scene(row: SceneRow) -> Scene:
+    return Scene(
+        id=row.id,
+        novel_id=row.novel_id,
+        chapter_id=row.chapter_id,
+        ordinal=row.ordinal,
+        brief=row.brief,
+        version=row.version,
+    )
 
 
 def _revision(row: SceneRevisionRow) -> SceneRevision:
