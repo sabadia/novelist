@@ -44,6 +44,16 @@ NovelBudget = Annotated[Decimal, Field(gt=0, le=1_000_000), _usd(6)]
 
 
 NO_NUL = r"^[^\x00]*$"
+
+BranchName = Annotated[
+    str | None,
+    Query(
+        alias="branch",
+        max_length=64,
+        pattern=NO_NUL,
+        description="The branch to read or change, by name. Default: main.",
+    ),
+]
 """A free-text query value without the NUL character, which the database cannot store."""
 
 

@@ -27,6 +27,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `manuscript.entity_in_use` | 409 | Canon still refers to this entity, so it cannot be deleted | |
 | `novel.has_active_jobs` | 409 | A job is queued, running, waiting or paused on this novel | |
 | `outline.insert_unsupported` | 409 | A scene can only be added to the last chapter | |
+| `branch.name_taken` | 409 | A branch with this name already exists | |
 | `idempotency.key_reused` | 409 | The key was used for a different request | |
 | `idempotency.in_progress` | 409 | The first request with this key is still being handled | `Retry-After` header |
 | `job.cannot_resume` | 409 | A succeeded or cancelled job cannot be resumed | |

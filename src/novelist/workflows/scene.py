@@ -13,13 +13,21 @@ from collections.abc import Sequence
 from pydantic import BaseModel, ConfigDict
 
 from novelist.agents.roles import Draft, Extraction, Review, ScenePlan
+from novelist.application.ports import NotFoundError, UnitOfWork
 from novelist.application.routing import Role
 from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion, CanonEvent, Retracted
 from novelist.domain.drafts import check_draft
 from novelist.domain.injuries import injury_mentions
 from novelist.domain.jobs import Lease
-from novelist.domain.manuscript import Chapter, EntityKind, Novel, Scene, SceneRevision
+from novelist.domain.manuscript import (
+    Branch,
+    Chapter,
+    EntityKind,
+    Novel,
+    Scene,
+    SceneRevision,
+)
 from novelist.domain.projection import entering
 from novelist.domain.validation import (
     DISABLING_CONDITIONS,
@@ -120,14 +128,21 @@ def on_stage(inputs: SceneInputs, text: str) -> list[str]:
     return found
 
 
-async def gather(services: Services, novel_id: str, scene_id: str) -> SceneInputs:
+async def gather(
+    services: Services, novel_id: str, scene_id: str, branch_id: str | None = None
+) -> SceneInputs:
     async with services.uow() as uow:
         novel = await uow.manuscript.get_novel(novel_id)
-        branch = await uow.manuscript.main_branch(novel_id)
+        branch = (
+            await uow.manuscript.main_branch(novel_id)
+            if branch_id is None
+            else await _branch(uow, novel_id, branch_id)
+        )
         chapters = await uow.manuscript.chapters(novel_id)
         scenes = await uow.manuscript.scenes(novel_id)
         entities = await uow.manuscript.entities(novel_id)
         canon = await uow.canon.assertions(novel_id, branch.id)
+        kept = await uow.branches.summaries(branch.id)
         scene = next(s for s in scenes if s.id == scene_id)
         chapter = next(c for c in chapters if c.id == scene.chapter_id)
         before = [s for s in scenes if s.ordinal < scene.ordinal]
@@ -168,14 +183,21 @@ async def gather(services: Services, novel_id: str, scene_id: str) -> SceneInput
                 for r in recalled
             ),
             summaries=tuple(
-                f"Chapter {c.ordinal}: {c.summary}"
+                f"Chapter {c.ordinal}: {kept[c.id]}"
                 for c in chapters
-                if c.ordinal < chapter.ordinal and c.summary
+                if c.ordinal < chapter.ordinal and kept.get(c.id)
             ),
             previous_tail=tail,
             head_id=head.id if head else None,
             head_text=head.text if head else "",
         )
+
+
+async def _branch(uow: UnitOfWork, novel_id: str, branch_id: str) -> Branch:
+    branch = await uow.branches.get(branch_id)
+    if branch is None or branch.novel_id != novel_id:
+        raise NotFoundError(f"branch {branch_id} not found")
+    return branch
 
 
 def _canon_lines(inputs: SceneInputs, ids: Sequence[str]) -> list[str]:
@@ -537,11 +559,24 @@ async def embed_new_passages(services: Services, novel_id: str) -> None:
 
 
 async def write_scene(
-    services: Services, steps: Steps, *, job_id: str, lease: Lease, novel_id: str, scene_id: str
+    services: Services,
+    steps: Steps,
+    *,
+    job_id: str,
+    lease: Lease,
+    novel_id: str,
+    scene_id: str,
+    branch_id: str | None = None,
 ) -> SceneOutcome:
     with span("scene.write", job_id=job_id, novel_id=novel_id, scene_id=scene_id) as active:
         outcome = await _write_scene(
-            services, steps, job_id=job_id, lease=lease, novel_id=novel_id, scene_id=scene_id
+            services,
+            steps,
+            job_id=job_id,
+            lease=lease,
+            novel_id=novel_id,
+            scene_id=scene_id,
+            branch_id=branch_id,
         )
         active.set_attributes(
             {
@@ -556,9 +591,18 @@ async def write_scene(
 
 
 async def _write_scene(
-    services: Services, steps: Steps, *, job_id: str, lease: Lease, novel_id: str, scene_id: str
+    services: Services,
+    steps: Steps,
+    *,
+    job_id: str,
+    lease: Lease,
+    novel_id: str,
+    scene_id: str,
+    branch_id: str | None = None,
 ) -> SceneOutcome:
-    inputs = await steps.step(f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id))
+    inputs = await steps.step(
+        f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id, branch_id)
+    )
     if inputs.head_id is not None:  # written by an earlier job: resuming, not rewriting
         return SceneOutcome(
             scene_id=scene_id,

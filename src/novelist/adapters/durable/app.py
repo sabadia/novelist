@@ -111,6 +111,7 @@ class DurableApp:
                 params=GenerateParams(
                     chapters=tuple(chapters) if chapters else None,
                     force_editor=bool(params.get("force_editor", False)),
+                    branch_id=params.get("branch_id"),
                 ),
             )
 
@@ -124,6 +125,7 @@ class DurableApp:
                 novel_id=novel_id,
                 owner=DBOS.workflow_id or job_id,
                 scene_id=str(params["scene_id"]),
+                branch_id=params.get("branch_id"),
             )
 
         @DBOS.workflow(name=REPAIR_WORKFLOW)
@@ -137,6 +139,7 @@ class DurableApp:
                 novel_id=novel_id,
                 owner=DBOS.workflow_id or job_id,
                 scene_ids=tuple(scene_ids) if scene_ids else None,
+                branch_id=params.get("branch_id"),
             )
 
         self.repair_workflow = repair_workflow

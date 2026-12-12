@@ -5,11 +5,14 @@ accepted, 1 execution failure, 2 input validation, 3 access failure, 4 conflict 
 required.
 """
 
+from typing import Annotated
+
 import typer
 
 from novelist import __version__
 from novelist.cli import (
     bible,
+    branch,
     canon,
     impact,
     job,
@@ -21,6 +24,7 @@ from novelist.cli import (
     system,
     tokens,
 )
+from novelist.cli.client import SELECTED
 
 app = typer.Typer(
     name="novelist",
@@ -39,6 +43,7 @@ app.add_typer(manuscript.chapter, name="chapter")
 app.add_typer(manuscript.scene, name="scene")
 app.add_typer(manuscript.text, name="text")
 app.add_typer(manuscript.revision, name="revision")
+app.add_typer(branch.app, name="branch")
 app.add_typer(canon.app, name="canon")
 app.add_typer(impact.app, name="impact")
 app.add_typer(repair.app, name="repair")
@@ -48,8 +53,18 @@ operator.register(app)
 
 
 @app.callback()
-def main() -> None:
+def main(
+    branch: Annotated[
+        str | None,
+        typer.Option(
+            "--branch",
+            envvar="NOVELIST_BRANCH",
+            help="Read and change this branch of the novel instead of main.",
+        ),
+    ] = None,
+) -> None:
     """Novelist command line."""
+    SELECTED["branch"] = branch
 
 
 @app.command()
