@@ -7,12 +7,12 @@ from typing import Annotated
 from fastapi import Path, Query
 from pydantic import BaseModel, StringConstraints
 
-_UUID = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+UUID_PATTERN = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 # A malformed id is a 422 at the door, not a query the database would reject with a 500.
-Id = Annotated[str, StringConstraints(pattern=_UUID)]
-IdPath = Annotated[str, Path(pattern=_UUID)]
+Id = Annotated[str, StringConstraints(pattern=UUID_PATTERN)]
+IdPath = Annotated[str, Path(pattern=UUID_PATTERN)]
 Cursor = Annotated[
-    str | None, Query(pattern=_UUID, description="The `next_cursor` of the last page.")
+    str | None, Query(pattern=UUID_PATTERN, description="The `next_cursor` of the last page.")
 ]
 PageSize = Annotated[int, Query(ge=1, le=200, description="Items per page.")]
 

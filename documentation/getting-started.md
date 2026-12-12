@@ -95,6 +95,18 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
 - **Threads and foreshadowing** are things the author plants and later pays off. They are stored as
   canon, so the validators and the context builder see them: add one with the scene it starts at,
   resolve it at a later scene, or delete it if it was a mistake.
+- **Outline and prose.** `GET /v1/novels/{id}/outline` returns chapters with their scenes and which
+  scenes have prose. Chapters and scenes are only appended (a scene can only be added to the last
+  chapter), and not while a job is queued, running, waiting or paused, because a scene's ordinal is
+  its place in the whole novel and canon is anchored to it; inserting or removing one in the middle
+  arrives with revision. A scene's prose is read at `/scenes/{id}/text` and written with `PUT`. Its
+  `ETag` is the id of the head revision (`"none"` before any prose), and a `PUT` must send it in
+  `If-Match`; a stale one is `412` with `current_revision`, so two editors, or an editor and a running
+  job, cannot overwrite each other. Every write is a new revision by `human`; `/revisions` lists
+  them, and `/revisions/{id}/diff` compares one with its parent (or `?against=` another) by paragraph,
+  with words added and removed.
+- **Not yet.** A prose edit made through the API is not yet checked against canon or re-indexed for
+  recall: impact analysis and repair proposals arrive with revision (M5).
 - **Health.** `/healthz` says the process is up; `/readyz` also checks that the database answers and
   its schema is at the latest migration.
 - Server-side tracing of API requests is not set up yet.

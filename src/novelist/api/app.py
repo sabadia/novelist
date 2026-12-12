@@ -13,7 +13,7 @@ from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.api import problems
 from novelist.api.requests import RequestIdMiddleware
-from novelist.api.routers import bible, health, novels, story, tokens
+from novelist.api.routers import bible, health, manuscript, novels, story, tokens
 from novelist.config import Settings, get_settings
 
 
@@ -59,4 +59,5 @@ def create_app(
     app.include_router(novels.router)
     app.include_router(bible.router)
     app.include_router(story.router)
+    app.include_router(manuscript.router)
     return app

@@ -180,6 +180,10 @@ class ManuscriptRepository(Protocol):
 
     async def head_revision(self, branch_id: str, scene_id: str) -> SceneRevision | None: ...
 
+    async def heads(self, branch_id: str) -> dict[str, str]:
+        """Scene id to the id of its head revision, for every scene that has prose on the branch."""
+        ...
+
     async def revision(self, revision_id: str) -> SceneRevision | None: ...
 
     async def revisions(
