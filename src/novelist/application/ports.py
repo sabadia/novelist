@@ -232,10 +232,17 @@ class JobRepository(Protocol):
 class UnitOfWork(Protocol):
     """One transaction. Leaving the block without ``commit()`` rolls everything back."""
 
-    manuscript: ManuscriptRepository
-    canon: CanonRepository
-    passages: PassageStore
-    jobs: JobRepository
+    @property
+    def manuscript(self) -> ManuscriptRepository: ...
+
+    @property
+    def canon(self) -> CanonRepository: ...
+
+    @property
+    def passages(self) -> PassageStore: ...
+
+    @property
+    def jobs(self) -> JobRepository: ...
 
     async def __aenter__(self) -> Self: ...
 

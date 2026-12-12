@@ -7,6 +7,7 @@ durable, or nothing for plain use. The model for each agent is fixed too: it cha
 """
 
 from collections.abc import Callable
+from typing import TypeVar
 
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import AbstractCapability
@@ -20,6 +21,8 @@ from novelist.domain.manuscript import Language
 
 MAX_REQUESTS_PER_RUN = 4  # the first attempt plus up to three output-validation retries
 LANGUAGES: tuple[Language, ...] = ("en", "bn")
+
+OutputT = TypeVar("OutputT", bound=RoleOutput)
 
 
 class RoleRunner:
@@ -58,3 +61,24 @@ class RoleRunner:
                 usage_limits=UsageLimits(request_limit=MAX_REQUESTS_PER_RUN),
             )
         return result.output
+
+    async def run_as(
+        self,
+        expected: type[OutputT],
+        role: Role,
+        language: Language,
+        prompt: str,
+        *,
+        novel_id: str,
+        job_id: str,
+        stable_prefix: str = "",
+    ) -> OutputT:
+        """``run`` with the output narrowed to the schema the caller expects."""
+        output = await self.run(
+            role, language, prompt, novel_id=novel_id, job_id=job_id, stable_prefix=stable_prefix
+        )
+        if not isinstance(output, expected):
+            raise TypeError(
+                f"{role.value} returned {type(output).__name__}, not {expected.__name__}"
+            )
+        return output

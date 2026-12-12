@@ -1,0 +1,203 @@
+"""Setup: premise to story bible to chapter outlines, with optional approval gates.
+
+Every persistence function is idempotent, so replaying a step after a restart changes nothing.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from novelist.agents.roles import Outline, StoryBible
+from novelist.application.ports import NotFoundError
+from novelist.application.routing import Role
+from novelist.domain.canon import Asserted, Assertion, AssertionKind, Origin
+from novelist.domain.ids import new_id
+from novelist.domain.jobs import JobStatus
+from novelist.domain.manuscript import Chapter, Entity, EntityKind, Scene
+from novelist.workflows import prompts
+from novelist.workflows.services import Gates, Services, Steps
+
+FIRST_SCENE_ORDINAL = 1  # canon at ordinal N is read as of N-1, so author facts at 0 show from 1
+
+
+@dataclass(frozen=True)
+class SetupParams:
+    brief: str
+    chapters: int = 3
+    scenes_per_chapter: int = 3
+    gate_bible: bool = False
+    gate_outline: bool = False
+
+
+class SetupRejectedError(Exception):
+    code = "setup.rejected"
+
+
+async def persist_bible(services: Services, novel_id: str, bible: StoryBible) -> int:
+    """Store the bible, its entities and its author facts. Returns how many facts were kept."""
+    async with services.uow() as uow:
+        if await uow.manuscript.entities(novel_id):
+            return 0  # already done: a replay
+        branch = await uow.manuscript.main_branch(novel_id)
+        await uow.manuscript.set_bible(
+            novel_id,
+            premise=bible.premise,
+            style_guide=bible.style_guide,
+            world_rules=bible.world_rules,
+            arcs=bible.arcs,
+        )
+        ids: dict[str, str] = {}
+        for character in bible.characters:
+            entity = Entity(
+                id=new_id(),
+                novel_id=novel_id,
+                kind=EntityKind.CHARACTER,
+                name=character.name,
+                aliases=tuple(character.aliases),
+                description=character.description,
+            )
+            await uow.manuscript.add_entity(entity)
+            ids[character.name.casefold()] = entity.id
+        for place in bible.locations:
+            entity = Entity(
+                id=new_id(),
+                novel_id=novel_id,
+                kind=EntityKind.LOCATION,
+                name=place.name,
+                description=place.description,
+            )
+            await uow.manuscript.add_entity(entity)
+            ids[place.name.casefold()] = entity.id
+        events = []
+        for fact in bible.facts:
+            subject = ids.get(fact.subject.casefold())
+            if subject is None:
+                continue
+            known = None
+            if fact.known_to is not None:
+                known = tuple(ids[n.casefold()] for n in fact.known_to if n.casefold() in ids)
+            try:
+                events.append(
+                    Asserted(
+                        assertion=Assertion(
+                            id=new_id(),
+                            subject=subject,
+                            predicate=fact.predicate,
+                            object_value=fact.value,
+                            kind=(
+                                AssertionKind.RULE
+                                if fact.predicate == "injury"
+                                else AssertionKind.FACT
+                            ),
+                            valid_from=0,
+                            known_to=known,
+                            origin=Origin.AUTHOR,
+                        )
+                    )
+                )
+            except ValueError:
+                continue
+        if events:
+            await uow.canon.append(novel_id, branch.id, events)
+        await uow.commit()
+        return len(events)
+
+
+async def persist_outline(services: Services, novel_id: str, outline: Outline) -> int:
+    """Create chapters and scenes. Returns the scene count. A replay creates nothing."""
+    async with services.uow() as uow:
+        if await uow.manuscript.chapters(novel_id):
+            return 0
+        ordinal = FIRST_SCENE_ORDINAL
+        total = 0
+        for index, item in enumerate(outline.chapters, start=1):
+            chapter = Chapter(
+                id=new_id(),
+                novel_id=novel_id,
+                ordinal=index,
+                title=item.title,
+                outline=item.summary,
+            )
+            await uow.manuscript.add_chapter(chapter)
+            for brief in item.scenes:
+                await uow.manuscript.add_scene(
+                    Scene(
+                        id=new_id(),
+                        novel_id=novel_id,
+                        chapter_id=chapter.id,
+                        ordinal=ordinal,
+                        brief=brief,
+                    )
+                )
+                ordinal += 1
+                total += 1
+        await uow.commit()
+        return total
+
+
+async def run_setup(
+    services: Services,
+    steps: Steps,
+    gates: Gates,
+    *,
+    job_id: str,
+    novel_id: str,
+    params: SetupParams,
+) -> None:
+    """Architect, then outliner. A gate pauses the job as ``waiting_for_approval`` until a person
+    answers; a rejection ends the setup."""
+    async with services.uow() as uow:
+        novel = await uow.manuscript.get_novel(novel_id)
+    if novel is None:
+        raise NotFoundError(f"novel {novel_id} not found")
+
+    async def say(event: str, **data: object) -> None:
+        async def write() -> None:
+            async with services.uow() as uow:
+                await uow.jobs.append_event(job_id, event, data)
+                await uow.commit()
+
+        await steps.step(f"event:{event}", write)
+
+    async def gate(name: str, enabled: bool) -> None:
+        if not enabled:
+            return
+
+        async def to(status: JobStatus) -> None:
+            async with services.uow() as uow:
+                await uow.jobs.transition(job_id, status)
+                await uow.commit()
+
+        await steps.step(f"gate-open:{name}", lambda: to(JobStatus.WAITING_FOR_APPROVAL))
+        approved = await gates.approve(name)
+        await steps.step(f"gate-close:{name}", lambda: to(JobStatus.RUNNING))
+        if not approved:
+            raise SetupRejectedError(name)
+
+    bible = await services.runner.run_as(
+        StoryBible,
+        Role.ARCHITECT,
+        novel.language,
+        prompts.bible(novel.title, novel.language, params.brief),
+        novel_id=novel_id,
+        job_id=job_id,
+    )
+    kept = await steps.step("persist-bible", lambda: persist_bible(services, novel_id, bible))
+    await say("setup.bible", characters=len(bible.characters), facts=kept)
+    await gate("bible", params.gate_bible)
+
+    async with services.uow() as uow:
+        novel = await uow.manuscript.get_novel(novel_id) or novel
+    result = await services.runner.run_as(
+        Outline,
+        Role.OUTLINER,
+        novel.language,
+        prompts.outline(novel, novel.language, params.chapters, params.scenes_per_chapter),
+        novel_id=novel_id,
+        job_id=job_id,
+    )
+    scenes = await steps.step(
+        "persist-outline", lambda: persist_outline(services, novel_id, result)
+    )
+    await say("setup.outline", chapters=len(result.chapters), scenes=scenes)
+    await gate("outline", params.gate_outline)

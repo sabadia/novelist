@@ -1,0 +1,459 @@
+"""The scene loop: plan, draft, extract, validate, repair, commit.
+
+Gathering and committing are steps (exactly-once, remembered across a restart). The model calls in
+between are durable when the role runner is. The commit is the only write that makes a scene
+canonical: one transaction holds the revision, its canon events, its indexed passages and the job
+event, and it is refused unless the caller still holds the job's lease.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from pydantic import BaseModel, ConfigDict
+
+from novelist.agents.roles import Draft, Extraction, Review, ScenePlan
+from novelist.application.routing import Role
+from novelist.domain.canon import Assertion, CanonEvent, Retracted
+from novelist.domain.drafts import check_draft
+from novelist.domain.jobs import Lease
+from novelist.domain.manuscript import Chapter, EntityKind, Novel, Scene, SceneRevision
+from novelist.domain.projection import entering
+from novelist.domain.validation import Violation, validate_scene
+from novelist.memory.context import Budget, SceneContextInputs, Summary, build_scene_context
+from novelist.memory.context import Passage as ContextPassage
+from novelist.memory.indexing import embed_pending, passages_for_revision
+from novelist.memory.retrieval import RecallRequest, Retriever
+from novelist.workflows import prompts
+from novelist.workflows.claims import canon_events, clean_delta, convert_claims
+from novelist.workflows.services import Services, Steps
+
+TAIL_WORDS = 600
+
+
+class DraftRejectedError(Exception):
+    """No attempt produced a draft that passed the draft guard. The job fails; nothing is saved."""
+
+    code = "draft.rejected"
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        super().__init__("The model did not return a usable scene: " + ", ".join(problems))
+        self.problems = tuple(problems)
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class SceneInputs(_Model):
+    """Everything read from storage for one scene. Serialisable, so a step can remember it."""
+
+    novel: Novel
+    chapter: Chapter
+    scene: Scene
+    branch_id: str
+    entities: dict[str, str]  # id to name
+    kinds: dict[str, EntityKind]
+    aliases: dict[str, tuple[str, ...]]
+    canon: tuple[Assertion, ...]
+    recalled: tuple[ContextPassage, ...]
+    summaries: tuple[str, ...]
+    previous_tail: str
+    head_id: str | None
+    head_text: str
+
+
+class Refined(_Model):
+    text: str
+    assertions: tuple[Assertion, ...]
+    repairs: int
+    unresolved: int
+    dropped: int
+
+
+class SceneOutcome(_Model):
+    scene_id: str
+    ordinal: int
+    revision_id: str
+    words: int
+    repairs: int
+    unresolved: int
+    committed: bool
+
+
+def _tail(text: str) -> str:
+    return " ".join(text.split()[-TAIL_WORDS:])
+
+
+def _render(a: Assertion, names: dict[str, str]) -> str:
+    who = names.get(a.subject, a.subject)
+    value = names.get(a.object, a.object) if a.object_entity else a.object
+    secret = (
+        ""
+        if a.known_to is None
+        else " (secret: known to " + ", ".join(names.get(k, k) for k in a.known_to) + ")"
+    )
+    return f"{who} {a.predicate} {value}{secret}"
+
+
+def on_stage(inputs: SceneInputs, text: str) -> list[str]:
+    """Characters named in the scene brief or plan, by name or alias."""
+    haystack = text.casefold()
+    found = []
+    for entity_id, name in inputs.entities.items():
+        if inputs.kinds.get(entity_id) is not EntityKind.CHARACTER:
+            continue
+        labels = (name, *inputs.aliases.get(entity_id, ()))
+        if any(label.casefold() in haystack for label in labels if label):
+            found.append(entity_id)
+    return found
+
+
+async def gather(services: Services, novel_id: str, scene_id: str) -> SceneInputs:
+    async with services.uow() as uow:
+        novel = await uow.manuscript.get_novel(novel_id)
+        branch = await uow.manuscript.main_branch(novel_id)
+        chapters = await uow.manuscript.chapters(novel_id)
+        scenes = await uow.manuscript.scenes(novel_id)
+        entities = await uow.manuscript.entities(novel_id)
+        canon = await uow.canon.assertions(novel_id, branch.id)
+        scene = next(s for s in scenes if s.id == scene_id)
+        chapter = next(c for c in chapters if c.id == scene.chapter_id)
+        before = [s for s in scenes if s.ordinal < scene.ordinal]
+        tail = ""
+        if before:
+            previous = await uow.manuscript.head_revision(branch.id, before[-1].id)
+            tail = _tail(previous.text) if previous else ""
+        head = await uow.manuscript.head_revision(branch.id, scene.id)
+        by_name = {e.id: e for e in entities}
+        mentioned = [
+            e.name
+            for e in entities
+            if e.kind is EntityKind.CHARACTER and e.name.casefold() in scene.brief.casefold()
+        ]
+        recalled = await Retriever(uow.passages, embedder=services.embedder).recall(
+            RecallRequest(
+                novel_id=novel_id,
+                branch_id=branch.id,
+                query=scene.brief,
+                before_ordinal=scene.ordinal,
+                entity_names=mentioned,
+                limit=6,
+            )
+        )
+        if novel is None:
+            raise RuntimeError("novel vanished")
+        return SceneInputs(
+            novel=novel,
+            chapter=chapter,
+            scene=scene,
+            branch_id=branch.id,
+            entities={e.id: e.name for e in entities},
+            kinds={e.id: e.kind for e in entities},
+            aliases={e.id: e.aliases for e in by_name.values()},
+            canon=tuple(canon),
+            recalled=tuple(
+                ContextPassage(source_id=r.passage.revision_id, text=r.passage.text)
+                for r in recalled
+            ),
+            summaries=tuple(
+                f"Chapter {c.ordinal}: {c.summary}"
+                for c in chapters
+                if c.ordinal < chapter.ordinal and c.summary
+            ),
+            previous_tail=tail,
+            head_id=head.id if head else None,
+            head_text=head.text if head else "",
+        )
+
+
+def _canon_lines(inputs: SceneInputs, ids: Sequence[str]) -> list[str]:
+    ordinal = entering(inputs.scene.ordinal)
+    return [
+        f"{a.id}: {_render(a, inputs.entities)}"
+        for a in inputs.canon
+        if a.holds_at(ordinal) and (a.subject in ids or a.kind.value == "rule")
+    ]
+
+
+def _problem_lines(
+    violations: Sequence[Violation], review: Review | None, inputs: SceneInputs
+) -> list[str]:
+    by_id = {a.id: a for a in inputs.canon}
+    lines = []
+    for v in violations:
+        facts = "; ".join(_render(by_id[i], inputs.entities) for i in v.assertion_ids if i in by_id)
+        who = inputs.entities.get(v.character or "", "")
+        lines.append(f"{v.code.value} {who}: {v.message}. Canon: {facts}".strip())
+    if review is not None:
+        lines.extend(
+            f"{f.reason} Evidence: {f.evidence} Repair: {f.repair}" for f in review.findings
+        )
+    return lines
+
+
+async def _check(
+    services: Services,
+    inputs: SceneInputs,
+    text: str,
+    ids: Sequence[str],
+    revision_id: str,
+    job_id: str,
+) -> tuple[tuple[Assertion, ...], list[Violation], Review | None, int]:
+    """Extract from the text, then validate it deterministically and, if enabled, with a model."""
+    novel_id, language = inputs.novel.id, inputs.novel.language
+    canon_ids = {a.id for a in inputs.canon}
+    extraction = await services.runner.run_as(
+        Extraction,
+        Role.EXTRACTOR,
+        language,
+        prompts.extract(
+            text,
+            revision_id=revision_id,
+            ordinal=inputs.scene.ordinal,
+            entities=inputs.entities,
+            canon_lines=_canon_lines(inputs, list(inputs.entities)),
+        ),
+        novel_id=novel_id,
+        job_id=job_id,
+    )
+    converted = convert_claims(
+        extraction.claims,
+        text=text,
+        revision_id=revision_id,
+        ordinal=inputs.scene.ordinal,
+        entities=inputs.entities,
+    )
+    delta = clean_delta(
+        extraction.delta,
+        ordinal=inputs.scene.ordinal,
+        entities=inputs.entities,
+        canon_ids=canon_ids,
+    )
+    violations = list(validate_scene(inputs.canon, delta))
+    review: Review | None = None
+    if services.config.llm_validation:
+        facts = [
+            _render(a, inputs.entities)
+            for a in inputs.canon
+            if a.holds_at(entering(inputs.scene.ordinal))
+            and (a.subject in ids or a.kind.value == "rule")
+        ]
+        review = await services.runner.run_as(
+            Review,
+            Role.VALIDATOR,
+            language,
+            prompts.validate(text, facts, language),
+            novel_id=novel_id,
+            job_id=job_id,
+        )
+    return converted.assertions, violations, review, converted.dropped
+
+
+async def refine(
+    services: Services,
+    inputs: SceneInputs,
+    text: str,
+    ids: Sequence[str],
+    revision_id: str,
+    job_id: str,
+) -> Refined:
+    """Validate a draft and repair it up to ``max_repairs`` times. The result may still carry
+    unresolved problems; it is then committed with their count and flagged for the editor pass."""
+    cfg, language = services.config, inputs.novel.language
+    repairs = 0
+    while True:
+        assertions, violations, review, dropped = await _check(
+            services, inputs, text, ids, revision_id, job_id
+        )
+        problems = _problem_lines(violations, review, inputs)
+        if not problems or repairs >= cfg.max_repairs:
+            return Refined(
+                text=text,
+                assertions=assertions,
+                repairs=repairs,
+                unresolved=len(problems),
+                dropped=dropped,
+            )
+        revised = await services.runner.run_as(
+            Draft,
+            Role.EDITOR,
+            language,
+            prompts.repair(text, problems, language),
+            novel_id=inputs.novel.id,
+            job_id=job_id,
+        )
+        repairs += 1
+        if not check_draft(revised.prose, language, cfg.draft_limits):
+            text = revised.prose  # a repair that is not a scene is dropped and the draft kept
+
+
+async def draft_scene(
+    services: Services, inputs: SceneInputs, job_id: str
+) -> tuple[str, list[str]]:
+    """Plan and write one scene. Returns the text and the characters on stage."""
+    cfg, language, novel_id = services.config, inputs.novel.language, inputs.novel.id
+    plan = await services.runner.run_as(
+        ScenePlan,
+        Role.PLANNER,
+        language,
+        prompts.plan(
+            inputs.novel,
+            inputs.chapter,
+            inputs.scene,
+            language=language,
+            previous_summaries=inputs.summaries,
+            previous_tail=inputs.previous_tail,
+        ),
+        novel_id=novel_id,
+        job_id=job_id,
+    )
+    plan_text = prompts.render_plan(plan)
+    ids = on_stage(inputs, f"{inputs.scene.brief}\n{plan_text}")
+    context = build_scene_context(
+        SceneContextInputs(
+            premise=inputs.novel.premise,
+            style_guide=inputs.novel.style_guide,
+            world_rules=inputs.novel.world_rules,
+            ordinal=inputs.scene.ordinal,
+            plan=plan_text,
+            on_stage=tuple(ids),
+            pov=next(iter(on_stage(inputs, plan.pov)), None),
+            canon=inputs.canon,
+            names=inputs.entities,
+            recalled=inputs.recalled,
+            summaries=tuple(
+                Summary(level="chapter", label="Earlier", text=s) for s in inputs.summaries
+            ),
+            previous_scene_tail=inputs.previous_tail,
+        ),
+        Budget(total_tokens=cfg.context_tokens),
+    )
+    problems: list[str] = []
+    for _ in range(cfg.draft_attempts):
+        result = await services.runner.run_as(
+            Draft,
+            Role.NOVELIST,
+            language,
+            prompts.draft(context.body, plan_text, language, cfg.scene_words),
+            novel_id=novel_id,
+            job_id=job_id,
+            stable_prefix=context.prefix,
+        )
+        problems = [p.value for p in check_draft(result.prose, language, cfg.draft_limits)]
+        if not problems:
+            return result.prose, ids
+    raise DraftRejectedError(problems)
+
+
+async def commit_scene(
+    services: Services,
+    *,
+    job_id: str,
+    lease: Lease,
+    inputs: SceneInputs,
+    revision_id: str,
+    refined: Refined,
+    step_no: int = 0,
+) -> bool:
+    """Publish the scene in one transaction. False means it was already published (a replay)."""
+    cfg, scene = services.config, inputs.scene
+    async with services.uow() as uow:
+        await uow.jobs.assert_lease(lease, ttl_seconds=cfg.lease_ttl_seconds)
+        head = await uow.manuscript.head_revision(inputs.branch_id, scene.id)
+        if head is not None and head.job_id == job_id and head.step >= step_no:
+            return False
+        revision = SceneRevision(
+            id=revision_id,
+            scene_id=scene.id,
+            branch_id=inputs.branch_id,
+            parent_id=head.id if head else None,
+            text=refined.text,
+            language=inputs.novel.language,
+            job_id=job_id,
+            step=step_no,
+        )
+        await uow.manuscript.add_revision(revision)
+        existing = await uow.canon.assertions(inputs.novel.id, inputs.branch_id)
+        events: list[CanonEvent] = []
+        if head is not None:  # an edit: what the old text established is replaced by the new
+            for old in existing:
+                if (
+                    any(span.revision_id == head.id for span in old.evidence)
+                    and old.valid_to is None
+                ):
+                    events.append(Retracted(assertion_id=old.id))
+            retracted = {e.assertion_id for e in events if isinstance(e, Retracted)}
+            existing = [a for a in existing if a.id not in retracted]
+        events.extend(canon_events(existing, refined.assertions, ordinal=scene.ordinal))
+        if events:
+            await uow.canon.append(inputs.novel.id, inputs.branch_id, events)
+        await uow.passages.index(
+            passages_for_revision(revision, novel_id=inputs.novel.id, scene_ordinal=scene.ordinal)
+        )
+        await uow.jobs.append_event(
+            job_id,
+            "scene.committed" if step_no == 0 else "scene.edited",
+            {
+                "ordinal": scene.ordinal,
+                "words": len(refined.text.split()),
+                "repairs": refined.repairs,
+                "unresolved": refined.unresolved,
+                "claims": len(refined.assertions),
+                "dropped_claims": refined.dropped,
+            },
+        )
+        await uow.commit()
+        return True
+
+
+async def embed_new_passages(services: Services, novel_id: str) -> None:
+    """Best effort: a failed embedding never fails a committed scene; recall still has text."""
+    if services.embedder is None:
+        return
+    try:
+        async with services.uow() as uow:
+            await embed_pending(uow.passages, services.embedder, novel_id)
+            await uow.commit()
+    except Exception:  # the passages stay unembedded and the next scene retries
+        return
+
+
+async def write_scene(
+    services: Services, steps: Steps, *, job_id: str, lease: Lease, novel_id: str, scene_id: str
+) -> SceneOutcome:
+    inputs = await steps.step(f"gather:{scene_id}", lambda: gather(services, novel_id, scene_id))
+    if inputs.head_id is not None:  # written by an earlier job: resuming, not rewriting
+        return SceneOutcome(
+            scene_id=scene_id,
+            ordinal=inputs.scene.ordinal,
+            revision_id=inputs.head_id,
+            words=len(inputs.head_text.split()),
+            repairs=0,
+            unresolved=0,
+            committed=False,
+        )
+    text, ids = await draft_scene(services, inputs, job_id)
+    revision_id = steps.new_id()
+    refined = await refine(services, inputs, text, ids, revision_id, job_id)
+    committed = await steps.step(
+        f"commit:{scene_id}",
+        lambda: commit_scene(
+            services,
+            job_id=job_id,
+            lease=lease,
+            inputs=inputs,
+            revision_id=revision_id,
+            refined=refined,
+        ),
+    )
+    await steps.step(f"embed:{scene_id}", lambda: embed_new_passages(services, novel_id))
+    return SceneOutcome(
+        scene_id=scene_id,
+        ordinal=inputs.scene.ordinal,
+        revision_id=revision_id,
+        words=len(refined.text.split()),
+        repairs=refined.repairs,
+        unresolved=refined.unresolved,
+        committed=committed,
+    )

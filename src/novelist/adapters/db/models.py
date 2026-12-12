@@ -129,6 +129,7 @@ class SceneRevisionRow(Base):
     author: Mapped[str] = mapped_column(Text)
     # No foreign key: the table is append-only, and a job's deletion must not touch it.
     job_id: Mapped[str | None] = mapped_column(ID, nullable=True)
+    step: Mapped[int] = mapped_column(Integer, server_default="0")
     created_at: Mapped[dt.datetime] = _created()
 
     __table_args__ = (
@@ -139,6 +140,7 @@ class SceneRevisionRow(Base):
             "job_id",
             "scene_id",
             "branch_id",
+            "step",
             unique=True,
             postgresql_where=sql_text("job_id is not null"),
         ),
