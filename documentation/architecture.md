@@ -23,7 +23,7 @@ token endpoints (M4 adds the rest). What each layer holds:
   and the opt-in batch runner.
 - `api`: the FastAPI app (`create_app`), problem responses with stable codes and request ids, bearer
   tokens with roles, health, token management, novels, the story bible, plot threads, and the outline and prose with
-  its revisions and diffs. The OpenAPI document names every operation
+  its revisions and diffs, and jobs with idempotent submission, polling and event streams. The OpenAPI document names every operation
   `tag.function`.
 - `workflows`: setup, the scene loop, the chapter loop and the job lifecycle, written against ports and
   two seams (`Steps`, `Gates`) so they run with or without durability.

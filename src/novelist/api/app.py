@@ -13,7 +13,16 @@ from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.api import problems
 from novelist.api.requests import RequestIdMiddleware
-from novelist.api.routers import bible, health, manuscript, novels, story, tokens
+from novelist.api.routers import (
+    bible,
+    health,
+    manuscript,
+    novels,
+    story,
+    tokens,
+)
+from novelist.api.routers import jobs as jobs_router
+from novelist.application.ports import JobControl
 from novelist.config import Settings, get_settings
 
 
@@ -27,6 +36,7 @@ def create_app(
     *,
     engine: AsyncEngine | None = None,
     sessions: async_sessionmaker | None = None,
+    jobs: JobControl | None = None,
 ) -> FastAPI:
     own_engine = engine is None and sessions is None
 
@@ -52,6 +62,8 @@ def create_app(
     elif sessions is not None:
         app.state.sessions = sessions
         app.state.engine = sessions.kw["bind"]
+    app.state.jobs = jobs
+    app.state.jobs_factory = lambda: _durable_jobs(app, settings)
     app.add_middleware(RequestIdMiddleware)
     problems.install(app)
     app.include_router(health.router)
@@ -60,4 +72,12 @@ def create_app(
     app.include_router(bible.router)
     app.include_router(story.router)
     app.include_router(manuscript.router)
+    app.include_router(jobs_router.router)
     return app
+
+
+def _durable_jobs(app: FastAPI, settings: Settings | None) -> JobControl:
+    from novelist.adapters.durable.client import JobClient
+    from novelist.config import dbos_url
+
+    return JobClient(app.state.sessions, dbos_url(settings or get_settings()))
