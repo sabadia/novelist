@@ -13,7 +13,8 @@ model needs to write.
 | `podman` or `docker` | Only to start that PostgreSQL; use your own server if you have one |
 | An API key for at least one model provider | Anthropic, Google Gemini, an OpenAI-compatible endpoint (including gateways), or a local Ollama model |
 
-There is no container image or PyPI package yet, so you run Novelist from a clone.
+There is no PyPI package or published image yet, so you run Novelist from a clone. To run everything in
+containers instead, see [Running Novelist](guides/operating.md#with-compose).
 
 ## 1. Install
 

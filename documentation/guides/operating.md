@@ -1,9 +1,40 @@
 # Running Novelist
 
-Novelist is built for one owner and a few collaborators on a machine they control. There is no container
-image or deployment tooling yet (see the [roadmap](../roadmap.md)); you run the processes from a clone.
+Novelist is built for one owner and a few collaborators on a machine they control. You can run it
+[with Compose](#with-compose) (an image is built from the repository) or run the processes
+[from a clone](#the-processes). No image is published to a registry yet (see the [roadmap](../roadmap.md)).
+
+## With Compose
+
+`compose.yaml` runs the database, a one-shot migration, the API and the worker from one image
+(`Dockerfile`). It works with Docker and with Podman.
+
+```sh
+git clone https://github.com/sabadia/novelist.git && cd novelist
+cp .env.example .env                  # set POSTGRES_PASSWORD and the keys your models.toml names
+cp models.example.toml models.toml    # keep the entries you use
+docker compose up -d --build          # or: podman compose up -d --build
+docker compose exec api novelist admin token create me --role owner   # prints a token once
+deploy/smoke.sh                       # checks it is ready, authenticated, writable and not exposed
+```
+
+What the stack does, and what it deliberately does not:
+
+- **The API is published on the host's loopback only** (`127.0.0.1:8000`, or `API_HOST_PORT`). Put a TLS
+  reverse proxy in front to reach it from elsewhere; the image speaks plain HTTP.
+- **The database has no published port.** It lives on a private network and in a named volume (`dbdata`).
+- **Migrations are their own step**: the `migrate` service runs `novelist db migrate` and exits; the API
+  and worker start only after it succeeds. After an upgrade, `docker compose up -d --build` runs it again.
+- **Containers run as an unprivileged user (uid 10001) with a read-only root filesystem**, no Linux
+  capabilities and `no-new-privileges`. Keys come from `.env` and are never written into the image
+  (`.dockerignore` keeps `.env` and `models.toml` out of the build).
+- The command line outside the container talks to the published API like any other client.
+
+CI builds the image and runs `deploy/smoke.sh` against this stack on every change.
 
 ## The processes
+
+The same processes without containers:
 
 | Process | Command | Needs |
 |---|---|---|

@@ -96,11 +96,27 @@ jobs:
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
       - run: scripts/check_dart_client.sh "${RUNNER_TEMP}/novelist_client"
 
+  container:
+    name: Container image and Compose stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: A throwaway configuration (no real keys)
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\nDUMMY_KEY=ci-only\nAPI_HOST_PORT=8000\n' "$(openssl rand -hex 24)" > .env
+          printf '[[tiers.premium]]\nprovider = "anthropic"\nmodel = "claude-sonnet-5-5"\napi_key_env = "DUMMY_KEY"\n[[tiers.economy]]\nprovider = "anthropic"\nmodel = "claude-haiku-5-5"\napi_key_env = "DUMMY_KEY"\n' > models.toml
+      - run: docker compose up -d --build --wait
+      - run: deploy/smoke.sh
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v
+
   # One stable name to require in branch protection, whatever the matrix grows into.
   ci-ok:
     name: CI passed
     if: always()
-    needs: [lint, test, contract, dart-client]
+    needs: [lint, test, contract, dart-client, container]
     runs-on: ubuntu-latest
     steps:
       - run: |
@@ -108,3 +124,4 @@ jobs:
           test "${{ needs.test.result }}" = "success"
           test "${{ needs.contract.result }}" = "success"
           test "${{ needs.dart-client.result }}" = "success"
+          test "${{ needs.container.result }}" = "success"
