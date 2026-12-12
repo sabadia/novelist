@@ -28,13 +28,14 @@ def configure_telemetry(service_name: str) -> None:
 
 
 def instrument_libraries() -> None:
-    """Trace Pydantic AI, asyncpg and HTTP calls, with every content switch off.
+    """Trace Pydantic AI and HTTP calls, with every content switch off.
 
     - Pydantic AI: no message content, no binary content, no request parameters, no history. Our own
       role agents already carry the same settings; this makes any other agent safe by default.
-    - asyncpg: the statement text (bound placeholders, never values) and timing, with
-      ``capture_parameters=False`` so the bound values, which hold the author's text, stay out.
-    - HTTP (httpx and httpx2, which the embedder uses): the method, URL and status, with headers and
+    - Database: not the generic asyncpg instrumentor, which makes a span per statement (``BEGIN``,
+      ``COMMIT``, every read) and buries the useful ones. ``adapters.db.telemetry`` times every
+      statement as a metric and logs only a slow or failed one, with no SQL text or values.
+    - HTTP (httpx and httpx2, which the embedder uses): method, URL and status, with headers and
       request and response bodies off, so neither a key nor an embedding input is recorded.
     """
     logfire.instrument_pydantic_ai(
@@ -43,7 +44,6 @@ def instrument_libraries() -> None:
         include_model_request_parameters=False,
         include_message_history=False,
     )
-    logfire.instrument_asyncpg(capture_parameters=False)
     logfire.instrument_httpx(
         capture_headers=False, capture_request_body=False, capture_response_body=False
     )
