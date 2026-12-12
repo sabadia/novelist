@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26b82-5486-727c-adb9-69e2692d4d35
+status: draft
+created_at: '2026-12-12T18:27:13Z'
+updated_at: '2026-12-12T18:27:13Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A stale scene gets a bounded repair proposal that is published only after a person approves it, and a proposal never outlives the text it was written against
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A repair is published without approval, a proposal that rewrites the story is stored, approving after the scene changed succeeds, or approving twice publishes twice
+evidence: []
+links:
+- path: src/novelist/workflows/repair.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/repairs.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

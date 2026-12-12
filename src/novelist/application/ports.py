@@ -27,6 +27,7 @@ from novelist.domain.manuscript import (
     Scene,
     SceneRevision,
 )
+from novelist.domain.repairs import RepairProposal, RepairStatus
 
 
 class StaleRevisionError(Exception):
@@ -422,6 +423,29 @@ class ImpactStore(Protocol):
     async def clear(self, branch_id: str, scene_id: str) -> int: ...
 
 
+class RepairStore(Protocol):
+    """Repair proposals for stale scenes."""
+
+    async def propose(self, branch_id: str, proposal: RepairProposal) -> bool: ...
+
+    async def get(self, proposal_id: str) -> RepairProposal | None: ...
+
+    async def proposals(
+        self,
+        novel_id: str,
+        branch_id: str,
+        *,
+        status: RepairStatus | None = None,
+        scene_id: str | None = None,
+    ) -> list[RepairProposal]: ...
+
+    async def decide(
+        self, proposal_id: str, status: RepairStatus, *, published_revision_id: str | None = None
+    ) -> bool: ...
+
+    async def supersede(self, branch_id: str, scene_id: str) -> int: ...
+
+
 class IdempotencyRepository(Protocol):
     async def begin(
         self,
@@ -464,6 +488,9 @@ class UnitOfWork(Protocol):
 
     @property
     def impact(self) -> ImpactStore: ...
+
+    @property
+    def repairs(self) -> RepairStore: ...
 
     @property
     def tokens(self) -> TokenRepository: ...

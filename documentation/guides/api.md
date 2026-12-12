@@ -94,7 +94,7 @@ lasts at most an hour. The token is checked again on every poll, so revoking it 
 
 Events carry counts and identifiers, never prose. Types: `status` (`from`, `to`), `setup.bible`,
 `setup.outline`, `scene.committed` and `scene.edited` (scene number, words, repairs, unresolved,
-claims, dropped claims, advisory), `scene.revised` (the same counts, plus how many facts were
+claims, dropped claims, advisory), `repair.proposed` (scene number, words, unresolved, proposal id; never the text), `scene.revised` (the same counts, plus how many facts were
 retracted and added, and how many later scenes were marked stale), and `paused_for_budget`.
 
 **Limits.** Novel title 200 characters; premise, style guide, chapter outline and scene brief 20,000; a

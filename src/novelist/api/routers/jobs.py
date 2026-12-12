@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.api.deps import Caller, Jobs, Uow
-from novelist.api.models import Cursor, IdPath, JobBudget, Page, PageSize, RequestModel, page_of
+from novelist.api.models import Cursor, Id, IdPath, JobBudget, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import ensure_idle, load
 from novelist.api.tiers import check_tiers
@@ -264,6 +264,44 @@ async def start_generate(
         novel_id,
         JobKind.GENERATE,
         params,
+        body.budget_usd,
+        idempotency_key,
+        body.model_dump(mode="json"),
+    )
+
+
+class RepairRequest(RequestModel):
+    scene_ids: Annotated[list[Id], Field(max_length=500)] | None = Field(
+        default=None, description="Only these scenes. Default: every stale scene."
+    )
+    budget_usd: JobBudget | None = None
+
+
+@router.post(
+    "/v1/novels/{novel_id}/jobs/repair",
+    status_code=202,
+    response_model=JobView,
+    summary="Propose repairs for the scenes an edit left stale",
+    responses=problem_responses(401, 403, 404, 409, 422),
+)
+async def start_repair(
+    novel_id: IdPath,
+    body: RepairRequest,
+    request: Request,
+    caller: Caller,
+    uow: Uow,
+    jobs: Jobs,
+    idempotency_key: Key = None,
+) -> JSONResponse:
+    editor_on(caller, novel_id)
+    return await start(
+        request,
+        caller,
+        uow,
+        jobs,
+        novel_id,
+        JobKind.REPAIR,
+        {"scene_ids": body.scene_ids},
         body.budget_usd,
         idempotency_key,
         body.model_dump(mode="json"),

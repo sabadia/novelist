@@ -21,6 +21,7 @@ from novelist.adapters.durable.app import (
     APPROVE_TOPIC_PREFIX,
     GENERATE_WORKFLOW,
     QUEUE_NAME,
+    REPAIR_WORKFLOW,
     REVISE_WORKFLOW,
     SETUP_WORKFLOW,
 )
@@ -33,6 +34,7 @@ _WORKFLOW = {
     JobKind.SETUP: SETUP_WORKFLOW,
     JobKind.GENERATE: GENERATE_WORKFLOW,
     JobKind.REVISE: REVISE_WORKFLOW,
+    JobKind.REPAIR: REPAIR_WORKFLOW,
 }
 
 

@@ -170,6 +170,25 @@ revision (rewritten by you or the editor pass) or when you dismiss it. Nothing i
 On a small hand-labelled story the rules found every dependent scene and nothing else; that fixture
 is tiny and synthetic, so it shows the rules behave as designed, not how they score on real novels.
 
+### Repairing stale scenes
+
+Ask the editor to propose a repair for each stale scene, then decide:
+
+```sh
+novelist repair propose "$NOVEL"                 # a job; follow it with `job watch`
+novelist repair list "$NOVEL" --status proposed
+novelist repair show "$NOVEL" "$REPAIR"          # the proposed text, by paragraph
+novelist repair approve "$NOVEL" "$REPAIR"       # publishes it as the scene's next revision
+novelist repair reject "$NOVEL" "$REPAIR"
+```
+
+A repair is **bounded**: the editor is told which facts changed and to rewrite only the sentences that
+conflict; the result must stay within 35% of the scene's length and pass the draft guard, or nothing is
+proposed. The validators then count what is still wrong with it (`unresolved`). **Nothing is published
+until you approve.** Approving publishes a new revision (attributed to the model), clears the scene's
+stale mark, and refuses if the scene changed after the repair was written. Run `novelist scene revise`
+afterwards so canon follows the approved text. Writing the scene yourself supersedes its open proposals.
+
 You can also correct canon directly, without touching prose:
 
 ```sh
