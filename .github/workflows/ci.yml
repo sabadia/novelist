@@ -107,6 +107,8 @@ jobs:
           printf '[[tiers.premium]]\nprovider = "anthropic"\nmodel = "claude-sonnet-5-5"\napi_key_env = "DUMMY_KEY"\n[[tiers.economy]]\nprovider = "anthropic"\nmodel = "claude-haiku-5-5"\napi_key_env = "DUMMY_KEY"\n' > models.toml
       - run: docker compose up -d --build --wait
       - run: deploy/smoke.sh
+      - name: A backup restores into an empty database
+        run: deploy/test-restore.sh
       - if: failure()
         run: docker compose logs --no-color
       - if: always()
