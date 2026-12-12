@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26797-d7ca-73be-a505-8983693618ab
+status: draft
+created_at: '2026-12-12T00:12:14Z'
+updated_at: '2026-12-12T00:12:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Derive character state, relationships, locations, the timeline and open foreshadowing from canon assertions as of a scene, so continuity is computed from evidence and cannot drift.
+constraints: []
+rejected: []
+assumptions: []
+falsifier: an injury asserted in scene 12 is missing at scene 87, a viewer sees something they do not know, or the same canon projects differently depending on input order
+evidence: []
+links:
+- path: src/novelist/domain/projection.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
