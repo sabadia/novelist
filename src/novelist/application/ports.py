@@ -12,6 +12,7 @@ from novelist.domain.manuscript import (
     Chapter,
     Entity,
     Novel,
+    Passage,
     Scene,
     SceneRevision,
 )
@@ -86,11 +87,57 @@ class CanonRepository(Protocol):
         ...
 
 
+class PassageStore(Protocol):
+    """Indexed prose, searched by lexical channels. All searches cover only the branch's current
+    revisions and only scenes **before** ``before_ordinal``, so recall never shows the future."""
+
+    async def index(self, passages: Sequence[Passage]) -> None:
+        """Store the passages of one revision. Indexing the same revision again is a no-op."""
+        ...
+
+    async def by_entity_names(
+        self,
+        novel_id: str,
+        branch_id: str,
+        names: Sequence[str],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        """Passages mentioning the names, most distinct names first, then most recent."""
+        ...
+
+    async def by_fulltext(
+        self,
+        novel_id: str,
+        branch_id: str,
+        terms: Sequence[str],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        """Passages containing any of the terms, best text-search rank first."""
+        ...
+
+    async def by_similar_words(
+        self,
+        novel_id: str,
+        branch_id: str,
+        terms: Sequence[str],
+        *,
+        before_ordinal: int,
+        limit: int,
+    ) -> list[Passage]:
+        """Passages with a word close to any term (handles Bangla inflection and typos)."""
+        ...
+
+
 class UnitOfWork(Protocol):
     """One transaction. Leaving the block without ``commit()`` rolls everything back."""
 
     manuscript: ManuscriptRepository
     canon: CanonRepository
+    passages: PassageStore
 
     async def __aenter__(self) -> Self: ...
 

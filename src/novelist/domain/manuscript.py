@@ -77,3 +77,22 @@ class SceneRevision(_Frozen):
     text: str
     language: Language
     author: Author = Author.MODEL
+
+
+class Passage(_Frozen):
+    """A stretch of a scene revision's prose, indexed for recall and usable as evidence.
+
+    ``start`` and ``end`` are Unicode code-point offsets into the revision text, matching
+    :class:`novelist.domain.canon.EvidenceSpan`.
+    """
+
+    id: str
+    novel_id: str
+    branch_id: str
+    scene_id: str
+    revision_id: str
+    scene_ordinal: int = Field(ge=0)
+    start: int = Field(ge=0)
+    end: int = Field(ge=1)
+    text: str
+    language: Language
