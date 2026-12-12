@@ -8,9 +8,10 @@ from pydantic import BaseModel, ConfigDict
 
 from novelist.agents.roles import Summary
 from novelist.application.routing import Role
-from novelist.application.spend import PAUSED_FOR_BUDGET, BudgetExceededError
-from novelist.domain.jobs import JobStatus, Lease
+from novelist.application.spend import BudgetExceededError
+from novelist.domain.jobs import Lease
 from novelist.workflows import prompts
+from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.scene import (
     SceneOutcome,
     commit_scene,
@@ -44,12 +45,6 @@ async def _plan(services: Services, novel_id: str, params: GenerateParams) -> _P
     )
 
 
-async def _set_status(services: Services, job_id: str, status: JobStatus) -> None:
-    async with services.uow() as uow:
-        await uow.jobs.transition(job_id, status)
-        await uow.commit()
-
-
 async def _write_with_budget(
     services: Services,
     steps: Steps,
@@ -61,19 +56,17 @@ async def _write_with_budget(
     scene_id: str,
 ) -> SceneOutcome | None:
     """Write one scene. When the budget refuses, wait for a person to raise it or give up."""
-    while True:
-        try:
-            return await write_scene(
+    try:
+        return await retrying_when_funded(
+            services,
+            gates,
+            job_id,
+            lambda: write_scene(
                 services, steps, job_id=job_id, lease=lease, novel_id=novel_id, scene_id=scene_id
-            )
-        except BudgetExceededError:
-            async with services.uow() as uow:
-                status = (await uow.jobs.get(job_id)).status
-            if status.value != PAUSED_FOR_BUDGET:
-                raise
-            if not await gates.approve("budget"):
-                return None
-            await _set_status(services, job_id, JobStatus.RUNNING)
+            ),
+        )
+    except BudgetExceededError:
+        return None
 
 
 async def _summarize(
