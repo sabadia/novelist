@@ -148,3 +148,6 @@ Desktop.ini
 
 # Generated documentation site sources (see scripts/build_docs.py)
 /docs/
+
+# Operator model chains reference key variable names only, but stay local
+/models.toml

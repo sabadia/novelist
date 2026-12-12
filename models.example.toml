@@ -1,0 +1,28 @@
+# Copy to models.toml (git-ignored), then set NOVELIST_MODELS_FILE=models.toml.
+# Each tier is an ordered chain: the first model is tried first, and later models are used only
+# after a transient failure (rate limit, timeout, 5xx). API keys are never written here: an entry
+# names the environment variable that holds its key.
+
+[[tiers.premium]]
+provider = "anthropic"
+model = "claude-sonnet-5-5"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[[tiers.economy]]
+provider = "gemini"
+model = "gemini-3.5-flash"
+api_key_env = "GEMINI_API_KEY"
+
+# A gateway model the price catalogue does not know needs declared rates (USD per million tokens).
+[[tiers.standard]]
+provider = "openai-compatible"
+model = "vendor/some-model"
+base_url = "https://gateway.example/v1"
+api_key_env = "GATEWAY_API_KEY"
+input_usd_per_mtok = "1.00"
+output_usd_per_mtok = "4.00"
+
+# A local model costs nothing per token.
+[[tiers.local]]
+provider = "ollama"
+model = "qwen3:8b"

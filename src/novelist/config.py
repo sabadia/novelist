@@ -9,8 +9,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Process-wide settings shared by the API, the worker and the operator CLI.
 
-    Model-provider credentials are not read here: each provider SDK reads its own
-    standard environment variables, so keys never pass through this object.
+    Model-provider credentials are not read here. ``models_file`` names a TOML file of model
+    chains whose entries name the environment variable that holds each key, so no key passes
+    through this object or the file.
     """
 
     model_config = SettingsConfigDict(
@@ -27,6 +28,7 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     data_dir: Path = Path("data")
+    models_file: Path | None = None
 
 
 def get_settings() -> Settings:
