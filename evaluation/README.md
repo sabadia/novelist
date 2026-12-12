@@ -66,9 +66,9 @@ hits the cap writes its partial `outputs.json` and `usage.json` and then fails.
 
 ## Status
 
-The harness is verified offline with a synthetic model. The first paid pilot (two Anthropic models, six fixtures, one reviewer) is recorded in
-[ADR 0007](../documentation/adr/0007-pilot-model-tiers.md). Run output stays in the git-ignored
-`eval-runs/` directory.
+The harness is verified offline with a synthetic model. The first paid pilot (two Anthropic models,
+six fixtures, three reviewers) is recorded in [ADR 0007](../documentation/adr/0007-pilot-model-tiers.md).
+Run output stays in the git-ignored `eval-runs/` directory.
 
 ## Embedding recall benchmark
 
