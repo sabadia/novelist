@@ -107,6 +107,31 @@ async def direct_arm(
     return _finish(run, text, found)
 
 
+def check_rewrite(draft: str, revised: str) -> None:
+    """Catch obvious editorial preambles and gross length changes without exposing prose."""
+    first = revised.lstrip(" \t\n#*_>").casefold()
+    if first.startswith(
+        (
+            "here is the revised",
+            "here's the revised",
+            "revised scene:",
+            "editor's note",
+            "editorial notes",
+            "changes made:",
+            "what i changed",
+            "i revised",
+            "i fixed",
+            "সংশোধিত দৃশ্য:",
+            "সম্পাদকের মন্তব্য",
+            "পরিবর্তনের তালিকা",
+        )
+    ):
+        raise ValueError("Rewrite starts with editorial commentary.")
+    before, after = len(draft.split()), len(revised.split())
+    if not after or not before / 2 <= after <= before * 1.5:
+        raise ValueError("Rewrite length changed beyond the allowed range.")
+
+
 async def structured_arm(
     fixture: Fixture,
     model: Model,
@@ -119,7 +144,9 @@ async def structured_arm(
     text = await run.text(prompts.draft(fixture, scene_plan))
     review = await run.structured(prompts.review(fixture, text), Review)
     if review.defects:
-        text = await run.text(prompts.rewrite(fixture, text, review.defects))
+        revised = await run.text(prompts.rewrite(fixture, text, review.defects))
+        check_rewrite(text, revised)
+        text = revised
     found = await run.structured(prompts.impact(fixture, text), Impact)
     return _finish(run, text, found)
 

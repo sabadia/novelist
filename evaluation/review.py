@@ -6,6 +6,7 @@ keeps ``private-key.json``, which says which sample is which arm, until ratings 
 
 import json
 import random
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
@@ -53,6 +54,18 @@ def _write(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def _review_copy(text: str) -> tuple[str, dict[str, int]]:
+    lines = text.strip().splitlines()
+    title = bool(lines and re.fullmatch(r"\*\*[^*]+\*\*", lines[0].strip()))
+    if title:
+        lines.pop(0)
+    kept = [line for line in lines if line.strip() != "---"]
+    copy = "\n".join(kept).strip()
+    if not copy:
+        raise ValueError("Review copy has no scene prose after removing formatting.")
+    return copy, {"leading_bold_title": int(title), "standalone_rules": len(lines) - len(kept)}
+
+
 def blind(run_dir: Path, seed: int) -> None:
     """Create review.json, private-key.json and ratings-template.json from outputs.json."""
     fixtures = {fixture.id: fixture for fixture in load_fixtures()}
@@ -66,7 +79,7 @@ def blind(run_dir: Path, seed: int) -> None:
     if any(not row.text.strip() or not row.impact.strip() for row in rows):
         raise ValueError("Every output requires final prose and an impact assessment.")
     rng = random.Random(seed)  # noqa: S311 - shuffling for blinding, not security
-    pairs, key = [], {}
+    pairs, key, normalization = [], {}, {}
     for case in cases:
         fixture = fixtures[case]
         matching = sorted((row for row in rows if row.case == case), key=lambda row: row.arm)
@@ -74,7 +87,9 @@ def blind(run_dir: Path, seed: int) -> None:
         samples = {}
         for letter, row in zip(("A", "B"), matching, strict=True):
             sample_id = f"{case}-{letter}"
-            samples[sample_id] = {"text": row.text, "impact": row.impact}
+            copy, changes = _review_copy(row.text)
+            samples[sample_id] = {"text": copy, "impact": row.impact}
+            normalization[sample_id] = changes
             key[sample_id] = KeyEntry(
                 arm=row.arm,
                 language=fixture.language,
@@ -84,6 +99,7 @@ def blind(run_dir: Path, seed: int) -> None:
         pairs.append({"fixture": fixture.model_dump(), "samples": samples})
     _write(run_dir / "review.json", pairs)
     _write(run_dir / "private-key.json", key)
+    _write(run_dir / "normalization-note.json", normalization)
     _write(
         run_dir / "ratings-template.json",
         [
