@@ -8,19 +8,11 @@ from decimal import Decimal
 from enum import StrEnum
 
 from pydantic import SecretStr
-from pydantic_ai.exceptions import (
-    ModelConnectionError,
-    ModelHTTPError,
-    ModelQuotaExceededError,
-    ModelRateLimitError,
-    ModelRequestTimeout,
-    ModelServerError,
-    ModelUnavailableError,
-)
 from pydantic_ai.models import Model
 from pydantic_ai.models.fallback import FallbackModel
 
 from novelist.adapters.endpoint import check_endpoint
+from novelist.agents.telemetry import is_transient
 from novelist.application.routing import Role, Tier, role_tier
 from novelist.domain.manuscript import Language
 
@@ -55,8 +47,21 @@ class ModelSpec:
     base_url: str | None = field(default=None, repr=False)
     api_key: SecretStr | None = field(default=None, repr=False)
     rates: ModelRates | None = None
+    # "provider:model" in the price catalogue, for a gateway model whose own name is not in it,
+    # such as ``anthropic:claude-sonnet-5-5`` for ``cc/claude-sonnet-5-5``.
+    price_ref: str | None = None
+    # For declared rates only: batch requests settle at this share of the plain price. Catalogue
+    # prices already carry the published batch rate. Leave it at 1 until an invoice shows the
+    # discount; 1 only ever over-counts.
+    batch_cost_factor: Decimal = Decimal(1)
 
     def __post_init__(self) -> None:
+        if self.price_ref is not None:
+            provider, _, model = self.price_ref.partition(":")
+            if not provider or not model or any(c.isspace() for c in self.price_ref):
+                raise ValueError("A price reference looks like provider:model.")
+        if not self.batch_cost_factor.is_finite() or not 0 < self.batch_cost_factor <= 1:
+            raise ValueError("The batch cost factor must be above 0 and at most 1.")
         if not self.model or any(c.isspace() for c in self.model):
             raise ValueError("A model ID is required and cannot contain whitespace.")
         if self.provider == Provider.OPENAI_COMPATIBLE and not self.base_url:
@@ -106,20 +111,7 @@ def build_model(spec: ModelSpec) -> Model:
             )
 
 
-def retryable(error: Exception) -> bool:
-    if isinstance(error, ModelHTTPError):
-        return error.status_code in {408, 429} or 500 <= error.status_code < 600
-    return isinstance(
-        error,
-        (
-            ModelConnectionError,
-            ModelRequestTimeout,
-            ModelQuotaExceededError,
-            ModelRateLimitError,
-            ModelServerError,
-            ModelUnavailableError,
-        ),
-    )
+retryable = is_transient  # the fallback rule: transient failures only
 
 
 class ModelRegistry:

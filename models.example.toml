@@ -13,7 +13,9 @@ provider = "gemini"
 model = "gemini-3.5-flash"
 api_key_env = "GEMINI_API_KEY"
 
-# A gateway model the price catalogue does not know needs declared rates (USD per million tokens).
+# A gateway model the price catalogue does not know has two ways to be priced. Either borrow a
+# catalogue entry with price_ref = "anthropic:claude-sonnet-5-5", or declare rates (USD per
+# million tokens), as below. With neither, requests to it are refused.
 [[tiers.standard]]
 provider = "openai-compatible"
 model = "vendor/some-model"

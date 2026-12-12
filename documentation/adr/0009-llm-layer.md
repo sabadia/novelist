@@ -45,12 +45,22 @@ overshoot a shared novel cap. Amounts are `NUMERIC(12,6)`, rounded up. Settling 
 twice is a no-op; settling different values is rejected.
 
 **Batches.** A batch request reserves when it is encoded, at the full undiscounted ceiling, and
-settles from its decoded usage when results are read, at the undiscounted price, so the ledger
-over-counts by the provider's batch discount and never under-counts. `batch_create` refuses a
-request that holds no reservation. A refused budget, a failed submission and an errored or expired
-result send nothing more and keep their reservations. Batch bookkeeping lives in the model
-instance, so after a restart unsettled batch reservations stay at their ceiling. Only a single
-model can run a batch, not a fallback chain.
+settles from its decoded usage when results are read. Catalogue models settle at the catalogue's
+batch price (`genai-prices` prices a `processing: batch` response at half for Anthropic models);
+declared-rate models settle at `batch_cost_factor` times the plain price, which stays at 1 until an
+invoice shows the discount. `batch_create` refuses a request that holds no reservation. A refused
+budget, a failed submission and an errored or expired result keep their reservations. Batch
+bookkeeping lives in the model instance, so after a restart unsettled batch reservations stay at
+their ceiling.
+
+A batch is not a fallback chain, so `run_bulk_chain` runs one batch per candidate in order and
+passes on only the requests that failed transiently: an expired or canceled batch request, a rate
+limit, a 5xx. A rejected request (4xx), a refused budget and a returned result stay as they are.
+The failure carries one bit, `transient`, and nothing else from the provider. Every model in the
+chain must support batches.
+
+A gateway model absent from the price catalogue can borrow a catalogue entry with `price_ref`, for
+example `anthropic:claude-sonnet-5-5` for `cc/claude-sonnet-5-5`, instead of declaring rates.
 
 **Caching and batch.** Role agents enable the `Caching` capability with `messages=False` and
 append the stable story prefix to their instructions. `run_bulk` is an opt-in batch path for a model

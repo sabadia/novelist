@@ -215,3 +215,43 @@ async def test_role_agent_runs_through_the_metered_model() -> None:
     result = await role_agent(Role.NOVELIST, "en").run("Write.", model=model)
     assert result.output.prose == "A short scene."  # ty: ignore[missing-attribute]
     assert len(ledger.reserved) == len(ledger.settled) == 1
+
+
+async def test_a_gateway_model_can_borrow_a_catalogue_price() -> None:
+    gateway = ModelSpec(
+        Provider.OPENAI_COMPATIBLE,
+        "cc/claude-haiku-4-5-20251001",
+        base_url="https://gw.test/v1",
+        price_ref="anthropic:claude-haiku-4-5",
+    )
+    ledger, spy = FakeLedger(), Spy()
+    await metered(spy, ledger, gateway).request(PROMPT, LIMIT, PARAMS)
+    # 1000 input and 200 output tokens at USD 1 and 5 per million.
+    assert ledger.settled[0]["usd"] == Decimal("0.002")
+
+
+async def test_declared_rates_apply_the_batch_factor_only_to_batches() -> None:
+    spec = ModelSpec(
+        Provider.OPENAI_COMPATIBLE,
+        "m",
+        base_url="https://gw.test/v1",
+        rates=ModelRates(Decimal(3), Decimal(15)),
+        batch_cost_factor=Decimal("0.5"),
+    )
+    usage = RequestUsage(input_tokens=1000, output_tokens=200)
+    assert PriceBook().cost(spec, usage) == Decimal("0.006")
+    assert PriceBook().cost(spec, usage, batch=True) == Decimal("0.003")
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"price_ref": "no-colon"},
+        {"price_ref": "a: b"},
+        {"batch_cost_factor": Decimal(0)},
+        {"batch_cost_factor": Decimal(2)},
+    ],
+)
+def test_price_reference_and_batch_factor_are_validated(bad: dict) -> None:
+    with pytest.raises(ValueError):
+        ModelSpec(Provider.OLLAMA, "m", **bad)
