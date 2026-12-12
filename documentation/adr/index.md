@@ -15,5 +15,6 @@ Status **provisional** means the decision rests on a small sample and is meant t
 | [0007](0007-pilot-model-tiers.md) | Provisional model tiers from the first bilingual pilot |
 | [0008](0008-embedding-model.md) | Embedding model for vector recall |
 | [0009](0009-llm-layer.md) | The LLM layer: tiers, fallback, metering and privacy |
+| [0010](0010-generation-pipeline.md) | The generation pipeline: durable jobs, a fenced commit and a scene loop |
 
 The [threat model](../threat-model.md) lists what the design defends against.

@@ -38,6 +38,31 @@ uv run --with sentence-transformers pytest tests/test_local_embedder.py -rs
 uv run pytest tests/test_gateway_embedder_live.py tests/integration/test_live_models.py -rs
 ```
 
+## Write a novel
+
+You need PostgreSQL 18 with pgvector, a models file (see below) and the keys it names. Then, in
+three terminals or one after another:
+
+```sh
+export NOVELIST_DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/novelist
+export NOVELIST_MODELS_FILE=models.toml
+uv run novelist db migrate
+uv run novelist worker                       # leave this running
+
+NOVEL=$(uv run novelist novel create --title "Tide" --language en)
+JOB=$(uv run novelist novel setup "$NOVEL" --brief "A ferry clerk investigates a double entry." | head -1)
+uv run novelist job watch "$JOB"             # exits 0 when the setup has succeeded
+JOB=$(uv run novelist novel generate "$NOVEL" | head -1)
+uv run novelist job watch "$JOB"
+uv run novelist novel export "$NOVEL" --out tide.md
+uv run novelist novel cost "$NOVEL"
+```
+
+`--gate-bible` and `--gate-outline` on `novel setup` pause the job for your approval
+(`job approve JOB bible`). `--budget USD` caps a job; one that reaches its cap pauses, and after
+`job budget JOB USD` raises it, `job resume JOB` continues the same scene. `job cancel` stops a job.
+Commands exit with 0 for success, 1 for a failure, 2 for invalid input and 4 when a job needs you.
+
 ## Configuration
 
 Settings come from `NOVELIST_*` environment variables or a `.env` file. See the

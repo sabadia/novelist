@@ -12,15 +12,18 @@ The code under `src/novelist` is split into layers. A layer may import only from
 | `application` | Use cases and the ports that outer layers implement. |
 | `domain` | Pure narrative rules with no input or output. |
 
-Today `domain`, `application`, `memory`, `agents` and `adapters` hold code; `api`, `cli` (apart from
-`novelist version`) and `workflows` are still empty. What each built layer holds:
+Today every layer except `api` holds code; `api` is empty until M4. What each layer holds:
 
-- `domain`: canon assertions, projections as of a scene, continuity validators, manuscript types.
+- `domain`: canon assertions, projections as of a scene, continuity validators, the manuscript, jobs
+  and their status machine, and the draft guard.
 - `application`: ports, the role-to-tier router and spend types.
 - `memory`: text and token handling, hybrid retrieval and the context builder.
-- `agents`: the eight role agents with English and Bangla instructions, privacy hooks and the
-  opt-in batch runner.
-- `adapters`: the PostgreSQL schema, repositories, usage ledger and vector search; the local
-  embedder; the model registry and its configuration file; and the metering and pricing wrappers.
+- `agents`: the nine role agents with English and Bangla instructions, the role runner, privacy hooks
+  and the opt-in batch runner.
+- `workflows`: setup, the scene loop, the chapter loop and the job lifecycle, written against ports and
+  two seams (`Steps`, `Gates`) so they run with or without durability.
+- `adapters`: the PostgreSQL schema, repositories, job store and usage ledger; the embedders; the
+  model registry, its configuration file, metering and pricing; the DBOS worker and job client.
+- `cli`: `db migrate`, `worker`, `novel` and `job` commands against a local database and worker.
 
 The design decisions behind them are recorded as [architecture decision records](adr/index.md).
