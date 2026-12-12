@@ -12,7 +12,7 @@ from pydantic_ai.usage import RequestUsage
 from novelist.adapters.db.usage import UsageLedger
 from novelist.adapters.metered_model import MeteredModel, metered_chain
 from novelist.adapters.model_registry import ModelRates, ModelRegistry, ModelSpec, Provider
-from novelist.adapters.pricing import PriceBook, UnpricedModelError
+from novelist.adapters.pricing import PriceBook, UnpricedModelError, billable_output
 from novelist.agents.roles import role_agent
 from novelist.application.routing import Role, Tier
 from novelist.application.spend import BudgetExceededError
@@ -257,3 +257,62 @@ async def test_declared_rates_apply_the_batch_factor_only_to_batches() -> None:
 def test_price_reference_and_batch_factor_are_validated(bad: dict) -> None:
     with pytest.raises(ValueError):
         ModelSpec(Provider.OLLAMA, "m", **bad)
+
+
+def thinking_spec(*, in_output: bool | None) -> ModelSpec:
+    return ModelSpec(
+        Provider.OPENAI_COMPATIBLE,
+        "gemini-3.5-flash-lite",
+        base_url="https://gw.test/v1",
+        rates=ModelRates(Decimal("0.30"), Decimal("2.50")),
+        reasoning_in_output=in_output,
+    )
+
+
+# What the gateway reported for one short answer: 23 completion tokens and 465 reasoning tokens.
+THINKING = RequestUsage(
+    input_tokens=1000,
+    output_tokens=23,
+    output_reasoning_tokens=465,
+    details={"reasoning_tokens": 465},
+)
+
+
+def test_thinking_tokens_a_provider_counts_apart_are_billed_as_output() -> None:
+    book = PriceBook()
+    unknown = book.cost(thinking_spec(in_output=None), THINKING)
+    apart = book.cost(thinking_spec(in_output=False), THINKING)
+    # 1000 input at 0.30 and (23 + 465) output at 2.50 per million.
+    assert unknown == apart == Decimal("0.0015200")
+    assert book.cost(
+        thinking_spec(in_output=None), RequestUsage(input_tokens=1000, output_tokens=23)
+    ) == Decimal("0.0003575")
+
+
+def test_thinking_tokens_already_in_the_output_count_are_not_billed_twice() -> None:
+    included = RequestUsage(
+        input_tokens=1000,
+        output_tokens=488,
+        output_reasoning_tokens=465,
+        details={"reasoning_tokens": 465},
+    )
+    assert PriceBook().cost(thinking_spec(in_output=True), included) == Decimal("0.0015200")
+    assert billable_output(thinking_spec(in_output=True), included) == 488
+
+
+async def test_the_ledger_records_the_billed_output_including_thinking() -> None:
+    ledger = FakeLedger()
+    spy = Spy()
+    spy.model = FunctionModel(
+        lambda _m, _i: ModelResponse(parts=[], usage=THINKING), model_name="think"
+    )
+    await metered(spy, ledger, thinking_spec(in_output=False)).request(PROMPT, LIMIT, PARAMS)
+    assert ledger.settled[0]["out"] == 488
+
+
+async def test_a_separately_counted_thinking_model_reserves_for_the_thinking_too() -> None:
+    plain = PriceBook().ceiling(thinking_spec(in_output=None), PROMPT, LIMIT, PARAMS)
+    apart = PriceBook().ceiling(thinking_spec(in_output=False), PROMPT, LIMIT, PARAMS)
+    assert apart > plain
+    # 2,000 more output tokens at 2.50 per million.
+    assert apart - plain == Decimal("0.005")

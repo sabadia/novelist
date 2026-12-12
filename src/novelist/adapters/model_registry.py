@@ -54,6 +54,10 @@ class ModelSpec:
     # prices already carry the published batch rate. Leave it at 1 until an invoice shows the
     # discount; 1 only ever over-counts.
     batch_cost_factor: Decimal = Decimal(1)
+    # Whether the provider's output token count already includes thinking tokens. OpenAI's does;
+    # Gemini's, as a gateway reports it, may not. ``None`` means unknown, and the thinking tokens
+    # are then added to the output, which can only over-count.
+    reasoning_in_output: bool | None = None
 
     def __post_init__(self) -> None:
         if self.price_ref is not None:

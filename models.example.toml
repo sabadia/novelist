@@ -34,6 +34,12 @@ api_key_env = "GATEWAY_API_KEY"
 input_usd_per_mtok = "1.00"
 output_usd_per_mtok = "4.00"
 
+# A thinking model (one that reasons before it answers) is billed for its reasoning tokens as output.
+# Set reasoning_in_output = true when the provider's output count already includes them (OpenAI
+# does), false when it reports them apart (a Gemini model through a gateway did), and leave it out
+# when you do not know: the reasoning tokens are then added, which can only over-count. With false,
+# the spend reserved before each request also allows for as much thinking as the output limit.
+
 # A local model costs nothing per token.
 [[tiers.local]]
 provider = "ollama"

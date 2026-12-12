@@ -32,6 +32,20 @@ class UnpricedModelError(ValueError):
         return (type(self), ())
 
 
+def billable_output(spec: ModelSpec, usage: RequestUsage) -> int:
+    """Output tokens to bill: the reported count, plus thinking tokens it does not include.
+
+    A thinking model can report a short answer and a long reasoning count separately (23 and 465
+    were measured on one gateway response). Pricing only the first settles far below the bill.
+    """
+    reasoning = getattr(usage, "output_reasoning_tokens", 0) or usage.details.get(
+        "reasoning_tokens", 0
+    )
+    if not reasoning or spec.reasoning_in_output:
+        return usage.output_tokens
+    return usage.output_tokens + reasoning
+
+
 def _catalogue(spec: ModelSpec, usage: Usage, *, batch: bool = False) -> Decimal:
     if spec.price_ref is not None:
         provider, _, model = spec.price_ref.partition(":")
@@ -76,6 +90,10 @@ class PriceBook:
         max_output = settings.get("max_tokens", 0)
         if max_output <= 0:
             raise ValueError("Metered requests require an explicit output token limit.")
+        if spec.reasoning_in_output is False:
+            # Thinking is counted apart from the answer, so the limit may not bound it: reserve for
+            # a second limit's worth of thinking tokens.
+            max_output *= 2
         request_bytes = len(ModelMessagesTypeAdapter.dump_json(messages))
         tools = len(to_json([*params.function_tools, *params.output_tools], fallback=repr))
         tokens = _OVERHEAD_TOKENS + request_bytes + tools
@@ -95,7 +113,8 @@ class PriceBook:
 
     def cost(self, spec: ModelSpec, usage: RequestUsage, *, batch: bool = False) -> Decimal | None:
         """Cost of the usage the provider reported; ``None`` keeps the full reservation charged."""
-        if (declared := _rates_cost(spec, usage.input_tokens, usage.output_tokens)) is not None:
+        output = billable_output(spec, usage)
+        if (declared := _rates_cost(spec, usage.input_tokens, output)) is not None:
             return declared * (spec.batch_cost_factor if batch else 1)
         try:
             return _catalogue(
@@ -104,7 +123,7 @@ class PriceBook:
                     input_tokens=usage.input_tokens,
                     cache_read_tokens=usage.cache_read_tokens,
                     cache_write_tokens=usage.cache_write_tokens,
-                    output_tokens=usage.output_tokens,
+                    output_tokens=output,
                 ),
                 batch=batch,
             )
