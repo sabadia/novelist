@@ -56,7 +56,8 @@ class _Run:
     async def _call[T](self, prompt: str, output_type: type[T], max_tokens: int) -> T:
         reservation = self.budget.reserve(len(prompt), max_tokens) if self.budget else 0.0
         before_in, before_out = self.usage.input_tokens, self.usage.output_tokens
-        agent = Agent(self.model, output_type=output_type)
+        # Some models answer a structured request in prose now and then; allow a few corrections.
+        agent = Agent(self.model, output_type=output_type, retries=3)
         try:
             result = await agent.run(
                 prompt,

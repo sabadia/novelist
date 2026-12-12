@@ -1,7 +1,7 @@
 # 0007. Provisional model tiers from the first bilingual pilot
 
 **Status:** provisional. Three reviewers rated the same small sample. More reviewers do not add
-more scenes. Round two (below) was rated by **one** reviewer, so it is weak evidence and
+more scenes. Round two (below) was rated by two reviewers on five or six scenes per arm, so it
 changes direction only provisionally.
 
 ## Context
@@ -54,7 +54,7 @@ Until a larger test says otherwise:
    with the structured approach, but still found issues to investigate.
 4. **Economy-tier English drafting is now a candidate, not a default.** Haiku structured English scored 4.37 and won 7 of 9
    within-model preference votes, at about one seventh of Sonnet direct English's estimated cost per
-   1,000 words. Round two's single reviewer found the same pattern. M3 should keep English drafting
+   1,000 words. Round two's two reviewers found a smaller version of the same pattern. M3 should keep English drafting
    configurable by tier (the per-language override exists) and re-test it in M6 with two independent
    reviewers; the code defaults still route the novelist role to the premium tier.
 
@@ -110,41 +110,62 @@ Measured without any human rating:
   size tier, so a cap sized from round one's estimates ran out.
 
 ### Round two ratings
-One reviewer rated the Haiku set (six scenes per arm) and the Sonnet set (five per arm), on the same
-form as round one plus a shared 1 to 5 impact-check score. A second reviewer's files were received
-but are **not used**: for both sets they match the first reviewer's file in every score, impact
-score, defect note and preference, and differ only in the reviewer's name, and were saved about one to two
-minutes later. Independent raters do not agree on all 132 rubric scores and all 22 impact scores. The review page keeps progress in
-the browser, so a second person who opens it in the same browser profile starts from the first
-person's answers. Ask a second reviewer to use a private window or another profile, or clear the
-site's stored data first. Scores below are therefore single-reviewer and single-sample.
+Two independent reviewers rated the Haiku set (six scenes per arm) and the Sonnet set (five per
+arm) on the same form as round one plus a shared 1 to 5 impact-check score. Files labelled `p2`
+were received first but are **not used**: for both sets they matched the first reviewer's file in
+every score, impact score, defect note and preference and differed only in the reviewer's name. The
+review page keeps progress in the browser, so a second person in the same browser profile starts from
+the first person's answers; a second reviewer should use a private window. The two reviewers used
+here agree exactly on 92 of 132 rubric scores (70%) and within one point on all 132, and on the
+impact score for 13 of 22 scenes.
 
-Mean of the six rubric dimensions, impact-check accuracy (1 to 5), and the reviewer's preference per
-scene pair:
+Mean of the six rubric dimensions and of the impact score, pooled over both reviewers, and each
+reviewer's preference per pair (two votes per pair):
 
-| Set | Arm | Rubric mean | Impact check | Preferred | Scenes with a critical defect |
+| Set | Arm | Rubric mean | Impact check | Votes | Scenes flagged with a critical defect |
 |---|---|---|---|---|---|
-| Haiku, English | direct | 3.94 | 3.00 | 1 of 6 | 1 |
-| Haiku, English | structured | 4.42 | 3.50 | 5 of 6 | 1 |
-| Sonnet, English | direct | 4.17 | 3.60 | 1 of 5 | 1 |
-| Sonnet, English | structured | 4.57 | 4.00 | 4 of 5 | 0 |
+| Haiku, English | direct | 3.90 | 3.0 | 4 of 12 | 1 |
+| Haiku, English | structured | 4.24 | 3.5 | 8 of 12 | 1 |
+| Sonnet, English | direct | 4.22 | 3.7 | 4 of 10 | 1 |
+| Sonnet, English | structured | 4.45 | 4.0 | 6 of 10 | 0 |
 
-- **The structured arm scored higher for both models in this round.** For Sonnet English that
-  reverses round one (direct 4.54, structured 4.17, three scenes, three reviewers). Across the two
-  rounds there is no stable winner for Sonnet in English, so decision 3 stands: do not assume the
-  structured pipeline always helps.
-- **Haiku structured matched Sonnet direct.** Haiku structured scored 4.42 here and 4.37 in round
-  one; Sonnet direct scored 4.17 here and 4.54 in round one. The two were rated on separate pages, so
-  this is suggestive only. Length does not explain it: Haiku structured averaged 785 words and Sonnet
-  direct 766. At the cost guard's rates the Haiku structured scene was cheaper than Sonnet direct
-  (about USD 0.044 against 0.067 per 1,000 words), a smaller gap than round one's estimate.
-- **The one critical defect on a Haiku structured scene was a canon slip**: a nurse who never enters
-  Room 6 describes stripping its bed. The one on Haiku direct changed a required conflict, and the one
-  on Sonnet direct let a generator outlast its two-hour limit. These are the planted traps working.
-- **Impact checks stayed weaker on Haiku** (3.0 and 3.5) than on Sonnet (3.6 and 4.0), in line with
+- **The structured arm scored higher for both models, but by less than one reviewer alone suggested.**
+  The first reviewer gave structured +0.48 (Haiku) and +0.40 (Sonnet); the second gave +0.20 and
+  +0.06, and preferred direct in 3 of 6 Haiku pairs and 3 of 5 Sonnet pairs. The reviewers chose the
+  same arm in 4 of 6 Haiku pairs and 3 of 5 Sonnet pairs. For Sonnet English this reverses round one
+  (direct 4.54, structured 4.17), so there is still no stable winner and decision 3 stands.
+- **Haiku structured matched Sonnet direct.** Pooled, 4.24 against 4.22 (Haiku structured scored
+  4.37 in round one; Sonnet direct 4.54). The two were rated on separate pages, so this is
+  suggestive only. Length does not explain it: Haiku structured averaged 785 words, Sonnet direct
+  766. At the cost guard's rates Haiku structured was cheaper (about USD 0.044 against 0.067 per
+  1,000 words), a smaller gap than round one's estimate.
+- **Both reviewers independently flagged the same three scenes**, and nothing else: a Haiku
+  structured scene in which a nurse who never enters Room 6 describes stripping its bed, a Haiku
+  direct scene that changed a required water conflict, and a Sonnet direct scene in which a
+  generator outlasts its two-hour limit. These are the planted traps working.
+- **Impact checks stayed weaker on Haiku** (3.0 and 3.5) than on Sonnet (3.7 and 4.0), in line with
   round one and decision 2.
 
-The Gemini set was not rated: it is unpaired, so the current pairing tool cannot present it.
+### Gemini follow-up: a paired run was not possible
+A paired Gemini run (both arms, 12 fixtures) was tried on three routes of the maintainer's gateway
+and none could complete it:
+- **`gemini/*` routes sit on a free-tier Google key.** The gateway's 429 text names
+  `generate_content_free_tier_requests` with a limit of 20 requests per day per model. A paired
+  run needs about 80 requests per model, so the quota ran out after one complete pair. The error
+  also showed that `gemini/gemini-3.5-flash` is served by upstream `gemini-3.6-flash`.
+- **`ag/gemini-3.5-flash` answers every request with a notice** ("Gemini 3.5 Flash is no longer
+  available. Please switch to Gemini 3.7 Flash") **as a normal successful completion.** A prose role
+  would accept that as a scene; only the structured step rejected it. Of 24 cases, 24 failed.
+- **`ag/gemini-3-flash` is an agent wrapper, not a plain model.** A one-word prompt reports about
+  2,900 input tokens, it streams unless told not to, its tool arguments omitted required fields
+  ("passage text unavailable in prompt"), and one scene began with a fenced note about not needing
+  code. Its 17 completed scenes are not clean samples, so they were not rated.
+
+Estimated spend on these attempts was about USD 1.4 (list prices; failed calls count in full).
+The Gemini tier therefore stays unrated and is kept only as a fallback candidate. A real
+comparison needs a paid Google key or a plain, non-agent route. Two harness changes came out of
+this: `evaluation.arms` now allows three output-validation retries, because a model sometimes
+answers a structured request in prose, and the review tooling is unchanged.
 
 ## Alternatives considered
 - **Adopt the structured approach everywhere.** Rejected: it roughly tripled Sonnet cost and did
