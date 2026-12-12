@@ -50,3 +50,11 @@ def test_the_extractor_prompt_names_the_predicates_the_checks_understand() -> No
         "A scene.", revision_id="r", ordinal=1, entities={"e1": "Mara"}, canon_lines=[]
     )
     assert all(word in text for word in ("located_at", "status", "injury", "e1: Mara"))
+
+
+def test_the_extractor_is_told_when_a_scene_moves_a_character_and_what_a_disclosure_is() -> None:
+    from novelist.workflows import prompts
+
+    text = prompts.extract("A scene.", revision_id="r", ordinal=2, entities={}, canon_lines=[])
+    assert "set arrives" in text and "learned_here" in text
+    assert "asking about it, guessing or suspecting it is not a disclosure" in text

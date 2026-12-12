@@ -1,5 +1,7 @@
 """The setup and scene workflows against a real PostgreSQL with scripted models."""
 
+import re
+
 import pytest
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 
@@ -668,3 +670,88 @@ async def test_a_job_recovered_while_paused_keeps_its_status_until_someone_answe
     await begin(services, job_id, "wf-1")  # the replacement worker replays the workflow's start
     finished, _ = await job(sessions, job_id)
     assert finished.status is JobStatus.PAUSED_FOR_BUDGET
+
+
+class MovesToAnotherPlace(Script):
+    """An extractor that always puts the scene somewhere other than where canon last put Mara."""
+
+    async def respond(self, role, messages, info):
+        response = await super().respond(role, messages, info)
+        if role is Role.EXTRACTOR:
+            text = "\n".join(str(getattr(p, "content", "")) for m in messages for p in m.parts)
+            ids = dict(re.findall(r"^([0-9a-f-]{36}): (\w+)$", text, flags=re.M))
+            elsewhere = next(i for i, name in ids.items() if name == "Keeper")
+            part = response.parts[0]
+            assert isinstance(part, ToolCallPart) and isinstance(part.args, dict)
+            part.args["delta"]["location"] = elsewhere
+        return response
+
+
+async def test_a_change_of_place_between_scenes_is_noted_but_never_sent_to_repair(
+    sessions,
+) -> None:
+    script = MovesToAnotherPlace()
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    finished, events = await job(sessions, job_id)
+    second = [e for e in events if e.type == "scene.committed"][1].data
+    assert finished.status is JobStatus.SUCCEEDED
+    assert second["advisory"] == 1  # canon put Mara at the harbor; the scene is elsewhere
+    assert second["repairs"] == 0 and second["unresolved"] == 0  # and the editor was not paid
+    assert script.count(Role.EDITOR) == 0
+
+
+class ReportsALeak(Script):
+    """An extractor that reads Mara as acting on the Keeper's secret in every scene."""
+
+    async def respond(self, role, messages, info):
+        response = await super().respond(role, messages, info)
+        if role is Role.EXTRACTOR:
+            text = "\n".join(str(getattr(p, "content", "")) for m in messages for p in m.parts)
+            ids = {n: i for i, n in re.findall(r"^([0-9a-f-]{36}): (\w+)$", text, flags=re.M)}
+            secret = re.search(r"^([0-9a-f-]{36}): Keeper secret", text, flags=re.M)
+            part = response.parts[0]
+            assert isinstance(part, ToolCallPart) and isinstance(part.args, dict)
+            if secret and "Mara" in ids:
+                part.args["delta"]["disclosures"] = [
+                    {
+                        "character": ids["Mara"],
+                        "assertion_id": secret.group(1),
+                        "learned_here": False,
+                    }
+                ]
+        return response
+
+
+async def test_a_suspected_leak_the_validator_does_not_confirm_is_noted_not_repaired(
+    sessions,
+) -> None:
+    script = ReportsALeak()
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    first = next(e for e in events if e.type == "scene.committed").data
+    assert first["advisory"] == 1 and first["repairs"] == 0 and first["unresolved"] == 0
+    assert script.count(Role.EDITOR) == 0
+    assert any("does not know that" in p for p in script.all_prompts["validator"])  # it was asked
+
+
+async def test_a_suspected_leak_the_validator_confirms_is_repaired(sessions) -> None:
+    def findings(n: int) -> list[dict[str, str]]:
+        if n != 2:  # call 1 is the open-ended check, call 2 is the narrow leak question
+            return []
+        return [
+            {
+                "evidence": "Mara said who wrote it.",
+                "reason": "Mara cannot know the secret.",
+                "repair": "Have her ask instead.",
+            }
+        ]
+
+    script = ReportsALeak(findings=findings)
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    first = next(e for e in events if e.type == "scene.committed").data
+    assert first["repairs"] == 1  # the confirmed leak went to the editor
+    assert script.count(Role.EDITOR) >= 1

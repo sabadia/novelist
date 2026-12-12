@@ -21,7 +21,12 @@ from novelist.domain.injuries import injury_mentions
 from novelist.domain.jobs import Lease
 from novelist.domain.manuscript import Chapter, EntityKind, Novel, Scene, SceneRevision
 from novelist.domain.projection import entering
-from novelist.domain.validation import DISABLING_CONDITIONS, Violation, validate_scene
+from novelist.domain.validation import (
+    DISABLING_CONDITIONS,
+    Violation,
+    ViolationCode,
+    validate_scene,
+)
 from novelist.memory.context import Budget, SceneContextInputs, Summary, build_scene_context
 from novelist.memory.context import Passage as ContextPassage
 from novelist.memory.indexing import embed_pending, passages_for_revision
@@ -74,6 +79,7 @@ class Refined(_Model):
     repairs: int
     unresolved: int
     dropped: int
+    advisory: int = 0  # violations noted but not repaired (see ADVISORY)
 
 
 class SceneOutcome(_Model):
@@ -223,6 +229,12 @@ def _problem_lines(
 # Predicates whose violation breaks a story, so the validator is told to check every sentence
 # that touches one. The cap keeps the validator's prompt bounded in a long novel.
 HARD_PREDICATES = frozenset({"injury", "secret"})
+# A character's last known place comes from an earlier scene, and a scene may begin after a cut in
+# time and place, so a different location is usually a move, not a mistake. In a live Bangla run it
+# sent five of six scenes through two paid repairs each, over text that was fine. It is counted and
+# reported but not repaired. (A knowledge leak is also only a suspicion until a narrow validator
+# question confirms it; see ``_check``.)
+ADVISORY = frozenset({ViolationCode.LOCATION_MISMATCH})
 MAX_FACTS = 80
 
 
@@ -233,7 +245,7 @@ async def _check(
     ids: Sequence[str],
     revision_id: str,
     job_id: str,
-) -> tuple[tuple[Assertion, ...], list[Violation], Review | None, int]:
+) -> tuple[tuple[Assertion, ...], list[Violation], Review | None, int, int]:
     """Extract from the text, then validate it deterministically and, if enabled, with a model."""
     novel_id, language = inputs.novel.id, inputs.novel.language
     canon_ids = {a.id for a in inputs.canon}
@@ -309,7 +321,40 @@ async def _check(
                 job_id=job_id,
             )
             review = Review(findings=[*review.findings, *asked.findings])
-    return converted.assertions, violations, review, converted.dropped
+    advisory = [v for v in violations if v.code in ADVISORY]
+    blocking = [v for v in violations if v.code not in ADVISORY]
+    leaks = [v for v in blocking if v.code is ViolationCode.KNOWLEDGE_LEAK]
+    if review is not None and leaks:
+        # The extractor reports a character who studies a clue as acting on the secret. Treat that
+        # as a suspicion, and let one narrow question decide whether the scene really shows them
+        # knowing it. A confirmed leak comes back as a finding with its repair.
+        by_id = {a.id: a for a in inputs.canon}
+        suspects = []
+        for v in leaks:
+            secret = next((by_id[i] for i in v.assertion_ids if i in by_id), None)
+            if secret is not None:
+                knowers = [inputs.entities.get(k, k) for k in secret.known_to or ()]
+                suspects.append(
+                    (
+                        inputs.entities.get(v.character or "", ""),
+                        _render(secret, inputs.entities),
+                        knowers,
+                    )
+                )
+        if suspects:
+            asked = await services.runner.run_as(
+                Review,
+                Role.VALIDATOR,
+                language,
+                prompts.leak_check(suspects, text, language),
+                novel_id=novel_id,
+                job_id=job_id,
+            )
+            blocking = [v for v in blocking if v not in leaks]
+            review = Review(findings=[*review.findings, *asked.findings])
+            if not asked.findings:
+                advisory += leaks  # dismissed: noted, not repaired
+    return converted.assertions, blocking, review, converted.dropped, len(advisory)
 
 
 async def refine(
@@ -325,10 +370,10 @@ async def refine(
     cfg, language = services.config, inputs.novel.language
     repairs = 0
     while True:
-        assertions, violations, review, dropped = await _check(
+        assertions, blocking, review, dropped, advisory = await _check(
             services, inputs, text, ids, revision_id, job_id
         )
-        problems = _problem_lines(violations, review, inputs)
+        problems = _problem_lines(blocking, review, inputs)
         if not problems or repairs >= cfg.max_repairs:
             return Refined(
                 text=text,
@@ -336,6 +381,7 @@ async def refine(
                 repairs=repairs,
                 unresolved=len(problems),
                 dropped=dropped,
+                advisory=advisory,
             )
         revised = await services.runner.run_as(
             Draft,
@@ -463,6 +509,7 @@ async def commit_scene(
                 "unresolved": refined.unresolved,
                 "claims": len(refined.assertions),
                 "dropped_claims": refined.dropped,
+                "advisory": refined.advisory,
             },
         )
         await uow.commit()
