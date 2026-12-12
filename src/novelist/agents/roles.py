@@ -1,0 +1,125 @@
+"""Bilingual role instructions and typed proposals; outputs do not mutate canon."""
+
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic_ai import Agent
+
+from novelist.application.routing import Role
+from novelist.domain.canon import Assertion
+from novelist.domain.manuscript import Language
+from novelist.domain.validation import SceneDelta
+
+Text = Annotated[str, Field(min_length=1)]
+
+
+class RoleOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+
+class StoryBible(RoleOutput):
+    premise: Text
+    style_guide: Text
+    characters: list[Text]
+    locations: list[Text]
+    world_rules: list[Text]
+    arcs: list[Text]
+
+
+class ScenePlan(RoleOutput):
+    goal: Text
+    pov: Text
+    beats: Annotated[list[Text], Field(min_length=1)]
+
+
+class Draft(RoleOutput):
+    prose: Text
+
+
+class Extraction(RoleOutput):
+    delta: SceneDelta
+    assertions: list[Assertion]
+
+
+class Finding(RoleOutput):
+    evidence: Text
+    reason: Text
+    repair: Text
+
+
+class Review(RoleOutput):
+    findings: list[Finding]
+
+
+class Impact(RoleOutput):
+    affected_scene_ids: list[Text]
+    reason: Text
+
+
+class Summary(RoleOutput):
+    summary: Text
+    unresolved_threads: list[Text]
+
+
+_ROLES: dict[Role, tuple[type[RoleOutput], str, str]] = {
+    Role.ARCHITECT: (
+        StoryBible,
+        "Turn the brief into a story bible: premise, voice, characters, places, rules and arcs.",
+        "লেখার নির্দেশনা থেকে গল্পের ভিত্তি তৈরি করো: মূল ভাবনা, ভাষার ধরন, চরিত্র, স্থান, নিয়ম ও কাহিনির ধারা।",
+    ),
+    Role.PLANNER: (
+        ScenePlan,
+        "Plan the next scene: goal, viewpoint and ordered beats. Do not write prose.",
+        "পরের দৃশ্যের লক্ষ্য, দৃষ্টিকোণ ও ঘটনাক্রম ঠিক করো। দৃশ্যের গদ্য লিখবে না।",
+    ),
+    Role.NOVELIST: (
+        Draft,
+        "Write only scene prose in the specified viewpoint and voice. Do not reveal facts the "
+        "viewpoint character does not know.",
+        "নির্ধারিত দৃষ্টিকোণ ও ভাষার ধরন মেনে শুধু দৃশ্যের গদ্য লেখো। দৃষ্টিকোণের চরিত্র যা জানে না তা প্রকাশ করবে না।",
+    ),
+    Role.EXTRACTOR: (
+        Extraction,
+        "Extract the scene delta and only assertions supported by draft spans. Use the "
+        "supplied revision ID and Unicode code-point offsets.",
+        "দৃশ্যে কী বদলেছে তা লেখো। খসড়ায় প্রমাণ আছে এমন দাবিই নাও। দেওয়া সংশোধন আইডি ও "
+        "ইউনিকোড কোড পয়েন্টের অবস্থান ব্যবহার করো।",
+    ),
+    Role.VALIDATOR: (
+        Review,
+        "Flag contradictions with supplied canon, chronology and viewpoint. Cite evidence and "
+        "suggest a targeted repair. Return no findings if none are supported.",
+        "প্রদত্ত প্রতিষ্ঠিত তথ্য, ঘটনাক্রম ও দৃষ্টিকোণের সঙ্গে অসংগতি ধরো। প্রমাণ দেখাও ও "
+        "নির্দিষ্ট সংশোধন প্রস্তাব করো। অসংগতি না থাকলে তালিকা খালি রাখো।",
+    ),
+    Role.IMPACT_CHECKER: (
+        Impact,
+        "Identify only supplied scene IDs affected by the proposed change. Explain "
+        "dependencies without rewriting scenes.",
+        "প্রস্তাবিত পরিবর্তনে প্রভাবিত দৃশ্যগুলোর মধ্যে শুধু দেওয়া আইডিগুলো চিহ্নিত করো। "
+        "দৃশ্য না লিখে নির্ভরতার কারণ বোঝাও।",
+    ),
+    Role.SUMMARIZER: (
+        Summary,
+        "Summarize the supplied events and list unresolved threads. Do not invent consequences.",
+        "দেওয়া ঘটনাগুলোর সারাংশ লেখো ও অমীমাংসিত কাহিনিসূত্রের তালিকা দাও। পরিণতি বানাবে না।",
+    ),
+    Role.EDITOR: (
+        Draft,
+        "Revise only flagged passages. Keep the rest unchanged. Return the full scene prose "
+        "without editor's notes.",
+        "শুধু চিহ্নিত অংশ সংশোধন করো। বাকি অংশ অপরিবর্তিত রাখো। সম্পাদকের মন্তব্য ছাড়া পূর্ণ দৃশ্যের গদ্য ফেরত দাও।",
+    ),
+}
+
+
+def role_agent(role: Role, language: Language) -> Agent[None, RoleOutput]:
+    schema, english, bangla = _ROLES[role]
+    instructions = (
+        "Write human-readable fields in English. Preserve supplied IDs. " + english
+        if language == "en"
+        else "পাঠযোগ্য অংশ বাংলায় লেখো। দেওয়া আইডি অপরিবর্তিত রাখো। " + bangla
+    )
+    return Agent(
+        name=role.value, instructions=instructions, output_type=schema, deps_type=type(None)
+    )
