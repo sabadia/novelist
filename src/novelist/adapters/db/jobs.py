@@ -64,6 +64,21 @@ class SqlJobs:
         )
         await self._s.flush()
 
+    async def by_novel(
+        self,
+        novel_id: str,
+        *,
+        status: JobStatus | None = None,
+        after: str | None = None,
+        limit: int = 50,
+    ) -> list[Job]:
+        query = select(JobRow).where(JobRow.novel_id == novel_id).order_by(JobRow.id.desc())
+        if status is not None:
+            query = query.where(JobRow.status == status.value)
+        if after is not None:
+            query = query.where(JobRow.id < after)
+        return [_job(r) for r in (await self._s.execute(query.limit(limit))).scalars()]
+
     async def get(self, job_id: str) -> Job:
         row = await self._s.get(JobRow, job_id)
         if row is None:

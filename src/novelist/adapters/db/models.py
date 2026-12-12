@@ -236,6 +236,7 @@ class JobRow(Base):
             "'succeeded', 'failed', 'cancelled')",
             name="jobs_status",
         ),
+        Index("jobs_novel_id", "novel_id", sql_text("id DESC")),
     )
 
 
@@ -340,4 +341,22 @@ class PassageRow(Base):
             postgresql_using="gin",
             postgresql_ops={"text": "gin_trgm_ops"},
         ),
+    )
+
+
+class IdempotencyKeyRow(Base):
+    """What a request with an Idempotency-Key did, so a repeat gets the same answer."""
+
+    __tablename__ = "idempotency_keys"
+
+    principal: Mapped[str] = mapped_column(Text)
+    key: Mapped[str] = mapped_column(Text)
+    request_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    response: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (
+        PrimaryKeyConstraint("principal", "key"),
+        Index("idempotency_created", "created_at"),
     )
