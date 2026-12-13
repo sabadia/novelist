@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a26fe1-860a-7e5d-bcb2-673ec580b774
+status: draft
+created_at: '2026-12-13T14:49:40Z'
+updated_at: '2026-12-13T14:49:40Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A long economy-tier run reports its consistency measures and cost per 1,000 words with the exact configuration, and the reported numbers are the recorded run's
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The page claims 60 chapters, the numbers differ from the record, or the run exceeded its cap
+evidence: []
+links:
+- path: evaluation/results/soak-2026-12-13.json
+  start_line: null
+  end_line: null
+- path: documentation/quality.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

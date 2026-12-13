@@ -184,3 +184,45 @@ the weaker the scene starts.
   the product yet.
 - The first attempt at this experiment failed after spending USD 2.49 because the judge's output limit was too
   small and the run kept no partial results; it now saves per scene.
+
+## A long run on the economy tier
+
+**Question.** Does a long novel stay consistent, and what does it cost per 1,000 words, when every role uses
+the economy model?
+
+**Method.** One English novel (a ferry clerk, a one-handed lighthouse keeper, a smuggling ring and a dusk
+curfew), planned as 40 chapters of two scenes, written by one `generate` job with every role (both tiers) on
+Claude Haiku 4.5 through the maintainer's gateway (fallback `gpt-6.2-sol`, embeddings `gemini-embedding-001`),
+on a real worker and API, with a job cap of USD 7. The job's events and the spend ledger are the record
+(`evaluation/results/soak-2026-12-13.json`, counts only).
+
+| | |
+|---|---|
+| Scenes committed | 53 of 80 planned (26 complete chapters and the first scene of the 27th) |
+| Words | 42,049 |
+| How it ended | `paused_for_budget` at the USD 7 job cap, as designed; the job can be resumed after raising the cap |
+| Spend | USD 6.95 for 42,225 words: **USD 0.165 per 1,000 words** |
+| Where the money went | extractor 46%, validator 20%, writer 13%, editor 10%, planner 8%, summarizer 3% |
+| Scenes that needed at least one repair | 29 of 53 (46 repairs in all) |
+| Scenes committed with a problem still reported | 11 of 53 (24 problems); after the editor pass, 4 scenes still had one |
+| Facts the extractor proposed and the pipeline kept | 248 kept, 94 dropped (28%): the quoted words were not in the scene or the entity was unknown |
+| Independent check: the keeper's lost right hand used in a scene | 0 violations in 3 sentences that name him and that hand |
+
+**What it shows.**
+
+- **The pipeline survives a long run and a failure.** After scene 19 one model request failed with
+  `llm.request_failed` and the job ended `failed`; `job resume` continued from the next scene without
+  repeating or losing any of the 19 committed scenes.
+- **The spend cap holds.** The job stopped by itself at the cap instead of overspending.
+- **Economy-only is not cheaper per word here.** USD 0.165 per 1,000 words is higher than the 0.115 recorded
+  for a three-chapter English novel on mixed tiers ([ADR 0010](adr/0010-generation-pipeline.md)). They are
+  different novels and lengths, so this is a hint, not a comparison: an economy model needed repairs in
+  46% of scenes, and checking dominates the bill (extractor and validator together are two thirds of it).
+- **Most scenes come out clean; about one in thirteen does not.** 4 of 53 scenes still carried a reported
+  problem after the editor pass.
+
+**What it does not show.** The target was 60 chapters; 26 were written, because of the cap, and a novel of 26
+chapters says little about chapter 87. One run, one model, one language. The only independent consistency
+check is a regular expression for one planted fact (the keeper's hand), which found nothing, but it cannot see
+a contradiction it was not written for, and a model-based continuity check is the only other measure. Nobody
+has read the text for quality. Cost per 1,000 words will move with the models and prices you use.

@@ -13,7 +13,7 @@ milestones. This page says where things stand; the issues are the source of trut
 | M3 Generation pipeline | Durable setup and scene loop, the fenced commit, approval gates and budgets; complete three-chapter novels in English and Bangla with real models |
 | M4 API and CLI parity | The REST API, bearer tokens and roles, the command line as a client, the OpenAPI contract gates and generated Dart client check |
 | M5 Revision | Editing prose and canon as new revisions with re-extraction, impact analysis and stale marking, repair proposals and approval, branches, gated and co-write generation, Markdown, EPUB and DOCX export |
-| M6 Quality and cost | Evaluations in English and Bangla (continuity traps, impact analysis, an LLM judge against human reviews, a polish-pass measurement) and an economy-tier soak run; see [Quality and cost](quality.md) |
+| M6 Quality and cost | Evaluations in English and Bangla (continuity traps, impact analysis, an LLM judge against human reviews, a polish-pass measurement) and an economy-tier long run (26 chapters, not the 60 planned); see [Quality and cost](quality.md) |
 
 ## Planned
 
