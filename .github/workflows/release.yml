@@ -54,6 +54,8 @@ jobs:
   wheel:
     name: Build the wheel
     needs: [target]
+    # A skipped release-please job (a manual run) would otherwise skip everything after it.
+    if: always() && needs.target.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -79,7 +81,7 @@ jobs:
     needs: [wheel]
     # Off until the PyPI project exists and lists this workflow as a Trusted Publisher; then set the
     # repository variable PUBLISH_PYPI to "true". No token is stored anywhere.
-    if: vars.PUBLISH_PYPI == 'true'
+    if: always() && needs.wheel.result == 'success' && vars.PUBLISH_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -94,6 +96,7 @@ jobs:
   attach:
     name: Attach the wheel to the GitHub release
     needs: [target, wheel]
+    if: always() && needs.wheel.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -109,6 +112,7 @@ jobs:
   image:
     name: Publish the image to GHCR
     needs: [target]
+    if: always() && needs.target.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read

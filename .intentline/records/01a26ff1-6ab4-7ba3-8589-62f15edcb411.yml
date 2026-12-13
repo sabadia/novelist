@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a26ff1-6ab4-7ba3-8589-62f15edcb411
+status: draft
+created_at: '2026-12-13T15:07:02Z'
+updated_at: '2026-12-13T15:07:02Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A manual release run builds and publishes the wheel and image for the given tag
+constraints: []
+rejected: []
+assumptions: []
+falsifier: workflow_dispatch with a tag skips the wheel or image job
+evidence: []
+links:
+- path: .github/workflows/release.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
