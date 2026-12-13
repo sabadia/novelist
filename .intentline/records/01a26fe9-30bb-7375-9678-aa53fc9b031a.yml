@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26fe9-30bb-7375-9678-aa53fc9b031a
+status: draft
+created_at: '2026-12-13T14:58:03Z'
+updated_at: '2026-12-13T14:58:03Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Version 1.0.0 states honestly what 1.0 means and the version is bumped consistently
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The docs claim output quality is proven, or pyproject, the manifest and the lock disagree
+evidence: []
+links:
+- path: pyproject.toml
+  start_line: null
+  end_line: null
+- path: README.md
+  start_line: null
+  end_line: null
+- path: documentation/index.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

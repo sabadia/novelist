@@ -10,7 +10,7 @@ acknowledgement, and we will tell you when it is fixed.
 
 ## Supported versions
 
-Novelist is pre-1.0 and has no tagged release yet. Fixes land on `main`.
+Fixes land on `main` and in the latest 1.x release. Older releases are not patched.
 
 ## Scope notes
 
