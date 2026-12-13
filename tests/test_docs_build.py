@@ -39,7 +39,10 @@ def test_every_error_code_the_docs_list_exists_in_the_source() -> None:
 def test_every_stable_error_code_in_the_code_is_documented() -> None:
     page = (ROOT / "documentation" / "reference" / "errors.md").read_text(encoding="utf-8")
     in_code = set(re.findall(r'(?:code = |ApiError\(\s*\d+,\s*)"([a-z]+\.[a-z_]+)"', SOURCE_TEXT))
-    in_code |= set(re.findall(r'= "((?:canon)\.[a-z_]+)"', SOURCE_TEXT))
+    in_code |= set(re.findall(r'\b[A-Z][A-Z_]+ = "([a-z]+\.[a-z_]+)"', SOURCE_TEXT))
+    in_code = {
+        c for c in in_code if not c.startswith(("continuity.", "gen_ai.", "scene.", "draft."))
+    }
     undocumented = sorted(c for c in in_code if f"`{c}`" not in page)
     assert undocumented == [], f"in the code but not in the errors page: {undocumented}"
 

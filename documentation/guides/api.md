@@ -78,8 +78,10 @@ newest first, and a scene's revisions oldest first.
 **Ids** are UUIDs; anything else is `422`, not a database error. Text must not contain the NUL
 character (`\u0000`): it is `422`.
 
-**Starting a job** (`POST /v1/novels/{id}/jobs/setup` or `.../generate`) answers `202`, a `Location` and
-the job; the worker does the work. Send an `Idempotency-Key` (1 to 128 letters, digits, `.`, `:`, `-`,
+**Starting a job** answers `202`, a `Location` and the job; the worker does the work. The routes are
+`POST /v1/novels/{id}/jobs/setup`, `.../jobs/generate`, `.../jobs/repair`, `.../jobs/export` and
+`POST /v1/novels/{id}/scenes/{scene_id}/revise` (job kinds `setup`, `generate`, `repair`, `export`, `revise`).
+The generate, repair, revise and export routes take a `branch` query parameter. Send an `Idempotency-Key` (1 to 128 letters, digits, `.`, `:`, `-`,
 `_`) to make the request safe to repeat: the same key and body return the first answer
 (`Idempotency-Replayed: true`) and queue one job; the same key with a different request is `409`
 (`idempotency.key_reused`); a retry while the first is still being handled is `409`

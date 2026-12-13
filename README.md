@@ -23,6 +23,9 @@ future Flutter app.
 - **Setup and generation as durable jobs.** A story bible and chapter outline from a brief, then a scene
   loop (plan, draft, extract, validate, repair, commit), optional approval gates, chapter summaries and
   an editor pass. Kill the worker mid-scene and the job resumes without publishing twice.
+- **Revision, branches and export.** Edit prose and canon and the story's memory follows; stale later
+  scenes are found and repaired with your approval; fork a branch to explore another direction; gate or
+  co-write generation; export Markdown, EPUB or DOCX.
 - **Spend you control.** Every model call reserves its cost first; a job or a whole novel can have a USD
   cap, and a job that reaches it pauses instead of overspending. Pick a model tier per role and per novel
   across Anthropic, Gemini, OpenAI-compatible endpoints (gateways included) and Ollama.
@@ -35,9 +38,11 @@ future Flutter app.
 ## Status
 
 Pre-1.0. The pipeline, API and command line are built and tested, and the pipeline has written complete
-three-chapter novels in English and Bangla with real models. **Not yet available:** a published container image
-or PyPI package (build the image with Compose, or run from a clone), merging branches, and backup tooling.
-See the [roadmap](https://novelist.slog.cloud/roadmap/).
+three-chapter novels in English and Bangla with real models. **Not yet available:** a published release (build the
+image with Compose, or run from a clone), merging or deleting branches, encrypted backups and a remote
+deploy. What has been measured about quality, and what has not, is on the
+[Quality and cost](https://novelist.slog.cloud/quality/) page. See the
+[roadmap](https://novelist.slog.cloud/roadmap/).
 
 ## Quick start
 
@@ -66,7 +71,8 @@ uv run novelist novel export "$NOVEL" --out tide.md
 ```
 
 The [getting started guide](https://novelist.slog.cloud/getting-started/) explains each step, including
-how to start PostgreSQL and choose models.
+how to start PostgreSQL and choose models. To run everything in containers, use `compose.yaml`
+([guide](https://novelist.slog.cloud/guides/operating/#with-compose)).
 
 ## Documentation
 

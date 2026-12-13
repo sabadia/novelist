@@ -83,8 +83,8 @@ By default generation runs without stopping. Two other modes pause for you:
 
 ```sh
 novelist novel generate "$NOVEL" --gate chapter        # pause after each chapter
-novelist novel generate "$NOVEL" --gate scene          # pause after each scene (repeat --gate for both)
-novelist novel generate "$NOVEL" --cowrite             # pause before each scene
+novelist novel generate "$NOVEL" --gate scene          # pause after each scene (--gate scene --gate chapter for both)
+novelist novel generate "$NOVEL" --cowrite             # pause before each scene (not with --gate)
 novelist job approve "$JOB" scene                      # or: chapter; add --reject to stop
 ```
 
@@ -184,8 +184,8 @@ The job reads the scene's current text, **retracts** the facts the earlier revis
 records what the new text establishes (each with its quoted evidence), and re-indexes the prose for
 recall. It never rewrites your words, and it reports a count of problems the validators would have
 flagged rather than repairing them. It is safe to run twice: a revision that was already read changes
-nothing. The job ends with a `scene.revised` event (claims, dropped claims, unresolved, advisory,
-how many facts it retracted and added).
+nothing (no `scene.revised` event is emitted then). Otherwise the job ends with a `scene.revised` event
+(claims, dropped claims, unresolved, advisory, how many facts it retracted and added).
 
 ### Which later scenes does an edit affect?
 
@@ -206,8 +206,9 @@ novelist impact dismiss "$NOVEL" "$SCENE"  # you looked: it is fine as it is
 
 `outline` shows `stale` on scenes and `summary_stale` on chapters. A mark clears when the scene gets a new
 revision (rewritten by you or the editor pass) or when you dismiss it. Nothing is rewritten for you.
-On a small hand-labelled story the rules found every dependent scene and nothing else; that fixture
-is tiny and synthetic, so it shows the rules behave as designed, not how they score on real novels.
+On two small hand-labelled stories the rules found 91% of the dependent scenes, but only about a third
+of the scenes they marked really depended on the edit: a marked scene is a candidate to look at
+([Quality and cost](../quality.md#impact-analysis-finding-the-scenes-an-edit-affects)).
 
 ### Repairing stale scenes
 
@@ -243,9 +244,11 @@ novelist branch list "$NOVEL"
 ```
 
 `--branch NAME` (or `NOVELIST_BRANCH`) makes any command read and change that branch of the novel; main
-is the default. Over HTTP it is the `branch` query parameter on every manuscript, canon, impact,
-repair, thread and job route. Edits, revisions, stale marks and repairs on one branch never touch
-another. Forking is refused while a job works on the novel. A branch cannot be deleted or merged yet
+is the default. Over HTTP it is the `branch` query parameter. It is accepted by canon, impact, the
+outline and scene reads, a scene's text and revisions, repair list, show and approve, and the generate,
+repair, export and revise job routes. **Prose, revisions, canon, stale marks, repairs, summaries and
+exports belong to a branch and never touch another; briefs, outlines, the story bible, threads,
+foreshadowing and settings are shared by every branch.** Chapters and scenes are added to the whole novel. Forking is refused while a job works on the novel. A branch cannot be deleted or merged yet
 ([roadmap](../roadmap.md)). Branch names are letters, digits, `.`, `_` and `-`.
 
 You can also correct canon directly, without touching prose:
