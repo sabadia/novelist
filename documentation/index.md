@@ -19,8 +19,11 @@ a REST API or an equivalent command line.
 - **Survives crashes and spends within a limit.** Jobs run on a durable worker: kill it mid-scene and
   the job resumes without publishing twice. Every model call reserves its cost first, and a job or a
   whole novel can have a USD cap.
-- **Lets you steer.** Edit the bible, outline and prose; plant foreshadowing the writer is shown until
-  it pays off; pause at approval gates; choose a model tier per role and per novel.
+- **Lets you steer, and revise.** Edit the bible, outline and prose; after an edit, canon follows it,
+  later scenes that relied on the old text are marked stale and the editor proposes bounded repairs you
+  approve; fork a branch to try another direction; pause at approval gates or co-write scene by scene;
+  choose a model tier per role and per novel.
+- **Exports.** Markdown, EPUB and DOCX, rendered by a job and kept for 24 hours.
 - **One contract for every client.** A REST API under `/v1` (OpenAPI 3.1, an interactive reference at
   `/docs`) and a command line with one command per operation, built for a future Flutter app. CI
   generates and compiles the Dart client.
@@ -32,10 +35,11 @@ a REST API or an equivalent command line.
 Novelist is **pre-1.0**. The pipeline, the API and the command line are built and tested, and the
 pipeline has written complete three-chapter novels in English and Bangla with real models
 ([ADR 0010](adr/0010-generation-pipeline.md) has the runs and their costs). The quality of the prose
-has been rated by hand on early runs only; automated quality evaluation is not built.
+has been rated by hand on early runs; [Quality and cost](quality.md) reports what has been measured since
+(continuity traps, impact analysis, an LLM judge) and what those numbers do not show.
 
-Not available yet: a published container image or a package on PyPI (you build the image or run from a
-clone), merging branches, and backups tooling. The [roadmap](roadmap.md) lists
+Not available yet: a published release (you build the image with Compose or run from a clone), merging or
+deleting branches, encrypted backups, and a deploy to a remote server. The [roadmap](roadmap.md) lists
 what is planned and what is known to be missing.
 
 ## Where to go next

@@ -53,10 +53,11 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | Tests (Python 3.12 and 3.13) | any test fails, against a real PostgreSQL |
 | API contract | `openapi/openapi.json` differs from what the code produces, or (on a pull request) the change breaks the base branch's contract without the `breaking-change` label |
 | Generated Dart client compiles | the `dart-dio` client generated from the contract has a compile error |
+| Container image and Compose stack | the image does not build, the stack does not become ready, `deploy/smoke.sh` fails, or a backup does not restore (`deploy/test-restore.sh`) |
 | Conventional Commit title (its own workflow) | the pull request title is not one |
 | Build site (the docs workflow, run when docs, scripts, the contract or the code change) | the site does not build in strict mode: a broken link or anchor fails it |
 
-`CI passed` is the single check required on `main`; it covers the first four jobs.
+`CI passed` is the single check required on `main`; it covers all five jobs.
 
 ## Working on the API and CLI
 
@@ -87,8 +88,8 @@ every push to `main`:
 3. **PyPI** publishing uses Trusted Publishing (no token is stored). It is off until the project exists on
    PyPI with this workflow listed as a publisher; then set the repository variable `PUBLISH_PYPI` to `true`.
 
-A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`. Third-party actions in the
-workflows are pinned to commits; Dependabot proposes updates.
+A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`. Most third-party actions in the
+workflows are pinned to commits (the `actions/*` ones use version tags); Dependabot proposes updates.
 
 ## Working on these docs
 
@@ -114,6 +115,6 @@ documentation/       the hand-written docs and the decision records
 scripts/             docs build, OpenAPI export and breaking-change check, Dart client check
 openapi/             the committed OpenAPI contract
 clients/dart/        the pinned OpenAPI Generator version for the Dart client
-.github/workflows/   CI and docs publishing
+.github/workflows/   CI, docs publishing, release, CodeQL and the PR-title check
 models.example.toml  a documented model configuration to copy
 ```

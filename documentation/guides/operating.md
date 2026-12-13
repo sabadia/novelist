@@ -25,12 +25,16 @@ What the stack does, and what it deliberately does not:
 - **The database has no published port.** It lives on a private network and in a named volume (`dbdata`).
 - **Migrations are their own step**: the `migrate` service runs `novelist db migrate` and exits; the API
   and worker start only after it succeeds. After an upgrade, `docker compose up -d --build` runs it again.
-- **Containers run as an unprivileged user (uid 10001) with a read-only root filesystem**, no Linux
-  capabilities and `no-new-privileges`. Keys come from `.env` and are never written into the image
+- **The migrate, API and worker containers run as an unprivileged user (uid 10001) with a read-only root
+  filesystem**, no Linux capabilities and `no-new-privileges`; the database container is the stock pgvector
+  image without that extra hardening. Keys come from `.env` and are never written into the image
   (`.dockerignore` keeps `.env` and `models.toml` out of the build).
 - The command line outside the container talks to the published API like any other client.
 
-CI builds the image and runs `deploy/smoke.sh` against this stack on every change.
+CI builds the image and runs `deploy/smoke.sh` against this stack on every change. The smoke test
+**leaves traces**: an owner token named `smoke-test` and a novel titled "Smoke" (the restore test leaves
+`restore-test` the same way), and `deploy/deploy.sh` runs it on every deploy, so revoke those tokens
+(`novelist admin token revoke`) and delete the novel on a stack you keep.
 
 ### Deploying and upgrading on this machine
 
@@ -43,13 +47,13 @@ fails**. Use `COMPOSE="podman compose" RUNTIME=podman` for Podman.
 A rollback restores the previous *image* only. Migrations are not undone: to go back past one, restore the
 backup the script printed into an empty database (`deploy/restore.sh`). Deploying to a separate server over
 SSH is not built; this procedure runs on the machine that hosts the stack, so a remote host today means
-running it there. (A tested rollback: the smoke command was replaced by a failing one and the previous
-image came back and passed the smoke test.)
+running it there. (Tested by replacing the smoke command with a failing one: the previous image came back, and a smoke test
+run by hand afterwards passed. The script does not re-run the smoke test after a rollback.)
 
 ## Backups and restores
 
 ```sh
-deploy/backup.sh                    # backups/novelist-YYYYmmdd-HHMMSSZ.dump, readable by you only
+deploy/backup.sh                    # backups/novelist-YYYYmmdd-HHMMSSZ.dump, readable by you only; the directory is set to mode 700
 KEEP=14 deploy/backup.sh /srv/backups   # then keep only the newest 14 there
 deploy/restore.sh backups/novelist-20261213-101500Z.dump
 ```
@@ -116,7 +120,9 @@ different database (it defaults to the application database).
 The API binds to **loopback** (`127.0.0.1`) unless you pass `--host` or set `NOVELIST_API_HOST`.
 It speaks plain HTTP, so to reach it from another machine put a reverse proxy with TLS in front of it
 and keep the API itself on loopback. Tokens travel in the `Authorization` header and must not cross an
-untrusted network unencrypted. There is no rate limiting or CORS configuration yet.
+untrusted network unencrypted. Requests are limited per caller (`NOVELIST_RATE_LIMIT_PER_MINUTE`, default 600) and an address is locked out
+after 30 failed sign-ins in a minute (`NOVELIST_AUTH_FAILURES_PER_MINUTE`); both counters live in the API
+process. There is no CORS configuration.
 
 ## People and tokens
 

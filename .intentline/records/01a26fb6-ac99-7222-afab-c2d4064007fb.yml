@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a26fb6-ac99-7222-afab-c2d4064007fb
+status: draft
+created_at: '2026-12-13T14:02:52Z'
+updated_at: '2026-12-13T14:02:52Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The README and documentation describe the code as it is after M5 to M7, checked by an independent reviewer
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A page says a built feature is missing or a missing one is built, a documented code or number differs from the code
+evidence: []
+links:
+- path: documentation/roadmap.md
+  start_line: null
+  end_line: null
+- path: README.md
+  start_line: null
+  end_line: null
+- path: documentation/guides/operating.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

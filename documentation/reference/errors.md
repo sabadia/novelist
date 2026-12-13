@@ -37,8 +37,8 @@ The command line prints the title, code, field paths and request id, and turns t
 | `job.not_started` | 409 | Nothing is waiting for approval: the job has not started | |
 | `jobs.invalid_state` | 409 | The job's status does not allow this (for example cancelling a finished job) | |
 | `jobs.lease_held`, `jobs.lease_lost` | 409 | Another worker holds the job, or this one lost it | |
-| `rate.limited` | 429 | The caller used its request budget for this minute. Any route can answer it. | `retry_after_seconds`; `Retry-After` header |
-| `rate.too_many_failures` | 429 | This address had too many failed sign-ins this minute | `retry_after_seconds`; `Retry-After` header |
+| `rate.limited` | 429 | The caller used its request budget for this minute. Any route except `/healthz` and `/readyz` can answer it. | `retry_after_seconds`; `Retry-After` header |
+| `rate.too_many_failures` | 429 | This address had too many failed sign-ins this minute, so **every** request from it (valid tokens included) is refused until the minute ends. Behind a proxy that does not forward the client address, the address is the proxy's | `retry_after_seconds`; `Retry-After` header |
 | `service.not_ready` | 503 | `/readyz`: the database is unreachable or behind the code | `checks` |
 | `internal.error` | 500 | An unexpected failure; nothing about the cause is revealed | |
 | `request.refused` | varies | A refusal without a more specific code | |
@@ -56,9 +56,11 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `draft.rejected` | A draft failed the draft guard on every attempt; nothing was saved |
 | `models.tier_unconfigured` | A novel asked for a tier the models file does not have |
 | `embedding.request_failed` | The embedding model failed while recalling earlier passages. (A failure while *indexing* a committed scene is ignored: the scene is kept and recall falls back to text.) |
+| `context.required_over_budget` | The facts a scene must carry do not fit its context budget |
+| `context.required_over_budget` | The facts a scene must carry do not fit its context budget |
 | `internal.error` | An unexpected failure |
 
-Three related codes are **not** recorded as a failure:
+Four related codes are **not** recorded as a failure:
 
 | Code | What happens instead |
 |---|---|

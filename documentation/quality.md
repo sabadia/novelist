@@ -116,8 +116,8 @@ the canon and the scene, and no human score and no arm label. 46 of the scenes w
 and 24 by one, so the ceiling for any judge is how well the humans agree with each other.
 
 ```sh
-uv run python -m evaluation judge eval-runs/pilot-haiku eval-runs/pilot-sonnet \\
-  eval-runs/round2-haiku-merged eval-runs/round2-gemini4h-paired eval-runs/round2-sonnet-merged \\
+uv run python -m evaluation judge eval-runs/pilot-haiku eval-runs/pilot-sonnet \
+  eval-runs/round2-haiku-merged eval-runs/round2-gemini4h-paired eval-runs/round2-sonnet-merged \
   --models-file models.toml --database-url postgresql+asyncpg://… --max-usd 3
 ```
 
