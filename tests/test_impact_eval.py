@@ -104,3 +104,25 @@ def test_the_continuity_page_reports_the_recorded_run() -> None:
         assert cells == [of("en", key), of("bn", key), of("all", key)], (label, cells)
     assert f"USD {summary['spent_usd']:.2f}" in page
     assert all("prose" not in r and "text" not in r for r in record["results"])
+
+
+def test_the_quality_page_reports_the_recorded_soak_run() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    rec = json.loads(
+        (root / "evaluation" / "results" / "soak-2026-12-13.json").read_text(encoding="utf-8")
+    )
+    page = (root / "documentation" / "quality.md").read_text(encoding="utf-8")
+    r, q, c = rec["result"], rec["quality"], rec["cost"]
+    assert f"| Scenes committed | {r['scenes_committed']} of 80 planned" in page
+    assert f"| Words | {r['words']:,} |" in page
+    assert f"USD {c['settled_usd']:.2f} for {c['words']:,} words" in page
+    assert f"USD {c['usd_per_thousand_words']:.3f} per 1,000 words" in page
+    assert f"{q['scenes_with_repairs']} of {r['scenes_committed']} ({q['repairs']} repairs" in page
+    done, bad = r["scenes_committed"], q["unresolved_problems_at_commit"]
+    assert f"{q['scenes_committed_with_unresolved']} of {done} ({bad} problems)" in page
+    assert f"{q['claims_kept']} kept, {q['claims_dropped']} dropped" in page
+    total = sum(c["by_role"].values())
+    for role in ("extractor", "validator"):
+        assert f"{role} {round(100 * c['by_role'][role] / total)}%" in page

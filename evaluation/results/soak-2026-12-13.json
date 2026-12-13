@@ -1,0 +1,57 @@
+{
+ "configuration": {
+  "tiers": "claude-haiku-4-5 for every role (both tiers), fallback gpt-6.2-sol, embedding gemini-embedding-001",
+  "planned": {
+   "chapters": 40,
+   "scenes_per_chapter": 2
+  },
+  "scene_words": [
+   500,
+   800
+  ],
+  "job_cap_usd": 7.0
+ },
+ "result": {
+  "scenes_committed": 53,
+  "chapters_complete": 26,
+  "words": 42049,
+  "final_job_status": "paused_for_budget",
+  "interruptions": [
+   {
+    "after_scene": 19,
+    "error_code": "llm.request_failed",
+    "recovered_by": "job resume"
+   }
+  ]
+ },
+ "quality": {
+  "scenes_with_repairs": 29,
+  "repairs": 46,
+  "scenes_committed_with_unresolved": 11,
+  "unresolved_problems_at_commit": 24,
+  "editor_passes": 11,
+  "editor_passes_still_unresolved": 4,
+  "claims_kept": 248,
+  "claims_dropped": 94,
+  "independent_check": {
+   "what": "regex for the Keeper's lost right hand used in a scene",
+   "sentences_naming_keeper_and_right_hand": 3,
+   "violations": 0
+  }
+ },
+ "cost": {
+  "settled_usd": 6.950109,
+  "words": 42225,
+  "usd_per_thousand_words": 0.16538,
+  "by_role": {
+   "architect": 0.01476,
+   "editor": 0.668266,
+   "extractor": 3.231154,
+   "novelist": 0.87433,
+   "outliner": 0.03394,
+   "planner": 0.5696,
+   "summarizer": 0.202076,
+   "validator": 1.355983
+  }
+ }
+}
