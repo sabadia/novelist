@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Novelist is pre-1.0; the [roadmap](https://novelist.slog.cloud/roadmap/) and the
+Thanks for helping. Novelist is at 1.0; the [roadmap](https://novelist.slog.cloud/roadmap/) and the
 [project board](https://github.com/users/sabadia/projects/7) show what is planned. The
 [development guide](https://novelist.slog.cloud/development/) covers the checks, CI and the API and
 CLI contracts in more detail.

@@ -19,16 +19,15 @@ milestones. This page says where things stand; the issues are the source of trut
 
 | Milestone | Planned |
 |---|---|
-| M7 Production 1.0 | Done so far: a Compose stack, rate limits and scanning, a release workflow, backups with a tested restore, a local deploy script, a Logfire dashboard. Left: the first release itself |
+| M7 Production 1.0 | Done: a Compose stack, rate limits and scanning, a release workflow, backups with a tested restore, a local deploy script, a Logfire dashboard, the 1.0.0 release |
 
 ## Known limits today
 
-- **No release has been published.** There is a Dockerfile and a Compose stack you build yourself. The
-  release workflow exists: its release-please job runs on every push to `main`, but the publishing jobs
-  (wheel, GHCR image with SBOM and provenance, optional PyPI) have not run because no release has been cut.
-  The release-please job cannot open its pull request until the repository setting "Allow GitHub Actions
-  to create and approve pull requests" is on. There is no automated deploy to a remote
-  server; `deploy/deploy.sh` deploys on the machine that runs it.
+- **Releases are cut by hand for now.** The release-please job cannot open its release pull request until
+  the repository setting "Allow GitHub Actions to create and approve pull requests" is on, so 1.0.0 was
+  tagged by hand and `release.yml` was started with its tag. The image is `ghcr.io/sabadia/novelist`; the
+  PyPI job is off until the project and a trusted publisher exist on PyPI. There is no automated deploy to
+  a remote server; `deploy/deploy.sh` deploys on the machine that runs it.
 - **No point-in-time recovery or encrypted backups.** Backups are plain logical dumps; see
   [Running Novelist](guides/operating.md#backups-and-restores).
 - **Stale detection uses facts and names.** `scene revise` marks the later scenes that relied on the old

@@ -32,13 +32,15 @@ a REST API or an equivalent command line.
 
 ## Status
 
-Novelist is **pre-1.0**. The pipeline, the API and the command line are built and tested, and the
-pipeline has written complete three-chapter novels in English and Bangla with real models
-([ADR 0010](adr/0010-generation-pipeline.md) has the runs and their costs). The quality of the prose
+Novelist is at **version 1.0**: the `/v1` REST contract and the command line are stable (CI blocks
+breaking changes), and the pipeline, revision tools, exports, container stack and backups are built and
+tested. That is a statement about the interface, not about output quality. The pipeline has written complete
+three-chapter novels in English and Bangla and one 26-chapter economy-tier run with real models
+([ADR 0010](adr/0010-generation-pipeline.md) and [Quality and cost](quality.md) have the runs and costs). The quality of the prose
 has been rated by hand on early runs; [Quality and cost](quality.md) reports what has been measured since
 (continuity traps, impact analysis, an LLM judge) and what those numbers do not show.
 
-Not available yet: a published release (you build the image with Compose or run from a clone), merging or
+Not available: PyPI publishing (the image is on GHCR), merging or
 deleting branches, encrypted backups, and a deploy to a remote server. The [roadmap](roadmap.md) lists
 what is planned and what is known to be missing.
 

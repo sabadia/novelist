@@ -37,10 +37,12 @@ future Flutter app.
 
 ## Status
 
-Pre-1.0. The pipeline, API and command line are built and tested, and the pipeline has written complete
-three-chapter novels in English and Bangla with real models. **Not yet available:** a published release (build the
-image with Compose, or run from a clone), merging or deleting branches, encrypted backups and a remote
-deploy. What has been measured about quality, and what has not, is on the
+Version 1.0 means the `/v1` REST contract and the command line are stable (CI blocks breaking changes)
+and the pipeline, revision tools, exports, container stack and backups are built and tested. It does **not**
+mean output quality or very long runs are proven: the pipeline has written complete three-chapter novels in
+English and Bangla and one 26-chapter economy-tier run with real models. **Not available:** merging or
+deleting branches, encrypted backups, a deploy to a remote server, and PyPI publishing (the image is on
+GHCR). What has been measured about quality, and what has not, is on the
 [Quality and cost](https://novelist.slog.cloud/quality/) page. See the
 [roadmap](https://novelist.slog.cloud/roadmap/).
 
