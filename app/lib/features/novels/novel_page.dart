@@ -5,6 +5,7 @@ import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/features/jobs/generate_page.dart';
 import 'package:novelist_app/features/jobs/jobs_section.dart';
 import 'package:novelist_app/features/jobs/setup_page.dart';
 import 'package:novelist_app/features/manuscript/outline_page.dart';
@@ -146,6 +147,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                   novelId: widget.novelId,
                   initialBrief: loaded.premise,
                 ),
+                'generate' => GeneratePage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

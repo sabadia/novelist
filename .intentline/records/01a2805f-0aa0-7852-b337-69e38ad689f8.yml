@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2805f-0aa0-7852-b337-69e38ad689f8
+status: draft
+created_at: '2026-12-16T19:40:42Z'
+updated_at: '2026-12-16T19:40:42Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can start writing scenes, choosing which chapters, how often to be asked, the editor pass and a spending limit
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The job is sent chapters other than the ones ticked, pauses are sent for a mode without them, or a viewer is offered the start button
+evidence: []
+links:
+- path: app/lib/features/jobs/generate_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/jobs/jobs_repository.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

@@ -2122,6 +2122,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An unexpected failure.'**
   String get jobErrInternal;
+
+  /// No description provided for @generateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write scenes'**
+  String get generateTitle;
+
+  /// No description provided for @generateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A job writes the prose of the outlined scenes, checking each against the story\'s facts. It uses the language model, so it costs money.'**
+  String get generateBody;
+
+  /// No description provided for @generateNoChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to write yet: the novel has no chapters.'**
+  String get generateNoChapters;
+
+  /// No description provided for @generateAllChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Write all chapters'**
+  String get generateAllChapters;
+
+  /// No description provided for @generateChapterRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}: {written} of {scenes} scenes written'**
+  String generateChapterRow(int number, int written, int scenes);
+
+  /// No description provided for @generatePickOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one chapter.'**
+  String get generatePickOne;
+
+  /// No description provided for @generateMode.
+  ///
+  /// In en, this message translates to:
+  /// **'How much should it check in with you?'**
+  String get generateMode;
+
+  /// No description provided for @modeAutonomous.
+  ///
+  /// In en, this message translates to:
+  /// **'On its own'**
+  String get modeAutonomous;
+
+  /// No description provided for @modeAutonomousHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes everything without stopping.'**
+  String get modeAutonomousHint;
+
+  /// No description provided for @modeGated.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause for approval'**
+  String get modeGated;
+
+  /// No description provided for @modeGatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops after each scene or chapter until you approve.'**
+  String get modeGatedHint;
+
+  /// No description provided for @modeCowrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write together'**
+  String get modeCowrite;
+
+  /// No description provided for @modeCowriteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops before each unwritten scene, so you can direct it or write it yourself. What you write is read, not replaced.'**
+  String get modeCowriteHint;
+
+  /// No description provided for @gateAfterScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause after each scene'**
+  String get gateAfterScene;
+
+  /// No description provided for @gateAfterChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause after each chapter'**
+  String get gateAfterChapter;
+
+  /// No description provided for @generatePickGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when to pause.'**
+  String get generatePickGate;
+
+  /// No description provided for @generateForceEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the editor pass on every scene, even good ones'**
+  String get generateForceEditor;
+
+  /// No description provided for @generateStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing'**
+  String get generateStart;
+
+  /// No description provided for @generateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Write scenes'**
+  String get generateButton;
+
+  /// No description provided for @gateWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or edit'**
+  String get gateWrite;
 }
 
 class _AppLocalizationsDelegate

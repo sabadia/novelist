@@ -11,6 +11,12 @@ final streamingClientProvider = Provider<http.Client Function()>(
   (ref) => createStreamingClient,
 );
 
+/// How much a generate job checks in with a person.
+enum GenerateMode { autonomous, gated, cowrite }
+
+/// When a gated job stops.
+enum PauseAfter { scene, chapter }
+
 /// Starts, watches and steers jobs. Every call throws an `AppError`.
 class JobsRepository {
   JobsRepository(this._api, this._baseUrl, this._token, this._newClient);
@@ -45,6 +51,47 @@ class JobsRepository {
             ..gateOutline = gateOutline
             ..budgetUsd = budgetUsd,
         ),
+      ),
+    );
+    return response.data!;
+  }
+
+  /// Writes the scenes of [chapters] (their numbers), or of every chapter.
+  Future<JobView> startGenerate(
+    String novelId, {
+    List<int>? chapters,
+    required GenerateMode mode,
+    Set<PauseAfter> pauses = const {},
+    required bool forceEditor,
+    String? budgetUsd,
+    String? branch,
+    required String idempotencyKey,
+  }) async {
+    final response = await guard(
+      () => _jobs.jobsStartGenerate(
+        novelId: novelId,
+        branch: branch,
+        idempotencyKey: idempotencyKey,
+        generateRequest: GenerateRequest((b) {
+          b
+            ..mode = switch (mode) {
+              GenerateMode.autonomous => GenerateRequestModeEnum.autonomous,
+              GenerateMode.gated => GenerateRequestModeEnum.gated,
+              GenerateMode.cowrite => GenerateRequestModeEnum.cowrite,
+            }
+            ..forceEditor = forceEditor
+            ..budgetUsd = budgetUsd;
+          if (chapters != null) b.chapters.replace(chapters);
+          // Pauses mean something only for a gated job.
+          b.gates.replace([
+            if (mode == GenerateMode.gated) ...[
+              if (pauses.contains(PauseAfter.scene))
+                GenerateRequestGatesEnum.scene,
+              if (pauses.contains(PauseAfter.chapter))
+                GenerateRequestGatesEnum.chapter,
+            ],
+          ]);
+        }),
       ),
     );
     return response.data!;

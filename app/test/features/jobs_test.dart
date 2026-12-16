@@ -462,6 +462,168 @@ void main() {
     });
   });
 
+  group('writing scenes', () {
+    const generatePath = 'POST /v1/novels/$novelId/jobs/generate';
+
+    Map<String, Object?> twoChapters() => {
+      'chapters': [
+        chapterJson(ordinal: 0, scenes: [sceneJson(0)]),
+        chapterJson(ordinal: 1, scenes: [sceneJson(1, written: false)]),
+      ],
+    };
+
+    FakeServer generateServer({Map<String, Object?>? info}) =>
+        jobServer(outline: twoChapters(), info: info)
+          ..on(generatePath, (o) => Reply(202, jobJson('queued')))
+          ..reply(jobPath, Reply.ok(jobJson('queued')));
+
+    Future<FakeServer> open(WidgetTester tester, [FakeServer? server]) async {
+      final fake = server ?? generateServer();
+      await start(tester, fake);
+      await tapText(tester, 'Write scenes');
+      return fake;
+    }
+
+    Map<Object?, Object?> posted(FakeServer server) =>
+        server.requests.singleWhere((r) => r.method == 'POST').data as Map;
+
+    testWidgets('is offered to an editor when there are chapters', (
+      tester,
+    ) async {
+      await start(tester, generateServer());
+      expect(find.text('Write scenes'), findsOneWidget);
+      expect(find.text('Set up this novel'), findsNothing);
+    });
+
+    testWidgets('is not offered to a viewer', (tester) async {
+      await start(tester, jobServer(role: 'viewer', outline: twoChapters()));
+      expect(find.text('Write scenes'), findsNothing);
+    });
+
+    testWidgets('is not offered while a job is working', (tester) async {
+      await start(
+        tester,
+        jobServer(job: () => jobJson('running'), outline: twoChapters()),
+      );
+      expect(find.text('Write scenes'), findsNothing);
+    });
+
+    testWidgets('by default writes everything on its own', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Start writing');
+      final body = posted(server);
+      expect(body['mode'], 'autonomous');
+      expect(body['gates'], isEmpty);
+      expect(body['force_editor'], isFalse);
+      expect(body['chapters'], isNull);
+      expect(body['budget_usd'], isNull);
+      expect(find.text('Writing job'), findsOneWidget);
+    });
+
+    testWidgets('can write only the chosen chapters', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Write all chapters');
+      expect(find.text('Chapter 1: 1 of 1 scenes written'), findsOneWidget);
+      await tapText(tester, 'Start writing');
+      expect(find.text('Choose at least one chapter.'), findsOneWidget);
+      expect(sent(server), isEmpty);
+      await tapText(tester, 'Chapter 2: 0 of 1 scenes written');
+      await tapText(tester, 'Start writing');
+      expect(posted(server)['chapters'], [2]);
+    });
+
+    testWidgets('can pause after scenes and chapters', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Pause for approval');
+      await tapText(tester, 'Pause after each scene');
+      await tapText(tester, 'Start writing');
+      final body = posted(server);
+      expect(body['mode'], 'gated');
+      expect(body['gates'], ['scene', 'chapter']);
+    });
+
+    testWidgets('pausing needs a place to pause', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Pause for approval');
+      await tapText(tester, 'Pause after each chapter');
+      await tapText(tester, 'Start writing');
+      expect(find.text('Choose when to pause.'), findsOneWidget);
+      expect(sent(server), isEmpty);
+    });
+
+    testWidgets('pauses are not sent for another mode', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Pause for approval');
+      await tapText(tester, 'Write together');
+      expect(find.text('Pause after each chapter'), findsNothing);
+      await tapText(tester, 'Start writing');
+      final body = posted(server);
+      expect(body['mode'], 'cowrite');
+      expect(body['gates'], isEmpty);
+    });
+
+    testWidgets('sends the editor pass and the limit', (tester) async {
+      final server = await open(tester);
+      await tapText(
+        tester,
+        'Run the editor pass on every scene, even good ones',
+      );
+      await tester.enterText(find.byType(EditableText).last, '3');
+      await tapText(tester, 'Start writing');
+      final body = posted(server);
+      expect(body['force_editor'], isTrue);
+      expect(body['budget_usd'], '3');
+    });
+
+    testWidgets('with no model configured it cannot be started', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        generateServer(
+          info: FakeServer.infoJson()..['models_configured'] = false,
+        ),
+      );
+      expect(find.textContaining('no model configured'), findsOneWidget);
+      expect(enabled(tester, 'Start writing'), isFalse);
+    });
+
+    testWidgets('a tier the server lacks is explained', (tester) async {
+      final server = generateServer()
+        ..on(
+          generatePath,
+          (o) => Reply.problem(422, 'settings.tier_unconfigured'),
+        );
+      await open(tester, server);
+      await tapText(tester, 'Start writing');
+      expect(find.textContaining('model tier the server'), findsOneWidget);
+    });
+
+    testWidgets('can be started from the job list', (tester) async {
+      final server = jobServer(
+        job: () => jobJson('succeeded'),
+        outline: twoChapters(),
+      );
+      await openJob(tester, server);
+      await tapText(tester, 'Write scenes');
+      expect(find.text('Start writing'), findsOneWidget);
+    });
+
+    testWidgets('writing together leads to the editor at a scene', (
+      tester,
+    ) async {
+      await openJob(
+        tester,
+        jobServer(
+          job: () => jobJson('waiting_for_approval', gate: 'scene'),
+          outline: twoChapters(),
+        ),
+      );
+      await tapText(tester, 'Write or edit');
+      expect(find.text('Choose a scene to write'), findsWidgets);
+    });
+  });
+
   group('the words for events', () {
     JobEvent event(String type, [Map<String, Object?> data = const {}]) =>
         JobEvent(id: 1, type: type, data: data);

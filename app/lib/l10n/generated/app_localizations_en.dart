@@ -1161,4 +1161,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobErrInternal => 'An unexpected failure.';
+
+  @override
+  String get generateTitle => 'Write scenes';
+
+  @override
+  String get generateBody =>
+      'A job writes the prose of the outlined scenes, checking each against the story\'s facts. It uses the language model, so it costs money.';
+
+  @override
+  String get generateNoChapters =>
+      'There is nothing to write yet: the novel has no chapters.';
+
+  @override
+  String get generateAllChapters => 'Write all chapters';
+
+  @override
+  String generateChapterRow(int number, int written, int scenes) {
+    return 'Chapter $number: $written of $scenes scenes written';
+  }
+
+  @override
+  String get generatePickOne => 'Choose at least one chapter.';
+
+  @override
+  String get generateMode => 'How much should it check in with you?';
+
+  @override
+  String get modeAutonomous => 'On its own';
+
+  @override
+  String get modeAutonomousHint => 'Writes everything without stopping.';
+
+  @override
+  String get modeGated => 'Pause for approval';
+
+  @override
+  String get modeGatedHint =>
+      'Stops after each scene or chapter until you approve.';
+
+  @override
+  String get modeCowrite => 'Write together';
+
+  @override
+  String get modeCowriteHint =>
+      'Stops before each unwritten scene, so you can direct it or write it yourself. What you write is read, not replaced.';
+
+  @override
+  String get gateAfterScene => 'Pause after each scene';
+
+  @override
+  String get gateAfterChapter => 'Pause after each chapter';
+
+  @override
+  String get generatePickGate => 'Choose when to pause.';
+
+  @override
+  String get generateForceEditor =>
+      'Run the editor pass on every scene, even good ones';
+
+  @override
+  String get generateStart => 'Start writing';
+
+  @override
+  String get generateButton => 'Write scenes';
+
+  @override
+  String get gateWrite => 'Write or edit';
 }

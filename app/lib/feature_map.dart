@@ -207,8 +207,9 @@ const featureMap = <String, FeatureEntry>{
   ),
   'jobs.start_generate': FeatureEntry(
     area: 'Generate and live jobs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 242,
+    file: 'lib/features/jobs/jobs_repository.dart',
   ),
   'jobs.start_repair': FeatureEntry(
     area: 'Impact and repairs',

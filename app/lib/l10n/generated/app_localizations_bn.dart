@@ -1159,4 +1159,71 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get jobErrInternal => 'একটি অপ্রত্যাশিত ব্যর্থতা।';
+
+  @override
+  String get generateTitle => 'দৃশ্য লিখুন';
+
+  @override
+  String get generateBody =>
+      'একটি কাজ রূপরেখার দৃশ্যগুলোর গদ্য লেখে, প্রতিটি গল্পের তথ্যের সঙ্গে মিলিয়ে। এটি ভাষা মডেল ব্যবহার করে, তাই খরচ হয়।';
+
+  @override
+  String get generateNoChapters =>
+      'লেখার মতো কিছু এখনও নেই: উপন্যাসে কোনো অধ্যায় নেই।';
+
+  @override
+  String get generateAllChapters => 'সব অধ্যায় লিখুন';
+
+  @override
+  String generateChapterRow(int number, int written, int scenes) {
+    return 'অধ্যায় $number: $scenesটির মধ্যে $writtenটি দৃশ্য লেখা';
+  }
+
+  @override
+  String get generatePickOne => 'অন্তত একটি অধ্যায় বেছে নিন।';
+
+  @override
+  String get generateMode => 'কতটা আপনার মত নেবে?';
+
+  @override
+  String get modeAutonomous => 'নিজে থেকে';
+
+  @override
+  String get modeAutonomousHint => 'না থেমে সব লেখে।';
+
+  @override
+  String get modeGated => 'অনুমোদনের জন্য থামবে';
+
+  @override
+  String get modeGatedHint =>
+      'প্রতিটি দৃশ্য বা অধ্যায়ের পর আপনার অনুমোদন পর্যন্ত থামে।';
+
+  @override
+  String get modeCowrite => 'একসাথে লেখা';
+
+  @override
+  String get modeCowriteHint =>
+      'প্রতিটি অলেখা দৃশ্যের আগে থামে, যাতে আপনি নির্দেশ দিতে বা নিজে লিখতে পারেন। আপনার লেখা পড়া হয়, বদলে ফেলা হয় না।';
+
+  @override
+  String get gateAfterScene => 'প্রতিটি দৃশ্যের পর থামুন';
+
+  @override
+  String get gateAfterChapter => 'প্রতিটি অধ্যায়ের পর থামুন';
+
+  @override
+  String get generatePickGate => 'কখন থামবে বেছে নিন।';
+
+  @override
+  String get generateForceEditor =>
+      'প্রতিটি দৃশ্যে সম্পাদনা চালান, ভালোগুলোতেও';
+
+  @override
+  String get generateStart => 'লেখা শুরু করুন';
+
+  @override
+  String get generateButton => 'দৃশ্য লিখুন';
+
+  @override
+  String get gateWrite => 'লিখুন বা সম্পাদনা করুন';
 }
