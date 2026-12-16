@@ -1,0 +1,46 @@
+import 'package:flutter/widgets.dart';
+import 'package:novelist_app/core/api.dart';
+import 'package:novelist_app/core/app_error.dart';
+import 'package:novelist_app/l10n/generated/app_localizations.dart';
+
+export 'package:novelist_app/l10n/generated/app_localizations.dart';
+
+extension L10nContext on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
+}
+
+/// The message for an error, in the person's language. A server code with a
+/// specific meaning wins over the general message for its kind.
+String errorText(AppLocalizations l10n, AppError error) {
+  switch (error.code) {
+    case 'pair.invalid_code':
+      return l10n.errPairInvalid;
+    case 'auth.invalid_token':
+      return l10n.errTokenInvalid;
+  }
+  return switch (error.kind) {
+    AppErrorKind.unreachable => l10n.errUnreachable,
+    AppErrorKind.timeout => l10n.errTimeout,
+    AppErrorKind.certificate => l10n.errCertificate,
+    AppErrorKind.mixedContent => l10n.errMixedContent,
+    AppErrorKind.unauthenticated => l10n.errUnauthenticated,
+    AppErrorKind.forbidden => l10n.errForbidden,
+    AppErrorKind.notFound => l10n.errNotFound,
+    AppErrorKind.conflict => l10n.errConflict,
+    AppErrorKind.stale => l10n.errStale,
+    AppErrorKind.gone => l10n.errGone,
+    AppErrorKind.invalid => l10n.errInvalid,
+    AppErrorKind.rateLimited =>
+      error.retryAfter == null
+          ? l10n.errRateLimitedNoWait
+          : l10n.errRateLimited(error.retryAfter!.inSeconds),
+    AppErrorKind.server => l10n.errServer,
+    AppErrorKind.unknown => l10n.errUnknown,
+  };
+}
+
+String roleText(AppLocalizations l10n, Role role) => switch (role) {
+  Role.viewer => l10n.roleViewer,
+  Role.editor => l10n.roleEditor,
+  Role.owner => l10n.roleOwner,
+};

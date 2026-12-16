@@ -1,0 +1,509 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_bn.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('bn'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Novelist'**
+  String get appName;
+
+  /// No description provided for @connectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a server'**
+  String get connectTitle;
+
+  /// No description provided for @connectIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Novelist runs on a server you control. Enter its address, then sign in.'**
+  String get connectIntro;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://novelist.example'**
+  String get serverAddressHint;
+
+  /// No description provided for @serverNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get serverNameLabel;
+
+  /// No description provided for @checkServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Check server'**
+  String get checkServer;
+
+  /// No description provided for @checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get checking;
+
+  /// No description provided for @savedServers.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved servers'**
+  String get savedServers;
+
+  /// No description provided for @forgetServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this server'**
+  String get forgetServer;
+
+  /// No description provided for @urlEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the server\'s address.'**
+  String get urlEmpty;
+
+  /// No description provided for @urlBadScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an address that starts with http:// or https://.'**
+  String get urlBadScheme;
+
+  /// No description provided for @urlNoHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The address has no server name in it.'**
+  String get urlNoHost;
+
+  /// No description provided for @urlMalformed.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a valid address.'**
+  String get urlMalformed;
+
+  /// No description provided for @urlInsecure.
+  ///
+  /// In en, this message translates to:
+  /// **'This address uses plain http. Your token and your writing would cross the network unencrypted. Use https unless the server is on your own network.'**
+  String get urlInsecure;
+
+  /// No description provided for @checkOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Novelist {version}.'**
+  String checkOk(String version);
+
+  /// No description provided for @checkOkNoVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. This server is older than 1.0.2 and did not report its version.'**
+  String get checkOkNoVersion;
+
+  /// No description provided for @checkNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is running but not ready: {reasons}. Sign-in may fail until it is.'**
+  String checkNotReady(String reasons);
+
+  /// No description provided for @compatAppTooOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This server needs app version {version} or newer. Update the app.'**
+  String compatAppTooOld(String version);
+
+  /// No description provided for @compatAppNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is newer than the server knows. It may work, but update the server when you can.'**
+  String get compatAppNewer;
+
+  /// No description provided for @compatDifferentApi.
+  ///
+  /// In en, this message translates to:
+  /// **'This server uses a different API version ({version}), which this app cannot talk to.'**
+  String compatDifferentApi(String version);
+
+  /// No description provided for @signInWithToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get signInWithToken;
+
+  /// No description provided for @signInWithPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get signInWithPairing;
+
+  /// No description provided for @tokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token'**
+  String get tokenLabel;
+
+  /// No description provided for @tokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the token the server owner gave you (it starts with nvl_).'**
+  String get tokenHint;
+
+  /// No description provided for @tokenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a token.'**
+  String get tokenEmpty;
+
+  /// No description provided for @pairingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get pairingLabel;
+
+  /// No description provided for @pairingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten letters and digits, like K7M2P-9QXDT. It works once, for ten minutes.'**
+  String get pairingHint;
+
+  /// No description provided for @pairingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the pairing code.'**
+  String get pairingEmpty;
+
+  /// No description provided for @pairingShape.
+  ///
+  /// In en, this message translates to:
+  /// **'A pairing code is ten letters and digits.'**
+  String get pairingShape;
+
+  /// No description provided for @rememberOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me on this device'**
+  String get rememberOnDevice;
+
+  /// No description provided for @rememberWebWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser the saved token is only lightly protected. Leave this off on a shared computer.'**
+  String get rememberWebWarning;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get signingIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signedOutTokenRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server no longer accepts your token. It may have been revoked or expired. Sign in again.'**
+  String get signedOutTokenRejected;
+
+  /// No description provided for @signedOutServerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach {server} to sign you in. Your token is still saved.'**
+  String signedOutServerUnavailable(String server);
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @requestId.
+  ///
+  /// In en, this message translates to:
+  /// **'Request id: {id}'**
+  String requestId(String id);
+
+  /// No description provided for @errUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check the address, that the server is running, and your network.'**
+  String get errUnreachable;
+
+  /// No description provided for @errTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to answer.'**
+  String get errTimeout;
+
+  /// No description provided for @errCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s security certificate was refused. Check the address, or ask the server\'s owner to fix the certificate.'**
+  String get errCertificate;
+
+  /// No description provided for @errMixedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'A page opened over https cannot talk to an http server. Use the server\'s https address.'**
+  String get errMixedContent;
+
+  /// No description provided for @errUnauthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not accept this token.'**
+  String get errUnauthenticated;
+
+  /// No description provided for @errTokenInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That token is not valid. It may be mistyped, revoked or expired.'**
+  String get errTokenInvalid;
+
+  /// No description provided for @errPairInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That pairing code is not valid. It may be mistyped, already used, or older than ten minutes. Ask for a new one.'**
+  String get errPairInvalid;
+
+  /// No description provided for @errForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your token\'s role does not allow this.'**
+  String get errForbidden;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not exist, or you cannot see it.'**
+  String get errNotFound;
+
+  /// No description provided for @errConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'That conflicts with the current state, for example a job is already running.'**
+  String get errConflict;
+
+  /// No description provided for @errStale.
+  ///
+  /// In en, this message translates to:
+  /// **'This changed since you opened it. Reload to see the latest version.'**
+  String get errStale;
+
+  /// No description provided for @errGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That is gone, for example an export that expired.'**
+  String get errGone;
+
+  /// No description provided for @errInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of what you entered is not valid.'**
+  String get errInvalid;
+
+  /// No description provided for @errRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Try again in {seconds} seconds.'**
+  String errRateLimited(int seconds);
+
+  /// No description provided for @errRateLimitedNoWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Wait a moment and try again.'**
+  String get errRateLimitedNoWait;
+
+  /// No description provided for @errServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Try again in a moment.'**
+  String get errServer;
+
+  /// No description provided for @errUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get errUnknown;
+
+  /// No description provided for @homeSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name} ({role})'**
+  String homeSignedInAs(String name, String role);
+
+  /// No description provided for @roleViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'viewer'**
+  String get roleViewer;
+
+  /// No description provided for @roleEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'editor'**
+  String get roleEditor;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'owner'**
+  String get roleOwner;
+
+  /// No description provided for @reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get reload;
+
+  /// No description provided for @emptyDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get emptyDefault;
+
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingLabel;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['bn', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'bn':
+      return AppLocalizationsBn();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

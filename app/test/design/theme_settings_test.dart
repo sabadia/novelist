@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:novelist_app/design/accent.dart';
+import 'package:novelist_app/core/preferences.dart';
 import 'package:novelist_app/design/theme_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

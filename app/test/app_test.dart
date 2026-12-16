@@ -1,42 +1,23 @@
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
-import 'package:novelist_app/app.dart';
 import 'package:novelist_app/design/accent.dart';
-import 'package:novelist_app/design/theme_settings.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeSystemAccent extends SystemAccentNotifier {
-  _FakeSystemAccent(this.accent);
-  final Color? accent;
-
-  @override
-  Color? build() => accent;
-}
+import 'support/app_harness.dart';
 
 Future<void> boot(
   WidgetTester tester, {
   Map<String, Object> saved = const {},
   Color? systemAccent,
 }) async {
-  SharedPreferences.setMockInitialValues(saved);
-  final prefs = await SharedPreferences.getInstance();
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        systemAccentProvider.overrideWith(
-          () => _FakeSystemAccent(systemAccent),
-        ),
-      ],
-      child: const NovelistApp(),
-    ),
+  await pumpApp(
+    tester,
+    prefs: {for (final e in saved.entries) e.key: e.value},
+    systemAccent: systemAccent,
   );
-  await tester.pumpAndSettle();
 }
 
 ShadColorScheme colours(WidgetTester tester) =>

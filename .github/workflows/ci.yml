@@ -116,7 +116,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - name: The generated localizations are current
+        run: |
+          flutter gen-l10n
+          git diff --exit-code --stat -- lib/l10n/generated
+      # The generated localizations are not hand-formatted, so they are left out.
+      - run: dart format --output=none --set-exit-if-changed lib/core lib/design lib/features lib/l10n/l10n.dart lib/app.dart lib/main.dart test
       - run: flutter analyze
       - run: flutter test --coverage
       - run: flutter build web --release --no-web-resources-cdn
