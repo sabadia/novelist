@@ -513,3 +513,49 @@ async def test_event_data_never_carries_prose_in_what_the_api_sends(
     polled = (await client.get(f"/v1/jobs/{job}/events", headers=world["viewer"])).text
     streamed = (await client.get(f"/v1/jobs/{job}/events/stream", headers=world["viewer"])).text
     assert "PROSE_CANARY" not in polled + streamed  # the API adds nothing of its own to an event
+
+
+async def test_a_waiting_job_says_which_gate_it_waits_at(client, world, sessions) -> None:
+    job = await job_id_of(sessions, world, JobStatus.RUNNING, kind="generate")
+    async with SqlUnitOfWork(sessions) as uow:
+        await uow.jobs.transition(job, JobStatus.WAITING_FOR_APPROVAL, gate="chapter")
+        await uow.commit()
+    waiting = await client.get(f"/v1/jobs/{job}", headers=world["editor"])
+    assert waiting.json()["status"] == "waiting_for_approval"
+    assert waiting.json()["waiting_gate"] == "chapter"
+    events = (await client.get(f"/v1/jobs/{job}/events", headers=world["editor"])).json()["items"]
+    assert events[-1]["data"] == {
+        "from": "running",
+        "to": "waiting_for_approval",
+        "gate": "chapter",
+    }
+
+    async with SqlUnitOfWork(sessions) as uow:
+        await uow.jobs.transition(job, JobStatus.RUNNING)
+        await uow.commit()
+    running = await client.get(f"/v1/jobs/{job}", headers=world["editor"])
+    assert running.json()["waiting_gate"] is None
+
+
+async def test_a_gate_is_named_only_for_a_waiting_job(client, world, sessions) -> None:
+    job = await job_id_of(sessions, world, JobStatus.RUNNING)
+    async with SqlUnitOfWork(sessions) as uow:
+        # A gate passed for any other status is not recorded.
+        await uow.jobs.transition(job, JobStatus.PAUSED_FOR_BUDGET, gate="budget")
+        await uow.commit()
+    shown = await client.get(f"/v1/jobs/{job}", headers=world["editor"])
+    assert shown.json()["waiting_gate"] is None
+    events = (await client.get(f"/v1/jobs/{job}/events", headers=world["editor"])).json()["items"]
+    assert "gate" not in events[-1]["data"]
+
+
+async def test_an_older_waiting_job_without_a_recorded_gate_shows_none(
+    client, world, sessions
+) -> None:
+    job = await job_id_of(sessions, world, JobStatus.RUNNING)
+    async with SqlUnitOfWork(sessions) as uow:
+        await uow.jobs.transition(job, JobStatus.WAITING_FOR_APPROVAL)
+        await uow.commit()
+    shown = await client.get(f"/v1/jobs/{job}", headers=world["editor"])
+    assert shown.json()["status"] == "waiting_for_approval"
+    assert shown.json()["waiting_gate"] is None

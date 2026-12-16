@@ -20,6 +20,7 @@ part 'job_view.g.dart';
 /// * [kind] 
 /// * [novelId] 
 /// * [status] 
+/// * [waitingGate] - While `waiting_for_approval`, the gate to answer with `approve`: `bible`, `outline`, `scene` or `chapter`. Only `GET /v1/jobs/{id}` fills it.
 @BuiltValue()
 abstract class JobView implements Built<JobView, JobViewBuilder> {
   @BuiltValueField(wireName: r'created_at')
@@ -44,6 +45,10 @@ abstract class JobView implements Built<JobView, JobViewBuilder> {
   @BuiltValueField(wireName: r'status')
   JobStatus get status;
   // enum statusEnum {  queued,  running,  waiting_for_approval,  paused_for_budget,  succeeded,  failed,  cancelled,  };
+
+  /// While `waiting_for_approval`, the gate to answer with `approve`: `bible`, `outline`, `scene` or `chapter`. Only `GET /v1/jobs/{id}` fills it.
+  @BuiltValueField(wireName: r'waiting_gate')
+  String? get waitingGate;
 
   JobView._();
 
@@ -103,6 +108,13 @@ class _$JobViewSerializer implements PrimitiveSerializer<JobView> {
       object.status,
       specifiedType: const FullType(JobStatus),
     );
+    if (object.waitingGate != null) {
+      yield r'waiting_gate';
+      yield serializers.serialize(
+        object.waitingGate,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
   }
 
   @override
@@ -177,6 +189,14 @@ class _$JobViewSerializer implements PrimitiveSerializer<JobView> {
             specifiedType: const FullType(JobStatus),
           ) as JobStatus;
           result.status = valueDes;
+          break;
+        case r'waiting_gate':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.waitingGate = valueDes;
           break;
         default:
           unhandled.add(key);

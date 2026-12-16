@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2801a-972a-7c89-b07e-031a06ef92aa
+status: draft
+created_at: '2026-12-16T18:25:56Z'
+updated_at: '2026-12-16T18:25:56Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A client can tell which gate a waiting job is waiting at
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A waiting job shows no gate, a non-waiting job shows one, or the event names a gate for another status
+evidence: []
+links:
+- path: src/novelist/adapters/db/jobs.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/jobs.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

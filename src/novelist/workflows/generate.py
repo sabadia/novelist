@@ -243,7 +243,11 @@ async def run_generate(
 
         async def to(status: JobStatus) -> None:
             async with services.uow() as uow:
-                await uow.jobs.transition(job_id, status)
+                await uow.jobs.transition(
+                    job_id,
+                    status,
+                    gate=name if status is JobStatus.WAITING_FOR_APPROVAL else None,
+                )
                 await uow.commit()
 
         await steps.step(f"gate-open:{tag}", lambda: to(JobStatus.WAITING_FOR_APPROVAL))

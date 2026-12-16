@@ -21,6 +21,8 @@ class _$JobView extends JobView {
   final String novelId;
   @override
   final JobStatus status;
+  @override
+  final String? waitingGate;
 
   factory _$JobView([void Function(JobViewBuilder)? updates]) =>
       (JobViewBuilder()..update(updates))._build();
@@ -32,7 +34,8 @@ class _$JobView extends JobView {
       required this.id,
       required this.kind,
       required this.novelId,
-      required this.status})
+      required this.status,
+      this.waitingGate})
       : super._();
   @override
   JobView rebuild(void Function(JobViewBuilder) updates) =>
@@ -51,7 +54,8 @@ class _$JobView extends JobView {
         id == other.id &&
         kind == other.kind &&
         novelId == other.novelId &&
-        status == other.status;
+        status == other.status &&
+        waitingGate == other.waitingGate;
   }
 
   @override
@@ -64,6 +68,7 @@ class _$JobView extends JobView {
     _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, novelId.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
+    _$hash = $jc(_$hash, waitingGate.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -77,7 +82,8 @@ class _$JobView extends JobView {
           ..add('id', id)
           ..add('kind', kind)
           ..add('novelId', novelId)
-          ..add('status', status))
+          ..add('status', status)
+          ..add('waitingGate', waitingGate))
         .toString();
   }
 }
@@ -113,6 +119,10 @@ class JobViewBuilder implements Builder<JobView, JobViewBuilder> {
   JobStatus? get status => _$this._status;
   set status(JobStatus? status) => _$this._status = status;
 
+  String? _waitingGate;
+  String? get waitingGate => _$this._waitingGate;
+  set waitingGate(String? waitingGate) => _$this._waitingGate = waitingGate;
+
   JobViewBuilder() {
     JobView._defaults(this);
   }
@@ -127,6 +137,7 @@ class JobViewBuilder implements Builder<JobView, JobViewBuilder> {
       _kind = $v.kind;
       _novelId = $v.novelId;
       _status = $v.status;
+      _waitingGate = $v.waitingGate;
       _$v = null;
     }
     return this;
@@ -157,6 +168,7 @@ class JobViewBuilder implements Builder<JobView, JobViewBuilder> {
               novelId, r'JobView', 'novelId'),
           status: BuiltValueNullFieldError.checkNotNull(
               status, r'JobView', 'status'),
+          waitingGate: waitingGate,
         );
     replace(_$result);
     return _$result;
