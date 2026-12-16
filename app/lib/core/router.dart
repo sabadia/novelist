@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/features/auth/connect_page.dart';
 import 'package:novelist_app/features/auth/session.dart';
-import 'package:novelist_app/features/home/home_page.dart';
+import 'package:novelist_app/features/novels/novels_page.dart';
+import 'package:novelist_app/features/settings/settings_page.dart';
+import 'package:novelist_app/features/shell/app_shell.dart';
 
 /// Tells the router to look again when the session changes, without rebuilding it.
 class _SessionListenable extends ChangeNotifier {
@@ -27,7 +29,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomePage()),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(child: child),
+        routes: [
+          GoRoute(path: '/', builder: (context, state) => const NovelsPage()),
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsPage(),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/connect',
         builder: (context, state) => const ConnectPage(),

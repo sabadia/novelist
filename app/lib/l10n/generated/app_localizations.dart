@@ -472,6 +472,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loadingLabel;
+
+  /// No description provided for @navNovels.
+  ///
+  /// In en, this message translates to:
+  /// **'Novels'**
+  String get navNovels;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @searchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or run a command…'**
+  String get searchPlaceholder;
+
+  /// No description provided for @commandPaletteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get commandPaletteTitle;
+
+  /// No description provided for @commandNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching command.'**
+  String get commandNoResults;
+
+  /// No description provided for @commandGoNovels.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to novels'**
+  String get commandGoNovels;
+
+  /// No description provided for @commandGoSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get commandGoSettings;
+
+  /// No description provided for @commandThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the system theme'**
+  String get commandThemeSystem;
+
+  /// No description provided for @commandThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the light theme'**
+  String get commandThemeLight;
+
+  /// No description provided for @commandThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the dark theme'**
+  String get commandThemeDark;
+
+  /// No description provided for @commandSwitchServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch server'**
+  String get commandSwitchServer;
+
+  /// No description provided for @novelsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your novels will be listed here.'**
+  String get novelsPlaceholder;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeTitle;
+
+  /// No description provided for @modeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get modeSystem;
+
+  /// No description provided for @modeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get modeLight;
+
+  /// No description provided for @modeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get modeDark;
+
+  /// No description provided for @accentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get accentTitle;
+
+  /// No description provided for @accentSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get accentSystem;
+
+  /// No description provided for @accentMonochrome.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white'**
+  String get accentMonochrome;
+
+  /// No description provided for @accentCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get accentCustom;
+
+  /// No description provided for @accentHexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour (hex, like 7C3AED)'**
+  String get accentHexLabel;
+
+  /// No description provided for @accentHexInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter six hex digits, like 7C3AED.'**
+  String get accentHexInvalid;
+
+  /// No description provided for @accentAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted slightly so text on it stays readable.'**
+  String get accentAdjusted;
+
+  /// No description provided for @accentNoSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'This device gives no system colour, so black and white is used.'**
+  String get accentNoSystem;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray'**
+  String get accentGray;
+
+  /// No description provided for @accentGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentGreen;
+
+  /// No description provided for @accentNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get accentNeutral;
+
+  /// No description provided for @accentOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get accentOrange;
+
+  /// No description provided for @accentRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get accentRed;
+
+  /// No description provided for @accentRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentRose;
+
+  /// No description provided for @accentSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get accentSlate;
+
+  /// No description provided for @accentStone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone'**
+  String get accentStone;
+
+  /// No description provided for @accentViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentViolet;
+
+  /// No description provided for @accentYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get accentYellow;
+
+  /// No description provided for @accentZinc.
+  ///
+  /// In en, this message translates to:
+  /// **'Zinc'**
+  String get accentZinc;
+
+  /// No description provided for @densityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Density'**
+  String get densityTitle;
+
+  /// No description provided for @densityComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get densityComfortable;
+
+  /// No description provided for @densityCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get densityCompact;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'বাংলা'**
+  String get languageBangla;
+
+  /// No description provided for @serversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers'**
+  String get serversTitle;
+
+  /// No description provided for @serverInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get serverInUse;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @appVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'App version {version}'**
+  String appVersionLine(String version);
+
+  /// No description provided for @serverVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Server version {version}'**
+  String serverVersionLine(String version);
 }
 
 class _AppLocalizationsDelegate

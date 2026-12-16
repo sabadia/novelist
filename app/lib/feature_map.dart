@@ -1,0 +1,449 @@
+/// Every operation of the API and where the app shows it. A test compares this
+/// with `openapi/openapi.json`, so an operation cannot be added without
+/// deciding where it appears, and nothing stays invisible by accident.
+library;
+
+enum FeatureStatus {
+  /// The app can do it today; [FeatureEntry.file] names the code.
+  built,
+
+  /// Not yet; [FeatureEntry.issue] is the tracked work.
+  planned,
+}
+
+class FeatureEntry {
+  const FeatureEntry({
+    required this.area,
+    required this.status,
+    required this.issue,
+    this.file,
+  });
+
+  /// The screen or area of the app that offers the operation.
+  final String area;
+  final FeatureStatus status;
+
+  /// The GitHub issue that builds (or built) it.
+  final int issue;
+
+  /// For a built feature: a file that implements it, relative to `app/`.
+  final String? file;
+}
+
+const featureMap = <String, FeatureEntry>{
+  'server.worker_status': FeatureEntry(
+    area: 'Worker status',
+    status: FeatureStatus.planned,
+    issue: 257,
+  ),
+  'bible.create_entity': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.delete_entity': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.get_arcs': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.get_entity': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.get_rules': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.list_entities': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.patch_entity': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.put_arcs': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'bible.put_rules': FeatureEntry(
+    area: 'Story bible',
+    status: FeatureStatus.planned,
+    issue: 246,
+  ),
+  'branches.fork_branch': FeatureEntry(
+    area: 'Branches',
+    status: FeatureStatus.planned,
+    issue: 250,
+  ),
+  'branches.get_branch': FeatureEntry(
+    area: 'Branches',
+    status: FeatureStatus.planned,
+    issue: 250,
+  ),
+  'branches.list_branches': FeatureEntry(
+    area: 'Branches',
+    status: FeatureStatus.planned,
+    issue: 250,
+  ),
+  'canon.add_assertion': FeatureEntry(
+    area: 'Canon explorer',
+    status: FeatureStatus.planned,
+    issue: 248,
+  ),
+  'canon.close_assertion': FeatureEntry(
+    area: 'Canon explorer',
+    status: FeatureStatus.planned,
+    issue: 248,
+  ),
+  'canon.get_assertion': FeatureEntry(
+    area: 'Canon explorer',
+    status: FeatureStatus.planned,
+    issue: 248,
+  ),
+  'canon.retract_assertion': FeatureEntry(
+    area: 'Canon explorer',
+    status: FeatureStatus.planned,
+    issue: 248,
+  ),
+  'canon.search_canon': FeatureEntry(
+    area: 'Canon explorer',
+    status: FeatureStatus.planned,
+    issue: 248,
+  ),
+  'exports.download_export': FeatureEntry(
+    area: 'Exports',
+    status: FeatureStatus.planned,
+    issue: 251,
+  ),
+  'exports.get_export': FeatureEntry(
+    area: 'Exports',
+    status: FeatureStatus.planned,
+    issue: 251,
+  ),
+  'exports.list_exports': FeatureEntry(
+    area: 'Exports',
+    status: FeatureStatus.planned,
+    issue: 251,
+  ),
+  'health.healthz': FeatureEntry(
+    area: 'Connection check',
+    status: FeatureStatus.built,
+    issue: 228,
+    file: 'lib/features/auth/server_check.dart',
+  ),
+  'health.readyz': FeatureEntry(
+    area: 'Connection check',
+    status: FeatureStatus.built,
+    issue: 228,
+    file: 'lib/features/auth/server_check.dart',
+  ),
+  'impact.dismiss': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'impact.get_impact': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'jobs.approve_job': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'jobs.cancel_job': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'jobs.get_job': FeatureEntry(
+    area: 'Job history',
+    status: FeatureStatus.planned,
+    issue: 244,
+  ),
+  'jobs.list_events': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'jobs.list_jobs': FeatureEntry(
+    area: 'Job history',
+    status: FeatureStatus.planned,
+    issue: 244,
+  ),
+  'jobs.resume_job': FeatureEntry(
+    area: 'Job history',
+    status: FeatureStatus.planned,
+    issue: 244,
+  ),
+  'jobs.set_budget': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'jobs.start_export': FeatureEntry(
+    area: 'Exports',
+    status: FeatureStatus.planned,
+    issue: 251,
+  ),
+  'jobs.start_generate': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'jobs.start_repair': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'jobs.start_revise': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'jobs.start_setup': FeatureEntry(
+    area: 'Setup',
+    status: FeatureStatus.planned,
+    issue: 241,
+  ),
+  'jobs.stream_events': FeatureEntry(
+    area: 'Generate and live jobs',
+    status: FeatureStatus.planned,
+    issue: 242,
+  ),
+  'manuscript.create_chapter': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.create_scene': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.get_chapter': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.get_diff': FeatureEntry(
+    area: 'Revisions and diff',
+    status: FeatureStatus.planned,
+    issue: 239,
+  ),
+  'manuscript.get_outline': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.get_revision': FeatureEntry(
+    area: 'Revisions and diff',
+    status: FeatureStatus.planned,
+    issue: 239,
+  ),
+  'manuscript.get_scene': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.get_text': FeatureEntry(
+    area: 'Revisions and diff',
+    status: FeatureStatus.planned,
+    issue: 239,
+  ),
+  'manuscript.list_revisions': FeatureEntry(
+    area: 'Revisions and diff',
+    status: FeatureStatus.planned,
+    issue: 239,
+  ),
+  'manuscript.patch_chapter': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.patch_scene': FeatureEntry(
+    area: 'Outline',
+    status: FeatureStatus.planned,
+    issue: 236,
+  ),
+  'manuscript.put_text': FeatureEntry(
+    area: 'Revisions and diff',
+    status: FeatureStatus.planned,
+    issue: 239,
+  ),
+  'novels.create_novel': FeatureEntry(
+    area: 'Novels',
+    status: FeatureStatus.planned,
+    issue: 235,
+  ),
+  'novels.delete_novel': FeatureEntry(
+    area: 'Novels',
+    status: FeatureStatus.planned,
+    issue: 235,
+  ),
+  'novels.get_novel': FeatureEntry(
+    area: 'Novels',
+    status: FeatureStatus.planned,
+    issue: 235,
+  ),
+  'novels.list_novels': FeatureEntry(
+    area: 'Novels',
+    status: FeatureStatus.planned,
+    issue: 235,
+  ),
+  'novels.patch_novel': FeatureEntry(
+    area: 'Novels',
+    status: FeatureStatus.planned,
+    issue: 235,
+  ),
+  'repairs.approve': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'repairs.get_repair': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'repairs.list_repairs': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'repairs.reject': FeatureEntry(
+    area: 'Impact and repairs',
+    status: FeatureStatus.planned,
+    issue: 249,
+  ),
+  'server.info': FeatureEntry(
+    area: 'Connection check',
+    status: FeatureStatus.built,
+    issue: 228,
+    file: 'lib/features/auth/server_check.dart',
+  ),
+  'story.create_foreshadow': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.create_thread': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.delete_foreshadow': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.delete_thread': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.list_foreshadow': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.list_thread': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.resolve_foreshadow': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'story.resolve_thread': FeatureEntry(
+    area: 'Threads and foreshadowing',
+    status: FeatureStatus.planned,
+    issue: 247,
+  ),
+  'tokens.create_pairing': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'tokens.create_token': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'tokens.get_token': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'tokens.grant_novel': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'tokens.list_tokens': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'tokens.me': FeatureEntry(
+    area: 'Sign-in',
+    status: FeatureStatus.built,
+    issue: 229,
+    file: 'lib/features/auth/session.dart',
+  ),
+  'tokens.redeem_pairing': FeatureEntry(
+    area: 'Sign-in',
+    status: FeatureStatus.built,
+    issue: 229,
+    file: 'lib/features/auth/session.dart',
+  ),
+  'tokens.revoke_token': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'tokens.ungrant_novel': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 256,
+  ),
+  'usage.get_models': FeatureEntry(
+    area: 'Spend and models',
+    status: FeatureStatus.planned,
+    issue: 243,
+  ),
+  'usage.get_settings': FeatureEntry(
+    area: 'Spend and models',
+    status: FeatureStatus.planned,
+    issue: 243,
+  ),
+  'usage.job_usage': FeatureEntry(
+    area: 'Spend and models',
+    status: FeatureStatus.planned,
+    issue: 243,
+  ),
+  'usage.novel_usage': FeatureEntry(
+    area: 'Spend and models',
+    status: FeatureStatus.planned,
+    issue: 243,
+  ),
+  'usage.put_settings': FeatureEntry(
+    area: 'Spend and models',
+    status: FeatureStatus.planned,
+    issue: 243,
+  ),
+};

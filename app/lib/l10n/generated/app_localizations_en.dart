@@ -230,4 +230,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingLabel => 'Loading';
+
+  @override
+  String get navNovels => 'Novels';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get searchPlaceholder => 'Search or run a command…';
+
+  @override
+  String get commandPaletteTitle => 'Command palette';
+
+  @override
+  String get commandNoResults => 'No matching command.';
+
+  @override
+  String get commandGoNovels => 'Go to novels';
+
+  @override
+  String get commandGoSettings => 'Open settings';
+
+  @override
+  String get commandThemeSystem => 'Use the system theme';
+
+  @override
+  String get commandThemeLight => 'Use the light theme';
+
+  @override
+  String get commandThemeDark => 'Use the dark theme';
+
+  @override
+  String get commandSwitchServer => 'Switch server';
+
+  @override
+  String get novelsPlaceholder => 'Your novels will be listed here.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get modeSystem => 'System';
+
+  @override
+  String get modeLight => 'Light';
+
+  @override
+  String get modeDark => 'Dark';
+
+  @override
+  String get accentTitle => 'Accent colour';
+
+  @override
+  String get accentSystem => 'System';
+
+  @override
+  String get accentMonochrome => 'Black and white';
+
+  @override
+  String get accentCustom => 'Custom';
+
+  @override
+  String get accentHexLabel => 'Colour (hex, like 7C3AED)';
+
+  @override
+  String get accentHexInvalid => 'Enter six hex digits, like 7C3AED.';
+
+  @override
+  String get accentAdjusted =>
+      'Adjusted slightly so text on it stays readable.';
+
+  @override
+  String get accentNoSystem =>
+      'This device gives no system colour, so black and white is used.';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentGray => 'Gray';
+
+  @override
+  String get accentGreen => 'Green';
+
+  @override
+  String get accentNeutral => 'Neutral';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentRed => 'Red';
+
+  @override
+  String get accentRose => 'Rose';
+
+  @override
+  String get accentSlate => 'Slate';
+
+  @override
+  String get accentStone => 'Stone';
+
+  @override
+  String get accentViolet => 'Violet';
+
+  @override
+  String get accentYellow => 'Yellow';
+
+  @override
+  String get accentZinc => 'Zinc';
+
+  @override
+  String get densityTitle => 'Density';
+
+  @override
+  String get densityComfortable => 'Comfortable';
+
+  @override
+  String get densityCompact => 'Compact';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageBangla => 'বাংলা';
+
+  @override
+  String get serversTitle => 'Servers';
+
+  @override
+  String get serverInUse => 'In use';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String appVersionLine(String version) {
+    return 'App version $version';
+  }
+
+  @override
+  String serverVersionLine(String version) {
+    return 'Server version $version';
+  }
 }
