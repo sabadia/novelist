@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
 
 from fastapi import APIRouter, Request
@@ -9,7 +10,9 @@ from pydantic import BaseModel, Field
 
 from novelist import __version__
 from novelist.adapters.model_config import ModelConfigError, configured_tiers
+from novelist.api.deps import Owner, Uow
 from novelist.api.limits import LIMITS, MAX_JOB_USD, MAX_NOVEL_USD
+from novelist.api.problems import problem_responses
 
 router = APIRouter(tags=["server"])
 
@@ -21,7 +24,7 @@ FEATURES: dict[str, bool] = {
     "pairing": True,
     "admin_config": False,
     "web_app": False,
-    "worker_status": False,
+    "worker_status": True,
 }
 """Optional parts of the server an app may use. A part turns on when its code is in this build."""
 
@@ -74,4 +77,45 @@ async def info(request: Request) -> Info:
         max_novel_usd=MAX_NOVEL_USD,
         models_configured=models_configured(request),
         config_version=0,
+    )
+
+
+WORKER_ALIVE_SECONDS = 30
+"""A worker beats every ten seconds; it counts as alive for three beats."""
+
+
+class WorkerView(BaseModel):
+    id: str
+    version: str
+    started_at: dt.datetime
+    beat_at: dt.datetime
+
+
+class WorkerStatus(BaseModel):
+    alive: bool = Field(description="At least one worker has sent a heartbeat recently.")
+    alive_within_seconds: int
+    workers: list[WorkerView]
+    queued_jobs: int = Field(description="Jobs waiting for a worker.")
+    running_jobs: int
+
+
+@router.get(
+    "/v1/admin/worker",
+    summary="Whether a worker is running, and how many jobs wait",
+    responses=problem_responses(401, 403),
+)
+async def worker_status(owner: Owner, uow: Uow) -> WorkerStatus:
+    """With no worker, a started job stays queued; this is how an app can say so."""
+    now = dt.datetime.now(dt.UTC)
+    beats = await uow.workers.recent(since=now - dt.timedelta(seconds=WORKER_ALIVE_SECONDS))
+    depth = await uow.workers.queue_depth()
+    return WorkerStatus(
+        alive=bool(beats),
+        alive_within_seconds=WORKER_ALIVE_SECONDS,
+        workers=[
+            WorkerView(id=b.id, version=b.version, started_at=b.started_at, beat_at=b.beat_at)
+            for b in beats
+        ],
+        queued_jobs=depth["queued"],
+        running_jobs=depth["running"],
     )

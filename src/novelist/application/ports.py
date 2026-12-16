@@ -418,6 +418,18 @@ class PairingStore(Protocol):
         ...
 
 
+class WorkerStatusStore(Protocol):
+    async def beat(self, worker_id: str, version: str, *, now: dt.datetime) -> None: ...
+
+    async def recent(self, *, since: dt.datetime) -> Sequence[Any]:
+        """Workers that sent a heartbeat since then, newest first."""
+        ...
+
+    async def queue_depth(self) -> dict[str, int]:
+        """``{"queued": n, "running": n}``."""
+        ...
+
+
 class JobControl(Protocol):
     """What the API needs to start and steer jobs; the durable client implements it."""
 
@@ -558,6 +570,9 @@ class UnitOfWork(Protocol):
 
     @property
     def pairing(self) -> PairingStore: ...
+
+    @property
+    def workers(self) -> WorkerStatusStore: ...
 
     async def __aenter__(self) -> Self: ...
 

@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+import datetime as dt
+import logging
 import os
+import socket
 import threading
+import uuid
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -53,6 +58,53 @@ def client_for(settings: Settings) -> JobClient:
     return JobClient(sessions_for(settings), dbos_url(settings))
 
 
+HEARTBEAT_SECONDS = 10.0
+"""How often a running worker says so. The API calls a worker alive for three times this."""
+
+_log = logging.getLogger("novelist.worker")
+
+
+def worker_id() -> str:
+    """Names this worker process: the host (a container id under Compose) and a random suffix."""
+    return f"{socket.gethostname()[:40]}-{uuid.uuid4().hex[:8]}"
+
+
+async def _heartbeat_forever(
+    settings: Settings, name: str, stop: threading.Event, interval: float
+) -> None:
+    """Write a heartbeat row every ``interval`` seconds until ``stop`` is set.
+
+    It has its own engine because an async engine is tied to the event loop that first used it,
+    and this runs in a thread of its own. A failed beat is logged and tried again: a database
+    that is briefly away must not stop the worker.
+    """
+    engine = create_engine(url=settings.database_url.get_secret_value())
+    sessions = session_factory(engine)
+    try:
+        while not stop.is_set():
+            try:
+                async with SqlUnitOfWork(sessions) as uow:
+                    await uow.workers.beat(name, __version__, now=dt.datetime.now(dt.UTC))
+                    await uow.commit()
+            except Exception:
+                _log.warning("worker heartbeat failed; will retry", exc_info=False)
+            await asyncio.to_thread(stop.wait, interval)
+    finally:
+        await engine.dispose()
+
+
+def start_heartbeat(
+    settings: Settings, stop: threading.Event, *, interval: float = HEARTBEAT_SECONDS
+) -> threading.Thread:
+    thread = threading.Thread(
+        target=lambda: asyncio.run(_heartbeat_forever(settings, worker_id(), stop, interval)),
+        name="novelist-heartbeat",
+        daemon=True,
+    )
+    thread.start()
+    return thread
+
+
 def run_worker(settings: Settings, environ: Mapping[str, str] | None = None) -> None:
     """Start the worker and block until interrupted."""
     env = environ if environ is not None else os.environ
@@ -64,9 +116,12 @@ def run_worker(settings: Settings, environ: Mapping[str, str] | None = None) -> 
         version=__version__,
     )
     app.launch()
+    stop = threading.Event()
+    start_heartbeat(settings, stop)
     try:
-        threading.Event().wait()
+        stop.wait()
     except KeyboardInterrupt:
         pass
     finally:
+        stop.set()
         app.shutdown()

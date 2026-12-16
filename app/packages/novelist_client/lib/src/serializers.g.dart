@@ -101,6 +101,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(TokenCreated.serializer)
       ..add(TokenView.serializer)
       ..add(UsageView.serializer)
+      ..add(WorkerStatus.serializer)
+      ..add(WorkerView.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(AssertionView)]),
           () => ListBuilder<AssertionView>())
@@ -223,6 +225,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(TokenView)]),
           () => ListBuilder<TokenView>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(WorkerView)]),
+          () => ListBuilder<WorkerView>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(int)]),
           () => ListBuilder<int>())

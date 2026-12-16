@@ -190,6 +190,21 @@ reader's browser needs internet access for it. Serve your own copy and set `NOVE
 if that is a problem. Scalar's telemetry, AI agent and request proxy are turned off, no remote icon is
 fetched, and a token you paste to try a request is not kept in browser storage.
 
+## Is a worker running?
+
+A job you start waits in the queue until a worker takes it; with no worker it stays `queued` without any error.
+Each worker writes a heartbeat every ten seconds, and an owner can ask:
+
+```sh
+novelist server worker          # "worker running; 0 queued, 1 running"  or  "NO WORKER RUNNING; 3 queued, 0 running"
+```
+
+`GET /v1/admin/worker` (owner token) returns `alive` (a heartbeat within the last 30 seconds), the workers
+(id, version, when they started and last beat) and the number of queued and running jobs. The worker's id is its
+host name (the container id under Compose) and a random suffix. Rows of workers silent for a day are removed. A
+failed heartbeat (the database briefly away) is logged and retried and does not stop the worker. The app uses
+this to warn that jobs will not start.
+
 ## Observability
 
 Both processes log to standard error. The **worker** can export traces and metrics to

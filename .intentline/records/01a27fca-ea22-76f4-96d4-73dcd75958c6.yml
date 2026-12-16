@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fca-ea22-76f4-96d4-73dcd75958c6
+status: draft
+created_at: '2026-12-16T16:58:54Z'
+updated_at: '2026-12-16T16:58:54Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An owner can tell whether a worker is running before starting a job that would wait forever
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A silent worker counts as alive, a failed beat stops the worker, or a non-owner can read the worker list
+evidence: []
+links:
+- path: src/novelist/adapters/durable/runtime.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/server.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

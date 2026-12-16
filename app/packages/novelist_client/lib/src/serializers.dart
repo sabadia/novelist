@@ -102,6 +102,8 @@ import 'package:novelist_client/src/model/token_create.dart';
 import 'package:novelist_client/src/model/token_created.dart';
 import 'package:novelist_client/src/model/token_view.dart';
 import 'package:novelist_client/src/model/usage_view.dart';
+import 'package:novelist_client/src/model/worker_status.dart';
+import 'package:novelist_client/src/model/worker_view.dart';
 
 part 'serializers.g.dart';
 
@@ -194,6 +196,8 @@ part 'serializers.g.dart';
   TokenCreated,
   TokenView,
   UsageView,
+  WorkerStatus,
+  WorkerView,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
@@ -255,6 +259,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltMap, [FullType(String), FullType(int)]),
         () => MapBuilder<String, int>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(WorkerView)]),
+        () => ListBuilder<WorkerView>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ReasonView)]),

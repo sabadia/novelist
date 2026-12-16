@@ -45,6 +45,7 @@ from novelist.adapters.db.models import (
 from novelist.adapters.db.pairing import SqlPairing
 from novelist.adapters.db.tokens import SqlTokens
 from novelist.adapters.db.vector import to_literal
+from novelist.adapters.db.workers import SqlWorkers
 from novelist.application.ports import (
     EntityInUseError,
     NotFoundError,
@@ -907,6 +908,7 @@ class SqlUnitOfWork:
     exports: SqlExports
     tokens: SqlTokens
     pairing: SqlPairing
+    workers: SqlWorkers
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -925,6 +927,7 @@ class SqlUnitOfWork:
         self.exports = SqlExports(self._session)
         self.tokens = SqlTokens(self._session)
         self.pairing = SqlPairing(self._session)
+        self.workers = SqlWorkers(self._session)
         return self
 
     async def __aexit__(
