@@ -16,6 +16,7 @@ from novelist.domain.canon import (
     CanonEvent,
     Origin,
 )
+from novelist.domain.content import ContentProfile
 from novelist.domain.documents import ExportFile
 from novelist.domain.idempotency import Outcome
 from novelist.domain.impact import StaleMark
@@ -102,6 +103,7 @@ class ManuscriptRepository(Protocol):
         style_guide: str | None = None,
         world_rules: Sequence[str] | None = None,
         arcs: Sequence[str] | None = None,
+        content: ContentProfile | None = None,
     ) -> Novel:
         """Change the given fields. Raises :class:`StaleVersionError` unless the novel is still at
         ``expected_version``, and :class:`NotFoundError` if there is no such novel."""
