@@ -43,10 +43,6 @@ ShadColorScheme colours(WidgetTester tester) =>
     ShadTheme.of(tester.element(find.text('Novelist'))).colorScheme;
 
 void main() {
-  tearDown(() {
-    // Each test sets its own platform brightness.
-  });
-
   testWidgets('the app boots to the landing page', (tester) async {
     await boot(tester);
     expect(find.text('Novelist'), findsOneWidget);
@@ -111,5 +107,16 @@ void main() {
       systemAccent: const Color(0xFF1D4ED8),
     );
     expect(colours(tester).primary, const Color(0xFF7C3AED));
+  });
+
+  testWidgets('every text style in the live theme falls back to Bangla', (
+    tester,
+  ) async {
+    await boot(tester);
+    final text = ShadTheme.of(tester.element(find.text('Novelist'))).textTheme;
+    for (final style in [text.h1, text.p, text.muted, text.small]) {
+      expect(style.fontFamilyFallback, contains('NotoSansBengali'));
+      expect(style.fontFamily, contains('Inter'));
+    }
   });
 }
