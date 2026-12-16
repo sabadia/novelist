@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27ff6-2c1a-77b4-af80-a9fba37ccfa9
+status: draft
+created_at: '2026-12-16T17:46:09Z'
+updated_at: '2026-12-16T17:46:09Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A Maven Central rate limit does not fail the generated-client check
+constraints: []
+rejected: []
+assumptions: []
+falsifier: One 429 from the generator download fails CI, or the cache key hides a generator upgrade
+evidence: []
+links:
+- path: scripts/generate_app_client.sh
+  start_line: null
+  end_line: null
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
