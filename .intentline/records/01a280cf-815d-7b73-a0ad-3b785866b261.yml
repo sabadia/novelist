@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a280cf-815d-7b73-a0ad-3b785866b261
+status: draft
+created_at: '2026-12-16T21:43:32Z'
+updated_at: '2026-12-16T21:43:32Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every novel page fits a 360 px phone in both languages
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A page overflows at 360 px, or a wide screen loses the column width choice
+evidence: []
+links:
+- path: app/lib/features/manuscript/reader_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

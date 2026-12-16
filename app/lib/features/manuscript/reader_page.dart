@@ -114,29 +114,35 @@ class _Chapter extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 8),
-          child: Row(
-            children: [
-              ShadIconButton.outline(
-                onPressed: index > 0 ? () => onSelect(index - 1) : null,
-                icon: const Icon(LucideIcons.chevronLeft, size: 16),
-              ),
-              const SizedBox(width: 8),
-              ShadIconButton.outline(
-                onPressed: index < chapters.length - 1
-                    ? () => onSelect(index + 1)
-                    : null,
-                icon: const Icon(LucideIcons.chevronRight, size: 16),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.large,
-                  overflow: TextOverflow.ellipsis,
+          child: LayoutBuilder(
+            builder: (context, room) => Row(
+              children: [
+                ShadIconButton.outline(
+                  onPressed: index > 0 ? () => onSelect(index - 1) : null,
+                  icon: const Icon(LucideIcons.chevronLeft, size: 16),
                 ),
-              ),
-              const _ReaderControls(),
-            ],
+                const SizedBox(width: 8),
+                ShadIconButton.outline(
+                  onPressed: index < chapters.length - 1
+                      ? () => onSelect(index + 1)
+                      : null,
+                  icon: const Icon(LucideIcons.chevronRight, size: 16),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.large,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                // A column width can only change anything where there is more
+                // room than the narrowest one.
+                _ReaderControls(
+                  widths: room.maxWidth > ReadingWidth.narrow.maxWidth,
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -238,7 +244,10 @@ List<String> splitParagraphs(String text) => [
 ];
 
 class _ReaderControls extends ConsumerWidget {
-  const _ReaderControls();
+  const _ReaderControls({required this.widths});
+
+  /// Whether to offer the column widths as well as the text size.
+  final bool widths;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -268,9 +277,11 @@ class _ReaderControls extends ConsumerWidget {
           ),
         ),
         for (final entry in {
-          ReadingWidth.narrow: l10n.readNarrow,
-          ReadingWidth.medium: l10n.readMedium,
-          ReadingWidth.wide: l10n.readWide,
+          if (widths) ...{
+            ReadingWidth.narrow: l10n.readNarrow,
+            ReadingWidth.medium: l10n.readMedium,
+            ReadingWidth.wide: l10n.readWide,
+          },
         }.entries)
           (entry.key == settings.width
               ? ShadButton.secondary
