@@ -772,6 +772,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server version {version}'**
   String serverVersionLine(String version);
+
+  /// No description provided for @novelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Novels'**
+  String get novelsTitle;
+
+  /// No description provided for @newNovel.
+  ///
+  /// In en, this message translates to:
+  /// **'New novel'**
+  String get newNovel;
+
+  /// No description provided for @novelsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no novels yet. Create one to begin.'**
+  String get novelsEmpty;
+
+  /// No description provided for @novelsEmptyViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'No novel has been shared with you yet.'**
+  String get novelsEmptyViewer;
+
+  /// No description provided for @novelTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get novelTitleLabel;
+
+  /// No description provided for @novelLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language of the novel'**
+  String get novelLanguageLabel;
+
+  /// No description provided for @novelLanguageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Set once, when the novel is created.'**
+  String get novelLanguageNote;
+
+  /// No description provided for @novelPremiseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Premise'**
+  String get novelPremiseLabel;
+
+  /// No description provided for @novelPremiseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What the novel is about, in a few paragraphs.'**
+  String get novelPremiseHint;
+
+  /// No description provided for @novelStyleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Style guide'**
+  String get novelStyleLabel;
+
+  /// No description provided for @novelStyleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice, point of view, tense, tone, words to avoid.'**
+  String get novelStyleHint;
+
+  /// No description provided for @novelLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get novelLanguageEn;
+
+  /// No description provided for @novelLanguageBn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get novelLanguageBn;
+
+  /// No description provided for @createNovel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create novel'**
+  String get createNovel;
+
+  /// No description provided for @creating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get creating;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get saved;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This is required.'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} characters ({count} entered).'**
+  String fieldTooLong(int max, int count);
+
+  /// No description provided for @charCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {max}'**
+  String charCount(int count, int max);
+
+  /// No description provided for @tabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get tabOverview;
+
+  /// No description provided for @tabBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief'**
+  String get tabBrief;
+
+  /// No description provided for @backToNovels.
+  ///
+  /// In en, this message translates to:
+  /// **'All novels'**
+  String get backToNovels;
+
+  /// No description provided for @statChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get statChapters;
+
+  /// No description provided for @statScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get statScenes;
+
+  /// No description provided for @statWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes written'**
+  String get statWritten;
+
+  /// No description provided for @statWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get statWords;
+
+  /// No description provided for @statStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes to review'**
+  String get statStale;
+
+  /// No description provided for @statSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get statSpent;
+
+  /// No description provided for @statBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget left'**
+  String get statBudget;
+
+  /// No description provided for @statNoBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'No cap'**
+  String get statNoBudget;
+
+  /// No description provided for @progressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{written} of {total} scenes written'**
+  String progressLabel(int written, int total);
+
+  /// No description provided for @runningJob.
+  ///
+  /// In en, this message translates to:
+  /// **'A job is running: {kind}'**
+  String runningJob(String kind);
+
+  /// No description provided for @jobPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'A job is paused: {status}'**
+  String jobPaused(String status);
+
+  /// No description provided for @noJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No job is running.'**
+  String get noJobs;
+
+  /// No description provided for @deleteNovel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete novel'**
+  String get deleteNovel;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String deleteTitle(String title);
+
+  /// No description provided for @deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the novel with its chapters, every revision of its prose, its canon, jobs and exports. It cannot be undone.'**
+  String get deleteBody;
+
+  /// No description provided for @deleteTypeToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the title to confirm.'**
+  String get deleteTypeToConfirm;
+
+  /// No description provided for @deleteConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteConfirmButton;
+
+  /// No description provided for @deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get deleting;
+
+  /// No description provided for @errJobRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'A job is working on this novel. Wait for it to finish or cancel it first.'**
+  String get errJobRunning;
+
+  /// No description provided for @readOnlyNovel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can read this novel but not change it.'**
+  String get readOnlyNovel;
+
+  /// No description provided for @changedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone changed this novel while you were editing. Reload to see their version; your text is still in the form.'**
+  String get changedElsewhere;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28002-6cc1-7933-898f-51dcca65ac71
+status: draft
+created_at: '2026-12-16T17:59:32Z'
+updated_at: '2026-12-16T17:59:32Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can list, create, edit the brief of, delete and see the dashboard of a novel, with the server's own limits and roles respected
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An edit is sent without the version it was based on, a viewer is offered a write, deletion happens without the typed title, or a length is counted differently from the server
+evidence: []
+links:
+- path: app/lib/features/novels/novels_repository.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/novels/novel_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

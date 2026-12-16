@@ -386,4 +386,162 @@ class AppLocalizationsEn extends AppLocalizations {
   String serverVersionLine(String version) {
     return 'Server version $version';
   }
+
+  @override
+  String get novelsTitle => 'Novels';
+
+  @override
+  String get newNovel => 'New novel';
+
+  @override
+  String get novelsEmpty => 'You have no novels yet. Create one to begin.';
+
+  @override
+  String get novelsEmptyViewer => 'No novel has been shared with you yet.';
+
+  @override
+  String get novelTitleLabel => 'Title';
+
+  @override
+  String get novelLanguageLabel => 'Language of the novel';
+
+  @override
+  String get novelLanguageNote => 'Set once, when the novel is created.';
+
+  @override
+  String get novelPremiseLabel => 'Premise';
+
+  @override
+  String get novelPremiseHint =>
+      'What the novel is about, in a few paragraphs.';
+
+  @override
+  String get novelStyleLabel => 'Style guide';
+
+  @override
+  String get novelStyleHint =>
+      'Voice, point of view, tense, tone, words to avoid.';
+
+  @override
+  String get novelLanguageEn => 'English';
+
+  @override
+  String get novelLanguageBn => 'Bangla';
+
+  @override
+  String get createNovel => 'Create novel';
+
+  @override
+  String get creating => 'Creating…';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get saved => 'Saved.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get fieldRequired => 'This is required.';
+
+  @override
+  String fieldTooLong(int max, int count) {
+    return 'At most $max characters ($count entered).';
+  }
+
+  @override
+  String charCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String get tabOverview => 'Overview';
+
+  @override
+  String get tabBrief => 'Brief';
+
+  @override
+  String get backToNovels => 'All novels';
+
+  @override
+  String get statChapters => 'Chapters';
+
+  @override
+  String get statScenes => 'Scenes';
+
+  @override
+  String get statWritten => 'Scenes written';
+
+  @override
+  String get statWords => 'Words';
+
+  @override
+  String get statStale => 'Scenes to review';
+
+  @override
+  String get statSpent => 'Spent';
+
+  @override
+  String get statBudget => 'Budget left';
+
+  @override
+  String get statNoBudget => 'No cap';
+
+  @override
+  String progressLabel(int written, int total) {
+    return '$written of $total scenes written';
+  }
+
+  @override
+  String runningJob(String kind) {
+    return 'A job is running: $kind';
+  }
+
+  @override
+  String jobPaused(String status) {
+    return 'A job is paused: $status';
+  }
+
+  @override
+  String get noJobs => 'No job is running.';
+
+  @override
+  String get deleteNovel => 'Delete novel';
+
+  @override
+  String deleteTitle(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get deleteBody =>
+      'This deletes the novel with its chapters, every revision of its prose, its canon, jobs and exports. It cannot be undone.';
+
+  @override
+  String get deleteTypeToConfirm => 'Type the title to confirm.';
+
+  @override
+  String get deleteConfirmButton => 'Delete forever';
+
+  @override
+  String get deleting => 'Deleting…';
+
+  @override
+  String get errJobRunning =>
+      'A job is working on this novel. Wait for it to finish or cancel it first.';
+
+  @override
+  String get readOnlyNovel => 'You can read this novel but not change it.';
+
+  @override
+  String get changedElsewhere =>
+      'Someone changed this novel while you were editing. Reload to see their version; your text is still in the form.';
+
+  @override
+  String get loadMore => 'Load more';
 }

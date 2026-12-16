@@ -11,6 +11,7 @@ import 'package:novelist_app/features/shell/commands.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_server.dart';
+import '../support/novel_fixtures.dart';
 
 const signedIn = {
   'servers.profiles':
@@ -19,8 +20,7 @@ const signedIn = {
 };
 
 FakeServer server({String role = 'owner'}) =>
-    FakeServer.healthy()
-      ..on('GET /v1/me', (o) => Reply.ok(FakeServer.meJson(role: role)));
+    novelServer(role: role, empty: true);
 
 Future<ProviderContainerLike> open(
   WidgetTester tester, {
@@ -81,12 +81,18 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Your novels will be listed here.'), findsOneWidget);
+      expect(
+        find.text('You have no novels yet. Create one to begin.'),
+        findsOneWidget,
+      );
       await tapText(tester, 'Settings');
       expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Sign out'), findsOneWidget);
       await tapText(tester, 'Novels');
-      expect(find.text('Your novels will be listed here.'), findsOneWidget);
+      expect(
+        find.text('You have no novels yet. Create one to begin.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('signing out from the sidebar leaves for the connection page', (
@@ -140,7 +146,10 @@ void main() {
       await openPalette(tester);
       await tester.tap(find.text('Go to novels'));
       await tester.pumpAndSettle();
-      expect(find.text('Your novels will be listed here.'), findsOneWidget);
+      expect(
+        find.text('You have no novels yet. Create one to begin.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no match says so', (tester) async {

@@ -385,4 +385,163 @@ class AppLocalizationsBn extends AppLocalizations {
   String serverVersionLine(String version) {
     return 'সার্ভারের সংস্করণ $version';
   }
+
+  @override
+  String get novelsTitle => 'উপন্যাস';
+
+  @override
+  String get newNovel => 'নতুন উপন্যাস';
+
+  @override
+  String get novelsEmpty =>
+      'আপনার এখনও কোনো উপন্যাস নেই। শুরু করতে একটি তৈরি করুন।';
+
+  @override
+  String get novelsEmptyViewer =>
+      'আপনার সাথে এখনও কোনো উপন্যাস শেয়ার করা হয়নি।';
+
+  @override
+  String get novelTitleLabel => 'শিরোনাম';
+
+  @override
+  String get novelLanguageLabel => 'উপন্যাসের ভাষা';
+
+  @override
+  String get novelLanguageNote => 'উপন্যাস তৈরির সময় একবারই ঠিক করা হয়।';
+
+  @override
+  String get novelPremiseLabel => 'মূল ভাবনা';
+
+  @override
+  String get novelPremiseHint => 'উপন্যাসটি কী নিয়ে, কয়েকটি অনুচ্ছেদে।';
+
+  @override
+  String get novelStyleLabel => 'লেখার ধরন';
+
+  @override
+  String get novelStyleHint => 'কণ্ঠস্বর, দৃষ্টিকোণ, কাল, সুর, এড়ানোর শব্দ।';
+
+  @override
+  String get novelLanguageEn => 'ইংরেজি';
+
+  @override
+  String get novelLanguageBn => 'বাংলা';
+
+  @override
+  String get createNovel => 'উপন্যাস তৈরি করুন';
+
+  @override
+  String get creating => 'তৈরি হচ্ছে…';
+
+  @override
+  String get saveChanges => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get saving => 'সংরক্ষণ হচ্ছে…';
+
+  @override
+  String get saved => 'সংরক্ষিত।';
+
+  @override
+  String get cancel => 'বাতিল';
+
+  @override
+  String get fieldRequired => 'এটি আবশ্যক।';
+
+  @override
+  String fieldTooLong(int max, int count) {
+    return 'সর্বোচ্চ $max অক্ষর ($countটি দেওয়া হয়েছে)।';
+  }
+
+  @override
+  String charCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String get tabOverview => 'সারসংক্ষেপ';
+
+  @override
+  String get tabBrief => 'ব্রিফ';
+
+  @override
+  String get backToNovels => 'সব উপন্যাস';
+
+  @override
+  String get statChapters => 'অধ্যায়';
+
+  @override
+  String get statScenes => 'দৃশ্য';
+
+  @override
+  String get statWritten => 'লেখা দৃশ্য';
+
+  @override
+  String get statWords => 'শব্দ';
+
+  @override
+  String get statStale => 'পর্যালোচনার দৃশ্য';
+
+  @override
+  String get statSpent => 'খরচ';
+
+  @override
+  String get statBudget => 'বাজেট বাকি';
+
+  @override
+  String get statNoBudget => 'সীমা নেই';
+
+  @override
+  String progressLabel(int written, int total) {
+    return '$totalটির মধ্যে $writtenটি দৃশ্য লেখা হয়েছে';
+  }
+
+  @override
+  String runningJob(String kind) {
+    return 'একটি কাজ চলছে: $kind';
+  }
+
+  @override
+  String jobPaused(String status) {
+    return 'একটি কাজ থেমে আছে: $status';
+  }
+
+  @override
+  String get noJobs => 'কোনো কাজ চলছে না।';
+
+  @override
+  String get deleteNovel => 'উপন্যাস মুছুন';
+
+  @override
+  String deleteTitle(String title) {
+    return '“$title” মুছবেন?';
+  }
+
+  @override
+  String get deleteBody =>
+      'এটি উপন্যাসটি, এর অধ্যায়, গদ্যের প্রতিটি সংস্করণ, ক্যানন, কাজ ও এক্সপোর্টসহ মুছে দেবে। এটি ফেরানো যায় না।';
+
+  @override
+  String get deleteTypeToConfirm => 'নিশ্চিত করতে শিরোনামটি লিখুন।';
+
+  @override
+  String get deleteConfirmButton => 'চিরতরে মুছুন';
+
+  @override
+  String get deleting => 'মুছে ফেলা হচ্ছে…';
+
+  @override
+  String get errJobRunning =>
+      'এই উপন্যাসে একটি কাজ চলছে। শেষ হওয়া পর্যন্ত অপেক্ষা করুন অথবা আগে বাতিল করুন।';
+
+  @override
+  String get readOnlyNovel =>
+      'আপনি এই উপন্যাস পড়তে পারেন কিন্তু বদলাতে পারেন না।';
+
+  @override
+  String get changedElsewhere =>
+      'আপনি সম্পাদনা করার সময় কেউ এই উপন্যাস বদলেছেন। তাদের সংস্করণ দেখতে আবার লোড করুন; আপনার লেখা ফর্মেই আছে।';
+
+  @override
+  String get loadMore => 'আরও লোড করুন';
 }

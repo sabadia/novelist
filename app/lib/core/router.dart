@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/features/auth/connect_page.dart';
 import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/features/novels/novel_page.dart';
 import 'package:novelist_app/features/novels/novels_page.dart';
 import 'package:novelist_app/features/settings/settings_page.dart';
 import 'package:novelist_app/features/shell/app_shell.dart';
@@ -33,6 +34,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => AppShell(child: child),
         routes: [
           GoRoute(path: '/', builder: (context, state) => const NovelsPage()),
+          GoRoute(
+            path: '/novels/:id',
+            redirect: (context, state) =>
+                '/novels/${state.pathParameters['id']}/overview',
+          ),
+          GoRoute(
+            path: '/novels/:id/:section',
+            builder: (context, state) => NovelPage(
+              novelId: state.pathParameters['id']!,
+              section: state.pathParameters['section']!,
+            ),
+          ),
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsPage(),
