@@ -18,7 +18,7 @@ MIN_APP_VERSION = "1.0.0"
 """The oldest app this server's API still suits. Raised only by a breaking change."""
 
 FEATURES: dict[str, bool] = {
-    "pairing": False,
+    "pairing": True,
     "admin_config": False,
     "web_app": False,
     "worker_status": False,

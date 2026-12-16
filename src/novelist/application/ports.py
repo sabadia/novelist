@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from collections.abc import Collection, Mapping, Sequence
 from decimal import Decimal
 from types import TracebackType
@@ -28,6 +29,7 @@ from novelist.domain.manuscript import (
     Scene,
     SceneRevision,
 )
+from novelist.domain.pairing import PairingSpec
 from novelist.domain.repairs import RepairProposal, RepairStatus
 
 
@@ -398,6 +400,24 @@ class TokenRepository(Protocol):
     async def ungrant(self, token_id: str, novel_id: str) -> None: ...
 
 
+class PairingStore(Protocol):
+    async def create(
+        self,
+        digest: bytes,
+        spec: PairingSpec,
+        *,
+        created_by: str,
+        expires_at: dt.datetime,
+        now: dt.datetime,
+    ) -> str:
+        """Keep a one-time code (by digest) and drop long-expired ones."""
+        ...
+
+    async def redeem(self, digest: bytes, *, now: dt.datetime) -> PairingSpec | None:
+        """Use a fresh, unused code once; ``None`` if it is unknown, used or expired."""
+        ...
+
+
 class JobControl(Protocol):
     """What the API needs to start and steer jobs; the durable client implements it."""
 
@@ -535,6 +555,9 @@ class UnitOfWork(Protocol):
 
     @property
     def tokens(self) -> TokenRepository: ...
+
+    @property
+    def pairing(self) -> PairingStore: ...
 
     async def __aenter__(self) -> Self: ...
 

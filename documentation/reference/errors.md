@@ -11,6 +11,7 @@ The command line prints the title, code, field paths and request id, and turns t
 |---|---|---|---|
 | `auth.missing_token` | 401 | No `Authorization: Bearer` header | |
 | `auth.invalid_token` | 401 | The token is unknown, revoked, expired or malformed (one answer for all, on purpose) | |
+| `pair.invalid_code` | 401 | The pairing code is unknown, already used or expired (one answer for all, on purpose); it counts as a failed sign-in | |
 | `auth.forbidden` | 403 | The token's role is too low for this | |
 | `storage.not_found` | 404 | No such object, **or** the novel is not one this token was granted | |
 | `manuscript.no_prose` | 404 | The scene has no prose yet | |

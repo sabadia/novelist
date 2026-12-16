@@ -41,6 +41,39 @@ def create(
     )
 
 
+@app.command("pair")
+@operation("tokens.create_pairing")
+def pair(
+    name: Annotated[str, typer.Argument(help="What the token is for.")],
+    role: Annotated[str, typer.Option(help="viewer, editor or owner.")] = "editor",
+    novel: Annotated[
+        list[str] | None, typer.Option(help="NOVEL_ID or NOVEL_ID:role. Repeatable.")
+    ] = None,
+    expires_in_days: Annotated[
+        int | None,
+        typer.Option(
+            min=1, max=3650, help="Days until the token stops working. Default: it does not expire."
+        ),
+    ] = None,
+    json: Json = False,
+) -> None:
+    """Make a one-time pairing code (ten minutes, works once) for a new token.
+
+    Give the code to the person; their app or `novelist pair` swaps it for the token, so the long
+    secret never has to be typed or sent.
+    """
+    grants = []
+    for entry in novel or []:
+        novel_id, _, grant_role = entry.partition(":")
+        grants.append({"novel_id": parse_id(novel_id), "role": grant_role or "editor"})
+    body = {"name": name, "role": role, "grants": grants, "expires_in_days": expires_in_days}
+    emit(
+        api().request("POST", "/v1/pairing-codes", body=body).json(),
+        as_json=json,
+        text=lambda d: d["code"],
+    )
+
+
 @app.command("list")
 @operation("tokens.list_tokens")
 def list_tokens(

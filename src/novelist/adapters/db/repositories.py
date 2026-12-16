@@ -42,6 +42,7 @@ from novelist.adapters.db.models import (
     SceneRow,
     StaleMarkRow,
 )
+from novelist.adapters.db.pairing import SqlPairing
 from novelist.adapters.db.tokens import SqlTokens
 from novelist.adapters.db.vector import to_literal
 from novelist.application.ports import (
@@ -905,6 +906,7 @@ class SqlUnitOfWork:
     branches: SqlBranches
     exports: SqlExports
     tokens: SqlTokens
+    pairing: SqlPairing
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -922,6 +924,7 @@ class SqlUnitOfWork:
         self.branches = SqlBranches(self._session)
         self.exports = SqlExports(self._session)
         self.tokens = SqlTokens(self._session)
+        self.pairing = SqlPairing(self._session)
         return self
 
     async def __aexit__(

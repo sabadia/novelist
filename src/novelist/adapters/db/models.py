@@ -301,6 +301,30 @@ class ApiTokenRow(Base):
     __table_args__ = (CheckConstraint("role in ('owner', 'editor', 'viewer')", name="tokens_role"),)
 
 
+class PairingCodeRow(Base):
+    """A one-time code, kept as a digest, that an app swaps for a token while it is still fresh."""
+
+    __tablename__ = "pairing_codes"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    digest: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    name: Mapped[str] = mapped_column(Text)
+    role: Mapped[str] = mapped_column(Text)
+    token_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    grants: Mapped[dict[str, str]] = mapped_column(JSONB, server_default="{}")
+    created_by: Mapped[str | None] = mapped_column(
+        ID, ForeignKey("api_tokens.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[dt.datetime] = _created()
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint("role in ('owner', 'editor', 'viewer')", name="pairing_role"),
+        Index("pairing_codes_expires", "expires_at"),
+    )
+
+
 class MembershipRow(Base):
     __tablename__ = "memberships"
 

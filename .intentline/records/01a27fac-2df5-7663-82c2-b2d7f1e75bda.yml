@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fac-2df5-7663-82c2-b2d7f1e75bda
+status: draft
+created_at: '2026-12-16T16:25:20Z'
+updated_at: '2026-12-16T16:25:20Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A one-time pairing code lets an app obtain a token once, within ten minutes, without anyone typing the long secret
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A code works twice, works after expiry, is stored in clear, or a wrong code reveals more than any other failure
+evidence: []
+links:
+- path: src/novelist/api/routers/tokens.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/pairing.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

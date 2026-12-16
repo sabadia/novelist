@@ -79,6 +79,32 @@ def login(
     typer.echo(f"saved to {path}")
 
 
+def redeem_pairing(
+    url: Annotated[str, typer.Option(help="The API's address.")] = "",
+    json: Json = False,
+) -> None:
+    """Swap a pairing code for a token and save it, as `login` would.
+
+    The code is read from the hidden prompt, or from standard input when it is piped. It works
+    once and only for ten minutes.
+    """
+    code = (
+        sys.stdin.read()
+        if not sys.stdin.isatty()
+        else typer.prompt("Pairing code", hide_input=True)
+    ).strip()
+    if not code:
+        fail("No code given.", INVALID)
+    base = (url or resolve_credentials()[0] or DEFAULT_URL).rstrip("/")
+    result = (
+        Api(authenticated=False, url=base)
+        .request("POST", "/v1/pair/redeem", body={"code": code})
+        .json()
+    )
+    path = save_credentials(base, result["token"])
+    emit({"saved": str(path), "role": result["role"]}, as_json=json, text=f"saved to {path}")
+
+
 def logout() -> None:
     """Forget the saved token."""
     typer.echo("signed out" if forget_credentials() else "nothing was saved")
@@ -90,6 +116,7 @@ def register(app: typer.Typer) -> None:
     app.command("whoami")(operation("tokens.me")(whoami))
     app.command("models")(operation("usage.get_models")(models))
     app.command("login")(login)
+    app.command("pair")(operation("tokens.redeem_pairing")(redeem_pairing))
     app.command("logout")(logout)
 
 
