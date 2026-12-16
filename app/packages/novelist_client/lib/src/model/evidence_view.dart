@@ -11,17 +11,34 @@ part 'evidence_view.g.dart';
 /// EvidenceView
 ///
 /// Properties:
-/// * [end] 
+/// * [end] - Code points into the revision's text, exclusive.
+/// * [quote] - The cited words. Only `GET /canon/{id}` fills this.
 /// * [revisionId] 
-/// * [start] 
+/// * [sceneId] - The revision's scene. Only `GET /canon/{id}` fills this.
+/// * [sceneOrdinal] - That scene's position. Only `GET /canon/{id}` fills this.
+/// * [start] - Code points into the revision's text, inclusive.
 @BuiltValue()
 abstract class EvidenceView implements Built<EvidenceView, EvidenceViewBuilder> {
+  /// Code points into the revision's text, exclusive.
   @BuiltValueField(wireName: r'end')
   int get end;
+
+  /// The cited words. Only `GET /canon/{id}` fills this.
+  @BuiltValueField(wireName: r'quote')
+  String? get quote;
 
   @BuiltValueField(wireName: r'revision_id')
   String get revisionId;
 
+  /// The revision's scene. Only `GET /canon/{id}` fills this.
+  @BuiltValueField(wireName: r'scene_id')
+  String? get sceneId;
+
+  /// That scene's position. Only `GET /canon/{id}` fills this.
+  @BuiltValueField(wireName: r'scene_ordinal')
+  int? get sceneOrdinal;
+
+  /// Code points into the revision's text, inclusive.
   @BuiltValueField(wireName: r'start')
   int get start;
 
@@ -53,11 +70,32 @@ class _$EvidenceViewSerializer implements PrimitiveSerializer<EvidenceView> {
       object.end,
       specifiedType: const FullType(int),
     );
+    if (object.quote != null) {
+      yield r'quote';
+      yield serializers.serialize(
+        object.quote,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'revision_id';
     yield serializers.serialize(
       object.revisionId,
       specifiedType: const FullType(String),
     );
+    if (object.sceneId != null) {
+      yield r'scene_id';
+      yield serializers.serialize(
+        object.sceneId,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.sceneOrdinal != null) {
+      yield r'scene_ordinal';
+      yield serializers.serialize(
+        object.sceneOrdinal,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'start';
     yield serializers.serialize(
       object.start,
@@ -93,12 +131,36 @@ class _$EvidenceViewSerializer implements PrimitiveSerializer<EvidenceView> {
           ) as int;
           result.end = valueDes;
           break;
+        case r'quote':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.quote = valueDes;
+          break;
         case r'revision_id':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
           result.revisionId = valueDes;
+          break;
+        case r'scene_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.sceneId = valueDes;
+          break;
+        case r'scene_ordinal':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.sceneOrdinal = valueDes;
           break;
         case r'start':
           final valueDes = serializers.deserialize(

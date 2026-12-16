@@ -170,7 +170,8 @@ async def test_canon_search_filters_names_entities_and_cites_evidence(
     ).json()["items"][0]
     assert located["subject_name"] == "Mara" and located["object_name"] == "The Lighthouse"
     assert located["valid_from"] == 1 and located["valid_to"] == 4
-    assert located["evidence"] == [{"revision_id": rev, "start": 0, "end": 9}]
+    uncited = {"scene_id": None, "scene_ordinal": None, "quote": None}  # a search reads no prose
+    assert located["evidence"] == [{"revision_id": rev, "start": 0, "end": 9, **uncited}]
 
     async def find(query):
         return [
