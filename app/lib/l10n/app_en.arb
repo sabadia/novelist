@@ -803,5 +803,66 @@
         "type": "String"
       }
     }
+  },
+  "tabBible": "Bible",
+  "bibleCharacters": "Characters",
+  "biblePlaces": "Places",
+  "bibleItems": "Items",
+  "bibleGroups": "Groups",
+  "bibleRules": "World rules",
+  "bibleArcs": "Story arcs",
+  "bibleAdd": "Add",
+  "bibleEmpty": "Nothing here yet.",
+  "bibleNew": "New entry",
+  "bibleEdit": "Edit",
+  "bibleDelete": "Delete",
+  "bibleKindLabel": "Kind",
+  "kindCharacter": "Character",
+  "kindLocation": "Place",
+  "kindItem": "Item",
+  "kindGroup": "Group",
+  "bibleNameLabel": "Name",
+  "bibleAliasesLabel": "Other names, one per line",
+  "bibleAliasesTooMany": "At most {max} other names.",
+  "@bibleAliasesTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bibleDescriptionLabel": "Description",
+  "bibleAliases": "Also: {names}",
+  "@bibleAliases": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "bibleDeleteTitle": "Delete “{name}”?",
+  "@bibleDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bibleDeleteBody": "This removes the entry from the story bible. It cannot be undone.",
+  "errEntityInUse": "The story's facts still refer to this, so it cannot be deleted.",
+  "bibleLoadTheirs": "Load their version",
+  "bibleStale": "Someone changed this entry while you were editing.",
+  "rulesHint": "Facts about the world that every scene must respect.",
+  "arcsHint": "The through-lines of the story.",
+  "listAddLine": "Add a line",
+  "listRemoveLine": "Remove",
+  "listEmptyLine": "Write something or remove the line.",
+  "listFull": "At most {max} lines.",
+  "@listFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

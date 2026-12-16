@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2807d-f85a-7106-936f-5622d80f4551
+status: draft
+created_at: '2026-12-16T20:14:28Z'
+updated_at: '2026-12-16T20:14:28Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'A person can see and keep the story bible: characters, places, items, groups, world rules and arcs, without overwriting someone else''s change'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A save is sent without the version read, an entry is deleted without asking, a refusal because facts use it reads as something else, or a viewer is offered a change
+evidence: []
+links:
+- path: app/lib/features/bible/bible_repository.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/bible/bible_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

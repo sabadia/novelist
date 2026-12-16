@@ -22,6 +22,8 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.errJobRunning;
     case 'outline.insert_unsupported':
       return l10n.addSceneNote;
+    case 'manuscript.entity_in_use':
+      return l10n.errEntityInUse;
     case 'job.not_started':
       return l10n.errJobNotStarted;
     case 'job.cannot_resume':
