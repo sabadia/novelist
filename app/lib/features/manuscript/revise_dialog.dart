@@ -109,13 +109,7 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),
-            ShadAlert.destructive(
-              description: Text(
-                _error!.kind == AppErrorKind.conflict
-                    ? l10n.errJobRunning
-                    : errorText(l10n, _error!),
-              ),
-            ),
+            ShadAlert.destructive(description: Text(errorText(l10n, _error!))),
           ],
         ],
       ),

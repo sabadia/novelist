@@ -25,14 +25,14 @@ void main() {
     test('code, title, detail and request id are kept', () {
       final error = AppError.fromDio(
         response(409, {
-          'code': 'job.already_running',
+          'code': 'novel.has_active_jobs',
           'title': 'A job is running',
           'detail': 'wait',
           'request_id': 'abc',
         }),
       );
       expect(error.kind, AppErrorKind.conflict);
-      expect(error.code, 'job.already_running');
+      expect(error.code, 'novel.has_active_jobs');
       expect(error.title, 'A job is running');
       expect(error.requestId, 'abc');
     });
