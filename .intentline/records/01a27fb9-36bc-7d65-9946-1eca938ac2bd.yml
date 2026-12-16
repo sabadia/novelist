@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fb9-36bc-7d65-9946-1eca938ac2bd
+status: draft
+created_at: '2026-12-16T16:39:34Z'
+updated_at: '2026-12-16T16:39:34Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The app follows the system light/dark, defaults its accent to the system accent, and any accent the person picks stays readable
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A chosen colour gives text on a button below 4.5:1 or a control below 3:1 against the page, a damaged saved setting stops the app, or the app ignores the system brightness
+evidence: []
+links:
+- path: app/lib/design/accent.dart
+  start_line: null
+  end_line: null
+- path: app/lib/design/theme_settings.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

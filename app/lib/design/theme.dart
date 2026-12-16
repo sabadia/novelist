@@ -1,17 +1,23 @@
-import 'dart:ui' show Brightness;
+import 'dart:ui' show Brightness, Color;
 
+import 'package:novelist_app/design/accent.dart';
+import 'package:novelist_app/design/theme_settings.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-/// The app's themes. The accent system (system colour, presets, custom colour) replaces the
-/// fixed monochrome scheme used here once the design-system issue lands.
+/// The app's themes, built from what the person chose and what the system says.
 abstract final class AppTheme {
-  static ShadThemeData light() => ShadThemeData(
-    brightness: Brightness.light,
-    colorScheme: const ShadZincColorScheme.light(),
-  );
-
-  static ShadThemeData dark() => ShadThemeData(
-    brightness: Brightness.dark,
-    colorScheme: const ShadZincColorScheme.dark(),
-  );
+  static ShadThemeData build(
+    Brightness brightness,
+    ThemeSettings settings, {
+    Color? systemAccent,
+  }) {
+    return ShadThemeData(
+      brightness: brightness,
+      colorScheme: schemeFor(
+        brightness,
+        settings.accent,
+        systemAccent: systemAccent,
+      ),
+    );
+  }
 }
