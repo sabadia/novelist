@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28084-a13a-7f3c-93cb-d240bc34685f
+status: draft
+created_at: '2026-12-16T20:21:45Z'
+updated_at: '2026-12-16T20:21:45Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'A person can keep plot threads and foreshadowing: add, resolve at a scene, delete a mistake'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: One is resolved at or before the scene that opened it, deleted without asking, or a viewer is offered a change
+evidence: []
+links:
+- path: app/lib/features/bible/story_list.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/bible/story_repository.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

@@ -864,5 +864,46 @@
         "type": "int"
       }
     }
-  }
+  },
+  "bibleThreads": "Plot threads",
+  "bibleForeshadowing": "Foreshadowing",
+  "threadsHint": "Questions and lines of action the story has opened and must close.",
+  "foreshadowHint": "Things planted early that the story must pay off.",
+  "storyOpen": "Open",
+  "storyResolved": "Resolved",
+  "storyAll": "All",
+  "storyNewThread": "New plot thread",
+  "storyNewForeshadow": "New foreshadowing",
+  "storyTextLabel": "What it is",
+  "storyOpensLabel": "Opened in scene (empty: from the start)",
+  "storyFromStart": "From the start",
+  "storyOpenedIn": "Opened in scene {scene}",
+  "@storyOpenedIn": {
+    "placeholders": {
+      "scene": {
+        "type": "int"
+      }
+    }
+  },
+  "storyResolvedIn": "Resolved in scene {scene}",
+  "@storyResolvedIn": {
+    "placeholders": {
+      "scene": {
+        "type": "int"
+      }
+    }
+  },
+  "storyResolve": "Resolve",
+  "storyResolveTitle": "Which scene resolves it?",
+  "storyResolveLabel": "Scene number",
+  "storySceneNumber": "Enter a scene number of {min} or more.",
+  "@storySceneNumber": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "storyDeleteTitle": "Delete this entry?",
+  "storyDeleteBody": "Use this for a mistake. To say the story has dealt with it, resolve it instead."
 }

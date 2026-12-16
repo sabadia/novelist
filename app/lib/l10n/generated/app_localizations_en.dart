@@ -1481,4 +1481,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String listFull(int max) {
     return 'At most $max lines.';
   }
+
+  @override
+  String get bibleThreads => 'Plot threads';
+
+  @override
+  String get bibleForeshadowing => 'Foreshadowing';
+
+  @override
+  String get threadsHint =>
+      'Questions and lines of action the story has opened and must close.';
+
+  @override
+  String get foreshadowHint =>
+      'Things planted early that the story must pay off.';
+
+  @override
+  String get storyOpen => 'Open';
+
+  @override
+  String get storyResolved => 'Resolved';
+
+  @override
+  String get storyAll => 'All';
+
+  @override
+  String get storyNewThread => 'New plot thread';
+
+  @override
+  String get storyNewForeshadow => 'New foreshadowing';
+
+  @override
+  String get storyTextLabel => 'What it is';
+
+  @override
+  String get storyOpensLabel => 'Opened in scene (empty: from the start)';
+
+  @override
+  String get storyFromStart => 'From the start';
+
+  @override
+  String storyOpenedIn(int scene) {
+    return 'Opened in scene $scene';
+  }
+
+  @override
+  String storyResolvedIn(int scene) {
+    return 'Resolved in scene $scene';
+  }
+
+  @override
+  String get storyResolve => 'Resolve';
+
+  @override
+  String get storyResolveTitle => 'Which scene resolves it?';
+
+  @override
+  String get storyResolveLabel => 'Scene number';
+
+  @override
+  String storySceneNumber(int min) {
+    return 'Enter a scene number of $min or more.';
+  }
+
+  @override
+  String get storyDeleteTitle => 'Delete this entry?';
+
+  @override
+  String get storyDeleteBody =>
+      'Use this for a mistake. To say the story has dealt with it, resolve it instead.';
 }

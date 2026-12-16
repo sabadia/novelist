@@ -1471,4 +1471,73 @@ class AppLocalizationsBn extends AppLocalizations {
   String listFull(int max) {
     return 'সর্বোচ্চ $maxটি লাইন।';
   }
+
+  @override
+  String get bibleThreads => 'কাহিনির সূত্র';
+
+  @override
+  String get bibleForeshadowing => 'পূর্বাভাস';
+
+  @override
+  String get threadsHint =>
+      'গল্প যে প্রশ্ন ও ঘটনাক্রম খুলেছে এবং শেষ করতে হবে।';
+
+  @override
+  String get foreshadowHint =>
+      'আগে রোপণ করা বিষয়, যার পরিণতি গল্পকে দিতে হবে।';
+
+  @override
+  String get storyOpen => 'খোলা';
+
+  @override
+  String get storyResolved => 'মীমাংসিত';
+
+  @override
+  String get storyAll => 'সব';
+
+  @override
+  String get storyNewThread => 'নতুন কাহিনি-সূত্র';
+
+  @override
+  String get storyNewForeshadow => 'নতুন পূর্বাভাস';
+
+  @override
+  String get storyTextLabel => 'বিষয়টি কী';
+
+  @override
+  String get storyOpensLabel => 'কোন দৃশ্যে শুরু (খালি: শুরু থেকেই)';
+
+  @override
+  String get storyFromStart => 'শুরু থেকেই';
+
+  @override
+  String storyOpenedIn(int scene) {
+    return 'দৃশ্য $scene-এ শুরু';
+  }
+
+  @override
+  String storyResolvedIn(int scene) {
+    return 'দৃশ্য $scene-এ মীমাংসা';
+  }
+
+  @override
+  String get storyResolve => 'মীমাংসা করুন';
+
+  @override
+  String get storyResolveTitle => 'কোন দৃশ্যে এর মীমাংসা?';
+
+  @override
+  String get storyResolveLabel => 'দৃশ্য নম্বর';
+
+  @override
+  String storySceneNumber(int min) {
+    return '$min বা তার বেশি একটি দৃশ্য নম্বর দিন।';
+  }
+
+  @override
+  String get storyDeleteTitle => 'এই ভুক্তিটি মুছবেন?';
+
+  @override
+  String get storyDeleteBody =>
+      'ভুল হলে এটি ব্যবহার করুন। গল্পে এর নিষ্পত্তি হয়েছে বোঝাতে মীমাংসা করুন।';
 }

@@ -7,6 +7,8 @@ import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/bible/bible_repository.dart';
 import 'package:novelist_app/features/bible/entity_dialog.dart';
 import 'package:novelist_app/features/bible/line_list.dart';
+import 'package:novelist_app/features/bible/story_list.dart';
+import 'package:novelist_app/features/bible/story_repository.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:novelist_client/novelist_client.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -22,7 +24,16 @@ class BiblePage extends ConsumerStatefulWidget {
   ConsumerState<BiblePage> createState() => _BiblePageState();
 }
 
-enum _Part { characters, places, items, groups, rules, arcs }
+enum _Part {
+  characters,
+  places,
+  items,
+  groups,
+  rules,
+  arcs,
+  threads,
+  foreshadowing,
+}
 
 class _BiblePageState extends ConsumerState<BiblePage> {
   _Part _part = _Part.characters;
@@ -32,7 +43,7 @@ class _BiblePageState extends ConsumerState<BiblePage> {
     _Part.places => EntityKind.location,
     _Part.items => EntityKind.item,
     _Part.groups => EntityKind.group,
-    _Part.rules || _Part.arcs => null,
+    _ => null,
   };
 
   @override
@@ -49,6 +60,8 @@ class _BiblePageState extends ConsumerState<BiblePage> {
       _Part.groups: l10n.bibleGroups,
       _Part.rules: l10n.bibleRules,
       _Part.arcs: l10n.bibleArcs,
+      _Part.threads: l10n.bibleThreads,
+      _Part.foreshadowing: l10n.bibleForeshadowing,
     };
     final kind = _kindOf(_part);
     return Padding(
@@ -82,7 +95,16 @@ class _BiblePageState extends ConsumerState<BiblePage> {
           ),
           const SizedBox(height: 8),
           Expanded(
-            child: kind == null
+            child: _part == _Part.threads || _part == _Part.foreshadowing
+                ? StoryList(
+                    key: ValueKey(_part),
+                    novelId: widget.novelId,
+                    kind: _part == _Part.threads
+                        ? StoryKind.threads
+                        : StoryKind.foreshadowing,
+                    canEdit: canEdit,
+                  )
+                : kind == null
                 ? LineList(
                     key: ValueKey(_part),
                     novelId: widget.novelId,
