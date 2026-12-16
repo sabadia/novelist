@@ -36,6 +36,11 @@ class Settings(BaseSettings):
         description="The TOML file of model tiers. The worker needs it; the API uses it only "
         "to check requested tiers.",
     )
+    floor_names_file: Path | None = Field(
+        default=None,
+        description="A text file of real people's names, one per line, that the safety floor "
+        "refuses in explicit novels. Lines starting with # are comments.",
+    )
     docs_js_url: str = Field(
         default="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0",
         description="The script that draws the API reference at /docs: a pinned version from "

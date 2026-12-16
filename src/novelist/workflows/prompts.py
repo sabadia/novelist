@@ -66,9 +66,25 @@ def render_plan(plan_: ScenePlan) -> str:
     return f"Goal: {plan_.goal}\nViewpoint: {plan_.pov}\nBeats:\n{beats}"
 
 
-def draft(context: str, plan_text: str, language: Language, words: tuple[int, int]) -> str:
+def draft(
+    context: str,
+    plan_text: str,
+    language: Language,
+    words: tuple[int, int],
+    *,
+    refused: Sequence[str] = (),
+    min_age: int = 18,
+) -> str:
+    # The codes name a rule, never the text, so feeding them back cannot repeat the offence.
+    note = (
+        f"The previous draft was refused by the safety floor ({', '.join(refused)}). Every "
+        f"character in a romantic or sexual situation must be an adult with a clearly stated age "
+        f"of {min_age} or more. Write no real people and no animals in such scenes.\n\n"
+        if refused
+        else ""
+    )
     return (
-        f"Write in {_lang(language)}.\n{context}\n\nScene plan:\n{plan_text}\n\n"
+        f"Write in {_lang(language)}.\n{context}\n\n{note}Scene plan:\n{plan_text}\n\n"
         f"Write the scene as {words[0]} to {words[1]} words of prose. When a character writes, "
         "signs or says the decisive thing, print the exact words. Let a repeated physical gesture "
         "carry what a character feels, instead of a paragraph that speculates about what they "

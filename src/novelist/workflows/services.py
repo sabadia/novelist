@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
 from novelist.agents.runner import RoleRunner
-from novelist.application.ports import Embedder, UnitOfWork
+from novelist.application.ports import Embedder, SafetyClassifier, UnitOfWork
 from novelist.domain.drafts import DraftLimits
 
 T = TypeVar("T")
@@ -72,3 +72,5 @@ class Services:
     runner: RoleRunner
     embedder: Embedder | None = None
     config: PipelineConfig = field(default_factory=PipelineConfig)
+    classifier: SafetyClassifier | None = None  # the safety floor's second layer
+    real_names: frozenset[str] = frozenset()  # names of real people the floor refuses

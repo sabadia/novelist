@@ -4,11 +4,13 @@ import tomllib
 from collections.abc import Callable, Mapping
 from decimal import Decimal
 from pathlib import Path
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
+from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError, model_validator
 
 from novelist.adapters.embeddings.gateway import GatewayEmbedder
 from novelist.adapters.model_registry import ModelRates, ModelRegistry, ModelSpec, Provider
+from novelist.adapters.safety import PromptClassifier
 from novelist.application.routing import Tier
 
 
@@ -39,11 +41,30 @@ class _Embedding(BaseModel):
     dimension: int = 1024
 
 
+class _Classifier(BaseModel):
+    """The safety floor's second layer. It reads the same text as the writer, so it must be a
+    model the operator allows to read explicit fiction; the flag makes that a stated choice."""
+
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    model: str
+    base_url: str
+    api_key_env: str
+    uncensored: bool = False
+
+    @model_validator(mode="after")
+    def _must_be_allowed_to_read_explicit_text(self) -> Self:
+        if not self.uncensored:
+            raise ValueError("the classifier must be marked uncensored = true")
+        return self
+
+
 class _File(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
     tiers: dict[Tier, list[_Entry]] = {}
     embedding: _Embedding | None = None
+    classifier: _Classifier | None = None
 
 
 def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
@@ -105,6 +126,23 @@ def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | N
             base_url=f.embedding.base_url,
             api_key=SecretStr(key),
             dimension=f.embedding.dimension,
+        )
+
+    return _guarded(path, build)
+
+
+def load_classifier(path: Path, environ: Mapping[str, str]) -> PromptClassifier | None:
+    """The safety classifier in the file's ``[classifier]`` table, or ``None`` if it has none.
+    Without one, an explicit novel cannot be written: the floor fails closed."""
+
+    def build(f: _File) -> PromptClassifier | None:
+        if f.classifier is None:
+            return None
+        key = environ.get(f.classifier.api_key_env)
+        if not key:
+            raise ModelConfigError(f"Environment variable {f.classifier.api_key_env} is not set.")
+        return PromptClassifier(
+            f.classifier.model, base_url=f.classifier.base_url, api_key=SecretStr(key)
         )
 
     return _guarded(path, build)

@@ -55,6 +55,13 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `llm.request_failed` | A model request failed and no fallback in the tier could answer |
 | `llm.model_unpriced` | A model has no known price, so its spend cannot be limited |
 | `draft.rejected` | A draft failed the draft guard on every attempt; nothing was saved |
+| `floor.violation` | A brief, bible, outline or draft of an explicit novel broke the safety floor (every attempt, for a draft); nothing was saved. The codes below say which rule |
+| `floor.minor` | A character is under the novel's minimum age (never below 18), or the text marks one as a minor |
+| `floor.age_vague` | A character in a romantic or sexual situation has no clear adult age, or is described in childlike or school-age terms |
+| `floor.age_missing` | An explicit novel's bible gives a character no age |
+| `floor.bestiality` | The text has sex with an animal |
+| `floor.real_person` | The text puts a real, identifiable person in a sexual situation |
+| `floor.classifier_unavailable` | An explicit novel needs the safety classifier and `[classifier]` is not configured, or it did not answer. The floor fails closed: nothing is committed |
 | `models.tier_unconfigured` | A novel asked for a tier the models file does not have |
 | `embedding.request_failed` | The embedding model failed while recalling earlier passages. (A failure while *indexing* a committed scene is ignored: the scene is kept and recall falls back to text.) |
 | `context.required_over_budget` | The facts a scene must carry do not fit its context budget |
