@@ -18,7 +18,7 @@ final sceneTextProvider =
       key,
     ) async {
       final repo = ref.watch(manuscriptRepositoryProvider);
-      ref.watch(selectedBranchProvider);
+      ref.watch(selectedBranchesProvider);
       if (repo == null) throw StateError('not signed in');
       try {
         return await repo.text(key.novelId, key.sceneId);

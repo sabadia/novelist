@@ -3269,6 +3269,150 @@ abstract class AppLocalizations {
   /// **'The scene changed after this repair was written, so it cannot be published.'**
   String get errRepairStale;
 
+  /// No description provided for @tabBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches'**
+  String get tabBranches;
+
+  /// No description provided for @branchesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A branch is another version of the story from a chosen point. The main line stays as it is.'**
+  String get branchesHint;
+
+  /// No description provided for @branchMain.
+  ///
+  /// In en, this message translates to:
+  /// **'main line'**
+  String get branchMain;
+
+  /// No description provided for @branchFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Forked from {parent}'**
+  String branchFrom(String parent);
+
+  /// No description provided for @branchShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares the scenes up to {scene}'**
+  String branchShares(int scene);
+
+  /// No description provided for @branchSharesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Started with all the scenes'**
+  String get branchSharesAll;
+
+  /// No description provided for @branchScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} scenes with prose'**
+  String branchScenes(int count);
+
+  /// No description provided for @branchCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Working here'**
+  String get branchCurrent;
+
+  /// No description provided for @branchSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on this'**
+  String get branchSwitch;
+
+  /// No description provided for @branchFork.
+  ///
+  /// In en, this message translates to:
+  /// **'New branch'**
+  String get branchFork;
+
+  /// No description provided for @branchNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (letters, digits, . _ -)'**
+  String get branchNameLabel;
+
+  /// No description provided for @branchNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a letter or digit; use letters, digits, . _ - (up to 64).'**
+  String get branchNameInvalid;
+
+  /// No description provided for @branchFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fork from'**
+  String get branchFromLabel;
+
+  /// No description provided for @branchAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep scenes up to number (empty: all; 0: none)'**
+  String get branchAtLabel;
+
+  /// No description provided for @errBranchName.
+  ///
+  /// In en, this message translates to:
+  /// **'A branch with this name already exists.'**
+  String get errBranchName;
+
+  /// No description provided for @branchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are working on the branch “{name}”.'**
+  String branchOn(String name);
+
+  /// No description provided for @branchBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the main line'**
+  String get branchBack;
+
+  /// No description provided for @compareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare a scene across branches'**
+  String get compareTitle;
+
+  /// No description provided for @compareScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene number'**
+  String get compareScene;
+
+  /// No description provided for @compareLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get compareLeft;
+
+  /// No description provided for @compareRight.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get compareRight;
+
+  /// No description provided for @compareRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compareRun;
+
+  /// No description provided for @compareNoScene.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no scene with that number.'**
+  String get compareNoScene;
+
+  /// No description provided for @compareSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Both say the same.'**
+  String get compareSame;
+
   /// No description provided for @tokenNotSaved.
   ///
   /// In en, this message translates to:

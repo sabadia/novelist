@@ -1820,6 +1820,88 @@ class AppLocalizationsEn extends AppLocalizations {
       'The scene changed after this repair was written, so it cannot be published.';
 
   @override
+  String get tabBranches => 'Branches';
+
+  @override
+  String get branchesHint =>
+      'A branch is another version of the story from a chosen point. The main line stays as it is.';
+
+  @override
+  String get branchMain => 'main line';
+
+  @override
+  String branchFrom(String parent) {
+    return 'Forked from $parent';
+  }
+
+  @override
+  String branchShares(int scene) {
+    return 'Shares the scenes up to $scene';
+  }
+
+  @override
+  String get branchSharesAll => 'Started with all the scenes';
+
+  @override
+  String branchScenes(int count) {
+    return '$count scenes with prose';
+  }
+
+  @override
+  String get branchCurrent => 'Working here';
+
+  @override
+  String get branchSwitch => 'Work on this';
+
+  @override
+  String get branchFork => 'New branch';
+
+  @override
+  String get branchNameLabel => 'Name (letters, digits, . _ -)';
+
+  @override
+  String get branchNameInvalid =>
+      'Start with a letter or digit; use letters, digits, . _ - (up to 64).';
+
+  @override
+  String get branchFromLabel => 'Fork from';
+
+  @override
+  String get branchAtLabel => 'Keep scenes up to number (empty: all; 0: none)';
+
+  @override
+  String get errBranchName => 'A branch with this name already exists.';
+
+  @override
+  String branchOn(String name) {
+    return 'You are working on the branch “$name”.';
+  }
+
+  @override
+  String get branchBack => 'Back to the main line';
+
+  @override
+  String get compareTitle => 'Compare a scene across branches';
+
+  @override
+  String get compareScene => 'Scene number';
+
+  @override
+  String get compareLeft => 'From';
+
+  @override
+  String get compareRight => 'To';
+
+  @override
+  String get compareRun => 'Compare';
+
+  @override
+  String get compareNoScene => 'There is no scene with that number.';
+
+  @override
+  String get compareSame => 'Both say the same.';
+
+  @override
   String get tokenNotSaved =>
       'Your token could not be saved on this device, so you will need to sign in again next time.';
 }

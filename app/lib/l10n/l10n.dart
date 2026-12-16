@@ -24,6 +24,8 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.addSceneNote;
     case 'manuscript.entity_in_use':
       return l10n.errEntityInUse;
+    case 'branch.name_taken':
+      return l10n.errBranchName;
     case 'repair.not_proposed':
       return l10n.errRepairNotProposed;
     case 'repair.stale_base':

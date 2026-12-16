@@ -5,7 +5,9 @@ import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/core/branch.dart';
 import 'package:novelist_app/features/bible/bible_page.dart';
+import 'package:novelist_app/features/branches/branches_page.dart';
 import 'package:novelist_app/features/canon/canon_page.dart';
 import 'package:novelist_app/features/jobs/generate_page.dart';
 import 'package:novelist_app/features/jobs/jobs_section.dart';
@@ -90,6 +92,26 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                   ),
               ],
             ),
+            if (ref.watch(selectedBranchesProvider)[widget.novelId]
+                case final branch?) ...[
+              const SizedBox(height: 8),
+              ShadAlert(
+                description: Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(l10n.branchOn(branch)),
+                    ShadButton.outline(
+                      size: ShadButtonSize.sm,
+                      onPressed: () => ref
+                          .read(selectedBranchesProvider.notifier)
+                          .select(widget.novelId, null),
+                      child: Text(l10n.branchBack),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             _SectionBar(
               sections: [
@@ -101,6 +123,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('write', l10n.tabWrite),
                 ('jobs', l10n.tabJobs),
                 ('review', l10n.tabReview),
+                ('branches', l10n.tabBranches),
                 ('brief', l10n.tabBrief),
                 if (canEdit) ('spend', l10n.tabSpend),
               ],
@@ -160,6 +183,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 'bible' => BiblePage(novelId: widget.novelId),
                 'canon' => CanonPage(novelId: widget.novelId),
                 'review' => ReviewPage(novelId: widget.novelId),
+                'branches' => BranchesPage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

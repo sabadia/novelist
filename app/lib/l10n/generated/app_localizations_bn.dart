@@ -1803,6 +1803,89 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই মেরামত লেখার পর দৃশ্যটি বদলেছে, তাই প্রকাশ করা যাবে না।';
 
   @override
+  String get tabBranches => 'শাখা';
+
+  @override
+  String get branchesHint =>
+      'শাখা হলো বেছে নেওয়া একটি জায়গা থেকে গল্পের আরেকটি সংস্করণ। মূল ধারা যেমন আছে তেমনই থাকে।';
+
+  @override
+  String get branchMain => 'মূল ধারা';
+
+  @override
+  String branchFrom(String parent) {
+    return '$parent থেকে শাখা';
+  }
+
+  @override
+  String branchShares(int scene) {
+    return 'দৃশ্য $scene পর্যন্ত ভাগাভাগি';
+  }
+
+  @override
+  String get branchSharesAll => 'সব দৃশ্য নিয়ে শুরু';
+
+  @override
+  String branchScenes(int count) {
+    return 'গদ্যসহ $countটি দৃশ্য';
+  }
+
+  @override
+  String get branchCurrent => 'এখানে কাজ হচ্ছে';
+
+  @override
+  String get branchSwitch => 'এতে কাজ করুন';
+
+  @override
+  String get branchFork => 'নতুন শাখা';
+
+  @override
+  String get branchNameLabel => 'নাম (ইংরেজি অক্ষর, সংখ্যা, . _ -)';
+
+  @override
+  String get branchNameInvalid =>
+      'অক্ষর বা সংখ্যা দিয়ে শুরু করুন; অক্ষর, সংখ্যা, . _ - (সর্বোচ্চ ৬৪)।';
+
+  @override
+  String get branchFromLabel => 'কোথা থেকে';
+
+  @override
+  String get branchAtLabel =>
+      'কত নম্বর দৃশ্য পর্যন্ত রাখবেন (খালি: সব; ০: কোনোটি নয়)';
+
+  @override
+  String get errBranchName => 'এই নামে একটি শাখা আগেই আছে।';
+
+  @override
+  String branchOn(String name) {
+    return 'আপনি “$name” শাখায় কাজ করছেন।';
+  }
+
+  @override
+  String get branchBack => 'মূল ধারায় ফিরুন';
+
+  @override
+  String get compareTitle => 'শাখাগুলোর মধ্যে একটি দৃশ্য তুলনা করুন';
+
+  @override
+  String get compareScene => 'দৃশ্য নম্বর';
+
+  @override
+  String get compareLeft => 'এখান থেকে';
+
+  @override
+  String get compareRight => 'এর সঙ্গে';
+
+  @override
+  String get compareRun => 'তুলনা করুন';
+
+  @override
+  String get compareNoScene => 'এই নম্বরের কোনো দৃশ্য নেই।';
+
+  @override
+  String get compareSame => 'দুটোতেই একই লেখা।';
+
+  @override
   String get tokenNotSaved =>
       'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
 }

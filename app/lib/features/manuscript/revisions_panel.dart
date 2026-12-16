@@ -19,7 +19,7 @@ final revisionsProvider = FutureProvider.family<List<RevisionInfo>, SceneKey>((
   key,
 ) async {
   final repo = ref.watch(manuscriptRepositoryProvider);
-  ref.watch(selectedBranchProvider);
+  ref.watch(selectedBranchesProvider);
   if (repo == null) throw StateError('not signed in');
   try {
     return await repo.revisions(key.novelId, key.sceneId);

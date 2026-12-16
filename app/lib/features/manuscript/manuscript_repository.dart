@@ -6,16 +6,17 @@ import 'package:novelist_client/novelist_client.dart';
 
 /// The outline and the prose of a novel, on one branch (null is the main one).
 class ManuscriptRepository {
-  ManuscriptRepository(this._api, this.branch);
+  ManuscriptRepository(this._api, this._branches);
 
   final ApiConnection _api;
-  final String? branch;
+  final Map<String, String> _branches;
 
   ManuscriptApi get _m => _api.client.getManuscriptApi();
 
   Future<Outline> outline(String novelId) async {
     final response = await guard(
-      () => _m.manuscriptGetOutline(novelId: novelId, branch: branch),
+      () =>
+          _m.manuscriptGetOutline(novelId: novelId, branch: _branches[novelId]),
     );
     return response.data!;
   }
@@ -88,7 +89,7 @@ class ManuscriptRepository {
         sceneId: sceneId,
         ifMatch: '"$version"',
         scenePatch: ScenePatch((b) => b..brief = brief),
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -100,7 +101,7 @@ class ManuscriptRepository {
       () => _m.manuscriptGetText(
         novelId: novelId,
         sceneId: sceneId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -122,7 +123,7 @@ class ManuscriptRepository {
         sceneId: sceneId,
         ifMatch: '"${baseRevisionId ?? 'none'}"',
         proseWrite: ProseWrite((b) => b..text = text),
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -139,7 +140,7 @@ class ManuscriptRepository {
           sceneId: sceneId,
           cursor: cursor,
           limit: 200,
-          branch: branch,
+          branch: _branches[novelId],
         ),
       );
       final page = response.data;
@@ -160,7 +161,7 @@ class ManuscriptRepository {
         novelId: novelId,
         sceneId: sceneId,
         revisionId: revisionId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -196,7 +197,7 @@ class ManuscriptRepository {
         novelId: novelId,
         sceneId: sceneId,
         reviseRequest: ReviseRequest((b) => b..budgetUsd = budgetUsd),
-        branch: branch,
+        branch: _branches[novelId],
         idempotencyKey: idempotencyKey,
       ),
     );
@@ -206,8 +207,8 @@ class ManuscriptRepository {
 
 final manuscriptRepositoryProvider = Provider<ManuscriptRepository?>((ref) {
   final api = ref.watch(apiProvider);
-  final branch = ref.watch(selectedBranchProvider);
-  return api == null ? null : ManuscriptRepository(api, branch);
+  final branches = ref.watch(selectedBranchesProvider);
+  return api == null ? null : ManuscriptRepository(api, branches);
 });
 
 final outlineProvider = FutureProvider.family<Outline, String>((
