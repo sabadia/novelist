@@ -13,7 +13,7 @@ from pydantic_ai.models.fallback import FallbackModel
 
 from novelist.adapters.endpoint import check_endpoint
 from novelist.agents.telemetry import is_transient
-from novelist.application.routing import Role, Tier, role_tier
+from novelist.application.routing import NoUncensoredRouteError, Role, Tier, role_tier
 from novelist.domain.manuscript import Language
 
 
@@ -58,6 +58,10 @@ class ModelSpec:
     # Gemini's, as a gateway reports it, may not. ``None`` means unknown, and the thinking tokens
     # are then added to the output, which can only over-count.
     reasoning_in_output: bool | None = None
+    # The operator's statement that this model's provider allows it to read and write explicit
+    # fiction. The app does not check the provider's terms; it only never sends an explicit novel
+    # anywhere this is false.
+    uncensored: bool = False
 
     def __post_init__(self) -> None:
         if self.price_ref is not None:
@@ -146,6 +150,11 @@ class ModelRegistry:
         """The tiers the operator configured."""
         return tuple(self._tiers)
 
+    @property
+    def uncensored_tiers(self) -> tuple[Tier, ...]:
+        """The tiers with at least one model marked uncensored."""
+        return tuple(t for t, specs in self._tiers.items() if any(s.uncensored for s in specs))
+
     def build(self, spec: ModelSpec) -> Model:
         return self._factory(spec)
 
@@ -155,11 +164,20 @@ class ModelRegistry:
         language: Language,
         *,
         overrides: Mapping[tuple[Role, Language], Tier] | None = None,
+        uncensored_only: bool = False,
     ) -> tuple[ModelSpec, ...]:
+        """The chain for a role. With ``uncensored_only``, only models marked uncensored stay, in
+        order; none left raises :class:`NoUncensoredRouteError` and never falls back to the rest."""
         tier = role_tier(role, language, overrides)
         if tier not in self._tiers:
             raise ValueError(f"Model tier is not configured: {tier}")
-        return self._tiers[tier]
+        chain = self._tiers[tier]
+        if not uncensored_only:
+            return chain
+        allowed = tuple(spec for spec in chain if spec.uncensored)
+        if not allowed:
+            raise NoUncensoredRouteError(tier.value)
+        return allowed
 
     def resolve(
         self,
@@ -167,9 +185,13 @@ class ModelRegistry:
         language: Language,
         *,
         overrides: Mapping[tuple[Role, Language], Tier] | None = None,
+        uncensored_only: bool = False,
     ) -> Model:
         """Build an unmetered chain. Production callers use ``metered_chain`` instead."""
         first, *rest = (
-            self._factory(spec) for spec in self.candidates(role, language, overrides=overrides)
+            self._factory(spec)
+            for spec in self.candidates(
+                role, language, overrides=overrides, uncensored_only=uncensored_only
+            )
         )
         return FallbackModel(first, *rest, fallback_on=retryable) if rest else first

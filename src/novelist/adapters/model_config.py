@@ -30,6 +30,7 @@ class _Entry(BaseModel):
     price_ref: str | None = None
     batch_cost_factor: Decimal = Decimal(1)
     reasoning_in_output: bool | None = None
+    uncensored: bool = False
 
 
 class _Embedding(BaseModel):
@@ -39,6 +40,7 @@ class _Embedding(BaseModel):
     base_url: str
     api_key_env: str
     dimension: int = 1024
+    uncensored: bool = False
 
 
 class _Classifier(BaseModel):
@@ -87,6 +89,7 @@ def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
         price_ref=entry.price_ref,
         batch_cost_factor=entry.batch_cost_factor,
         reasoning_in_output=entry.reasoning_in_output,
+        uncensored=entry.uncensored,
     )
 
 
@@ -112,6 +115,18 @@ def configured_tiers(path: Path) -> dict[Tier, list[tuple[str, str]]]:
     )
 
 
+def adult_route(path: Path) -> tuple[frozenset[Tier], bool]:
+    """The tiers that have a model marked uncensored, and whether a classifier is configured:
+    what an explicit novel needs. Reads no key, so the API can check a request against it."""
+    return _guarded(
+        path,
+        lambda f: (
+            frozenset(t for t, entries in f.tiers.items() if any(e.uncensored for e in entries)),
+            f.classifier is not None,
+        ),
+    )
+
+
 def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | None:
     """The hosted embedder in the file's ``[embedding]`` table, or ``None`` if it has none."""
 
@@ -126,6 +141,7 @@ def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | N
             base_url=f.embedding.base_url,
             api_key=SecretStr(key),
             dimension=f.embedding.dimension,
+            uncensored=f.embedding.uncensored,
         )
 
     return _guarded(path, build)

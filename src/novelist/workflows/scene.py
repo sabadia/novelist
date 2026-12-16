@@ -41,7 +41,7 @@ from novelist.memory.indexing import embed_pending, passages_for_revision
 from novelist.memory.retrieval import RecallRequest, Retriever
 from novelist.workflows import floor, prompts
 from novelist.workflows.claims import canon_events, clean_delta, convert_claims
-from novelist.workflows.services import Services, Steps
+from novelist.workflows.services import Services, Steps, embedder_for
 
 TAIL_WORDS = 600
 
@@ -157,7 +157,10 @@ async def gather(
             for e in entities
             if e.kind is EntityKind.CHARACTER and e.name.casefold() in scene.brief.casefold()
         ]
-        recalled = await Retriever(uow.passages, embedder=services.embedder).recall(
+        recalled = await Retriever(
+            uow.passages,
+            embedder=embedder_for(services, bool(novel and novel.content.explicit)),
+        ).recall(
             RecallRequest(
                 novel_id=novel_id,
                 branch_id=branch.id,
@@ -567,7 +570,11 @@ async def embed_new_passages(services: Services, novel_id: str) -> None:
         return
     try:
         async with services.uow() as uow:
-            await embed_pending(uow.passages, services.embedder, novel_id)
+            novel = await uow.manuscript.get_novel(novel_id)
+            embedder = embedder_for(services, bool(novel and novel.content.explicit))
+            if embedder is None:
+                return
+            await embed_pending(uow.passages, embedder, novel_id)
             await uow.commit()
     except Exception:  # the passages stay unembedded and the next scene retries
         return

@@ -19,7 +19,7 @@ from pydantic_ai.usage import UsageLimits
 
 from novelist.agents.roles import OUTPUT_RETRIES, RoleDeps, RoleOutput, role_agent
 from novelist.agents.telemetry import ModelOutputInvalidError, RoleTierUnavailableError
-from novelist.application.routing import Role, Tier, role_tier
+from novelist.application.routing import NoUncensoredRouteError, Role, Tier, role_tier
 from novelist.application.spend import spend_scope
 from novelist.domain.manuscript import Language
 
@@ -37,10 +37,29 @@ class RoleRunner:
         durability: Callable[[], AbstractCapability[RoleDeps | None]] | None = None,
         tier_models: Mapping[Tier, Callable[[Role, Language], Model]] | None = None,
         tiers_for: Callable[[str], Awaitable[Mapping[Role, Tier]]] | None = None,
+        adult_models: Mapping[Tier, Callable[[Role, Language], Model]] | None = None,
+        adult_for: Callable[[str], Awaitable[bool]] | None = None,
     ) -> None:
         """``tier_models`` builds the model for a role and language on a given tier (other than the
-        role's default); ``tiers_for`` says which tiers a job asked for, by job id."""
+        role's default); ``tiers_for`` says which tiers a job asked for, by job id.
+
+        ``adult_models`` builds the same roles from models marked uncensored only, one set per tier
+        that has such a model; ``adult_for`` says whether a job is for an explicit novel. An adult
+        job never uses an agent outside that set, and fails rather than fall back to one."""
         self._tiers_for = tiers_for
+        self._adult_for = adult_for
+        self._adult: dict[tuple[Role, Language, Tier], Agent[RoleDeps | None, RoleOutput]] = {
+            (role, language, tier): role_agent(
+                role,
+                language,
+                model=build(role, language),
+                capabilities=[durability()] if durability else [],
+                name_suffix=f"-{tier.value}-adult",
+            )
+            for tier, build in (adult_models or {}).items()
+            for role in Role
+            for language in LANGUAGES
+        }
         self._variants: dict[tuple[Role, Language, Tier], Agent[RoleDeps | None, RoleOutput]] = {
             (role, language, tier): role_agent(
                 role,
@@ -70,6 +89,12 @@ class RoleRunner:
     ) -> Agent[RoleDeps | None, RoleOutput]:
         """The agent on the tier this job asked for, else the role's default."""
         wanted = (await self._tiers_for(job_id)).get(role) if self._tiers_for else None
+        if self._adult_for and await self._adult_for(job_id):
+            tier = wanted or role_tier(role, language)
+            try:
+                return self._adult[role, language, tier]
+            except KeyError:
+                raise NoUncensoredRouteError(tier.value) from None
         if wanted is None or wanted is role_tier(role, language):
             return self._agents[role, language]
         try:

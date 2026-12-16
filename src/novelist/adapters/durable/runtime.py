@@ -21,7 +21,7 @@ from novelist.adapters.db.usage import UsageLedger
 from novelist.adapters.durable.app import Durability, DurableApp
 from novelist.adapters.durable.client import JobClient
 from novelist.adapters.model_config import load_classifier, load_embedder, load_registry
-from novelist.adapters.runtime import build_role_runner, job_role_tiers
+from novelist.adapters.runtime import build_role_runner, job_is_adult, job_role_tiers
 from novelist.adapters.telemetry import configure_telemetry
 from novelist.config import Settings, dbos_url
 from novelist.workflows.services import PipelineConfig, Services
@@ -58,6 +58,7 @@ def services_for(
             UsageLedger(sessions),
             durability=durability,
             tiers_for=job_role_tiers(sessions),
+            adult_for=job_is_adult(sessions),
         ),
         embedder=load_embedder(path, environ),
         config=PipelineConfig(),

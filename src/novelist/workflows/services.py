@@ -66,6 +66,16 @@ class PipelineConfig:
     export_ttl_seconds: int = 86_400  # how long a rendered export can be downloaded
 
 
+def embedder_for(services: Services, explicit: bool) -> Embedder | None:
+    """The embedder a novel may use. An explicit novel's passages go only to an embedder the
+    operator marked uncensored; otherwise it runs without vector recall (entity, text and similar
+    word recall still work)."""
+    embedder = services.embedder
+    if embedder is None or not explicit:
+        return embedder
+    return embedder if getattr(embedder, "uncensored", False) else None
+
+
 @dataclass(frozen=True)
 class Services:
     uow: Callable[[], UnitOfWork]

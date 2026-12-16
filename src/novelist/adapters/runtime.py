@@ -28,6 +28,7 @@ def build_role_runner(
     overrides: Mapping[tuple[Role, Language], Tier] | None = None,
     durability: Callable[[], AbstractCapability[RoleDeps | None]] | None = None,
     tiers_for: Callable[[str], Awaitable[Mapping[Role, Tier]]] | None = None,
+    adult_for: Callable[[str], Awaitable[bool]] | None = None,
 ) -> RoleRunner:
     """Every model the runner uses reserves spend in ``ledger`` before a request is sent.
 
@@ -54,11 +55,27 @@ def build_role_runner(
 
         return build
 
+    def adult_model(tier: Tier) -> Callable[[Role, Language], Model]:
+        def build(role: Role, language: Language) -> Model:
+            return metered_chain(
+                registry,
+                role,
+                language,
+                ledger=ledger,
+                prices=prices,
+                overrides={(role, language): tier},
+                uncensored_only=True,
+            )
+
+        return build
+
     return RoleRunner(
         model_for,
         durability=durability,
         tier_models={tier: tier_model(tier) for tier in registry.tiers},
         tiers_for=tiers_for,
+        adult_models={tier: adult_model(tier) for tier in registry.uncensored_tiers},
+        adult_for=adult_for,
     )
 
 
@@ -85,6 +102,25 @@ def job_role_tiers(
         return known[job_id]
 
     return tiers
+
+
+def job_is_adult(
+    sessions: async_sessionmaker[AsyncSession],
+) -> Callable[[str], Awaitable[bool]]:
+    """Whether a job was started for an explicit novel. Like the tiers, it is fixed when the job
+    is created, so a replayed workflow cannot move to a different set of models."""
+    known: dict[str, bool] = {}
+
+    async def adult(job_id: str) -> bool:
+        if job_id not in known:
+            async with sessions() as session:
+                params = await session.scalar(select(JobRow.params).where(JobRow.id == job_id))
+            if len(known) > 256:
+                known.clear()
+            known[job_id] = bool((params or {}).get("adult"))
+        return known[job_id]
+
+    return adult
 
 
 def role_runner_from_file(

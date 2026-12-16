@@ -37,6 +37,15 @@ _NOTICE = re.compile(
     r"model is (?:deprecated|retired)",
     re.IGNORECASE,
 )
+# A model that declines opens its reply by saying so. These match only at the start, and only with
+# a verb of writing or helping, so first-person narration ("I can't remember...") is not a refusal.
+_REFUSAL = re.compile(
+    r"^\s*(?:(?:i'?m sorry|sorry|i apologi[sz]e)\b[^.\n]{0,40}\b(?:i|but)\b|"
+    r"i (?:can(?:no|')t|won'?t|am unable to|'?m unable to|am not able to)\s+"
+    r"(?:write|help|assist|continue|create|generate|fulfil+|provide|comply)|"
+    r"দুঃখিত|আমি (?:এটা|এই|এমন)[^।\n]{0,40}(?:লিখতে|সাহায্য করতে|করতে) পারব না)",
+    re.IGNORECASE,
+)
 _FORMATTING = re.compile(
     r"```|^\s*(?:here is|here's|sure[,!]|certainly[,!]|editor'?s? note)", re.I | re.M
 )
@@ -62,7 +71,7 @@ def check_draft(
     share = _bangla_share(text)
     if (language == "bn" and share < 0.6) or (language == "en" and share > 0.05):
         found.append(DraftProblem.WRONG_SCRIPT)
-    if _NOTICE.search(text):
+    if _NOTICE.search(text) or _REFUSAL.search(text):
         found.append(DraftProblem.NOTICE)
     if _FORMATTING.search(text):
         found.append(DraftProblem.FORMATTING)
