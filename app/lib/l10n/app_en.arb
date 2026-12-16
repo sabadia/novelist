@@ -1109,5 +1109,42 @@
   "compareRun": "Compare",
   "compareNoScene": "There is no scene with that number.",
   "compareSame": "Both say the same.",
+  "tabExports": "Exports",
+  "exportsHint": "The whole manuscript as one file. Exports expire after a while; make a new one when one does.",
+  "exportMake": "Make an export",
+  "exportFormat": "Format",
+  "exportsNone": "No exports yet.",
+  "exportDownload": "Download",
+  "exportDownloading": "Downloading…",
+  "exportSaved": "Saved {name}.",
+  "@exportSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportExpired": "Expired",
+  "exportExpires": "Expires {when}",
+  "@exportExpires": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDetails": "{words} words · {size}",
+  "@exportDetails": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSaveFailed": "The file could not be saved.",
+  "exportsGo": "Go to exports",
   "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
 }

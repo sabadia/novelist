@@ -1886,6 +1886,52 @@ class AppLocalizationsBn extends AppLocalizations {
   String get compareSame => 'দুটোতেই একই লেখা।';
 
   @override
+  String get tabExports => 'এক্সপোর্ট';
+
+  @override
+  String get exportsHint =>
+      'পুরো পাণ্ডুলিপি একটি ফাইলে। এক্সপোর্ট কিছুদিন পর মেয়াদোত্তীর্ণ হয়; হলে নতুন একটি বানান।';
+
+  @override
+  String get exportMake => 'একটি এক্সপোর্ট বানান';
+
+  @override
+  String get exportFormat => 'ফরম্যাট';
+
+  @override
+  String get exportsNone => 'এখনও কোনো এক্সপোর্ট নেই।';
+
+  @override
+  String get exportDownload => 'ডাউনলোড';
+
+  @override
+  String get exportDownloading => 'ডাউনলোড হচ্ছে…';
+
+  @override
+  String exportSaved(String name) {
+    return '$name সংরক্ষিত।';
+  }
+
+  @override
+  String get exportExpired => 'মেয়াদ শেষ';
+
+  @override
+  String exportExpires(String when) {
+    return 'মেয়াদ $when';
+  }
+
+  @override
+  String exportDetails(String words, String size) {
+    return '$words শব্দ · $size';
+  }
+
+  @override
+  String get exportSaveFailed => 'ফাইলটি সংরক্ষণ করা যায়নি।';
+
+  @override
+  String get exportsGo => 'এক্সপোর্টে যান';
+
+  @override
   String get tokenNotSaved =>
       'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
 }

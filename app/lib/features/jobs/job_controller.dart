@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/core/sse/job_follower.dart';
+import 'package:novelist_app/features/exports/exports_repository.dart';
 import 'package:novelist_app/features/jobs/job_history.dart';
 import 'package:novelist_app/features/jobs/jobs_repository.dart';
 import 'package:novelist_app/features/manuscript/manuscript_repository.dart';
@@ -112,6 +113,9 @@ class JobController extends AsyncNotifier<JobState> {
           unawaited(refresh());
         }
         if (_changesTheNovel(event.type)) _novelChanged();
+        if (event.type == 'export.ready') {
+          ref.invalidate(exportsProvider(now.job.novelId));
+        }
       case FollowReconnecting():
         state = AsyncData(now.copyWith(live: LiveState.reconnecting));
       case FollowPolling():

@@ -10,9 +10,12 @@ import '../support/fake_server.dart';
 import '../support/fonts.dart';
 import '../support/novel_fixtures.dart';
 import 'bible_test.dart' show bibleServer;
+import 'branches_test.dart' show branchServer;
 import 'canon_test.dart' show canonServer;
 import 'editor_test.dart' show editorServer;
+import 'exports_test.dart' show exportServer;
 import 'job_history_test.dart' show historyServer;
+import 'review_test.dart' show reviewServer;
 import 'spend_test.dart' show spendServer;
 
 /// A server for each section of a novel.
@@ -26,6 +29,9 @@ final sections = <String, FakeServer Function()>{
   'jobs': historyServer,
   'brief': novelServer,
   'spend': spendServer,
+  'review': reviewServer,
+  'branches': branchServer,
+  'exports': exportServer,
 };
 
 String tabName(AppLocalizations l10n, String section) => switch (section) {
@@ -38,6 +44,9 @@ String tabName(AppLocalizations l10n, String section) => switch (section) {
   'jobs' => l10n.tabJobs,
   'brief' => l10n.tabBrief,
   'spend' => l10n.tabSpend,
+  'review' => l10n.tabReview,
+  'branches' => l10n.tabBranches,
+  'exports' => l10n.tabExports,
   _ => throw ArgumentError(section),
 };
 

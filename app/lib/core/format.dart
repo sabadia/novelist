@@ -32,3 +32,14 @@ final _novelCapPattern = RegExp(
 );
 
 bool isValidNovelCap(String text) => _novelCapPattern.hasMatch(text.trim());
+
+/// A size in bytes as people read it: `812 B`, `14.2 KB`, `3.5 MB`.
+String formatBytes(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
+/// A moment in the person's own time, in the language of the interface.
+String formatDateTime(DateTime moment, String localeName) =>
+    DateFormat.yMMMd(localeName).add_Hm().format(moment.toLocal());

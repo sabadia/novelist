@@ -222,6 +222,16 @@ class _JobPanelState extends ConsumerState<JobPanel> {
           ],
         ),
       ],
+      if (job.kind == JobKind.export_ && job.status == JobStatus.succeeded) ...[
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ShadButton(
+            onPressed: () => context.go('/novels/${widget.novelId}/exports'),
+            child: Text(l10n.exportsGo),
+          ),
+        ),
+      ],
       const SizedBox(height: 20),
       Text(l10n.jobProgress, style: theme.textTheme.large),
       const SizedBox(height: 8),

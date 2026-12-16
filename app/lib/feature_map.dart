@@ -142,18 +142,22 @@ const featureMap = <String, FeatureEntry>{
   ),
   'exports.download_export': FeatureEntry(
     area: 'Exports',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 251,
+    file: 'lib/features/exports/exports_repository.dart',
   ),
+  // Not called: the export list shows everything this returns.
   'exports.get_export': FeatureEntry(
     area: 'Exports',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 251,
+    file: 'lib/features/exports/exports_repository.dart',
   ),
   'exports.list_exports': FeatureEntry(
     area: 'Exports',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 251,
+    file: 'lib/features/exports/exports_repository.dart',
   ),
   'health.healthz': FeatureEntry(
     area: 'Connection check',
@@ -223,8 +227,9 @@ const featureMap = <String, FeatureEntry>{
   ),
   'jobs.start_export': FeatureEntry(
     area: 'Exports',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 251,
+    file: 'lib/features/exports/exports_repository.dart',
   ),
   'jobs.start_generate': FeatureEntry(
     area: 'Generate and live jobs',

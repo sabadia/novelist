@@ -8,6 +8,7 @@ import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/core/branch.dart';
 import 'package:novelist_app/features/bible/bible_page.dart';
 import 'package:novelist_app/features/branches/branches_page.dart';
+import 'package:novelist_app/features/exports/exports_page.dart';
 import 'package:novelist_app/features/canon/canon_page.dart';
 import 'package:novelist_app/features/jobs/generate_page.dart';
 import 'package:novelist_app/features/jobs/jobs_section.dart';
@@ -124,6 +125,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('jobs', l10n.tabJobs),
                 ('review', l10n.tabReview),
                 ('branches', l10n.tabBranches),
+                ('exports', l10n.tabExports),
                 ('brief', l10n.tabBrief),
                 if (canEdit) ('spend', l10n.tabSpend),
               ],
@@ -184,6 +186,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 'canon' => CanonPage(novelId: widget.novelId),
                 'review' => ReviewPage(novelId: widget.novelId),
                 'branches' => BranchesPage(novelId: widget.novelId),
+                'exports' => ExportsPage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

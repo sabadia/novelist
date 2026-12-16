@@ -553,5 +553,18 @@
   "compareRun": "তুলনা করুন",
   "compareNoScene": "এই নম্বরের কোনো দৃশ্য নেই।",
   "compareSame": "দুটোতেই একই লেখা।",
+  "tabExports": "এক্সপোর্ট",
+  "exportsHint": "পুরো পাণ্ডুলিপি একটি ফাইলে। এক্সপোর্ট কিছুদিন পর মেয়াদোত্তীর্ণ হয়; হলে নতুন একটি বানান।",
+  "exportMake": "একটি এক্সপোর্ট বানান",
+  "exportFormat": "ফরম্যাট",
+  "exportsNone": "এখনও কোনো এক্সপোর্ট নেই।",
+  "exportDownload": "ডাউনলোড",
+  "exportDownloading": "ডাউনলোড হচ্ছে…",
+  "exportSaved": "{name} সংরক্ষিত।",
+  "exportExpired": "মেয়াদ শেষ",
+  "exportExpires": "মেয়াদ {when}",
+  "exportDetails": "{words} শব্দ · {size}",
+  "exportSaveFailed": "ফাইলটি সংরক্ষণ করা যায়নি।",
+  "exportsGo": "এক্সপোর্টে যান",
   "tokenNotSaved": "এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।"
 }

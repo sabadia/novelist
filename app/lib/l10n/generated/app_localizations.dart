@@ -3413,6 +3413,84 @@ abstract class AppLocalizations {
   /// **'Both say the same.'**
   String get compareSame;
 
+  /// No description provided for @tabExports.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports'**
+  String get tabExports;
+
+  /// No description provided for @exportsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole manuscript as one file. Exports expire after a while; make a new one when one does.'**
+  String get exportsHint;
+
+  /// No description provided for @exportMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make an export'**
+  String get exportMake;
+
+  /// No description provided for @exportFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get exportFormat;
+
+  /// No description provided for @exportsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No exports yet.'**
+  String get exportsNone;
+
+  /// No description provided for @exportDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get exportDownload;
+
+  /// No description provided for @exportDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get exportDownloading;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}.'**
+  String exportSaved(String name);
+
+  /// No description provided for @exportExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get exportExpired;
+
+  /// No description provided for @exportExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {when}'**
+  String exportExpires(String when);
+
+  /// No description provided for @exportDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{words} words · {size}'**
+  String exportDetails(String words, String size);
+
+  /// No description provided for @exportSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved.'**
+  String get exportSaveFailed;
+
+  /// No description provided for @exportsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to exports'**
+  String get exportsGo;
+
   /// No description provided for @tokenNotSaved.
   ///
   /// In en, this message translates to:
