@@ -2242,6 +2242,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write or edit'**
   String get gateWrite;
+
+  /// No description provided for @tabSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend and models'**
+  String get tabSpend;
+
+  /// No description provided for @spendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this novel has spent'**
+  String get spendTitle;
+
+  /// No description provided for @spendTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted against the cap'**
+  String get spendTotal;
+
+  /// No description provided for @spendCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Cap'**
+  String get spendCap;
+
+  /// No description provided for @spendRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get spendRemaining;
+
+  /// No description provided for @spendSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get spendSettled;
+
+  /// No description provided for @spendInFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved by a running job'**
+  String get spendInFlight;
+
+  /// No description provided for @spendUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Possibly billed, never confirmed'**
+  String get spendUnresolved;
+
+  /// No description provided for @spendPerThousand.
+  ///
+  /// In en, this message translates to:
+  /// **'Per 1,000 words'**
+  String get spendPerThousand;
+
+  /// No description provided for @spendByRole.
+  ///
+  /// In en, this message translates to:
+  /// **'By role'**
+  String get spendByRole;
+
+  /// No description provided for @spendNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been spent yet.'**
+  String get spendNone;
+
+  /// No description provided for @spendRoleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{calls, plural, =1{1 call} other{{calls} calls}}, {input} tokens in, {output} tokens out'**
+  String spendRoleLine(int calls, String input, String output);
+
+  /// No description provided for @novelSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending cap and models'**
+  String get novelSettingsTitle;
+
+  /// No description provided for @settingsOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an owner of this novel can change these.'**
+  String get settingsOwnerOnly;
+
+  /// No description provided for @capLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cap on all spending for this novel (USD, empty for none)'**
+  String get capLabel;
+
+  /// No description provided for @capInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount like 5 or 12.50 (up to 999999.999999).'**
+  String get capInvalid;
+
+  /// No description provided for @capBelowSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} is already counted, so this cap stops all new work.'**
+  String capBelowSpent(String spent);
+
+  /// No description provided for @tiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which models each role uses'**
+  String get tiersTitle;
+
+  /// No description provided for @tierDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default ({tier})'**
+  String tierDefault(String tier);
+
+  /// No description provided for @tierPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get tierPremium;
+
+  /// No description provided for @tierStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get tierStandard;
+
+  /// No description provided for @tierEconomy.
+  ///
+  /// In en, this message translates to:
+  /// **'Economy'**
+  String get tierEconomy;
+
+  /// No description provided for @tierLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get tierLocal;
+
+  /// No description provided for @tierMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier} (not configured)'**
+  String tierMissing(String tier);
+
+  /// No description provided for @tiersUnconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'These roles would use a tier the server has not configured, so jobs would fail: {roles}.'**
+  String tiersUnconfigured(String roles);
+
+  /// No description provided for @tierModels.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier}: {models}'**
+  String tierModels(String tier, String models);
+
+  /// No description provided for @roleArchitect.
+  ///
+  /// In en, this message translates to:
+  /// **'Story architect'**
+  String get roleArchitect;
+
+  /// No description provided for @roleOutliner.
+  ///
+  /// In en, this message translates to:
+  /// **'Outliner'**
+  String get roleOutliner;
+
+  /// No description provided for @rolePlanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene planner'**
+  String get rolePlanner;
+
+  /// No description provided for @roleNovelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Novelist'**
+  String get roleNovelist;
+
+  /// No description provided for @roleExtractor.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact extractor'**
+  String get roleExtractor;
+
+  /// No description provided for @roleValidator.
+  ///
+  /// In en, this message translates to:
+  /// **'Validator'**
+  String get roleValidator;
+
+  /// No description provided for @roleImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Impact checker'**
+  String get roleImpact;
+
+  /// No description provided for @roleSummarizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizer'**
+  String get roleSummarizer;
+
+  /// No description provided for @roleLineEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Line editor'**
+  String get roleLineEditor;
+
+  /// No description provided for @spendOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open spending'**
+  String get spendOpen;
+
+  /// No description provided for @editorsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending is shown to editors and owners.'**
+  String get editorsOnly;
 }
 
 class _AppLocalizationsDelegate

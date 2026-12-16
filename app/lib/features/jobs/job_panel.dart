@@ -183,6 +183,7 @@ class _JobPanelState extends ConsumerState<JobPanel> {
         const SizedBox(height: 12),
         _Budget(
           spent: usage == null ? '—' : formatUsd(usage.totalUsd),
+          novelId: widget.novelId,
           canSteer: canSteer,
           busy: _busy,
           onRaise: (usd) => _act((j) => j.raiseBudget(usd)),
@@ -347,12 +348,14 @@ class _Gate extends StatelessWidget {
 class _Budget extends StatefulWidget {
   const _Budget({
     required this.spent,
+    required this.novelId,
     required this.canSteer,
     required this.busy,
     required this.onRaise,
   });
 
   final String spent;
+  final String novelId;
   final bool canSteer;
   final bool busy;
   final ValueChanged<String> onRaise;
@@ -402,14 +405,23 @@ class _BudgetState extends State<_Budget> {
               ),
             ],
             const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ShadButton(
-                onPressed: valid && !widget.busy
-                    ? () => widget.onRaise(text)
-                    : null,
-                child: Text(l10n.budgetRaise),
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ShadButton(
+                  onPressed: valid && !widget.busy
+                      ? () => widget.onRaise(text)
+                      : null,
+                  child: Text(l10n.budgetRaise),
+                ),
+                // The limit reached may be the novel's, which is set there.
+                ShadButton.outline(
+                  onPressed: () =>
+                      context.go('/novels/${widget.novelId}/spend'),
+                  child: Text(l10n.spendOpen),
+                ),
+              ],
             ),
           ],
         ],

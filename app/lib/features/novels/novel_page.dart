@@ -15,6 +15,7 @@ import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novel_form.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
+import 'package:novelist_app/features/spend/spend_page.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:novelist_client/novelist_client.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -95,6 +96,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('write', l10n.tabWrite),
                 ('jobs', l10n.tabJobs),
                 ('brief', l10n.tabBrief),
+                if (canEdit) ('spend', l10n.tabSpend),
               ],
               current: widget.section,
               onSelect: (id) => context.go('/novels/${widget.novelId}/$id'),
@@ -148,6 +150,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                   initialBrief: loaded.premise,
                 ),
                 'generate' => GeneratePage(novelId: widget.novelId),
+                'spend' => SpendPage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

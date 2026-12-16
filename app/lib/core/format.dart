@@ -24,3 +24,11 @@ String formatCount(int value, String localeName) =>
 final _usdPattern = RegExp(r'^(?:[1-9]\d{0,3}(?:\.\d{1,6})?|0\.\d{0,5}[1-9])$');
 
 bool isValidUsdLimit(String text) => _usdPattern.hasMatch(text.trim());
+
+/// Whether [text] is a cap the server accepts for a whole novel: 0.000001 to
+/// 999999.999999. This is the pattern of the API's `usd_budget`.
+final _novelCapPattern = RegExp(
+  r'^(?:[1-9]\d{0,5}(?:\.\d{1,6})?|0\.\d{0,5}[1-9])$',
+);
+
+bool isValidNovelCap(String text) => _novelCapPattern.hasMatch(text.trim());

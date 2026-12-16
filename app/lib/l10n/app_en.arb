@@ -705,5 +705,93 @@
   "generateForceEditor": "Run the editor pass on every scene, even good ones",
   "generateStart": "Start writing",
   "generateButton": "Write scenes",
-  "gateWrite": "Write or edit"
+  "gateWrite": "Write or edit",
+  "tabSpend": "Spend and models",
+  "spendTitle": "What this novel has spent",
+  "spendTotal": "Counted against the cap",
+  "spendCap": "Cap",
+  "spendRemaining": "Remaining",
+  "spendSettled": "Billed",
+  "spendInFlight": "Reserved by a running job",
+  "spendUnresolved": "Possibly billed, never confirmed",
+  "spendPerThousand": "Per 1,000 words",
+  "spendByRole": "By role",
+  "spendNone": "Nothing has been spent yet.",
+  "spendRoleLine": "{calls, plural, =1{1 call} other{{calls} calls}}, {input} tokens in, {output} tokens out",
+  "@spendRoleLine": {
+    "placeholders": {
+      "calls": {
+        "type": "int"
+      },
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "novelSettingsTitle": "Spending cap and models",
+  "settingsOwnerOnly": "Only an owner of this novel can change these.",
+  "capLabel": "Cap on all spending for this novel (USD, empty for none)",
+  "capInvalid": "Enter an amount like 5 or 12.50 (up to 999999.999999).",
+  "capBelowSpent": "{spent} is already counted, so this cap stops all new work.",
+  "@capBelowSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "tiersTitle": "Which models each role uses",
+  "tierDefault": "Default ({tier})",
+  "@tierDefault": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "tierPremium": "Premium",
+  "tierStandard": "Standard",
+  "tierEconomy": "Economy",
+  "tierLocal": "Local",
+  "tierMissing": "{tier} (not configured)",
+  "@tierMissing": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "tiersUnconfigured": "These roles would use a tier the server has not configured, so jobs would fail: {roles}.",
+  "@tiersUnconfigured": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "tierModels": "{tier}: {models}",
+  "@tierModels": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "models": {
+        "type": "String"
+      }
+    }
+  },
+  "roleArchitect": "Story architect",
+  "roleOutliner": "Outliner",
+  "rolePlanner": "Scene planner",
+  "roleNovelist": "Novelist",
+  "roleExtractor": "Fact extractor",
+  "roleValidator": "Validator",
+  "roleImpact": "Impact checker",
+  "roleSummarizer": "Summarizer",
+  "roleLineEditor": "Line editor",
+  "spendOpen": "Open spending",
+  "editorsOnly": "Spending is shown to editors and owners."
 }
