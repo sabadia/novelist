@@ -659,4 +659,177 @@ class AppLocalizationsBn extends AppLocalizations {
   String words(int count) {
     return '$count শব্দ';
   }
+
+  @override
+  String get tabWrite => 'লেখা';
+
+  @override
+  String get writePickScene => 'লেখার জন্য একটি দৃশ্য বেছে নিন';
+
+  @override
+  String get writeNoScenes => 'আগে রূপরেখায় একটি অধ্যায় ও দৃশ্য যোগ করুন।';
+
+  @override
+  String writeBrief(String brief) {
+    return 'ব্রিফ: $brief';
+  }
+
+  @override
+  String get writeBriefEmpty => 'এই দৃশ্যের কোনো ব্রিফ নেই।';
+
+  @override
+  String get writeNotWrittenYet =>
+      'এই দৃশ্যে এখনও কিছু লেখা হয়নি। আপনি যা সংরক্ষণ করবেন সেটিই এর প্রথম সংস্করণ হবে।';
+
+  @override
+  String get writeSave => 'সংস্করণ সংরক্ষণ করুন';
+
+  @override
+  String get writeSaving => 'সংরক্ষণ হচ্ছে…';
+
+  @override
+  String writeSavedAs(int words) {
+    return 'নতুন সংস্করণ হিসেবে সংরক্ষিত ($words শব্দ)।';
+  }
+
+  @override
+  String get writeUnsaved => 'অসংরক্ষিত পরিবর্তন';
+
+  @override
+  String get writeNoChanges => 'সংরক্ষণের মতো কোনো পরিবর্তন নেই।';
+
+  @override
+  String get writeEmpty => 'লেখা খালি রাখা যাবে না।';
+
+  @override
+  String writeTooLong(int count, int max) {
+    return 'লেখা খুব বড়: সর্বোচ্চ $max অক্ষরের জায়গায় $countটি।';
+  }
+
+  @override
+  String get writeDraftKept => 'এই দৃশ্যে আগের কিছু অসংরক্ষিত পরিবর্তন আছে।';
+
+  @override
+  String get writeDraftRestore => 'ফিরিয়ে আনুন';
+
+  @override
+  String get writeDraftDiscard => 'বাদ দিন';
+
+  @override
+  String get writeReadOnly =>
+      'আপনি এই দৃশ্য পড়তে পারেন কিন্তু বদলাতে পারেন না।';
+
+  @override
+  String writeWordsChars(int words, int chars) {
+    return '$words শব্দ · $chars অক্ষর';
+  }
+
+  @override
+  String get conflictTitle => 'কেউ এই দৃশ্য বদলেছেন';
+
+  @override
+  String get conflictBody =>
+      'আপনি লেখার সময় অন্য কেউ (বা একটি কাজ) দৃশ্যটি সংরক্ষণ করেছে। নিচে তাদের সংস্করণ ও আপনার সংস্করণের পার্থক্য দেখুন।';
+
+  @override
+  String get conflictKeepMine => 'আমারটি রাখুন';
+
+  @override
+  String get conflictKeepMineNote =>
+      'আপনারটি তাদেরটির ওপরে সংরক্ষিত হয়। তাদেরটি ইতিহাসে থাকে।';
+
+  @override
+  String get conflictTakeTheirs => 'তাদেরটি নিন';
+
+  @override
+  String get conflictTakeTheirsNote => 'আপনার লেখা বাদ যায়।';
+
+  @override
+  String get conflictKeepEditing => 'সম্পাদনা চালিয়ে যান';
+
+  @override
+  String get conflictLoading => 'তাদের সংস্করণ লোড হচ্ছে…';
+
+  @override
+  String get historyTitle => 'ইতিহাস';
+
+  @override
+  String get historyEmpty => 'এখনও কোনো সংস্করণ নেই।';
+
+  @override
+  String get historyCurrent => 'বর্তমান';
+
+  @override
+  String historyStep(int step) {
+    return 'ধাপ $step';
+  }
+
+  @override
+  String get authorModel => 'মডেল';
+
+  @override
+  String get authorHuman => 'ব্যক্তি';
+
+  @override
+  String get historyShowChanges => 'পরিবর্তন দেখুন';
+
+  @override
+  String get historyHideChanges => 'পরিবর্তন লুকান';
+
+  @override
+  String get historyRestore => 'এই সংস্করণ ফিরিয়ে আনুন';
+
+  @override
+  String get historyRestored => 'নতুন সংস্করণ হিসেবে ফিরিয়ে আনা হয়েছে।';
+
+  @override
+  String get historyFirst => 'প্রথম সংস্করণ';
+
+  @override
+  String get historyNoChange => 'আগের সংস্করণের মতোই।';
+
+  @override
+  String get diffAdded => 'যোগ হয়েছে';
+
+  @override
+  String get diffRemoved => 'বাদ গেছে';
+
+  @override
+  String diffSummary(int added, int removed) {
+    return '$addedটি শব্দ যোগ, $removedটি শব্দ বাদ';
+  }
+
+  @override
+  String get reviseButton => 'আমার সম্পাদনা থেকে ক্যানন হালনাগাদ করুন';
+
+  @override
+  String get reviseTitle => 'এই দৃশ্য থেকে ক্যানন হালনাগাদ করবেন?';
+
+  @override
+  String get reviseBody =>
+      'এটি একটি কাজ শুরু করে যা দৃশ্যটি এখন যেমন আছে তেমন পড়ে গল্পের তথ্য তার সঙ্গে মিলিয়ে নেয়। এটি ভাষা মডেল ব্যবহার করে, তাই খরচ হয়।';
+
+  @override
+  String get reviseBudgetLabel => 'এই কাজের খরচের সীমা (USD, ঐচ্ছিক)';
+
+  @override
+  String get reviseStart => 'কাজ শুরু করুন';
+
+  @override
+  String get reviseStarting => 'শুরু হচ্ছে…';
+
+  @override
+  String get reviseStarted =>
+      'কাজটি শুরু হয়েছে। এর অগ্রগতি কাজ বিভাগে দেখা যাবে।';
+
+  @override
+  String get reviseNeedsSave =>
+      'আগে পরিবর্তন সংরক্ষণ করুন: কাজটি সংরক্ষিত দৃশ্য পড়ে।';
+
+  @override
+  String get moneyInvalid =>
+      '১.৫০-এর মতো একটি অঙ্ক দিন (সর্বোচ্চ ৯৯৯৯.৯৯৯৯৯৯, ছয় দশমিক পর্যন্ত)।';
+
+  @override
+  String get close => 'বন্ধ করুন';
 }

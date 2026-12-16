@@ -346,5 +346,107 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tabWrite": "Write",
+  "writePickScene": "Choose a scene to write",
+  "writeNoScenes": "Add a chapter and a scene in the outline first.",
+  "writeBrief": "Brief: {brief}",
+  "@writeBrief": {
+    "placeholders": {
+      "brief": {
+        "type": "String"
+      }
+    }
+  },
+  "writeBriefEmpty": "This scene has no brief.",
+  "writeNotWrittenYet": "Nothing is written for this scene yet. What you save becomes its first revision.",
+  "writeSave": "Save revision",
+  "writeSaving": "Saving…",
+  "writeSavedAs": "Saved as a new revision ({words} words).",
+  "@writeSavedAs": {
+    "placeholders": {
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "writeUnsaved": "Unsaved changes",
+  "writeNoChanges": "No changes to save.",
+  "writeEmpty": "The text cannot be empty.",
+  "writeTooLong": "The text is too long: {count} of at most {max} characters.",
+  "@writeTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "writeDraftKept": "You have unsaved changes from earlier on this scene.",
+  "writeDraftRestore": "Restore them",
+  "writeDraftDiscard": "Discard them",
+  "writeReadOnly": "You can read this scene but not change it.",
+  "writeWordsChars": "{words} words · {chars} characters",
+  "@writeWordsChars": {
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "chars": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictTitle": "Someone changed this scene",
+  "conflictBody": "The scene was saved by someone else (or by a job) while you were writing. Below is what changed between their version and yours.",
+  "conflictKeepMine": "Keep mine",
+  "conflictKeepMineNote": "Saves yours on top of theirs. Theirs stays in the history.",
+  "conflictTakeTheirs": "Take theirs",
+  "conflictTakeTheirsNote": "Discards what you typed.",
+  "conflictKeepEditing": "Keep editing",
+  "conflictLoading": "Loading their version…",
+  "historyTitle": "History",
+  "historyEmpty": "No revisions yet.",
+  "historyCurrent": "Current",
+  "historyStep": "Step {step}",
+  "@historyStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "authorModel": "Model",
+  "authorHuman": "Person",
+  "historyShowChanges": "Show changes",
+  "historyHideChanges": "Hide changes",
+  "historyRestore": "Restore this version",
+  "historyRestored": "Restored as a new revision.",
+  "historyFirst": "First revision",
+  "historyNoChange": "Same as the version before it.",
+  "diffAdded": "Added",
+  "diffRemoved": "Removed",
+  "diffSummary": "{added} words added, {removed} words removed",
+  "@diffSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "reviseButton": "Update canon from my edit",
+  "reviseTitle": "Update canon from this scene?",
+  "reviseBody": "Starts a job that reads the scene as it is now and brings the story's facts in line with it. It uses the language model, so it costs money.",
+  "reviseBudgetLabel": "Spending limit for this job (USD, optional)",
+  "reviseStart": "Start the job",
+  "reviseStarting": "Starting…",
+  "reviseStarted": "The job was started. Its progress will appear under Jobs.",
+  "reviseNeedsSave": "Save your changes first: the job reads the saved scene.",
+  "moneyInvalid": "Enter an amount like 1.50 (up to 9999.999999, at most six decimals).",
+  "close": "Close"
 }

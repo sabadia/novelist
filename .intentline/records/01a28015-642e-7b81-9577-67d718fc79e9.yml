@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a28015-642e-7b81-9577-67d718fc79e9
+status: draft
+created_at: '2026-12-16T18:20:15Z'
+updated_at: '2026-12-16T18:20:15Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can write a scene as plain text, save it as a new revision, resolve an edit conflict without losing text, look through revisions with diffs, restore one, and start the canon update job after an edit
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A save is sent on a stale or missing base revision, a conflict loses typed text, unsaved prose is written to disk, or restore discards unsaved edits
+evidence: []
+links:
+- path: app/lib/features/manuscript/write_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/manuscript/revisions_panel.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/manuscript/paragraph_diff.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

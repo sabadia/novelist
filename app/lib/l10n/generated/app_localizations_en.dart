@@ -659,4 +659,177 @@ class AppLocalizationsEn extends AppLocalizations {
   String words(int count) {
     return '$count words';
   }
+
+  @override
+  String get tabWrite => 'Write';
+
+  @override
+  String get writePickScene => 'Choose a scene to write';
+
+  @override
+  String get writeNoScenes => 'Add a chapter and a scene in the outline first.';
+
+  @override
+  String writeBrief(String brief) {
+    return 'Brief: $brief';
+  }
+
+  @override
+  String get writeBriefEmpty => 'This scene has no brief.';
+
+  @override
+  String get writeNotWrittenYet =>
+      'Nothing is written for this scene yet. What you save becomes its first revision.';
+
+  @override
+  String get writeSave => 'Save revision';
+
+  @override
+  String get writeSaving => 'Saving…';
+
+  @override
+  String writeSavedAs(int words) {
+    return 'Saved as a new revision ($words words).';
+  }
+
+  @override
+  String get writeUnsaved => 'Unsaved changes';
+
+  @override
+  String get writeNoChanges => 'No changes to save.';
+
+  @override
+  String get writeEmpty => 'The text cannot be empty.';
+
+  @override
+  String writeTooLong(int count, int max) {
+    return 'The text is too long: $count of at most $max characters.';
+  }
+
+  @override
+  String get writeDraftKept =>
+      'You have unsaved changes from earlier on this scene.';
+
+  @override
+  String get writeDraftRestore => 'Restore them';
+
+  @override
+  String get writeDraftDiscard => 'Discard them';
+
+  @override
+  String get writeReadOnly => 'You can read this scene but not change it.';
+
+  @override
+  String writeWordsChars(int words, int chars) {
+    return '$words words · $chars characters';
+  }
+
+  @override
+  String get conflictTitle => 'Someone changed this scene';
+
+  @override
+  String get conflictBody =>
+      'The scene was saved by someone else (or by a job) while you were writing. Below is what changed between their version and yours.';
+
+  @override
+  String get conflictKeepMine => 'Keep mine';
+
+  @override
+  String get conflictKeepMineNote =>
+      'Saves yours on top of theirs. Theirs stays in the history.';
+
+  @override
+  String get conflictTakeTheirs => 'Take theirs';
+
+  @override
+  String get conflictTakeTheirsNote => 'Discards what you typed.';
+
+  @override
+  String get conflictKeepEditing => 'Keep editing';
+
+  @override
+  String get conflictLoading => 'Loading their version…';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyEmpty => 'No revisions yet.';
+
+  @override
+  String get historyCurrent => 'Current';
+
+  @override
+  String historyStep(int step) {
+    return 'Step $step';
+  }
+
+  @override
+  String get authorModel => 'Model';
+
+  @override
+  String get authorHuman => 'Person';
+
+  @override
+  String get historyShowChanges => 'Show changes';
+
+  @override
+  String get historyHideChanges => 'Hide changes';
+
+  @override
+  String get historyRestore => 'Restore this version';
+
+  @override
+  String get historyRestored => 'Restored as a new revision.';
+
+  @override
+  String get historyFirst => 'First revision';
+
+  @override
+  String get historyNoChange => 'Same as the version before it.';
+
+  @override
+  String get diffAdded => 'Added';
+
+  @override
+  String get diffRemoved => 'Removed';
+
+  @override
+  String diffSummary(int added, int removed) {
+    return '$added words added, $removed words removed';
+  }
+
+  @override
+  String get reviseButton => 'Update canon from my edit';
+
+  @override
+  String get reviseTitle => 'Update canon from this scene?';
+
+  @override
+  String get reviseBody =>
+      'Starts a job that reads the scene as it is now and brings the story\'s facts in line with it. It uses the language model, so it costs money.';
+
+  @override
+  String get reviseBudgetLabel => 'Spending limit for this job (USD, optional)';
+
+  @override
+  String get reviseStart => 'Start the job';
+
+  @override
+  String get reviseStarting => 'Starting…';
+
+  @override
+  String get reviseStarted =>
+      'The job was started. Its progress will appear under Jobs.';
+
+  @override
+  String get reviseNeedsSave =>
+      'Save your changes first: the job reads the saved scene.';
+
+  @override
+  String get moneyInvalid =>
+      'Enter an amount like 1.50 (up to 9999.999999, at most six decimals).';
+
+  @override
+  String get close => 'Close';
 }

@@ -17,3 +17,10 @@ String formatUsd(String amount) {
 /// A count with the grouping of the interface language (`12,345`, `১২,৩৪৫`).
 String formatCount(int value, String localeName) =>
     NumberFormat.decimalPattern(localeName).format(value);
+
+/// Whether [text] is an amount of money the server accepts for a spending
+/// limit: 0.000001 to 9999.999999 (no more than six decimals, no leading zeros).
+/// This is the pattern of the API's `budget_usd`; keep them in step.
+final _usdPattern = RegExp(r'^(?:[1-9]\d{0,3}(?:\.\d{1,6})?|0\.\d{0,5}[1-9])$');
+
+bool isValidUsdLimit(String text) => _usdPattern.hasMatch(text.trim());

@@ -7,6 +7,7 @@ import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/manuscript/outline_page.dart';
 import 'package:novelist_app/features/manuscript/reader_page.dart';
+import 'package:novelist_app/features/manuscript/write_page.dart';
 import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novel_form.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
@@ -84,6 +85,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('overview', l10n.tabOverview),
                 ('outline', l10n.tabOutline),
                 ('read', l10n.tabRead),
+                ('write', l10n.tabWrite),
                 ('brief', l10n.tabBrief),
               ],
               current: widget.section,
@@ -129,6 +131,10 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                   ),
                 ),
                 'outline' => OutlinePage(novelId: widget.novelId),
+                'write' => WritePage(
+                  novelId: widget.novelId,
+                  sceneId: widget.sceneId,
+                ),
                 'read' => ReaderPage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,
