@@ -8,6 +8,10 @@ import '../support/app_harness.dart';
 import '../support/fake_server.dart';
 
 FakeServer server() => FakeServer.healthy()
+  ..reply(
+    'GET /v1/novels',
+    Reply.ok({'items': <Object?>[], 'next_cursor': null}),
+  )
   ..on('GET /v1/me', (o) {
     if (o.headers['Authorization'] == 'Bearer nvl_good') {
       return Reply.ok(FakeServer.meJson());

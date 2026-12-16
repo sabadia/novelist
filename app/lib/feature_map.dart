@@ -285,28 +285,33 @@ const featureMap = <String, FeatureEntry>{
   ),
   'novels.create_novel': FeatureEntry(
     area: 'Novels',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 235,
+    file: 'lib/features/novels/novels_repository.dart',
   ),
   'novels.delete_novel': FeatureEntry(
     area: 'Novels',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 235,
+    file: 'lib/features/novels/novels_repository.dart',
   ),
   'novels.get_novel': FeatureEntry(
     area: 'Novels',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 235,
+    file: 'lib/features/novels/novels_repository.dart',
   ),
   'novels.list_novels': FeatureEntry(
     area: 'Novels',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 235,
+    file: 'lib/features/novels/novels_repository.dart',
   ),
   'novels.patch_novel': FeatureEntry(
     area: 'Novels',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 235,
+    file: 'lib/features/novels/novels_repository.dart',
   ),
   'repairs.approve': FeatureEntry(
     area: 'Impact and repairs',

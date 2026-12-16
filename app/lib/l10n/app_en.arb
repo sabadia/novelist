@@ -185,5 +185,103 @@
         "type": "String"
       }
     }
-  }
+  },
+  "novelsTitle": "Novels",
+  "newNovel": "New novel",
+  "novelsEmpty": "You have no novels yet. Create one to begin.",
+  "novelsEmptyViewer": "No novel has been shared with you yet.",
+  "novelTitleLabel": "Title",
+  "novelLanguageLabel": "Language of the novel",
+  "novelLanguageNote": "Set once, when the novel is created.",
+  "novelPremiseLabel": "Premise",
+  "novelPremiseHint": "What the novel is about, in a few paragraphs.",
+  "novelStyleLabel": "Style guide",
+  "novelStyleHint": "Voice, point of view, tense, tone, words to avoid.",
+  "novelLanguageEn": "English",
+  "novelLanguageBn": "Bangla",
+  "createNovel": "Create novel",
+  "creating": "Creating…",
+  "saveChanges": "Save changes",
+  "saving": "Saving…",
+  "saved": "Saved.",
+  "cancel": "Cancel",
+  "fieldRequired": "This is required.",
+  "fieldTooLong": "At most {max} characters ({count} entered).",
+  "@fieldTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "charCount": "{count} / {max}",
+  "@charCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tabOverview": "Overview",
+  "tabBrief": "Brief",
+  "backToNovels": "All novels",
+  "statChapters": "Chapters",
+  "statScenes": "Scenes",
+  "statWritten": "Scenes written",
+  "statWords": "Words",
+  "statStale": "Scenes to review",
+  "statSpent": "Spent",
+  "statBudget": "Budget left",
+  "statNoBudget": "No cap",
+  "progressLabel": "{written} of {total} scenes written",
+  "@progressLabel": {
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "runningJob": "A job is running: {kind}",
+  "@runningJob": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "jobPaused": "A job is paused: {status}",
+  "@jobPaused": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "noJobs": "No job is running.",
+  "deleteNovel": "Delete novel",
+  "deleteTitle": "Delete “{title}”?",
+  "@deleteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBody": "This deletes the novel with its chapters, every revision of its prose, its canon, jobs and exports. It cannot be undone.",
+  "deleteTypeToConfirm": "Type the title to confirm.",
+  "deleteConfirmButton": "Delete forever",
+  "deleting": "Deleting…",
+  "errJobRunning": "A job is working on this novel. Wait for it to finish or cancel it first.",
+  "readOnlyNovel": "You can read this novel but not change it.",
+  "changedElsewhere": "Someone changed this novel while you were editing. Reload to see their version; your text is still in the form.",
+  "loadMore": "Load more"
 }

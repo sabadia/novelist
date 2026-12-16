@@ -1,0 +1,121 @@
+import 'fake_server.dart';
+
+Map<String, Object?> novelJson({
+  String id = '11111111-1111-4111-8111-111111111111',
+  String title = 'The Lighthouse',
+  String language = 'en',
+  String premise = 'A keeper, a ferry and a curfew.',
+  String styleGuide = 'Close third person, past tense.',
+  int version = 3,
+}) => {
+  'id': id,
+  'title': title,
+  'language': language,
+  'premise': premise,
+  'style_guide': styleGuide,
+  'world_rules': <String>[],
+  'arcs': <String>[],
+  'version': version,
+};
+
+Map<String, Object?> page(List<Map<String, Object?>> items) => {
+  'items': items,
+  'next_cursor': null,
+};
+
+Map<String, Object?> sceneJson(
+  int ordinal, {
+  bool written = true,
+  bool stale = false,
+}) => {
+  'id': '22222222-2222-4222-8222-22222222222$ordinal',
+  'chapter_id': '33333333-3333-4333-8333-333333333331',
+  'ordinal': ordinal,
+  'brief': 'brief $ordinal',
+  'revision_id': written ? '44444444-4444-4444-8444-44444444444$ordinal' : null,
+  'stale': stale,
+  'version': 1,
+};
+
+Map<String, Object?> outlineJson({
+  int written = 3,
+  int unwritten = 1,
+  int stale = 1,
+}) {
+  final scenes = <Map<String, Object?>>[
+    for (var i = 0; i < written; i++) sceneJson(i, stale: i < stale),
+    for (var i = 0; i < unwritten; i++) sceneJson(written + i, written: false),
+  ];
+  return {
+    'chapters': [
+      {
+        'id': '33333333-3333-4333-8333-333333333331',
+        'ordinal': 0,
+        'title': 'One',
+        'outline': 'The ferry arrives.',
+        'summary': '',
+        'summary_stale': false,
+        'version': 1,
+        'scenes': scenes,
+      },
+    ],
+  };
+}
+
+Map<String, Object?> usageJson({
+  int words = 12345,
+  String total = '0.420000',
+  String? budget,
+  String? remaining,
+}) => {
+  'settled_usd': total,
+  'in_flight_usd': '0',
+  'unresolved_usd': '0',
+  'total_usd': total,
+  'budget_usd': budget,
+  'remaining_usd': remaining,
+  'words': words,
+  'usd_per_thousand_words': '0.034000',
+  'roles': <Object?>[],
+};
+
+Map<String, Object?> jobJson(String status, {String kind = 'generate'}) => {
+  'id': '55555555-5555-4555-8555-555555555555',
+  'novel_id': '11111111-1111-4111-8111-111111111111',
+  'kind': kind,
+  'status': status,
+  'created_at': '2026-12-16T10:00:00Z',
+  'finished_at': null,
+  'error_code': null,
+};
+
+const novelId = '11111111-1111-4111-8111-111111111111';
+
+/// A server with one novel, its outline, usage and no jobs, for the role given.
+FakeServer novelServer({
+  String role = 'owner',
+  List<Map<String, Object?>> novels = const [],
+  List<Map<String, Object?>> jobs = const [],
+  Map<String, Object?>? usage,
+  Map<String, Object?>? outline,
+  Map<String, Object?>? novel,
+  Map<String, String> grants = const {},
+  bool empty = false,
+}) {
+  final list = empty
+      ? <Map<String, Object?>>[]
+      : (novels.isEmpty ? [novel ?? novelJson()] : novels);
+  return FakeServer.healthy()
+    ..on(
+      'GET /v1/me',
+      (o) => Reply.ok(FakeServer.meJson(role: role, grants: grants)),
+    )
+    ..reply('GET /v1/novels', Reply.ok(page(list)))
+    ..reply('GET /v1/novels/$novelId', Reply.ok(novel ?? novelJson()))
+    ..reply(
+      'GET /v1/novels/$novelId/outline',
+      Reply.ok(outline ?? outlineJson()),
+    )
+    ..reply('GET /v1/novels/$novelId/usage', Reply.ok(usage ?? usageJson()))
+    ..reply('GET /v1/novels/$novelId/jobs', Reply.ok(page(jobs)));
+}
