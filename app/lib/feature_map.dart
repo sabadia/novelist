@@ -225,13 +225,15 @@ const featureMap = <String, FeatureEntry>{
   ),
   'manuscript.create_chapter': FeatureEntry(
     area: 'Outline',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 236,
+    file: 'lib/features/manuscript/manuscript_repository.dart',
   ),
   'manuscript.create_scene': FeatureEntry(
     area: 'Outline',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 236,
+    file: 'lib/features/manuscript/manuscript_repository.dart',
   ),
   'manuscript.get_chapter': FeatureEntry(
     area: 'Outline',
@@ -245,8 +247,9 @@ const featureMap = <String, FeatureEntry>{
   ),
   'manuscript.get_outline': FeatureEntry(
     area: 'Outline',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 236,
+    file: 'lib/features/manuscript/manuscript_repository.dart',
   ),
   'manuscript.get_revision': FeatureEntry(
     area: 'Revisions and diff',
@@ -259,9 +262,10 @@ const featureMap = <String, FeatureEntry>{
     issue: 236,
   ),
   'manuscript.get_text': FeatureEntry(
-    area: 'Revisions and diff',
-    status: FeatureStatus.planned,
-    issue: 239,
+    area: 'Reader',
+    status: FeatureStatus.built,
+    issue: 237,
+    file: 'lib/features/manuscript/manuscript_repository.dart',
   ),
   'manuscript.list_revisions': FeatureEntry(
     area: 'Revisions and diff',
@@ -270,13 +274,15 @@ const featureMap = <String, FeatureEntry>{
   ),
   'manuscript.patch_chapter': FeatureEntry(
     area: 'Outline',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 236,
+    file: 'lib/features/manuscript/manuscript_repository.dart',
   ),
   'manuscript.patch_scene': FeatureEntry(
     area: 'Outline',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 236,
+    file: 'lib/features/manuscript/manuscript_repository.dart',
   ),
   'manuscript.put_text': FeatureEntry(
     area: 'Revisions and diff',

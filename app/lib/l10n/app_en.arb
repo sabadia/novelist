@@ -283,5 +283,68 @@
   "errJobRunning": "A job is working on this novel. Wait for it to finish or cancel it first.",
   "readOnlyNovel": "You can read this novel but not change it.",
   "changedElsewhere": "Someone changed this novel while you were editing. Reload to see their version; your text is still in the form.",
-  "loadMore": "Load more"
+  "loadMore": "Load more",
+  "tabOutline": "Outline",
+  "outlineNoReorder": "Chapters and scenes are added at the end. Reordering is not available yet.",
+  "addChapter": "Add chapter",
+  "addScene": "Add scene",
+  "addSceneNote": "Scenes can only be added to the last chapter.",
+  "chapterLabel": "Chapter {number}",
+  "@chapterLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterTitleLabel": "Chapter title",
+  "chapterOutlineLabel": "What happens in this chapter",
+  "editChapter": "Edit chapter",
+  "newChapter": "New chapter",
+  "untitledChapter": "Untitled",
+  "sceneLabel": "Scene {number}",
+  "@sceneLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneBriefLabel": "What happens in this scene",
+  "editScene": "Edit scene",
+  "newScene": "New scene",
+  "sceneWritten": "Written",
+  "sceneNotWritten": "Not written",
+  "sceneStale": "Needs review",
+  "summaryStale": "Summary out of date",
+  "outlineEmpty": "This novel has no chapters yet.",
+  "outlineBusy": "A job is working on this novel, so chapters and scenes cannot be added right now.",
+  "expand": "Show scenes",
+  "collapse": "Hide scenes",
+  "scenesCount": "{count} scenes",
+  "@scenesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "read": "Read",
+  "tabRead": "Read",
+  "readEmpty": "Nothing has been written yet.",
+  "readSceneNotWritten": "This scene has not been written yet.",
+  "readFontSize": "Text size",
+  "readWidth": "Line width",
+  "readNarrow": "Narrow",
+  "readMedium": "Medium",
+  "readWide": "Wide",
+  "readLoadError": "This scene could not be loaded.",
+  "words": "{count} words",
+  "@words": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

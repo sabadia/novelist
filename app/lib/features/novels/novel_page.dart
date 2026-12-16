@@ -5,6 +5,8 @@ import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/features/manuscript/outline_page.dart';
+import 'package:novelist_app/features/manuscript/reader_page.dart';
 import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novel_form.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
@@ -19,9 +21,13 @@ class NovelPage extends ConsumerStatefulWidget {
     super.key,
     required this.novelId,
     this.section = 'overview',
+    this.sceneId,
   });
 
   final String novelId;
+
+  /// A scene to open the reader at.
+  final String? sceneId;
 
   /// Which part of the novel is open: `overview`, `brief`, and the sections
   /// later milestones add.
@@ -76,6 +82,8 @@ class _NovelPageState extends ConsumerState<NovelPage> {
             _SectionBar(
               sections: [
                 ('overview', l10n.tabOverview),
+                ('outline', l10n.tabOutline),
+                ('read', l10n.tabRead),
                 ('brief', l10n.tabBrief),
               ],
               current: widget.section,
@@ -119,6 +127,11 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                       ),
                     ],
                   ),
+                ),
+                'outline' => OutlinePage(novelId: widget.novelId),
+                'read' => ReaderPage(
+                  novelId: widget.novelId,
+                  sceneId: widget.sceneId,
                 ),
                 _ => NovelOverview(novelId: widget.novelId),
               },

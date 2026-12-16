@@ -44,6 +44,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => NovelPage(
               novelId: state.pathParameters['id']!,
               section: state.pathParameters['section']!,
+              sceneId: state.uri.queryParameters['scene'],
             ),
           ),
           GoRoute(

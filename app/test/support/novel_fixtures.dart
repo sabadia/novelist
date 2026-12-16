@@ -119,3 +119,45 @@ FakeServer novelServer({
     ..reply('GET /v1/novels/$novelId/usage', Reply.ok(usage ?? usageJson()))
     ..reply('GET /v1/novels/$novelId/jobs', Reply.ok(page(jobs)));
 }
+
+const chapterId = '33333333-3333-4333-8333-333333333331';
+
+String sceneId(int i) => '22222222-2222-4222-8222-22222222222$i';
+
+Map<String, Object?> revisionJson(
+  int scene, {
+  String text = 'First paragraph.\n\nSecond paragraph.',
+  int words = 4,
+  String language = 'en',
+}) => {
+  'id': '44444444-4444-4444-8444-44444444444$scene',
+  'scene_id': sceneId(scene),
+  'author': 'model',
+  'is_head': true,
+  'job_id': null,
+  'language': language,
+  'parent_id': null,
+  'step': 0,
+  'text': text,
+  'words': words,
+};
+
+/// A chapter structure with [written] written scenes and the rest not.
+Map<String, Object?> chapterJson({
+  required int ordinal,
+  String title = 'One',
+  String outline = 'The ferry arrives.',
+  List<Map<String, Object?>> scenes = const [],
+  bool summaryStale = false,
+  int version = 1,
+  String? id,
+}) => {
+  'id': id ?? '33333333-3333-4333-8333-33333333333$ordinal',
+  'ordinal': ordinal,
+  'title': title,
+  'outline': outline,
+  'summary': '',
+  'summary_stale': summaryStale,
+  'version': version,
+  'scenes': scenes,
+};

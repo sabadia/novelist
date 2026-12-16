@@ -1054,6 +1054,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more'**
   String get loadMore;
+
+  /// No description provided for @tabOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get tabOutline;
+
+  /// No description provided for @outlineNoReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters and scenes are added at the end. Reordering is not available yet.'**
+  String get outlineNoReorder;
+
+  /// No description provided for @addChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add chapter'**
+  String get addChapter;
+
+  /// No description provided for @addScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Add scene'**
+  String get addScene;
+
+  /// No description provided for @addSceneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes can only be added to the last chapter.'**
+  String get addSceneNote;
+
+  /// No description provided for @chapterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String chapterLabel(int number);
+
+  /// No description provided for @chapterTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter title'**
+  String get chapterTitleLabel;
+
+  /// No description provided for @chapterOutlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens in this chapter'**
+  String get chapterOutlineLabel;
+
+  /// No description provided for @editChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit chapter'**
+  String get editChapter;
+
+  /// No description provided for @newChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'New chapter'**
+  String get newChapter;
+
+  /// No description provided for @untitledChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get untitledChapter;
+
+  /// No description provided for @sceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {number}'**
+  String sceneLabel(int number);
+
+  /// No description provided for @sceneBriefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens in this scene'**
+  String get sceneBriefLabel;
+
+  /// No description provided for @editScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit scene'**
+  String get editScene;
+
+  /// No description provided for @newScene.
+  ///
+  /// In en, this message translates to:
+  /// **'New scene'**
+  String get newScene;
+
+  /// No description provided for @sceneWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written'**
+  String get sceneWritten;
+
+  /// No description provided for @sceneNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Not written'**
+  String get sceneNotWritten;
+
+  /// No description provided for @sceneStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get sceneStale;
+
+  /// No description provided for @summaryStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary out of date'**
+  String get summaryStale;
+
+  /// No description provided for @outlineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This novel has no chapters yet.'**
+  String get outlineEmpty;
+
+  /// No description provided for @outlineBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'A job is working on this novel, so chapters and scenes cannot be added right now.'**
+  String get outlineBusy;
+
+  /// No description provided for @expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scenes'**
+  String get expand;
+
+  /// No description provided for @collapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide scenes'**
+  String get collapse;
+
+  /// No description provided for @scenesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} scenes'**
+  String scenesCount(int count);
+
+  /// No description provided for @read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get read;
+
+  /// No description provided for @tabRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get tabRead;
+
+  /// No description provided for @readEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been written yet.'**
+  String get readEmpty;
+
+  /// No description provided for @readSceneNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'This scene has not been written yet.'**
+  String get readSceneNotWritten;
+
+  /// No description provided for @readFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get readFontSize;
+
+  /// No description provided for @readWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Line width'**
+  String get readWidth;
+
+  /// No description provided for @readNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow'**
+  String get readNarrow;
+
+  /// No description provided for @readMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get readMedium;
+
+  /// No description provided for @readWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get readWide;
+
+  /// No description provided for @readLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This scene could not be loaded.'**
+  String get readLoadError;
+
+  /// No description provided for @words.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words'**
+  String words(int count);
 }
 
 class _AppLocalizationsDelegate

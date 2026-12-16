@@ -544,4 +544,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadMore => 'Load more';
+
+  @override
+  String get tabOutline => 'Outline';
+
+  @override
+  String get outlineNoReorder =>
+      'Chapters and scenes are added at the end. Reordering is not available yet.';
+
+  @override
+  String get addChapter => 'Add chapter';
+
+  @override
+  String get addScene => 'Add scene';
+
+  @override
+  String get addSceneNote => 'Scenes can only be added to the last chapter.';
+
+  @override
+  String chapterLabel(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get chapterTitleLabel => 'Chapter title';
+
+  @override
+  String get chapterOutlineLabel => 'What happens in this chapter';
+
+  @override
+  String get editChapter => 'Edit chapter';
+
+  @override
+  String get newChapter => 'New chapter';
+
+  @override
+  String get untitledChapter => 'Untitled';
+
+  @override
+  String sceneLabel(int number) {
+    return 'Scene $number';
+  }
+
+  @override
+  String get sceneBriefLabel => 'What happens in this scene';
+
+  @override
+  String get editScene => 'Edit scene';
+
+  @override
+  String get newScene => 'New scene';
+
+  @override
+  String get sceneWritten => 'Written';
+
+  @override
+  String get sceneNotWritten => 'Not written';
+
+  @override
+  String get sceneStale => 'Needs review';
+
+  @override
+  String get summaryStale => 'Summary out of date';
+
+  @override
+  String get outlineEmpty => 'This novel has no chapters yet.';
+
+  @override
+  String get outlineBusy =>
+      'A job is working on this novel, so chapters and scenes cannot be added right now.';
+
+  @override
+  String get expand => 'Show scenes';
+
+  @override
+  String get collapse => 'Hide scenes';
+
+  @override
+  String scenesCount(int count) {
+    return '$count scenes';
+  }
+
+  @override
+  String get read => 'Read';
+
+  @override
+  String get tabRead => 'Read';
+
+  @override
+  String get readEmpty => 'Nothing has been written yet.';
+
+  @override
+  String get readSceneNotWritten => 'This scene has not been written yet.';
+
+  @override
+  String get readFontSize => 'Text size';
+
+  @override
+  String get readWidth => 'Line width';
+
+  @override
+  String get readNarrow => 'Narrow';
+
+  @override
+  String get readMedium => 'Medium';
+
+  @override
+  String get readWide => 'Wide';
+
+  @override
+  String get readLoadError => 'This scene could not be loaded.';
+
+  @override
+  String words(int count) {
+    return '$count words';
+  }
 }
