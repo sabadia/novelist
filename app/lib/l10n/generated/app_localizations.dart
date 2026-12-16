@@ -2680,6 +2680,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At most {max} lines.'**
   String listFull(int max);
+
+  /// No description provided for @bibleThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot threads'**
+  String get bibleThreads;
+
+  /// No description provided for @bibleForeshadowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreshadowing'**
+  String get bibleForeshadowing;
+
+  /// No description provided for @threadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions and lines of action the story has opened and must close.'**
+  String get threadsHint;
+
+  /// No description provided for @foreshadowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Things planted early that the story must pay off.'**
+  String get foreshadowHint;
+
+  /// No description provided for @storyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get storyOpen;
+
+  /// No description provided for @storyResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get storyResolved;
+
+  /// No description provided for @storyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get storyAll;
+
+  /// No description provided for @storyNewThread.
+  ///
+  /// In en, this message translates to:
+  /// **'New plot thread'**
+  String get storyNewThread;
+
+  /// No description provided for @storyNewForeshadow.
+  ///
+  /// In en, this message translates to:
+  /// **'New foreshadowing'**
+  String get storyNewForeshadow;
+
+  /// No description provided for @storyTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is'**
+  String get storyTextLabel;
+
+  /// No description provided for @storyOpensLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened in scene (empty: from the start)'**
+  String get storyOpensLabel;
+
+  /// No description provided for @storyFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'From the start'**
+  String get storyFromStart;
+
+  /// No description provided for @storyOpenedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened in scene {scene}'**
+  String storyOpenedIn(int scene);
+
+  /// No description provided for @storyResolvedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved in scene {scene}'**
+  String storyResolvedIn(int scene);
+
+  /// No description provided for @storyResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get storyResolve;
+
+  /// No description provided for @storyResolveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which scene resolves it?'**
+  String get storyResolveTitle;
+
+  /// No description provided for @storyResolveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene number'**
+  String get storyResolveLabel;
+
+  /// No description provided for @storySceneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a scene number of {min} or more.'**
+  String storySceneNumber(int min);
+
+  /// No description provided for @storyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get storyDeleteTitle;
+
+  /// No description provided for @storyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this for a mistake. To say the story has dealt with it, resolve it instead.'**
+  String get storyDeleteBody;
 }
 
 class _AppLocalizationsDelegate
