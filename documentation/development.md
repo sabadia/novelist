@@ -52,7 +52,7 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | Lint, types and layering | formatting, `ruff`, `ty` or the import-linter contract fails |
 | Tests (Python 3.12 and 3.13) | any test fails, against a real PostgreSQL |
 | API contract | `openapi/openapi.json` differs from what the code produces, or (on a pull request) the change breaks the base branch's contract without the `breaking-change` label |
-| What changed | decides whether the app jobs run: they run for changes under `app/`, to the contract, the client generator or this workflow, and on every push to `main` |
+| What changed | decides whether the app jobs run: they run for changes under `app/`, to the contract, the client generator, this workflow or the local Flutter setup action, and on every push to `main` |
 | App (format, analyze, test, web build) | `dart format`, `flutter analyze`, a test or the release web build fails |
 | App client is current | the committed `app/packages/novelist_client` is not what the generator makes from `openapi/openapi.json` |
 | App builds (linux, windows, macos, android, ios) | the app does not compile for that platform (a debug APK; iOS without code signing) |
@@ -92,7 +92,9 @@ every push to `main`:
    PyPI with this workflow listed as a publisher; then set the repository variable `PUBLISH_PYPI` to `true`.
 
 A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`. Most third-party actions in the
-workflows are pinned to commits (the `actions/*` ones use version tags); Dependabot proposes updates.
+workflows are pinned to commits (the `actions/*` ones use version tags); Dependabot proposes updates. The repository
+only allows actions from GitHub, from verified creators and from itself, so Flutter is installed by the local action
+`.github/actions/setup-flutter` (a pinned SDK cloned from the official repository) instead of a community action.
 
 ## Working on these docs
 

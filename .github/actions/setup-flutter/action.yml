@@ -1,0 +1,20 @@
+name: Set up Flutter
+description: >-
+  Installs a pinned Flutter SDK from the official repository. A local action, because the repository only
+  allows actions from GitHub, from verified creators and from itself, and the community Flutter action is none of those.
+inputs:
+  version:
+    description: The Flutter release tag to install.
+    default: "3.50.3"
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter ${{ inputs.version }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        sdk="${RUNNER_TEMP}/flutter"
+        git clone --quiet --depth 1 --branch "${{ inputs.version }}" https://github.com/flutter/flutter.git "${sdk}"
+        echo "${sdk}/bin" >> "${GITHUB_PATH}"
+        echo "${sdk}/bin/cache/dart-sdk/bin" >> "${GITHUB_PATH}"
+        "${sdk}/bin/flutter" --version

@@ -99,7 +99,7 @@ jobs:
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             app=true   # every push to main builds the app
           elif git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD \
-              | grep -Eq '^(app/|openapi/openapi.json|clients/dart/|scripts/generate_app_client.sh|\.github/workflows/ci.yml)'; then
+              | grep -Eq '^(app/|openapi/openapi.json|clients/dart/|scripts/generate_app_client.sh|\.github/workflows/ci.yml|\.github/actions/)'; then
             app=true
           fi
           echo "app=${app}" >> "${GITHUB_OUTPUT}"
@@ -114,11 +114,7 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version: "3.50.3"
-          cache: true
+      - uses: ./.github/actions/setup-flutter
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
@@ -136,10 +132,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version: "3.50.3"
+      - uses: ./.github/actions/setup-flutter
       - name: Regenerate the client from openapi/openapi.json
         run: scripts/generate_app_client.sh
       - name: The committed client is the generated one
@@ -178,11 +171,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version: "3.50.3"
-          cache: true
+      - uses: ./.github/actions/setup-flutter
       - run: flutter pub get
       - run: ${{ matrix.command }}
 
