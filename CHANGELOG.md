@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/sabadia/novelist/compare/v1.0.1...v1.0.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ci:** keep uv.lock in step with the release version ([#213](https://github.com/sabadia/novelist/issues/213)) ([d807de9](https://github.com/sabadia/novelist/commit/d807de98f3c080fa5a6552e5d5f9e39e2d0c5729ed8e9f890eeb4c2b8220e2d8))
+
 ## [1.0.1](https://github.com/sabadia/novelist/compare/v1.0.0...v1.0.1) (2026-12-16)
 
 
