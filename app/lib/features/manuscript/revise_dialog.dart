@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:novelist_app/features/jobs/jobs_section.dart';
+import 'package:novelist_app/features/jobs/job_history.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/core/format.dart';
 import 'package:novelist_app/core/ids.dart';
@@ -63,7 +63,7 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
             budgetUsd: _budget.text.trim().isEmpty ? null : _budget.text.trim(),
             idempotencyKey: _key,
           );
-      ref.invalidate(latestJobProvider(widget.novelId));
+      ref.invalidate(jobHistoryProvider(widget.novelId));
       if (mounted) setState(() => _jobId = job.id);
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);

@@ -793,5 +793,15 @@
   "roleSummarizer": "Summarizer",
   "roleLineEditor": "Line editor",
   "spendOpen": "Open spending",
-  "editorsOnly": "Spending is shown to editors and owners."
+  "editorsOnly": "Spending is shown to editors and owners.",
+  "jobsHistory": "All jobs",
+  "jobsHistoryHide": "Back to the job",
+  "jobsStartedAt": "Started {when}",
+  "@jobsStartedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

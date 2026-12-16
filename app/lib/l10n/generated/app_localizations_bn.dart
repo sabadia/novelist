@@ -1351,4 +1351,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get editorsOnly => 'খরচ শুধু সম্পাদক ও মালিকরা দেখতে পান।';
+
+  @override
+  String get jobsHistory => 'সব কাজ';
+
+  @override
+  String get jobsHistoryHide => 'কাজে ফিরুন';
+
+  @override
+  String jobsStartedAt(String when) {
+    return 'শুরু $when';
+  }
 }

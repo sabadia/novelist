@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novelist_app/core/sse/job_follower.dart';
+import 'package:novelist_app/features/jobs/job_panel.dart';
 import 'package:novelist_app/features/jobs/job_text.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart' show ShadButton, ShadSwitch;
@@ -82,6 +83,10 @@ Future<void> openSetup(WidgetTester tester, FakeServer server) async {
   await start(tester, server);
   await tapText(tester, 'Set up this novel');
 }
+
+/// [text] in the job panel, not in the history list beside it.
+Finder inPanel(String text) =>
+    find.descendant(of: find.byType(JobPanel), matching: find.text(text));
 
 Iterable<String> sent(FakeServer server) => [
   for (final r in server.requests)
@@ -232,7 +237,7 @@ void main() {
       );
       expect(events.requests.single.url.path, '/v1/jobs/$jobId/events/stream');
       expect(find.text('Setup job'), findsOneWidget);
-      expect(find.text('Finished'), findsOneWidget);
+      expect(inPanel('Finished'), findsOneWidget);
       expect(find.text('Now: Running'), findsOneWidget);
       expect(
         find.text('Story bible written: 4 characters, 12 facts'),
@@ -379,9 +384,15 @@ void main() {
           return Reply(202, job);
         });
       await openJob(tester, server, events: events);
-      expect(find.textContaining('no fallback could answer'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(JobPanel),
+          matching: find.textContaining('no fallback could answer'),
+        ),
+        findsOneWidget,
+      );
       await tapText(tester, 'Resume job');
-      expect(find.text('Running'), findsOneWidget);
+      expect(inPanel('Running'), findsOneWidget);
       // Following had ended, so it starts again and hears what comes next.
       expect(events.requests, hasLength(2));
       events.push('scene.committed', {'ordinal': 3, 'words': 10});
@@ -403,7 +414,7 @@ void main() {
       await tapText(tester, 'Cancel job');
       await tapText(tester, 'Yes, cancel it');
       expect(sent(server), ['POST /v1/jobs/$jobId/cancel']);
-      expect(find.text('Cancelled'), findsOneWidget);
+      expect(inPanel('Cancelled'), findsOneWidget);
     });
 
     testWidgets('a refused action says why and reads the job again', (
@@ -419,7 +430,7 @@ void main() {
       await tapText(tester, 'Cancel job');
       await tapText(tester, 'Yes, cancel it');
       expect(find.textContaining('The job has moved on'), findsOneWidget);
-      expect(find.text('Finished'), findsOneWidget);
+      expect(inPanel('Finished'), findsOneWidget);
     });
 
     testWidgets('a viewer watches but cannot steer', (tester) async {

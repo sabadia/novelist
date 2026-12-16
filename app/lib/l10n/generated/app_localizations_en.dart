@@ -1360,4 +1360,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorsOnly => 'Spending is shown to editors and owners.';
+
+  @override
+  String get jobsHistory => 'All jobs';
+
+  @override
+  String get jobsHistoryHide => 'Back to the job';
+
+  @override
+  String jobsStartedAt(String when) {
+    return 'Started $when';
+  }
 }

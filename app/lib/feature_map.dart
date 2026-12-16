@@ -185,8 +185,9 @@ const featureMap = <String, FeatureEntry>{
   ),
   'jobs.list_jobs': FeatureEntry(
     area: 'Job history',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 244,
+    file: 'lib/features/jobs/job_history.dart',
   ),
   'jobs.resume_job': FeatureEntry(
     area: 'Jobs',

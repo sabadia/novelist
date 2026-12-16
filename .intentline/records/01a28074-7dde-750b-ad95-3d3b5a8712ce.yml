@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28074-7dde-750b-ad95-3d3b5a8712ce
+status: draft
+created_at: '2026-12-16T20:04:07Z'
+updated_at: '2026-12-16T20:04:07Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can look back through a novel's jobs, open any of them and see what happened and why one failed
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The list misses older jobs, shows a status the job no longer has, or hides why a job failed
+evidence: []
+links:
+- path: app/lib/features/jobs/job_history.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/jobs/jobs_section.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

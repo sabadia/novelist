@@ -2464,6 +2464,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spending is shown to editors and owners.'**
   String get editorsOnly;
+
+  /// No description provided for @jobsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'All jobs'**
+  String get jobsHistory;
+
+  /// No description provided for @jobsHistoryHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the job'**
+  String get jobsHistoryHide;
+
+  /// No description provided for @jobsStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {when}'**
+  String jobsStartedAt(String when);
 }
 
 class _AppLocalizationsDelegate
