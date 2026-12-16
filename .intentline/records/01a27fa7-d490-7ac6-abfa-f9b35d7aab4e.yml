@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fa7-d490-7ac6-abfa-f9b35d7aab4e
+status: draft
+created_at: '2026-12-16T16:20:35Z'
+updated_at: '2026-12-16T16:20:35Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A browser app on another origin can call the API only when the operator lists that origin
+constraints: []
+rejected: []
+assumptions: []
+falsifier: CORS headers appear with no origins configured, an unlisted origin is allowed, or a 401/429 lacks the headers for a listed origin
+evidence: []
+links:
+- path: src/novelist/api/app.py
+  start_line: null
+  end_line: null
+- path: tests/test_cors.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

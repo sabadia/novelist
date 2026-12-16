@@ -54,11 +54,23 @@ class Settings(BaseSettings):
         description="Failed sign-ins (401) one client address may make per minute before all its "
         "requests are refused for the rest of that minute; 0 turns it off.",
     )
+    cors_origins: str = Field(
+        default="",
+        description="Browser origins allowed to call the API from another address, comma-separated "
+        "(for example `https://app.example,http://localhost:5000`). Empty (the default) sends no "
+        "CORS headers: a browser app served by the API itself needs none. `*` allows every origin; "
+        "the API uses bearer tokens, not cookies, but prefer a list.",
+    )
     dbos_database_url: SecretStr | None = Field(
         default=None,
         description="Where DBOS keeps workflow state, as a PostgreSQL URL. Default: the "
         "application database.",
     )
+
+
+def cors_origin_list(settings: Settings) -> list[str]:
+    """The origins in ``cors_origins``, trimmed, without empties or a trailing slash."""
+    return [o.strip().rstrip("/") for o in settings.cors_origins.split(",") if o.strip()]
 
 
 def get_settings() -> Settings:
