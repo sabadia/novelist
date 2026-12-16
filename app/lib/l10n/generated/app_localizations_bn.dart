@@ -832,4 +832,331 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get close => 'বন্ধ করুন';
+
+  @override
+  String get tabJobs => 'কাজ';
+
+  @override
+  String jobTitle(String kind) {
+    return '$kind কাজ';
+  }
+
+  @override
+  String get kindSetup => 'প্রস্তুতি';
+
+  @override
+  String get kindGenerate => 'লেখা';
+
+  @override
+  String get kindExport => 'এক্সপোর্ট';
+
+  @override
+  String get kindRepair => 'মেরামত';
+
+  @override
+  String get kindRevise => 'পুনঃপাঠ';
+
+  @override
+  String get statusQueued => 'শুরুর অপেক্ষায়';
+
+  @override
+  String get statusRunning => 'চলছে';
+
+  @override
+  String get statusWaiting => 'আপনার অনুমোদনের অপেক্ষায়';
+
+  @override
+  String get statusPaused => 'থেমে আছে: খরচের সীমা';
+
+  @override
+  String get statusSucceeded => 'শেষ হয়েছে';
+
+  @override
+  String get statusFailed => 'ব্যর্থ';
+
+  @override
+  String get statusCancelled => 'বাতিল';
+
+  @override
+  String get gateBibleName => 'গল্পের বাইবেল';
+
+  @override
+  String get gateOutlineName => 'রূপরেখা';
+
+  @override
+  String get gateSceneName => 'পরের দৃশ্য';
+
+  @override
+  String get gateChapterName => 'অধ্যায়';
+
+  @override
+  String gateTitle(String gate) {
+    return '$gate অনুমোদন করবেন?';
+  }
+
+  @override
+  String get gateBibleBody =>
+      'গল্পের বাইবেল লেখা হয়েছে: চরিত্র, জায়গা ও তথ্য যা উপন্যাস মেনে চলবে। রূপরেখায় এগোতে অনুমোদন দিন।';
+
+  @override
+  String get gateOutlineBody =>
+      'অধ্যায়ের রূপরেখা লেখা হয়েছে। পড়ুন, যা ইচ্ছা বদলান, তারপর অনুমোদন দিন।';
+
+  @override
+  String get gateSceneBody =>
+      'কাজটি একটি দৃশ্যের আগে বা পরে অপেক্ষা করছে। পড়ুন বা লিখুন, তারপর এগোতে অনুমোদন দিন।';
+
+  @override
+  String get gateChapterBody =>
+      'একটি অধ্যায় শেষ হয়েছে। পড়ুন, তারপর এগোতে অনুমোদন দিন।';
+
+  @override
+  String get gateUnknownBody =>
+      'কাজটি অনুমোদনের অপেক্ষায়, কিন্তু সার্ভার বলছে না কোনটি। কমান্ড লাইন থেকে অনুমোদন দিন।';
+
+  @override
+  String get gateReview => 'দেখে নিন';
+
+  @override
+  String get gateApprove => 'অনুমোদন দিয়ে এগোন';
+
+  @override
+  String get gateDecline => 'প্রত্যাখ্যান';
+
+  @override
+  String get gateSent => 'আপনার উত্তর পাঠানো হয়েছে। ওয়ার্কারের অপেক্ষা।';
+
+  @override
+  String get declineTitle => 'প্রত্যাখ্যান করে কাজ থামাবেন?';
+
+  @override
+  String get declineBody =>
+      'কাজটি বাতিল হিসেবে শেষ হবে। যা লেখা হয়েছে থেকে যাবে।';
+
+  @override
+  String get jobCancel => 'কাজ বাতিল করুন';
+
+  @override
+  String get jobCancelTitle => 'এই কাজ বাতিল করবেন?';
+
+  @override
+  String get jobCancelBody =>
+      'কাজটি পরের ধাপের আগে থামবে। লেখা অংশ থাকবে, আর যা খরচ হয়েছে তা ফেরত আসবে না।';
+
+  @override
+  String get jobCancelConfirm => 'হ্যাঁ, বাতিল করুন';
+
+  @override
+  String get jobKeep => 'চালু রাখুন';
+
+  @override
+  String get jobResume => 'কাজ আবার চালু করুন';
+
+  @override
+  String jobStopped(String code) {
+    return 'এই কাজটি $code ত্রুটি কোডে থেমেছে।';
+  }
+
+  @override
+  String get budgetPausedTitle => 'খরচের সীমায় পৌঁছে গেছে';
+
+  @override
+  String budgetPausedBody(String spent) {
+    return 'এই কাজে $spent খরচ হয়েছে। এগোতে সীমা বাড়ান, অথবা বাতিল করুন। উপন্যাসের সীমা হলে উপন্যাসের সেটিংসে বাড়ান।';
+  }
+
+  @override
+  String get budgetNewLimit => 'এই কাজের নতুন সীমা (USD)';
+
+  @override
+  String get budgetRaise => 'সীমা বাড়িয়ে এগোন';
+
+  @override
+  String get liveConnecting => 'সংযোগ হচ্ছে…';
+
+  @override
+  String get liveNow => 'সরাসরি';
+
+  @override
+  String get liveReconnecting => 'আবার সংযোগ হচ্ছে…';
+
+  @override
+  String get livePolling => 'কয়েক সেকেন্ড পরপর দেখা হচ্ছে';
+
+  @override
+  String get liveEnded => 'অনুসরণ শেষ';
+
+  @override
+  String get liveRefused =>
+      'সরাসরি হালনাগাদ প্রত্যাখ্যাত হয়েছে। আবার চেষ্টা করতে রিলোড করুন।';
+
+  @override
+  String get jobProgress => 'অগ্রগতি';
+
+  @override
+  String get jobNoEvents => 'এখনও কিছু ঘটেনি।';
+
+  @override
+  String eventStatus(String status) {
+    return 'এখন: $status';
+  }
+
+  @override
+  String eventBible(int characters, int facts) {
+    return 'গল্পের বাইবেল লেখা হয়েছে: $charactersটি চরিত্র, $factsটি তথ্য';
+  }
+
+  @override
+  String eventOutline(int chapters, int scenes) {
+    return 'রূপরেখা লেখা হয়েছে: $chaptersটি অধ্যায়, $scenesটি দৃশ্য';
+  }
+
+  @override
+  String eventSceneCommitted(int number, int words) {
+    return 'দৃশ্য $number লেখা হয়েছে: $words শব্দ';
+  }
+
+  @override
+  String eventSceneEdited(int number, int words) {
+    return 'দৃশ্য $number সম্পাদক সংশোধন করেছেন: $words শব্দ';
+  }
+
+  @override
+  String eventSceneNotes(int repairs, int unresolved) {
+    return '$repairsটি মেরামত, $unresolvedটি অমীমাংসিত';
+  }
+
+  @override
+  String eventSceneRevised(int number, int added, int retracted, int stale) {
+    return 'দৃশ্য $number আবার পড়া হয়েছে: $addedটি তথ্য যোগ, $retractedটি বাতিল, $staleটি পরের দৃশ্য পর্যালোচনার';
+  }
+
+  @override
+  String eventRepair(int number) {
+    return 'দৃশ্য $number-এর জন্য মেরামত প্রস্তাব করা হয়েছে';
+  }
+
+  @override
+  String eventExport(String format) {
+    return '$format এক্সপোর্ট প্রস্তুত';
+  }
+
+  @override
+  String get eventPaused => 'থেমেছে: খরচের সীমায় পৌঁছেছে';
+
+  @override
+  String get jobNone => 'এই উপন্যাসে এখনও কোনো কাজ চলেনি।';
+
+  @override
+  String get jobOpen => 'কাজ খুলুন';
+
+  @override
+  String jobSpent(String spent) {
+    return 'এই কাজে খরচ: $spent';
+  }
+
+  @override
+  String get setupButton => 'এই উপন্যাস প্রস্তুত করুন';
+
+  @override
+  String get setupTitle => 'উপন্যাস প্রস্তুত করুন';
+
+  @override
+  String get setupBody =>
+      'একটি কাজ আপনার ব্রিফ থেকে গল্পের বাইবেল (চরিত্র, জায়গা, নিয়ম) ও তারপর অধ্যায় ও দৃশ্যের রূপরেখা লেখে। এটি ভাষা মডেল ব্যবহার করে, তাই খরচ হয়।';
+
+  @override
+  String get setupBriefLabel => 'উপন্যাসটি কী নিয়ে';
+
+  @override
+  String get setupChapters => 'অধ্যায়';
+
+  @override
+  String get setupScenes => 'প্রতি অধ্যায়ে দৃশ্য';
+
+  @override
+  String get setupGateBible => 'গল্পের বাইবেলের পর আমার অনুমোদনের জন্য থামুন';
+
+  @override
+  String get setupGateOutline => 'রূপরেখার পর আমার অনুমোদনের জন্য থামুন';
+
+  @override
+  String get jobBudgetLabel => 'এই কাজের খরচের সীমা (USD, ঐচ্ছিক)';
+
+  @override
+  String get setupStart => 'প্রস্তুতি শুরু করুন';
+
+  @override
+  String get setupStarting => 'শুরু হচ্ছে…';
+
+  @override
+  String get setupViewerOnly =>
+      'আপনার ভূমিকা কাজ দেখতে পারে, শুরু করতে পারে না।';
+
+  @override
+  String numberRange(int min, int max) {
+    return '$min থেকে $max-এর মধ্যে একটি সংখ্যা দিন।';
+  }
+
+  @override
+  String get noModels =>
+      'সার্ভারে কোনো মডেল কনফিগার করা নেই, তাই কাজ ব্যর্থ হবে। আগে সার্ভারের মালিককে একটি কনফিগার করতে হবে।';
+
+  @override
+  String get noWorker =>
+      'কোনো ওয়ার্কার চলছে না। একটি চালু না হওয়া পর্যন্ত কাজ অপেক্ষা করবে।';
+
+  @override
+  String get errJobNotStarted =>
+      'কাজটি এখনও শুরু হয়নি, তাই উত্তর দেওয়ার কিছু নেই।';
+
+  @override
+  String get errJobCannotResume => 'এই কাজ আবার চালু করা যাবে না।';
+
+  @override
+  String get errJobState => 'কাজটি এগিয়ে গেছে, তাই এটি আর করা যাবে না।';
+
+  @override
+  String get errStillStarting =>
+      'প্রথম অনুরোধটি এখনও চলছে। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get errKeyReused =>
+      'ভিন্ন তথ্য দিয়ে এটি আগেই পাঠানো হয়েছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get errTierUnconfigured =>
+      'এই উপন্যাস এমন মডেল স্তর চায় যা সার্ভারে কনফিগার করা নেই। উপন্যাসের মডেল সেটিংসে বদলান।';
+
+  @override
+  String get errBudgetExceeded => 'খরচের সীমা এটি অনুমোদন করে না।';
+
+  @override
+  String get jobErrOutput =>
+      'একটি মডেল বারবার ব্যবহার-অযোগ্য আকারে উত্তর দিয়েছে।';
+
+  @override
+  String get jobErrRequest =>
+      'মডেলের একটি অনুরোধ ব্যর্থ হয়েছে এবং কোনো বিকল্প উত্তর দিতে পারেনি।';
+
+  @override
+  String get jobErrUnpriced =>
+      'একটি মডেলের দাম জানা নেই, তাই খরচ সীমিত রাখা যায়নি।';
+
+  @override
+  String get jobErrDraft =>
+      'প্রতিবার খসড়া প্রত্যাখ্যাত হয়েছে, তাই কিছু সংরক্ষিত হয়নি।';
+
+  @override
+  String get jobErrTier => 'উপন্যাস এমন মডেল স্তর চায় যা সার্ভারে নেই।';
+
+  @override
+  String get jobErrEmbedding => 'আগের অংশ মনে করার মডেল ব্যর্থ হয়েছে।';
+
+  @override
+  String get jobErrContext =>
+      'এই দৃশ্যের দরকারি তথ্য মডেল একবারে যতটা পড়তে পারে তার মধ্যে ধরে না।';
+
+  @override
+  String get jobErrInternal => 'একটি অপ্রত্যাশিত ব্যর্থতা।';
 }

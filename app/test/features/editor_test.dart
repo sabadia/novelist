@@ -619,6 +619,23 @@ void main() {
       );
     });
 
+    testWidgets('leads to the job it started', (tester) async {
+      final server = editorServer()
+        ..on(
+          'POST /v1/novels/$novelId/scenes/${sceneId(0)}/revise',
+          (o) => Reply(202, jobJson('queued', kind: 'revise')),
+        )
+        ..reply(
+          'GET /v1/jobs/$jobId',
+          Reply.ok(jobJson('queued', kind: 'revise')),
+        );
+      await openWrite(tester, server);
+      await tapText(tester, 'Update canon from my edit');
+      await tapText(tester, 'Start the job');
+      await tapText(tester, 'Open job');
+      expect(find.text('Re-read job'), findsOneWidget);
+    });
+
     testWidgets('a limit is sent when given and checked while typing', (
       tester,
     ) async {

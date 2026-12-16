@@ -22,6 +22,20 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.errJobRunning;
     case 'outline.insert_unsupported':
       return l10n.addSceneNote;
+    case 'job.not_started':
+      return l10n.errJobNotStarted;
+    case 'job.cannot_resume':
+      return l10n.errJobCannotResume;
+    case 'jobs.invalid_state':
+      return l10n.errJobState;
+    case 'idempotency.in_progress':
+      return l10n.errStillStarting;
+    case 'idempotency.key_reused':
+      return l10n.errKeyReused;
+    case 'settings.tier_unconfigured':
+      return l10n.errTierUnconfigured;
+    case 'llm.budget_exceeded':
+      return l10n.errBudgetExceeded;
   }
   return switch (error.kind) {
     AppErrorKind.unreachable => l10n.errUnreachable,

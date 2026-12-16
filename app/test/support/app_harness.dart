@@ -9,7 +9,10 @@ import 'package:novelist_app/core/preferences.dart';
 import 'package:novelist_app/design/theme_settings.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/auth/token_store.dart';
+import 'package:novelist_app/features/jobs/jobs_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_events.dart';
 
 class FakeSystemAccent extends SystemAccentNotifier {
   FakeSystemAccent(this.accent);
@@ -25,6 +28,7 @@ Future<ProviderContainer> pumpApp(
   Map<String, Object> prefs = const {},
   Map<String, String> tokens = const {},
   HttpClientAdapter? server,
+  FakeEvents? events,
   Color? systemAccent,
   String appVersion = '1.0.2',
   Size size = const Size(900, 1400),
@@ -46,6 +50,10 @@ Future<ProviderContainer> pumpApp(
       appVersionProvider.overrideWithValue(appVersion),
       persistentTokenStoreProvider.overrideWithValue(store),
       httpAdapterProvider.overrideWithValue(server),
+      // Never the real network: a quiet stream unless the test says otherwise.
+      streamingClientProvider.overrideWithValue(
+        (events ?? FakeEvents()).client,
+      ),
       systemAccentProvider.overrideWith(() => FakeSystemAccent(systemAccent)),
     ],
   );

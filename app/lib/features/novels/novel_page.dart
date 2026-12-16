@@ -5,6 +5,8 @@ import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/features/jobs/jobs_section.dart';
+import 'package:novelist_app/features/jobs/setup_page.dart';
 import 'package:novelist_app/features/manuscript/outline_page.dart';
 import 'package:novelist_app/features/manuscript/reader_page.dart';
 import 'package:novelist_app/features/manuscript/write_page.dart';
@@ -23,12 +25,16 @@ class NovelPage extends ConsumerStatefulWidget {
     required this.novelId,
     this.section = 'overview',
     this.sceneId,
+    this.jobId,
   });
 
   final String novelId;
 
   /// A scene to open the reader at.
   final String? sceneId;
+
+  /// A job to show in the Jobs section; the newest one if null.
+  final String? jobId;
 
   /// Which part of the novel is open: `overview`, `brief`, and the sections
   /// later milestones add.
@@ -86,6 +92,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('outline', l10n.tabOutline),
                 ('read', l10n.tabRead),
                 ('write', l10n.tabWrite),
+                ('jobs', l10n.tabJobs),
                 ('brief', l10n.tabBrief),
               ],
               current: widget.section,
@@ -131,6 +138,14 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                   ),
                 ),
                 'outline' => OutlinePage(novelId: widget.novelId),
+                'jobs' => JobsSection(
+                  novelId: widget.novelId,
+                  jobId: widget.jobId,
+                ),
+                'setup' => SetupPage(
+                  novelId: widget.novelId,
+                  initialBrief: loaded.premise,
+                ),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

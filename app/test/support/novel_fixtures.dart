@@ -79,14 +79,20 @@ Map<String, Object?> usageJson({
   'roles': <Object?>[],
 };
 
-Map<String, Object?> jobJson(String status, {String kind = 'generate'}) => {
+Map<String, Object?> jobJson(
+  String status, {
+  String kind = 'generate',
+  String? gate,
+  String? errorCode,
+}) => {
   'id': '55555555-5555-4555-8555-555555555555',
   'novel_id': '11111111-1111-4111-8111-111111111111',
   'kind': kind,
   'status': status,
   'created_at': '2026-12-16T10:00:00Z',
   'finished_at': null,
-  'error_code': null,
+  'error_code': errorCode,
+  'waiting_gate': gate,
 };
 
 const novelId = '11111111-1111-4111-8111-111111111111';
@@ -182,3 +188,8 @@ Map<String, Object?> revisionInfoJson(
 
 String revisionId(int scene, int step) =>
     '44444444-4444-4444-8444-4444444444$scene$step';
+
+const jobId = '55555555-5555-4555-8555-555555555555';
+
+Map<String, Object?> jobUsageJson({String total = '0.120000'}) =>
+    usageJson(total: total, words: 0)..['usd_per_thousand_words'] = null;

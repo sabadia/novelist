@@ -1,5 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:novelist_app/core/api.dart';
+import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/features/jobs/job_text.dart';
 import 'package:novelist_app/core/format.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
@@ -103,15 +107,30 @@ class NovelOverview extends ConsumerWidget {
       value: ref.watch(novelStatsProvider(novelId)),
       onRetry: () => ref.invalidate(novelStatsProvider(novelId)),
       isEmpty: (_) => false,
-      data: (context, stats) => _Stats(stats: stats),
+      data: (context, stats) {
+        final session = ref.watch(sessionProvider).value;
+        return _Stats(
+          novelId: novelId,
+          stats: stats,
+          canSetUp:
+              session is SignedIn &&
+              session.identity.can(Role.editor, novelId: novelId),
+        );
+      },
     );
   }
 }
 
 class _Stats extends StatelessWidget {
-  const _Stats({required this.stats});
+  const _Stats({
+    required this.novelId,
+    required this.stats,
+    required this.canSetUp,
+  });
 
+  final String novelId;
   final NovelStats stats;
+  final bool canSetUp;
 
   @override
   Widget build(BuildContext context) {
@@ -143,8 +162,27 @@ class _Stats extends StatelessWidget {
               description: Text(
                 job.status == JobStatus.pausedForBudget ||
                         job.status == JobStatus.waitingForApproval
-                    ? l10n.jobPaused(job.status.name)
-                    : l10n.runningJob(job.kind.name),
+                    ? l10n.jobPaused(jobStatusText(l10n, job.status))
+                    : l10n.runningJob(jobKindText(l10n, job.kind)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ShadButton.outline(
+                size: ShadButtonSize.sm,
+                onPressed: () =>
+                    context.go('/novels/$novelId/jobs?job=${job.id}'),
+                child: Text(l10n.jobOpen),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ] else if (stats.chapters == 0 && canSetUp) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ShadButton(
+                onPressed: () => context.go('/novels/$novelId/setup'),
+                child: Text(l10n.setupButton),
               ),
             ),
             const SizedBox(height: 16),
