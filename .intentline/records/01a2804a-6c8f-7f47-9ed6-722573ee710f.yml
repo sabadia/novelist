@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2804a-6c8f-7f47-9ed6-722573ee710f
+status: draft
+created_at: '2026-12-16T19:18:10Z'
+updated_at: '2026-12-16T19:18:10Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A refused change says why it was refused
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A 409 that is not a running job is shown as a running job
+evidence: []
+links:
+- path: app/lib/l10n/l10n.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/manuscript/outline_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

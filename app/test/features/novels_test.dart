@@ -323,7 +323,7 @@ void main() {
       final server = novelServer()
         ..on(
           'DELETE /v1/novels/$novelId',
-          (o) => Reply.problem(409, 'job.already_running'),
+          (o) => Reply.problem(409, 'novel.has_active_jobs'),
         );
       await openNovel(tester, server);
       await tapText(tester, 'Delete novel');

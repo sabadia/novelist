@@ -17,6 +17,11 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.errPairInvalid;
     case 'auth.invalid_token':
       return l10n.errTokenInvalid;
+    // A 409 says many different things; the code tells which.
+    case 'novel.has_active_jobs':
+      return l10n.errJobRunning;
+    case 'outline.insert_unsupported':
+      return l10n.addSceneNote;
   }
   return switch (error.kind) {
     AppErrorKind.unreachable => l10n.errUnreachable,

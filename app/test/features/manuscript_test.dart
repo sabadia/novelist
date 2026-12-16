@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show SelectableText;
-import 'package:shadcn_ui/shadcn_ui.dart' show LucideIcons;
+import 'package:shadcn_ui/shadcn_ui.dart' show LucideIcons, ShadDialog;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novelist_app/core/preferences.dart';
 import 'package:novelist_app/features/manuscript/reader_page.dart';
@@ -191,7 +191,7 @@ void main() {
       final server = twoChapterServer()
         ..on(
           'POST /v1/novels/$novelId/chapters',
-          (o) => Reply.problem(409, 'job.already_running'),
+          (o) => Reply.problem(409, 'novel.has_active_jobs'),
         );
       await goTo(tester, server, 'Outline');
       await tester.tap(find.text('Add chapter').first);
@@ -202,6 +202,31 @@ void main() {
         find.textContaining('A job is working on this novel'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a scene the server cannot place is explained as such', (
+      tester,
+    ) async {
+      final server = twoChapterServer()
+        ..on(
+          'POST /v1/novels/$novelId/chapters/${chapterJson(ordinal: 1)['id']}/scenes',
+          (o) => Reply.problem(409, 'outline.insert_unsupported'),
+        );
+      await goTo(tester, server, 'Outline');
+      await tester.tap(find.text('Curfew'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add scene'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(ShadDialog),
+          matching: find.text('Scenes can only be added to the last chapter.'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('A job is working'), findsNothing);
     });
 
     testWidgets('a scene brief edit is sent with its version', (tester) async {

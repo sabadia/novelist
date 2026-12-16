@@ -294,7 +294,7 @@ class _SceneRow extends ConsumerWidget {
 /// Turns what a failed structure change means into words.
 String structureErrorText(BuildContext context, AppError error) {
   final l10n = context.l10n;
-  if (error.kind == AppErrorKind.conflict) return l10n.outlineBusy;
+  if (error.code == 'novel.has_active_jobs') return l10n.outlineBusy;
   if (error.kind == AppErrorKind.stale) return l10n.changedElsewhere;
   return errorText(l10n, error);
 }

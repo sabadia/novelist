@@ -652,7 +652,7 @@ void main() {
       final server = editorServer()
         ..on(
           'POST /v1/novels/$novelId/scenes/${sceneId(0)}/revise',
-          (o) => Reply.problem(409, 'job.already_running'),
+          (o) => Reply.problem(409, 'novel.has_active_jobs'),
         );
       await openWrite(tester, server);
       await tapText(tester, 'Update canon from my edit');

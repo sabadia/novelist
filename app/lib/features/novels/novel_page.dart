@@ -225,11 +225,7 @@ class _DeleteDialogState extends ConsumerState<_DeleteDialog> {
             if (_error != null) ...[
               const SizedBox(height: 12),
               ShadAlert.destructive(
-                description: Text(
-                  _error!.kind == AppErrorKind.conflict
-                      ? l10n.errJobRunning
-                      : errorText(l10n, _error!),
-                ),
+                description: Text(errorText(l10n, _error!)),
               ),
             ],
           ],
