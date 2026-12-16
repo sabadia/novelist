@@ -230,4 +230,159 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loadingLabel => 'লোড হচ্ছে';
+
+  @override
+  String get navNovels => 'উপন্যাস';
+
+  @override
+  String get navSettings => 'সেটিংস';
+
+  @override
+  String get searchPlaceholder => 'খুঁজুন বা কমান্ড চালান…';
+
+  @override
+  String get commandPaletteTitle => 'কমান্ড প্যালেট';
+
+  @override
+  String get commandNoResults => 'কোনো মিলে যাওয়া কমান্ড নেই।';
+
+  @override
+  String get commandGoNovels => 'উপন্যাসে যান';
+
+  @override
+  String get commandGoSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get commandThemeSystem => 'সিস্টেমের থিম ব্যবহার করুন';
+
+  @override
+  String get commandThemeLight => 'হালকা থিম ব্যবহার করুন';
+
+  @override
+  String get commandThemeDark => 'গাঢ় থিম ব্যবহার করুন';
+
+  @override
+  String get commandSwitchServer => 'সার্ভার বদলান';
+
+  @override
+  String get novelsPlaceholder => 'আপনার উপন্যাসগুলো এখানে তালিকাভুক্ত হবে।';
+
+  @override
+  String get settingsTitle => 'সেটিংস';
+
+  @override
+  String get appearanceTitle => 'চেহারা';
+
+  @override
+  String get themeTitle => 'থিম';
+
+  @override
+  String get modeSystem => 'সিস্টেম';
+
+  @override
+  String get modeLight => 'হালকা';
+
+  @override
+  String get modeDark => 'গাঢ়';
+
+  @override
+  String get accentTitle => 'অ্যাকসেন্ট রং';
+
+  @override
+  String get accentSystem => 'সিস্টেম';
+
+  @override
+  String get accentMonochrome => 'সাদা-কালো';
+
+  @override
+  String get accentCustom => 'নিজের রং';
+
+  @override
+  String get accentHexLabel => 'রং (হেক্স, যেমন 7C3AED)';
+
+  @override
+  String get accentHexInvalid => 'ছয়টি হেক্স অঙ্ক লিখুন, যেমন 7C3AED।';
+
+  @override
+  String get accentAdjusted => 'লেখা পড়ার উপযোগী রাখতে সামান্য বদলানো হয়েছে।';
+
+  @override
+  String get accentNoSystem =>
+      'এই ডিভাইস সিস্টেম রং দেয় না, তাই সাদা-কালো ব্যবহার হচ্ছে।';
+
+  @override
+  String get accentBlue => 'নীল';
+
+  @override
+  String get accentGray => 'ধূসর';
+
+  @override
+  String get accentGreen => 'সবুজ';
+
+  @override
+  String get accentNeutral => 'নিরপেক্ষ';
+
+  @override
+  String get accentOrange => 'কমলা';
+
+  @override
+  String get accentRed => 'লাল';
+
+  @override
+  String get accentRose => 'গোলাপি';
+
+  @override
+  String get accentSlate => 'স্লেট';
+
+  @override
+  String get accentStone => 'পাথর';
+
+  @override
+  String get accentViolet => 'বেগুনি';
+
+  @override
+  String get accentYellow => 'হলুদ';
+
+  @override
+  String get accentZinc => 'জিঙ্ক';
+
+  @override
+  String get densityTitle => 'ঘনত্ব';
+
+  @override
+  String get densityComfortable => 'স্বাচ্ছন্দ্যময়';
+
+  @override
+  String get densityCompact => 'সংক্ষিপ্ত';
+
+  @override
+  String get languageTitle => 'ভাষা';
+
+  @override
+  String get languageSystem => 'সিস্টেম';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageBangla => 'বাংলা';
+
+  @override
+  String get serversTitle => 'সার্ভার';
+
+  @override
+  String get serverInUse => 'ব্যবহৃত';
+
+  @override
+  String get aboutTitle => 'সম্পর্কে';
+
+  @override
+  String appVersionLine(String version) {
+    return 'অ্যাপের সংস্করণ $version';
+  }
+
+  @override
+  String serverVersionLine(String version) {
+    return 'সার্ভারের সংস্করণ $version';
+  }
 }

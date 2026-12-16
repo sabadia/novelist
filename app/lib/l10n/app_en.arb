@@ -121,5 +121,69 @@
   "roleOwner": "owner",
   "reload": "Reload",
   "emptyDefault": "Nothing here yet.",
-  "loadingLabel": "Loading"
+  "loadingLabel": "Loading",
+  "navNovels": "Novels",
+  "navSettings": "Settings",
+  "searchPlaceholder": "Search or run a command…",
+  "commandPaletteTitle": "Command palette",
+  "commandNoResults": "No matching command.",
+  "commandGoNovels": "Go to novels",
+  "commandGoSettings": "Open settings",
+  "commandThemeSystem": "Use the system theme",
+  "commandThemeLight": "Use the light theme",
+  "commandThemeDark": "Use the dark theme",
+  "commandSwitchServer": "Switch server",
+  "novelsPlaceholder": "Your novels will be listed here.",
+  "settingsTitle": "Settings",
+  "appearanceTitle": "Appearance",
+  "themeTitle": "Theme",
+  "modeSystem": "System",
+  "modeLight": "Light",
+  "modeDark": "Dark",
+  "accentTitle": "Accent colour",
+  "accentSystem": "System",
+  "accentMonochrome": "Black and white",
+  "accentCustom": "Custom",
+  "accentHexLabel": "Colour (hex, like 7C3AED)",
+  "accentHexInvalid": "Enter six hex digits, like 7C3AED.",
+  "accentAdjusted": "Adjusted slightly so text on it stays readable.",
+  "accentNoSystem": "This device gives no system colour, so black and white is used.",
+  "accentBlue": "Blue",
+  "accentGray": "Gray",
+  "accentGreen": "Green",
+  "accentNeutral": "Neutral",
+  "accentOrange": "Orange",
+  "accentRed": "Red",
+  "accentRose": "Rose",
+  "accentSlate": "Slate",
+  "accentStone": "Stone",
+  "accentViolet": "Violet",
+  "accentYellow": "Yellow",
+  "accentZinc": "Zinc",
+  "densityTitle": "Density",
+  "densityComfortable": "Comfortable",
+  "densityCompact": "Compact",
+  "languageTitle": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageBangla": "বাংলা",
+  "serversTitle": "Servers",
+  "serverInUse": "In use",
+  "aboutTitle": "About",
+  "appVersionLine": "App version {version}",
+  "@appVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "serverVersionLine": "Server version {version}",
+  "@serverVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

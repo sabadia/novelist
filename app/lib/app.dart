@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:novelist_app/core/locale.dart';
 import 'package:novelist_app/core/router.dart';
 import 'package:novelist_app/design/theme.dart';
 import 'package:novelist_app/design/theme_settings.dart';
@@ -18,11 +19,13 @@ class NovelistApp extends ConsumerWidget {
     final settings = ref.watch(themeSettingsProvider);
     final systemAccent = ref.watch(systemAccentProvider);
     final session = ref.watch(sessionProvider);
+    final locale = ref.watch(localeProvider).locale;
     if (session.isLoading) return const SizedBox.shrink();
     return ShadApp.router(
       title: 'Novelist',
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      locale: locale,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(
         Brightness.light,

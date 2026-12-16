@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27ffa-4834-73f8-8882-5fa5c8b4a590
+status: draft
+created_at: '2026-12-16T17:50:38Z'
+updated_at: '2026-12-16T17:50:38Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The signed-in app has a frame that adapts to the window, a command palette, settings for appearance and language, and a map that fails CI when an API operation has no place in the app
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An API operation is added with no entry in the feature map, the palette runs a command the role cannot use, or a saved setting damages the app
+evidence: []
+links:
+- path: app/lib/features/shell/app_shell.dart
+  start_line: null
+  end_line: null
+- path: app/lib/feature_map.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

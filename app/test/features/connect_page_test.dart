@@ -127,7 +127,8 @@ void main() {
     await typeInto(tester, 2, 'nvl_good');
     await tapText(tester, 'Sign in');
     expect(container.read(sessionProvider).value, isA<SignedIn>());
-    expect(find.textContaining('Signed in as Ada'), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
+    expect(find.text('Novels'), findsWidgets);
     expect(find.text('Connect to a server'), findsNothing);
   });
 
@@ -203,7 +204,8 @@ void main() {
       tokens: const {'p1': 'nvl_good'},
     );
     expect(find.text('Connect to a server'), findsNothing);
-    expect(find.textContaining('Signed in as Ada'), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
+    expect(find.text('Novels'), findsWidgets);
   });
 
   testWidgets('signing out returns to the connection page', (tester) async {

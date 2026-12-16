@@ -57,7 +57,7 @@ void main() {
   test('Bangla messages are written in Bangla', () {
     final bangla = RegExp(r'[ঀ-৿]');
     // Product names, addresses and the like may stay as they are.
-    const mayStayLatin = {'serverAddressHint'};
+    const mayStayLatin = {'serverAddressHint', 'languageEnglish'};
     for (final key in messages(bn)) {
       if (mayStayLatin.contains(key)) continue;
       expect(bangla.hasMatch('${bn[key]}'), isTrue, reason: key);
