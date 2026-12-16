@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27f83-6ee8-7f58-8989-160788afc8b9
+status: draft
+created_at: '2026-12-16T15:40:49Z'
+updated_at: '2026-12-16T15:40:49Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The release PR carries a uv.lock whose version matches pyproject, so uv sync --locked passes on the release commit
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A merged release PR leaves uv.lock at the old version, or the lock job runs on a push that has no release PR
+evidence: []
+links:
+- path: .github/workflows/release.yml
+  start_line: null
+  end_line: null
+- path: uv.lock
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

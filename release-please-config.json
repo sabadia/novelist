@@ -5,14 +5,7 @@
       "release-type": "python",
       "package-name": "novelist",
       "include-component-in-tag": false,
-      "bump-minor-pre-major": true,
-      "extra-files": [
-        {
-          "type": "toml",
-          "path": "uv.lock",
-          "jsonpath": "$.package[?(@.name=='novelist')].version"
-        }
-      ]
+      "bump-minor-pre-major": true
     }
   }
 }

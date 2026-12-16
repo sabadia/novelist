@@ -27,12 +27,38 @@ jobs:
     outputs:
       created: ${{ steps.rp.outputs.release_created }}
       tag: ${{ steps.rp.outputs.tag_name }}
+      pr: ${{ steps.rp.outputs.pr }}
     steps:
       - id: rp
         uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  lock:
+    name: Keep uv.lock in step with the release PR
+    # release-please cannot edit uv.lock (its TOML updater does not match uv's lock file), and the image
+    # build and CI run `uv sync --locked`, so the lock must carry the release version before the PR merges.
+    needs: [release-please]
+    if: needs.release-please.outputs.pr != '' && needs.release-please.outputs.created != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv lock
+      - name: Commit the lock if it changed
+        run: |
+          if ! git diff --quiet uv.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add uv.lock
+            git commit -m "chore: update uv.lock for the release"
+            git push
+          fi
 
   target:
     name: What to publish
