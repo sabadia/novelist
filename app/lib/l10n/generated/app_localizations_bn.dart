@@ -1701,6 +1701,108 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই তথ্য এভাবে বদলানো যাবে না; হয়তো আগেই শেষ বা প্রত্যাহৃত।';
 
   @override
+  String get tabReview => 'পর্যালোচনা';
+
+  @override
+  String get impactTitle => 'সম্পাদনার পরে যেসব দৃশ্য পিছিয়ে থাকতে পারে';
+
+  @override
+  String get impactHint =>
+      'কোনো দৃশ্য বদলালে পুরনো তথ্যের ওপর নির্ভরশীল পরের দৃশ্যগুলো এখানে আসে।';
+
+  @override
+  String get impactNone => 'পর্যালোচনার কিছু নেই।';
+
+  @override
+  String impactChanged(String name, String predicate) {
+    return '$name: “$predicate” বদলেছে';
+  }
+
+  @override
+  String impactMentions(String name) {
+    return '$name-এর উল্লেখ আছে, যা বদলেছে';
+  }
+
+  @override
+  String get impactDeletedEntry => 'একটি সরানো ভুক্তি';
+
+  @override
+  String impactCause(int scene) {
+    return 'দৃশ্য $scene-এর সম্পাদনার কারণে';
+  }
+
+  @override
+  String get impactFine => 'যেমন আছে ঠিক আছে';
+
+  @override
+  String get impactOpen => 'দৃশ্যটি খুলুন';
+
+  @override
+  String repairPropose(int count) {
+    return '$countটি দৃশ্যের মেরামত প্রস্তাব করুন';
+  }
+
+  @override
+  String get repairProposeHint =>
+      'একটি কাজ প্রতিটি বাছাই করা দৃশ্যের নতুন সংস্করণ প্রস্তাব করে। আপনি অনুমোদন না করলে কিছু বদলায় না।';
+
+  @override
+  String get repairsTitle => 'প্রস্তাবিত মেরামত';
+
+  @override
+  String get repairsNone => 'কোনো প্রস্তাবিত মেরামত নেই।';
+
+  @override
+  String get repairsShowAll => 'সিদ্ধান্ত হওয়াগুলোও দেখান';
+
+  @override
+  String repairScene(int scene) {
+    return 'দৃশ্য $scene';
+  }
+
+  @override
+  String repairUnresolved(int count) {
+    return '$countটি সমস্যা রয়ে গেছে';
+  }
+
+  @override
+  String get repairClean => 'কোনো সমস্যা দেখা যায়নি';
+
+  @override
+  String get repairProposed => 'প্রস্তাবিত';
+
+  @override
+  String get repairApproved => 'অনুমোদিত';
+
+  @override
+  String get repairRejected => 'প্রত্যাখ্যাত';
+
+  @override
+  String get repairSuperseded => 'প্রতিস্থাপিত';
+
+  @override
+  String get repairReview => 'দেখুন';
+
+  @override
+  String get repairApprove => 'এই সংস্করণ প্রকাশ করুন';
+
+  @override
+  String get repairReject => 'প্রত্যাখ্যান';
+
+  @override
+  String get repairFullText => 'পুরো প্রস্তাবিত লেখা দেখান';
+
+  @override
+  String get repairChanges => 'পরিবর্তন দেখান';
+
+  @override
+  String get errRepairNotProposed => 'এই মেরামতের সিদ্ধান্ত আগেই হয়ে গেছে।';
+
+  @override
+  String get errRepairStale =>
+      'এই মেরামত লেখার পর দৃশ্যটি বদলেছে, তাই প্রকাশ করা যাবে না।';
+
+  @override
   String get tokenNotSaved =>
       'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
 }

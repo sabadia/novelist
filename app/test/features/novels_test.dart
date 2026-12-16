@@ -36,6 +36,7 @@ Future<void> tapText(
   bool last = false,
 }) async {
   final finder = last ? find.text(text).last : find.text(text).first;
+  await tester.ensureVisible(finder);
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }

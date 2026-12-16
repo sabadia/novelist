@@ -95,11 +95,13 @@ Future<void> openSpend(WidgetTester tester, FakeServer server) async {
   );
   await tester.tap(find.text('The Lighthouse').first);
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Spend and models'));
   await tester.tap(find.text('Spend and models'));
   await tester.pumpAndSettle();
 }
 
 Future<void> tapText(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label).last);
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
 }

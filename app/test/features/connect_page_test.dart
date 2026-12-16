@@ -39,6 +39,7 @@ Future<void> typeInto(WidgetTester tester, int field, String text) async {
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text).first);
   await tester.tap(find.text(text).first);
   await tester.pumpAndSettle();
 }

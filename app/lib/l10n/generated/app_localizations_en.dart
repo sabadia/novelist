@@ -1712,6 +1712,114 @@ class AppLocalizationsEn extends AppLocalizations {
       'This fact cannot be changed that way; it may already be closed or retracted.';
 
   @override
+  String get tabReview => 'Review';
+
+  @override
+  String get impactTitle => 'Scenes an edit may have left behind';
+
+  @override
+  String get impactHint =>
+      'When you change a scene, later scenes that relied on the old facts are listed here.';
+
+  @override
+  String get impactNone => 'Nothing needs review.';
+
+  @override
+  String impactChanged(String name, String predicate) {
+    return '$name: “$predicate” changed';
+  }
+
+  @override
+  String impactMentions(String name) {
+    return 'Mentions $name, who changed';
+  }
+
+  @override
+  String get impactDeletedEntry => 'a removed entry';
+
+  @override
+  String impactCause(int scene) {
+    return 'Caused by the edit of scene $scene';
+  }
+
+  @override
+  String get impactFine => 'It is fine as it is';
+
+  @override
+  String get impactOpen => 'Open the scene';
+
+  @override
+  String repairPropose(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Propose repairs for $count scenes',
+      one: 'Propose a repair for 1 scene',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repairProposeHint =>
+      'A job writes a proposed new version of each chosen scene. Nothing changes until you approve it.';
+
+  @override
+  String get repairsTitle => 'Proposed repairs';
+
+  @override
+  String get repairsNone => 'No proposed repairs.';
+
+  @override
+  String get repairsShowAll => 'Show decided ones too';
+
+  @override
+  String repairScene(int scene) {
+    return 'Scene $scene';
+  }
+
+  @override
+  String repairUnresolved(int count) {
+    return '$count problems still seen';
+  }
+
+  @override
+  String get repairClean => 'No problems seen';
+
+  @override
+  String get repairProposed => 'Proposed';
+
+  @override
+  String get repairApproved => 'Approved';
+
+  @override
+  String get repairRejected => 'Rejected';
+
+  @override
+  String get repairSuperseded => 'Replaced';
+
+  @override
+  String get repairReview => 'Review';
+
+  @override
+  String get repairApprove => 'Publish this version';
+
+  @override
+  String get repairReject => 'Reject';
+
+  @override
+  String get repairFullText => 'Show the whole proposed text';
+
+  @override
+  String get repairChanges => 'Show the changes';
+
+  @override
+  String get errRepairNotProposed => 'This repair was already decided.';
+
+  @override
+  String get errRepairStale =>
+      'The scene changed after this repair was written, so it cannot be published.';
+
+  @override
   String get tokenNotSaved =>
       'Your token could not be saved on this device, so you will need to sign in again next time.';
 }
