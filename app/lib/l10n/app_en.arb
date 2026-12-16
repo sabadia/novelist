@@ -905,5 +905,6 @@
     }
   },
   "storyDeleteTitle": "Delete this entry?",
-  "storyDeleteBody": "Use this for a mistake. To say the story has dealt with it, resolve it instead."
+  "storyDeleteBody": "Use this for a mistake. To say the story has dealt with it, resolve it instead.",
+  "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
 }

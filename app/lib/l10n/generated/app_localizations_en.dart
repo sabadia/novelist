@@ -1550,4 +1550,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storyDeleteBody =>
       'Use this for a mistake. To say the story has dealt with it, resolve it instead.';
+
+  @override
+  String get tokenNotSaved =>
+      'Your token could not be saved on this device, so you will need to sign in again next time.';
 }

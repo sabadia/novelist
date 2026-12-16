@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/preferences.dart';
@@ -102,6 +103,22 @@ void main() {
       await tapText(tester, 'Sign out');
       expect(find.text('Connect to a server'), findsOneWidget);
     });
+  });
+
+  testWidgets('says when the token could not be saved', (tester) async {
+    final container = await open(tester);
+    expect(find.textContaining('could not be saved'), findsNothing);
+    final state = container.read(sessionProvider).value! as SignedIn;
+    container.read(sessionProvider.notifier).state = AsyncData(
+      SignedIn(
+        profile: state.profile,
+        identity: state.identity,
+        token: state.token,
+        notSaved: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be saved'), findsOneWidget);
   });
 
   group('the command palette', () {

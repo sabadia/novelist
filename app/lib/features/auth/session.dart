@@ -73,6 +73,7 @@ class SignedIn extends SessionState {
     required this.profile,
     required this.identity,
     required this.token,
+    this.notSaved = false,
   });
 
   final ServerProfile profile;
@@ -80,6 +81,10 @@ class SignedIn extends SessionState {
 
   /// Held in memory for requests; never shown, logged or put in a URL.
   final String token;
+
+  /// The person asked to be remembered and the token could not be stored, so
+  /// it lasts only until the app closes.
+  final bool notSaved;
 
   @override
   String toString() => 'SignedIn(${profile.name}, ${identity.name})';
@@ -185,15 +190,28 @@ class SessionNotifier extends AsyncNotifier<SessionState> {
     final identity = await _identify(profile, cleaned);
     await _profiles.save(profile);
     await _profiles.setActive(profile.id);
+    var notSaved = false;
     if (remember) {
-      await _persistent.write(profile.id, cleaned);
-      await _memory.delete(profile.id);
+      try {
+        await _persistent.write(profile.id, cleaned);
+        await _memory.delete(profile.id);
+      } on Object {
+        // No usable secure store (a web page over plain http, a Linux desktop
+        // without a keyring): stay signed in for now rather than fail.
+        notSaved = true;
+        await _memory.write(profile.id, cleaned);
+      }
     } else {
       await _memory.write(profile.id, cleaned);
       await _persistent.delete(profile.id);
     }
     state = AsyncData(
-      SignedIn(profile: profile, identity: identity, token: cleaned),
+      SignedIn(
+        profile: profile,
+        identity: identity,
+        token: cleaned,
+        notSaved: notSaved,
+      ),
     );
   }
 

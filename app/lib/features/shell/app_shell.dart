@@ -31,6 +31,20 @@ class AppShell extends ConsumerWidget {
 
     void search() => showCommandPalette(context);
 
+    final session = ref.watch(sessionProvider).value;
+    final page = session is SignedIn && session.notSaved
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: ShadAlert(description: Text(context.l10n.tokenNotSaved)),
+              ),
+              Expanded(child: child),
+            ],
+          )
+        : child;
+
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): search,
@@ -53,12 +67,12 @@ class AppShell extends ConsumerWidget {
                         ),
                       ),
                       Container(width: 1, color: theme.colorScheme.border),
-                      Expanded(child: child),
+                      Expanded(child: page),
                     ],
                   )
                 : Column(
                     children: [
-                      Expanded(child: child),
+                      Expanded(child: page),
                       Container(height: 1, color: theme.colorScheme.border),
                       _BottomBar(
                         destinations: shown,

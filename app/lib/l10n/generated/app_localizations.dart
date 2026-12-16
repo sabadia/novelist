@@ -2800,6 +2800,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use this for a mistake. To say the story has dealt with it, resolve it instead.'**
   String get storyDeleteBody;
+
+  /// No description provided for @tokenNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your token could not be saved on this device, so you will need to sign in again next time.'**
+  String get tokenNotSaved;
 }
 
 class _AppLocalizationsDelegate

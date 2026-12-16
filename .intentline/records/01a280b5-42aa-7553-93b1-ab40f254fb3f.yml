@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a280b5-42aa-7553-93b1-ab40f254fb3f
+status: draft
+created_at: '2026-12-16T21:14:52Z'
+updated_at: '2026-12-16T21:14:52Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Released builds can reach a server, and signing in works even where the token cannot be stored
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A release manifest or entitlement lacks network access, macOS saves tokens in the data-protection keychain, or an unwritable store stops sign-in
+evidence: []
+links:
+- path: app/lib/features/auth/token_store.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/auth/session.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

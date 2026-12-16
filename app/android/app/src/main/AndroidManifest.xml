@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to a Novelist server. Debug builds declare this on their own, so a release
+         build without it looks fine until it is installed. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="novelist_app"
         android:name="${applicationName}"

@@ -23,14 +23,22 @@ class Harness {
   SessionState? get state => container.read(sessionProvider).value;
 }
 
+/// A store that cannot be written, like a web page over plain http.
+class UnwritableStore extends MemoryTokenStore {
+  @override
+  Future<void> write(String profileId, String token) =>
+      throw StateError('no secure storage here');
+}
+
 Future<Harness> start({
   Map<String, Object> prefs = const {},
   Map<String, String> tokens = const {},
   FakeServer? server,
   HttpClientAdapter? adapter,
+  MemoryTokenStore? persistent,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
-  final store = MemoryTokenStore();
+  final store = persistent ?? MemoryTokenStore();
   for (final entry in tokens.entries) {
     await store.write(entry.key, entry.value);
   }
@@ -102,6 +110,17 @@ void main() {
         h.server.requests.last.headers['Authorization'],
         'Bearer nvl_good',
       );
+    });
+
+    test('a token that cannot be stored still signs in, and says so', () async {
+      final h = await start(persistent: UnwritableStore());
+      await h.notifier.signInWithToken(home, 'nvl_good', remember: true);
+      final state = h.state as SignedIn;
+      expect(state.notSaved, isTrue);
+      // The session keeps working from memory.
+      h.container.invalidate(sessionProvider);
+      final again = await h.container.read(sessionProvider.future);
+      expect(again, isA<SignedIn>());
     });
 
     test('without "remember" the token is kept in memory only', () async {

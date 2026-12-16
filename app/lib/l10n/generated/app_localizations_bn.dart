@@ -1540,4 +1540,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get storyDeleteBody =>
       'ভুল হলে এটি ব্যবহার করুন। গল্পে এর নিষ্পত্তি হয়েছে বোঝাতে মীমাংসা করুন।';
+
+  @override
+  String get tokenNotSaved =>
+      'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
 }

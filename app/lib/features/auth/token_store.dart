@@ -14,7 +14,12 @@ abstract interface class TokenStore {
 /// being read casually.
 class SecureTokenStore implements TokenStore {
   SecureTokenStore([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage(mOptions: macOptions);
+
+  /// The login Keychain. The newer data-protection one needs an entitlement
+  /// that only a provisioned, signed build can carry, and these builds are not
+  /// signed: with it, saving a token fails on macOS.
+  static const macOptions = MacOsOptions(usesDataProtectionKeychain: false);
 
   final FlutterSecureStorage _storage;
 
