@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fb2-f87a-749b-91e8-1d5e4d90d739
+status: draft
+created_at: '2026-12-16T16:32:45Z'
+updated_at: '2026-12-16T16:32:45Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The API serves the built web app at / with strict headers and never shadows its own paths, in one image
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A mistyped /v1 path returns the page, a path escapes the app folder, or the image serves an app when none was provided
+evidence: []
+links:
+- path: src/novelist/api/webapp.py
+  start_line: null
+  end_line: null
+- path: Dockerfile
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

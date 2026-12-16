@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
-from novelist.api import docs, problems
+from novelist.api import docs, problems, webapp
 from novelist.api.ratelimit import RateLimitMiddleware
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
@@ -122,6 +122,7 @@ def create_app(
     app.include_router(repairs.router)
     app.include_router(branches.router)
     app.include_router(exports.router)
+    webapp.install(app, webapp.app_root(active.app_dir))
     return app
 
 

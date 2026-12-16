@@ -15,15 +15,21 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
+# ---- web: the built web app, passed in as a build context (`--build-context web=app/build/web`);
+# empty when none is given, and the API then runs without the app ---------------------------------
+FROM scratch AS web
+
 # ---- runtime: no compiler, no uv, no source, not root ------------------------------------------
 FROM python:${PYTHON}-slim AS runtime
 RUN useradd --system --uid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin novelist
 COPY --from=build /opt/venv /opt/venv
+COPY --from=web / /srv/app
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYDANTIC_AI_NO_BANNER=1 \
-    NOVELIST_CONFIG_DIR=/tmp/novelist
+    NOVELIST_CONFIG_DIR=/tmp/novelist \
+    NOVELIST_APP_DIR=/srv/app
 USER novelist
 WORKDIR /tmp
 # The API listens on every interface *inside* the container; the Compose file publishes it on the

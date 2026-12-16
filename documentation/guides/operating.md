@@ -147,6 +147,24 @@ novelist token grant TOKEN_ID NOVEL_ID --role editor
 `admin token ...` needs no token and works on the database, so it is also how you recover when none
 works; protect shell access to the server accordingly.
 
+## The web app
+
+The container image carries the Novelist web app and the API serves it at `/` (the API stays at `/v1`, its
+reference at `/docs`), so one address and one origin do both and no CORS is needed. Open the server's address
+in a browser, enter the address (the page's own) and a token or pairing code. Any path that is not a file gets
+the app's start page, so links into the app work; a mistyped API path is still a JSON problem, and a missing
+file is a `404`.
+
+- **Turn it off or point it elsewhere:** `NOVELIST_APP_DIR` is the folder served (the image sets `/srv/app`);
+  set it empty to serve only the API. A folder with no `index.html` is ignored.
+- **Headers:** every page and file carries a strict `Content-Security-Policy` (only this origin; WebAssembly
+  allowed for the renderer; no framing), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`
+  and `X-Frame-Options: DENY`. The start page and the files that name other files are revalidated on each
+  load; other files may be cached for an hour.
+- **Building the image yourself:** pass the built web app as a build context,
+  `docker build --build-context web=app/build/web .`. Without it the image has no app and the API runs alone.
+- `GET /v1/info` reports `features.web_app`, so an app or script can tell.
+
 ## The API reference page
 
 `/docs` is Scalar's reference for this API's OpenAPI document. It needs no token and calls nothing but
