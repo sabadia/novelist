@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fa6-c31e-7d5c-bddd-53caa14ee5ab
+status: draft
+created_at: '2026-12-16T16:19:25Z'
+updated_at: '2026-12-16T16:19:25Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The Flutter app exists in app/ as a building, tested skeleton with shadcn styling and system light/dark
+constraints: []
+rejected: []
+assumptions: []
+falsifier: flutter analyze or the smoke test fails, or the web build does not compile
+evidence: []
+links:
+- path: app/lib/main.dart
+  start_line: null
+  end_line: null
+- path: app/pubspec.yaml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
