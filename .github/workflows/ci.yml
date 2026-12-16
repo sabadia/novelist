@@ -195,6 +195,24 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          # Kept between runs, so a rate limit on Maven Central rarely matters.
+          cache: gradle
+      # Gradle would fetch the NDK itself, once, and fail the build if that download arrives broken.
+      # The version is the one this Flutter release asks for; if it moves, Gradle fetches the new one.
+      - if: matrix.target == 'android'
+        name: Fetch the NDK, trying again if the download is broken
+        run: |
+          ndk=28.2.13676358
+          for attempt in 1 2 3; do
+            if yes 2>/dev/null | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${ndk}" >/dev/null \
+              && [ -f "${ANDROID_HOME}/ndk/${ndk}/source.properties" ]; then
+              exit 0
+            fi
+            echo "NDK download failed (attempt ${attempt})." >&2
+            rm -rf "${ANDROID_HOME}/ndk/${ndk}"
+            sleep $((attempt * 20))
+          done
+          exit 1
       - uses: ./.github/actions/setup-flutter
       - run: flutter pub get
       - run: ${{ matrix.command }}
