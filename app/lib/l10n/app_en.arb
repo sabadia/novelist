@@ -1057,5 +1057,57 @@
   "repairChanges": "Show the changes",
   "errRepairNotProposed": "This repair was already decided.",
   "errRepairStale": "The scene changed after this repair was written, so it cannot be published.",
+  "tabBranches": "Branches",
+  "branchesHint": "A branch is another version of the story from a chosen point. The main line stays as it is.",
+  "branchMain": "main line",
+  "branchFrom": "Forked from {parent}",
+  "@branchFrom": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "branchShares": "Shares the scenes up to {scene}",
+  "@branchShares": {
+    "placeholders": {
+      "scene": {
+        "type": "int"
+      }
+    }
+  },
+  "branchSharesAll": "Started with all the scenes",
+  "branchScenes": "{count} scenes with prose",
+  "@branchScenes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "branchCurrent": "Working here",
+  "branchSwitch": "Work on this",
+  "branchFork": "New branch",
+  "branchNameLabel": "Name (letters, digits, . _ -)",
+  "branchNameInvalid": "Start with a letter or digit; use letters, digits, . _ - (up to 64).",
+  "branchFromLabel": "Fork from",
+  "branchAtLabel": "Keep scenes up to number (empty: all; 0: none)",
+  "errBranchName": "A branch with this name already exists.",
+  "branchOn": "You are working on the branch “{name}”.",
+  "@branchOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "branchBack": "Back to the main line",
+  "compareTitle": "Compare a scene across branches",
+  "compareScene": "Scene number",
+  "compareLeft": "From",
+  "compareRight": "To",
+  "compareRun": "Compare",
+  "compareNoScene": "There is no scene with that number.",
+  "compareSame": "Both say the same.",
   "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
 }

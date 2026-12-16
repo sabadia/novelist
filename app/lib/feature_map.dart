@@ -93,18 +93,22 @@ const featureMap = <String, FeatureEntry>{
   ),
   'branches.fork_branch': FeatureEntry(
     area: 'Branches',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 250,
+    file: 'lib/features/branches/branches_repository.dart',
   ),
+  // Not called: the branch list shows everything this returns.
   'branches.get_branch': FeatureEntry(
     area: 'Branches',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 250,
+    file: 'lib/features/branches/branches_repository.dart',
   ),
   'branches.list_branches': FeatureEntry(
     area: 'Branches',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 250,
+    file: 'lib/features/branches/branches_repository.dart',
   ),
   'canon.add_assertion': FeatureEntry(
     area: 'Canon explorer',

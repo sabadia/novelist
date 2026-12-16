@@ -74,7 +74,7 @@ class _GeneratePageState extends ConsumerState<GeneratePage> {
             pauses: _pauses,
             forceEditor: _forceEditor,
             budgetUsd: budget.isEmpty ? null : budget,
-            branch: ref.read(selectedBranchProvider),
+            branch: ref.read(selectedBranchesProvider)[widget.novelId],
             idempotencyKey: _key ??= newIdempotencyKey(),
           );
       ref.invalidate(jobHistoryProvider(widget.novelId));

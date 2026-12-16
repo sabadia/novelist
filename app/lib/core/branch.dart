@@ -1,15 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The branch of the manuscript the person is working on, or null for the
-/// main one. Every read and write of prose, canon and jobs follows it.
-class SelectedBranch extends Notifier<String?> {
+/// Which branch of each novel the person is working on. A novel that is not in
+/// the map is on its main line. Reads and writes of prose, canon, repairs,
+/// jobs and exports follow it.
+class SelectedBranches extends Notifier<Map<String, String>> {
   @override
-  String? build() => null;
+  Map<String, String> build() => const {};
 
-  void select(String? name) =>
-      state = (name == null || name == 'main') ? null : name;
+  /// Works on [name] of the novel; null or `main` goes back to the main line.
+  void select(String novelId, String? name) {
+    final next = {...state};
+    if (name == null || name == 'main') {
+      next.remove(novelId);
+    } else {
+      next[novelId] = name;
+    }
+    state = next;
+  }
 }
 
-final selectedBranchProvider = NotifierProvider<SelectedBranch, String?>(
-  SelectedBranch.new,
-);
+final selectedBranchesProvider =
+    NotifierProvider<SelectedBranches, Map<String, String>>(
+      SelectedBranches.new,
+    );

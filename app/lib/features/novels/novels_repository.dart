@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/api.dart';
+import 'package:novelist_app/core/branch.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/novels/limits.dart';
 import 'package:novelist_client/novelist_client.dart';
 
 /// Reads and changes novels through the API. Every call throws an `AppError`.
 class NovelsRepository {
-  NovelsRepository(this._api);
+  NovelsRepository(this._api, [this._branches = const {}]);
+
+  final Map<String, String> _branches;
 
   final ApiConnection _api;
 
@@ -90,7 +93,10 @@ class NovelsRepository {
 
   Future<Outline> outline(String id) async {
     final response = await guard(
-      () => _api.client.getManuscriptApi().manuscriptGetOutline(novelId: id),
+      () => _api.client.getManuscriptApi().manuscriptGetOutline(
+        novelId: id,
+        branch: _branches[id],
+      ),
     );
     return response.data!;
   }
@@ -113,7 +119,9 @@ class NovelsRepository {
 
 final novelsRepositoryProvider = Provider<NovelsRepository?>((ref) {
   final api = ref.watch(apiProvider);
-  return api == null ? null : NovelsRepository(api);
+  return api == null
+      ? null
+      : NovelsRepository(api, ref.watch(selectedBranchesProvider));
 });
 
 final novelsProvider = FutureProvider<List<NovelView>>((ref) async {

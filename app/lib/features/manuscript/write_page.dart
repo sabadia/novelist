@@ -350,8 +350,10 @@ class _EditorState extends ConsumerState<_Editor> {
   AppError? _error;
   String? _problem;
 
-  String get _draftKey =>
-      draftKey(ref.read(selectedBranchProvider), widget.scene.id);
+  String get _draftKey => draftKey(
+    ref.read(selectedBranchesProvider)[widget.novelId],
+    widget.scene.id,
+  );
 
   @override
   void initState() {

@@ -7,16 +7,16 @@ import 'package:novelist_client/novelist_client.dart';
 /// What an edit left behind and the repairs proposed for it, on one branch.
 /// Calls throw an `AppError`.
 class ReviewRepository {
-  ReviewRepository(this._api, this.branch);
+  ReviewRepository(this._api, this._branches);
 
   final ApiConnection _api;
-  final String? branch;
+  final Map<String, String> _branches;
 
   Future<Impact> impact(String novelId) async {
     final response = await guard(
       () => _api.client.getImpactApi().impactGetImpact(
         novelId: novelId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -28,7 +28,7 @@ class ReviewRepository {
       () => _api.client.getImpactApi().impactDismiss(
         novelId: novelId,
         sceneId: sceneId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
   }
@@ -43,7 +43,7 @@ class ReviewRepository {
     final response = await guard(
       () => _api.client.getJobsApi().jobsStartRepair(
         novelId: novelId,
-        branch: branch,
+        branch: _branches[novelId],
         idempotencyKey: idempotencyKey,
         repairRequest: RepairRequest((b) {
           b.budgetUsd = budgetUsd;
@@ -65,7 +65,7 @@ class ReviewRepository {
           status: all ? null : RepairStatus.proposed,
           cursor: cursor,
           limit: 200,
-          branch: branch,
+          branch: _branches[novelId],
         ),
       );
       final page = response.data!;
@@ -81,7 +81,7 @@ class ReviewRepository {
       () => _api.client.getRepairsApi().repairsGetRepair(
         novelId: novelId,
         repairId: repairId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -92,7 +92,7 @@ class ReviewRepository {
       () => _api.client.getRepairsApi().repairsApprove(
         novelId: novelId,
         repairId: repairId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
   }
@@ -109,8 +109,8 @@ class ReviewRepository {
 
 final reviewRepositoryProvider = Provider<ReviewRepository?>((ref) {
   final api = ref.watch(apiProvider);
-  final branch = ref.watch(selectedBranchProvider);
-  return api == null ? null : ReviewRepository(api, branch);
+  final branches = ref.watch(selectedBranchesProvider);
+  return api == null ? null : ReviewRepository(api, branches);
 });
 
 final impactProvider = FutureProvider.autoDispose.family<Impact, String>((

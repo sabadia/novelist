@@ -43,10 +43,10 @@ class CanonFilter {
 
 /// The canon of a novel, on one branch. Calls throw an `AppError`.
 class CanonRepository {
-  CanonRepository(this._api, this.branch);
+  CanonRepository(this._api, this._branches);
 
   final ApiConnection _api;
-  final String? branch;
+  final Map<String, String> _branches;
 
   CanonApi get _canon => _api.client.getCanonApi();
 
@@ -66,7 +66,7 @@ class CanonRepository {
         asOf: filter.asOf,
         after: after,
         limit: 50,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -78,7 +78,7 @@ class CanonRepository {
       () => _canon.canonGetAssertion(
         novelId: novelId,
         assertionId: assertionId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
     return response.data!;
@@ -98,7 +98,7 @@ class CanonRepository {
     await guard(
       () => _canon.canonAddAssertion(
         novelId: novelId,
-        branch: branch,
+        branch: _branches[novelId],
         assertionCreate: AssertionCreate((b) {
           b
             ..subject = subject
@@ -119,7 +119,7 @@ class CanonRepository {
       () => _canon.canonCloseAssertion(
         novelId: novelId,
         assertionId: assertionId,
-        branch: branch,
+        branch: _branches[novelId],
         closeBody: CloseBody((b) => b..at = scene),
       ),
     );
@@ -130,7 +130,7 @@ class CanonRepository {
       () => _canon.canonRetractAssertion(
         novelId: novelId,
         assertionId: assertionId,
-        branch: branch,
+        branch: _branches[novelId],
       ),
     );
   }
@@ -138,8 +138,8 @@ class CanonRepository {
 
 final canonRepositoryProvider = Provider<CanonRepository?>((ref) {
   final api = ref.watch(apiProvider);
-  final branch = ref.watch(selectedBranchProvider);
-  return api == null ? null : CanonRepository(api, branch);
+  final branches = ref.watch(selectedBranchesProvider);
+  return api == null ? null : CanonRepository(api, branches);
 });
 
 /// The facts found so far.
