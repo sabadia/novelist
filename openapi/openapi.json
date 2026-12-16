@@ -917,14 +917,52 @@
       "EvidenceView": {
         "properties": {
           "end": {
+            "description": "Code points into the revision's text, exclusive.",
             "title": "End",
             "type": "integer"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cited words. Only `GET /canon/{id}` fills this.",
+            "title": "Quote"
           },
           "revision_id": {
             "title": "Revision Id",
             "type": "string"
           },
+          "scene_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The revision's scene. Only `GET /canon/{id}` fills this.",
+            "title": "Scene Id"
+          },
+          "scene_ordinal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That scene's position. Only `GET /canon/{id}` fills this.",
+            "title": "Scene Ordinal"
+          },
           "start": {
+            "description": "Code points into the revision's text, inclusive.",
             "title": "Start",
             "type": "integer"
           }

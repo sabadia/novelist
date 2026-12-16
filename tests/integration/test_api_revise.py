@@ -5,7 +5,7 @@
 import pytest
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
-from novelist.domain.canon import AssertionKind
+from novelist.domain.canon import Asserted, Assertion, AssertionKind, EvidenceSpan, Origin
 from novelist.domain.ids import new_id
 from novelist.domain.manuscript import Entity, EntityKind, Scene, SceneRevision
 from tests.integration.test_api_jobs import client, recorder, token, world  # noqa: F401
@@ -180,3 +180,57 @@ async def test_impact_lists_stale_scenes_flags_the_outline_and_can_be_dismissed(
     assert (await client.get(f"{base}/impact", headers=world["viewer"])).json()["scenes"] == []
     stranger = await client.get(f"{base}/impact", headers=world["stranger"])
     assert stranger.status_code == 404
+
+
+async def test_one_fact_quotes_the_prose_it_was_read_from(client, world, sessions) -> None:
+    ids = await seed(sessions, world["novel"]["id"], prose=False)
+    n, editor = world["novel"]["id"], world["editor"]
+    text = "মিরা বন্দরে পৌঁছাল।\n\nঘণ্টা বাজল।"
+    written = await client.put(
+        f"/v1/novels/{n}/scenes/{ids['scene']}/text",
+        json={"text": text},
+        headers=editor | {"If-Match": '"none"'},
+    )
+    assert written.status_code == 200
+    quoted = "মিরা বন্দরে"
+    fact = Assertion(
+        id=new_id(),
+        subject=ids["mara"],
+        predicate="located_at",
+        object_entity=ids["harbor"],
+        valid_from=1,
+        origin=Origin.EXTRACTED,
+        evidence=(EvidenceSpan(revision_id=written.json()["id"], start=0, end=len(quoted)),),
+    )
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(n)
+        await uow.canon.append(n, branch.id, [Asserted(assertion=fact)])
+        await uow.commit()
+
+    one = (await client.get(f"{canon_url(world)}/{fact.id}", headers=world["viewer"])).json()
+    cited = one["evidence"][0]
+    assert cited["quote"] == quoted
+    assert cited["scene_id"] == ids["scene"] and cited["scene_ordinal"] == 1
+
+    listed = (await client.get(canon_url(world), headers=world["viewer"])).json()["items"]
+    assert listed[0]["evidence"][0]["quote"] is None  # a search does not read the prose
+
+
+async def test_evidence_that_points_nowhere_quotes_nothing(client, world, sessions) -> None:
+    ids = await seed(sessions, world["novel"]["id"])
+    fact = Assertion(
+        id=new_id(),
+        subject=ids["mara"],
+        predicate="injury",
+        object_value="right_hand:lost",
+        valid_from=1,
+        origin=Origin.EXTRACTED,
+        evidence=(EvidenceSpan(revision_id=new_id(), start=0, end=4),),
+    )
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(world["novel"]["id"])
+        await uow.canon.append(world["novel"]["id"], branch.id, [Asserted(assertion=fact)])
+        await uow.commit()
+    one = (await client.get(f"{canon_url(world)}/{fact.id}", headers=world["viewer"])).json()
+    cited = one["evidence"][0]
+    assert cited["quote"] is None and cited["scene_id"] is None

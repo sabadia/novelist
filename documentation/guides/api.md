@@ -87,6 +87,10 @@ The generate, repair, revise and export routes take a `branch` query parameter. 
 (`idempotency.key_reused`); a retry while the first is still being handled is `409`
 (`idempotency.in_progress`, with `Retry-After`). Keys belong to the token that used them.
 
+**Evidence.** A fact read out of prose cites a revision and the code-point offsets of the words in it.
+`GET /v1/novels/{id}/canon/{assertion_id}` also gives each citation's scene (`scene_id`,
+`scene_ordinal`) and the words themselves (`quote`); a search leaves those three `null`.
+
 **Following a job.** `GET /v1/jobs/{id}/events?after=N` returns events after a cursor, the new `cursor`
 and the job's `status`. `GET /v1/jobs/{id}/events/stream` is a server-sent event stream of the same
 events: each carries its `id`, a reconnecting client sends `Last-Event-ID` (or `?after=`) and receives

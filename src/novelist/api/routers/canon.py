@@ -30,8 +30,17 @@ Editor = Annotated[Principal, Depends(novel_role(Role.EDITOR))]
 
 class EvidenceView(BaseModel):
     revision_id: str
-    start: int
-    end: int
+    start: int = Field(description="Code points into the revision's text, inclusive.")
+    end: int = Field(description="Code points into the revision's text, exclusive.")
+    scene_id: str | None = Field(
+        default=None, description="The revision's scene. Only `GET /canon/{id}` fills this."
+    )
+    scene_ordinal: int | None = Field(
+        default=None, description="That scene's position. Only `GET /canon/{id}` fills this."
+    )
+    quote: str | None = Field(
+        default=None, description="The cited words. Only `GET /canon/{id}` fills this."
+    )
 
 
 class AssertionView(BaseModel):
@@ -233,9 +242,23 @@ async def get_assertion(
 ) -> AssertionView:
     await load(uow, novel_id)
     branch = await branch_of(uow, novel_id, branch_name)
-    return view(
+    shown = view(
         await _assertion(uow, novel_id, branch.id, assertion_id), await _names(uow, novel_id)
     )
+    await _cite(uow, novel_id, shown.evidence)
+    return shown
+
+
+async def _cite(uow: Uow, novel_id: str, evidence: list[EvidenceView]) -> None:
+    """Fill in where each span comes from and what it says, for revisions of this novel."""
+    for span in evidence:
+        revision = await uow.manuscript.revision(span.revision_id)
+        scene = None if revision is None else await uow.manuscript.get_scene(revision.scene_id)
+        if revision is None or scene is None or scene.novel_id != novel_id:
+            continue
+        span.scene_id = scene.id
+        span.scene_ordinal = scene.ordinal
+        span.quote = revision.text[span.start : span.end]
 
 
 @router.post(
