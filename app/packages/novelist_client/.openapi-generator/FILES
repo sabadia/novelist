@@ -114,5 +114,7 @@ lib/src/model/token_create.dart
 lib/src/model/token_created.dart
 lib/src/model/token_view.dart
 lib/src/model/usage_view.dart
+lib/src/model/worker_status.dart
+lib/src/model/worker_view.dart
 lib/src/serializers.dart
 pubspec.yaml

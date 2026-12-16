@@ -325,6 +325,21 @@ class PairingCodeRow(Base):
     )
 
 
+class WorkerHeartbeatRow(Base):
+    """A worker says it is alive by updating its row every few seconds."""
+
+    __tablename__ = "worker_heartbeats"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    version: Mapped[str] = mapped_column(Text)
+    started_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    beat_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (Index("worker_heartbeats_beat", "beat_at"),)
+
+
 class MembershipRow(Base):
     __tablename__ = "memberships"
 

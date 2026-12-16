@@ -51,6 +51,20 @@ def info(json: Json = False) -> None:
     )
 
 
+@server.command("worker")
+@operation("server.worker_status")
+def worker_status(json: Json = False) -> None:
+    """Whether a worker is running and how many jobs are waiting (owner token)."""
+    emit(
+        Api().get("/v1/admin/worker"),
+        as_json=json,
+        text=lambda d: (
+            f"{'worker running' if d['alive'] else 'NO WORKER RUNNING'}; "
+            f"{d['queued_jobs']} queued, {d['running_jobs']} running"
+        ),
+    )
+
+
 def whoami(json: Json = False) -> None:
     """The token's name, role and the novels it may reach."""
     emit(Api().get("/v1/me"), as_json=json)

@@ -113,4 +113,6 @@ export 'package:novelist_client/src/model/token_create.dart';
 export 'package:novelist_client/src/model/token_created.dart';
 export 'package:novelist_client/src/model/token_view.dart';
 export 'package:novelist_client/src/model/usage_view.dart';
+export 'package:novelist_client/src/model/worker_status.dart';
+export 'package:novelist_client/src/model/worker_view.dart';
 

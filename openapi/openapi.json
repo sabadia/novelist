@@ -3188,6 +3188,74 @@
         "title": "UsageView",
         "type": "object"
       },
+      "WorkerStatus": {
+        "properties": {
+          "alive": {
+            "description": "At least one worker has sent a heartbeat recently.",
+            "title": "Alive",
+            "type": "boolean"
+          },
+          "alive_within_seconds": {
+            "title": "Alive Within Seconds",
+            "type": "integer"
+          },
+          "queued_jobs": {
+            "description": "Jobs waiting for a worker.",
+            "title": "Queued Jobs",
+            "type": "integer"
+          },
+          "running_jobs": {
+            "title": "Running Jobs",
+            "type": "integer"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerView"
+            },
+            "title": "Workers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alive",
+          "alive_within_seconds",
+          "workers",
+          "queued_jobs",
+          "running_jobs"
+        ],
+        "title": "WorkerStatus",
+        "type": "object"
+      },
+      "WorkerView": {
+        "properties": {
+          "beat_at": {
+            "format": "date-time",
+            "title": "Beat At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "started_at",
+          "beat_at"
+        ],
+        "title": "WorkerView",
+        "type": "object"
+      },
       "novelist__application__routing__Role": {
         "enum": [
           "architect",
@@ -3277,6 +3345,53 @@
         "summary": "The process can serve requests",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/admin/worker": {
+      "get": {
+        "description": "With no worker, a started job stays queued; this is how an app can say so.",
+        "operationId": "server.worker_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Whether a worker is running, and how many jobs wait",
+        "tags": [
+          "server"
         ]
       }
     },
