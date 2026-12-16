@@ -13,7 +13,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-    - lib/api/generated/**
+    - packages/**
 
 linter:
   rules:

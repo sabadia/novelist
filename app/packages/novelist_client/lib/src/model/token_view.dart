@@ -1,0 +1,208 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:novelist_client/src/model/novelist_domain_auth_role.dart';
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'token_view.g.dart';
+
+/// TokenView
+///
+/// Properties:
+/// * [createdAt] 
+/// * [expiresAt] 
+/// * [grants] 
+/// * [id] 
+/// * [name] 
+/// * [revoked] 
+/// * [role] 
+@BuiltValue()
+abstract class TokenView implements Built<TokenView, TokenViewBuilder> {
+  @BuiltValueField(wireName: r'created_at')
+  DateTime? get createdAt;
+
+  @BuiltValueField(wireName: r'expires_at')
+  DateTime? get expiresAt;
+
+  @BuiltValueField(wireName: r'grants')
+  BuiltMap<String, NovelistDomainAuthRole> get grants;
+
+  @BuiltValueField(wireName: r'id')
+  String get id;
+
+  @BuiltValueField(wireName: r'name')
+  String get name;
+
+  @BuiltValueField(wireName: r'revoked')
+  bool get revoked;
+
+  @BuiltValueField(wireName: r'role')
+  NovelistDomainAuthRole get role;
+  // enum roleEnum {  viewer,  editor,  owner,  };
+
+  TokenView._();
+
+  factory TokenView([void updates(TokenViewBuilder b)]) = _$TokenView;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(TokenViewBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<TokenView> get serializer => _$TokenViewSerializer();
+}
+
+class _$TokenViewSerializer implements PrimitiveSerializer<TokenView> {
+  @override
+  final Iterable<Type> types = const [TokenView, _$TokenView];
+
+  @override
+  final String wireName = r'TokenView';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    TokenView object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'created_at';
+    yield object.createdAt == null ? null : serializers.serialize(
+      object.createdAt,
+      specifiedType: const FullType.nullable(DateTime),
+    );
+    yield r'expires_at';
+    yield object.expiresAt == null ? null : serializers.serialize(
+      object.expiresAt,
+      specifiedType: const FullType.nullable(DateTime),
+    );
+    yield r'grants';
+    yield serializers.serialize(
+      object.grants,
+      specifiedType: const FullType(BuiltMap, [FullType(String), FullType(NovelistDomainAuthRole)]),
+    );
+    yield r'id';
+    yield serializers.serialize(
+      object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'name';
+    yield serializers.serialize(
+      object.name,
+      specifiedType: const FullType(String),
+    );
+    yield r'revoked';
+    yield serializers.serialize(
+      object.revoked,
+      specifiedType: const FullType(bool),
+    );
+    yield r'role';
+    yield serializers.serialize(
+      object.role,
+      specifiedType: const FullType(NovelistDomainAuthRole),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    TokenView object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required TokenViewBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'created_at':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DateTime),
+          ) as DateTime?;
+          if (valueDes == null) continue;
+          result.createdAt = valueDes;
+          break;
+        case r'expires_at':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DateTime),
+          ) as DateTime?;
+          if (valueDes == null) continue;
+          result.expiresAt = valueDes;
+          break;
+        case r'grants':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltMap, [FullType(String), FullType(NovelistDomainAuthRole)]),
+          ) as BuiltMap<String, NovelistDomainAuthRole>;
+          result.grants.replace(valueDes);
+          break;
+        case r'id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.id = valueDes;
+          break;
+        case r'name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.name = valueDes;
+          break;
+        case r'revoked':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.revoked = valueDes;
+          break;
+        case r'role':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(NovelistDomainAuthRole),
+          ) as NovelistDomainAuthRole;
+          result.role = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  TokenView deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = TokenViewBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}
+
+

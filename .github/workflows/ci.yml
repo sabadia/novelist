@@ -84,8 +84,47 @@ jobs:
             echo "The base branch has no openapi/openapi.json yet, so there is nothing to compare with."
           fi
 
-  dart-client:
-    name: Generated Dart client compiles
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.paths.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: paths
+        run: |
+          app=false
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            app=true   # every push to main builds the app
+          elif git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD \
+              | grep -Eq '^(app/|openapi/openapi.json|clients/dart/|scripts/generate_app_client.sh|\.github/workflows/ci.yml|\.github/actions/)'; then
+            app=true
+          fi
+          echo "app=${app}" >> "${GITHUB_OUTPUT}"
+
+  app:
+    name: App (format, analyze, test, web build)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test --coverage
+      - run: flutter build web --release --no-web-resources-cdn
+
+  app-client:
+    name: App client is current
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -93,8 +132,48 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-      - run: scripts/check_dart_client.sh "${RUNNER_TEMP}/novelist_client"
+      - uses: ./.github/actions/setup-flutter
+      - name: Regenerate the client from openapi/openapi.json
+        run: scripts/generate_app_client.sh
+      - name: The committed client is the generated one
+        run: |
+          git add --intent-to-add app/packages
+          git diff --exit-code --stat -- app/packages || {
+            echo "::error::app/packages/novelist_client is out of date: run scripts/generate_app_client.sh and commit the result"
+            exit 1
+          }
+
+  app-build:
+    name: App builds (${{ matrix.target }})
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux, os: ubuntu-latest, command: "flutter build linux --release" }
+          - { target: windows, os: windows-latest, command: "flutter build windows --release" }
+          - { target: macos, os: macos-latest, command: "flutter build macos --release" }
+          - { target: android, os: ubuntu-latest, command: "flutter build apk --debug" }
+          - { target: ios, os: macos-latest, command: "flutter build ios --release --no-codesign" }
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config libsecret-1-dev libjsoncpp-dev
+      - if: matrix.target == 'android'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter pub get
+      - run: ${{ matrix.command }}
 
   container:
     name: Container image and Compose stack
@@ -118,12 +197,16 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [lint, test, contract, dart-client, container]
+    needs: [lint, test, contract, changes, app, app-client, app-build, container]
     runs-on: ubuntu-latest
     steps:
       - run: |
           test "${{ needs.lint.result }}" = "success"
           test "${{ needs.test.result }}" = "success"
           test "${{ needs.contract.result }}" = "success"
-          test "${{ needs.dart-client.result }}" = "success"
+          test "${{ needs.changes.result }}" = "success"
+          # The app jobs are skipped when nothing the app depends on changed.
+          for result in "${{ needs.app.result }}" "${{ needs.app-client.result }}" "${{ needs.app-build.result }}"; do
+            test "${result}" = "success" -o "${result}" = "skipped"
+          done
           test "${{ needs.container.result }}" = "success"

@@ -166,10 +166,11 @@ job = (
 
 ## Generated clients
 
-`openapi/openapi.json` is the contract. CI regenerates the `dart-dio` client for the Flutter app from
-it with OpenAPI Generator and fails unless it compiles
-(`scripts/check_dart_client.sh` does the same locally and needs Java, Node and the Dart SDK). The
-compiled client is checked to build, not exercised against a server.
+`openapi/openapi.json` is the contract. The `dart-dio` client the Flutter app uses is generated from it
+with OpenAPI Generator into `app/packages/novelist_client` and **committed**. CI regenerates it and fails
+if the committed copy differs, so a pull request that changes the API also commits the new client:
+run `scripts/generate_app_client.sh` (needs Java, Node and the Dart SDK). The client is checked to
+compile and to decode a real answer shape, not exercised against a server.
 
 ## Compatibility
 

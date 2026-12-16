@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fc7-e08b-7483-8fa3-d4ddf72fabb8
+status: draft
+created_at: '2026-12-16T16:55:35Z'
+updated_at: '2026-12-16T16:55:35Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'The app and the contract cannot drift apart: CI regenerates the committed client, and builds and tests the app on every platform'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A changed openapi.json merges without a regenerated client, an app job is skipped when app code changes, or a failed changes job lets CI pass
+evidence: []
+links:
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+- path: scripts/generate_app_client.sh
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
