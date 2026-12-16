@@ -394,5 +394,8 @@
   "roleSummarizer": "সারসংক্ষেপকারী",
   "roleLineEditor": "সম্পাদক",
   "spendOpen": "খরচ খুলুন",
-  "editorsOnly": "খরচ শুধু সম্পাদক ও মালিকরা দেখতে পান।"
+  "editorsOnly": "খরচ শুধু সম্পাদক ও মালিকরা দেখতে পান।",
+  "jobsHistory": "সব কাজ",
+  "jobsHistoryHide": "কাজে ফিরুন",
+  "jobsStartedAt": "শুরু {when}"
 }

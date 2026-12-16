@@ -10,7 +10,7 @@ import 'package:novelist_app/core/ids.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/jobs/jobs_repository.dart';
-import 'package:novelist_app/features/jobs/jobs_section.dart';
+import 'package:novelist_app/features/jobs/job_history.dart';
 import 'package:novelist_app/features/jobs/start_widgets.dart';
 import 'package:novelist_app/features/manuscript/manuscript_repository.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
@@ -77,7 +77,7 @@ class _GeneratePageState extends ConsumerState<GeneratePage> {
             branch: ref.read(selectedBranchProvider),
             idempotencyKey: _key ??= newIdempotencyKey(),
           );
-      ref.invalidate(latestJobProvider(widget.novelId));
+      ref.invalidate(jobHistoryProvider(widget.novelId));
       ref.invalidate(novelStatsProvider(widget.novelId));
       if (mounted) {
         context.go('/novels/${widget.novelId}/jobs?job=${job.id}');

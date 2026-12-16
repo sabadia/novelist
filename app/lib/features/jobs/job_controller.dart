@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/core/sse/job_follower.dart';
+import 'package:novelist_app/features/jobs/job_history.dart';
 import 'package:novelist_app/features/jobs/jobs_repository.dart';
 import 'package:novelist_app/features/manuscript/manuscript_repository.dart';
 import 'package:novelist_app/features/manuscript/reader_page.dart';
@@ -149,6 +150,10 @@ class JobController extends AsyncNotifier<JobState> {
         if (!ref.mounted) return;
         final now = state.value;
         if (now == null) return;
+        // The history shows each job's status.
+        if (job.status != now.job.status) {
+          ref.invalidate(jobHistoryProvider(job.novelId));
+        }
         final moved =
             job.status != JobStatus.waitingForApproval ||
             job.waitingGate != now.answeredGate;
