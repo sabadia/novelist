@@ -1371,4 +1371,114 @@ class AppLocalizationsEn extends AppLocalizations {
   String jobsStartedAt(String when) {
     return 'Started $when';
   }
+
+  @override
+  String get tabBible => 'Bible';
+
+  @override
+  String get bibleCharacters => 'Characters';
+
+  @override
+  String get biblePlaces => 'Places';
+
+  @override
+  String get bibleItems => 'Items';
+
+  @override
+  String get bibleGroups => 'Groups';
+
+  @override
+  String get bibleRules => 'World rules';
+
+  @override
+  String get bibleArcs => 'Story arcs';
+
+  @override
+  String get bibleAdd => 'Add';
+
+  @override
+  String get bibleEmpty => 'Nothing here yet.';
+
+  @override
+  String get bibleNew => 'New entry';
+
+  @override
+  String get bibleEdit => 'Edit';
+
+  @override
+  String get bibleDelete => 'Delete';
+
+  @override
+  String get bibleKindLabel => 'Kind';
+
+  @override
+  String get kindCharacter => 'Character';
+
+  @override
+  String get kindLocation => 'Place';
+
+  @override
+  String get kindItem => 'Item';
+
+  @override
+  String get kindGroup => 'Group';
+
+  @override
+  String get bibleNameLabel => 'Name';
+
+  @override
+  String get bibleAliasesLabel => 'Other names, one per line';
+
+  @override
+  String bibleAliasesTooMany(int max) {
+    return 'At most $max other names.';
+  }
+
+  @override
+  String get bibleDescriptionLabel => 'Description';
+
+  @override
+  String bibleAliases(String names) {
+    return 'Also: $names';
+  }
+
+  @override
+  String bibleDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get bibleDeleteBody =>
+      'This removes the entry from the story bible. It cannot be undone.';
+
+  @override
+  String get errEntityInUse =>
+      'The story\'s facts still refer to this, so it cannot be deleted.';
+
+  @override
+  String get bibleLoadTheirs => 'Load their version';
+
+  @override
+  String get bibleStale => 'Someone changed this entry while you were editing.';
+
+  @override
+  String get rulesHint =>
+      'Facts about the world that every scene must respect.';
+
+  @override
+  String get arcsHint => 'The through-lines of the story.';
+
+  @override
+  String get listAddLine => 'Add a line';
+
+  @override
+  String get listRemoveLine => 'Remove';
+
+  @override
+  String get listEmptyLine => 'Write something or remove the line.';
+
+  @override
+  String listFull(int max) {
+    return 'At most $max lines.';
+  }
 }

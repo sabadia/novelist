@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:novelist_app/core/router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novelist_app/core/format.dart';
 import 'package:novelist_app/features/novels/limits.dart';
@@ -241,6 +243,27 @@ void main() {
       await tapText(tester, 'The Lighthouse');
       expect(find.textContaining('does not exist'), findsOneWidget);
     });
+  });
+
+  testWidgets('a narrow window scrolls the section row to the open part', (
+    tester,
+  ) async {
+    final container = await open(
+      tester,
+      novelServer(),
+      size: const Size(420, 900),
+    );
+    await tapText(tester, 'The Lighthouse');
+    final chip = find.text('Spend and models');
+    expect(tester.getTopLeft(chip).dx, greaterThan(420), reason: 'off screen');
+    // Arriving from elsewhere, as a link to a section does.
+    (container as ProviderContainer)
+        .read(routerProvider)
+        .go('/novels/$novelId/spend');
+    await tester.pumpAndSettle();
+    final shown = tester.getRect(chip);
+    expect(shown.left, greaterThanOrEqualTo(0));
+    expect(shown.right, lessThanOrEqualTo(420));
   });
 
   group('the brief', () {

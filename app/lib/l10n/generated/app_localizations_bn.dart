@@ -1362,4 +1362,113 @@ class AppLocalizationsBn extends AppLocalizations {
   String jobsStartedAt(String when) {
     return 'শুরু $when';
   }
+
+  @override
+  String get tabBible => 'বাইবেল';
+
+  @override
+  String get bibleCharacters => 'চরিত্র';
+
+  @override
+  String get biblePlaces => 'জায়গা';
+
+  @override
+  String get bibleItems => 'বস্তু';
+
+  @override
+  String get bibleGroups => 'দল';
+
+  @override
+  String get bibleRules => 'জগতের নিয়ম';
+
+  @override
+  String get bibleArcs => 'কাহিনির ধারা';
+
+  @override
+  String get bibleAdd => 'যোগ করুন';
+
+  @override
+  String get bibleEmpty => 'এখানে এখনও কিছু নেই।';
+
+  @override
+  String get bibleNew => 'নতুন ভুক্তি';
+
+  @override
+  String get bibleEdit => 'সম্পাদনা';
+
+  @override
+  String get bibleDelete => 'মুছুন';
+
+  @override
+  String get bibleKindLabel => 'ধরন';
+
+  @override
+  String get kindCharacter => 'চরিত্র';
+
+  @override
+  String get kindLocation => 'জায়গা';
+
+  @override
+  String get kindItem => 'বস্তু';
+
+  @override
+  String get kindGroup => 'দল';
+
+  @override
+  String get bibleNameLabel => 'নাম';
+
+  @override
+  String get bibleAliasesLabel => 'অন্য নাম, প্রতি লাইনে একটি';
+
+  @override
+  String bibleAliasesTooMany(int max) {
+    return 'সর্বোচ্চ $maxটি অন্য নাম।';
+  }
+
+  @override
+  String get bibleDescriptionLabel => 'বর্ণনা';
+
+  @override
+  String bibleAliases(String names) {
+    return 'আরও নাম: $names';
+  }
+
+  @override
+  String bibleDeleteTitle(String name) {
+    return '“$name” মুছবেন?';
+  }
+
+  @override
+  String get bibleDeleteBody =>
+      'গল্পের বাইবেল থেকে ভুক্তিটি সরে যাবে। এটি ফেরানো যায় না।';
+
+  @override
+  String get errEntityInUse =>
+      'গল্পের তথ্য এখনও এটিকে উল্লেখ করে, তাই মোছা যাবে না।';
+
+  @override
+  String get bibleLoadTheirs => 'তাদের সংস্করণ লোড করুন';
+
+  @override
+  String get bibleStale => 'আপনি সম্পাদনা করার সময় কেউ এই ভুক্তি বদলেছেন।';
+
+  @override
+  String get rulesHint => 'জগত সম্পর্কে তথ্য যা প্রতিটি দৃশ্যকে মানতে হবে।';
+
+  @override
+  String get arcsHint => 'গল্পের মূল ধারাগুলো।';
+
+  @override
+  String get listAddLine => 'একটি লাইন যোগ করুন';
+
+  @override
+  String get listRemoveLine => 'সরান';
+
+  @override
+  String get listEmptyLine => 'কিছু লিখুন অথবা লাইনটি সরান।';
+
+  @override
+  String listFull(int max) {
+    return 'সর্বোচ্চ $maxটি লাইন।';
+  }
 }

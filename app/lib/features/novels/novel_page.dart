@@ -5,6 +5,7 @@ import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/features/bible/bible_page.dart';
 import 'package:novelist_app/features/jobs/generate_page.dart';
 import 'package:novelist_app/features/jobs/jobs_section.dart';
 import 'package:novelist_app/features/jobs/setup_page.dart';
@@ -92,6 +93,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
               sections: [
                 ('overview', l10n.tabOverview),
                 ('outline', l10n.tabOutline),
+                ('bible', l10n.tabBible),
                 ('read', l10n.tabRead),
                 ('write', l10n.tabWrite),
                 ('jobs', l10n.tabJobs),
@@ -151,6 +153,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ),
                 'generate' => GeneratePage(novelId: widget.novelId),
                 'spend' => SpendPage(novelId: widget.novelId),
+                'bible' => BiblePage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,
@@ -255,8 +258,9 @@ class _DeleteDialogState extends ConsumerState<_DeleteDialog> {
   }
 }
 
-/// The parts of a novel, as a row that scrolls sideways when it is too wide.
-class _SectionBar extends StatelessWidget {
+/// The parts of a novel, as a row that scrolls sideways when it is too wide,
+/// keeping the open part in view.
+class _SectionBar extends StatefulWidget {
   const _SectionBar({
     required this.sections,
     required this.current,
@@ -268,19 +272,49 @@ class _SectionBar extends StatelessWidget {
   final ValueChanged<String> onSelect;
 
   @override
+  State<_SectionBar> createState() => _SectionBarState();
+}
+
+class _SectionBarState extends State<_SectionBar> {
+  final _current = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_SectionBar old) {
+    super.didUpdateWidget(old);
+    if (old.current != widget.current) _reveal();
+  }
+
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final chip = _current.currentContext;
+      if (chip != null) Scrollable.ensureVisible(chip, alignment: 0.5);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final (id, label) in sections)
+          for (final (id, label) in widget.sections)
             Padding(
+              key: id == widget.current ? _current : null,
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: (id == current ? ShadButton.secondary : ShadButton.ghost)(
-                size: ShadButtonSize.sm,
-                onPressed: () => onSelect(id),
-                child: Text(label),
-              ),
+              child:
+                  (id == widget.current
+                  ? ShadButton.secondary
+                  : ShadButton.ghost)(
+                    size: ShadButtonSize.sm,
+                    onPressed: () => widget.onSelect(id),
+                    child: Text(label),
+                  ),
             ),
         ],
       ),

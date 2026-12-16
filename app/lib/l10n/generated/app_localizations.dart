@@ -2482,6 +2482,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Started {when}'**
   String jobsStartedAt(String when);
+
+  /// No description provided for @tabBible.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible'**
+  String get tabBible;
+
+  /// No description provided for @bibleCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters'**
+  String get bibleCharacters;
+
+  /// No description provided for @biblePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get biblePlaces;
+
+  /// No description provided for @bibleItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get bibleItems;
+
+  /// No description provided for @bibleGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get bibleGroups;
+
+  /// No description provided for @bibleRules.
+  ///
+  /// In en, this message translates to:
+  /// **'World rules'**
+  String get bibleRules;
+
+  /// No description provided for @bibleArcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Story arcs'**
+  String get bibleArcs;
+
+  /// No description provided for @bibleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bibleAdd;
+
+  /// No description provided for @bibleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get bibleEmpty;
+
+  /// No description provided for @bibleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get bibleNew;
+
+  /// No description provided for @bibleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bibleEdit;
+
+  /// No description provided for @bibleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get bibleDelete;
+
+  /// No description provided for @bibleKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get bibleKindLabel;
+
+  /// No description provided for @kindCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Character'**
+  String get kindCharacter;
+
+  /// No description provided for @kindLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get kindLocation;
+
+  /// No description provided for @kindItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get kindItem;
+
+  /// No description provided for @kindGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get kindGroup;
+
+  /// No description provided for @bibleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get bibleNameLabel;
+
+  /// No description provided for @bibleAliasesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other names, one per line'**
+  String get bibleAliasesLabel;
+
+  /// No description provided for @bibleAliasesTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} other names.'**
+  String bibleAliasesTooMany(int max);
+
+  /// No description provided for @bibleDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get bibleDescriptionLabel;
+
+  /// No description provided for @bibleAliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Also: {names}'**
+  String bibleAliases(String names);
+
+  /// No description provided for @bibleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String bibleDeleteTitle(String name);
+
+  /// No description provided for @bibleDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the entry from the story bible. It cannot be undone.'**
+  String get bibleDeleteBody;
+
+  /// No description provided for @errEntityInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The story\'s facts still refer to this, so it cannot be deleted.'**
+  String get errEntityInUse;
+
+  /// No description provided for @bibleLoadTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Load their version'**
+  String get bibleLoadTheirs;
+
+  /// No description provided for @bibleStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone changed this entry while you were editing.'**
+  String get bibleStale;
+
+  /// No description provided for @rulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Facts about the world that every scene must respect.'**
+  String get rulesHint;
+
+  /// No description provided for @arcsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The through-lines of the story.'**
+  String get arcsHint;
+
+  /// No description provided for @listAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a line'**
+  String get listAddLine;
+
+  /// No description provided for @listRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get listRemoveLine;
+
+  /// No description provided for @listEmptyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something or remove the line.'**
+  String get listEmptyLine;
+
+  /// No description provided for @listFull.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} lines.'**
+  String listFull(int max);
 }
 
 class _AppLocalizationsDelegate

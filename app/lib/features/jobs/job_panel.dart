@@ -286,8 +286,9 @@ class _Gate extends StatelessWidget {
     if (gate == null) {
       return ShadAlert(description: Text(l10n.gateUnknownBody));
     }
-    // Where the thing to approve can be looked at. The bible has no screen yet.
+    // Where the thing to approve can be looked at.
     final review = switch (gate) {
+      'bible' => '/novels/$novelId/bible',
       'outline' => '/novels/$novelId/outline',
       'scene' || 'chapter' => '/novels/$novelId/read',
       _ => null,

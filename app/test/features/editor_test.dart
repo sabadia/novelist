@@ -77,6 +77,8 @@ Future<ProviderContainer> openWrite(
   );
   await tester.tap(find.text('The Lighthouse').first);
   await tester.pumpAndSettle();
+  // On a narrow window the section row has to be scrolled to reach it.
+  await tester.ensureVisible(find.text('Write').first);
   await tester.tap(find.text('Write').first);
   await tester.pumpAndSettle();
   await pickScene(tester, scene);
