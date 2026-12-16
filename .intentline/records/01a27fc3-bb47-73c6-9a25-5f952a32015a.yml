@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fc3-bb47-73c6-9a25-5f952a32015a
+status: draft
+created_at: '2026-12-16T16:51:03Z'
+updated_at: '2026-12-16T16:51:03Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The app follows a job's events with an authorised stream that resumes after a drop without losing or repeating an event, and falls back to polling
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A reconnect repeats or skips an event, a refusal is retried, polling never ends on a finished job, or the web build cannot stream
+evidence: []
+links:
+- path: app/lib/core/sse/job_follower.dart
+  start_line: null
+  end_line: null
+- path: app/lib/core/sse/sse_parser.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
