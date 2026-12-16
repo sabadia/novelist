@@ -906,5 +906,82 @@
   },
   "storyDeleteTitle": "Delete this entry?",
   "storyDeleteBody": "Use this for a mistake. To say the story has dealt with it, resolve it instead.",
+  "tabCanon": "Canon",
+  "canonHint": "Everything the story has established: what was read from the prose and what you stated.",
+  "canonSearchLabel": "Words in the fact",
+  "canonSearch": "Search",
+  "canonAbout": "About",
+  "canonAny": "Any",
+  "canonKind": "Kind",
+  "canonStatus": "Status",
+  "canonOrigin": "Source",
+  "canonAsOf": "Holds at scene",
+  "kindFact": "Fact",
+  "kindBelief": "Belief",
+  "kindPlan": "Plan",
+  "kindRule": "Rule",
+  "kindForeshadow": "Foreshadowing",
+  "statusActive": "Active",
+  "statusStale": "Needs checking",
+  "statusRetracted": "Retracted",
+  "originExtracted": "Read from the prose",
+  "originAuthor": "Stated by the author",
+  "canonFrom": "From the start",
+  "canonFromScene": "From scene {from}",
+  "@canonFromScene": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "canonUntil": "until scene {to}",
+  "@canonUntil": {
+    "placeholders": {
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "canonKnownTo": "Known to: {names}",
+  "@canonKnownTo": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "canonDetails": "Details",
+  "canonEvidence": "Read from",
+  "canonNoEvidence": "No prose is cited for this fact.",
+  "canonEvidenceScene": "Scene {scene}",
+  "@canonEvidenceScene": {
+    "placeholders": {
+      "scene": {
+        "type": "int"
+      }
+    }
+  },
+  "canonEvidenceGone": "The cited text is not available.",
+  "canonState": "State a fact",
+  "canonPredicate": "What is said (like located_at)",
+  "canonPredicateInvalid": "Use lower-case English letters, digits and _, starting with a letter.",
+  "canonObjectEntity": "Points to an entry",
+  "canonObjectValue": "A value",
+  "canonValueLabel": "Value",
+  "canonEntryLabel": "Entry",
+  "canonFromLabel": "Holds from scene (empty: the start)",
+  "canonUntilLabel": "Holds until scene (empty: still holds)",
+  "canonKnownLabel": "Who knows it",
+  "canonEveryone": "Everyone",
+  "canonChoose": "Choose one",
+  "canonNoEntities": "Add characters or places to the story bible first.",
+  "canonClose": "Stops holding…",
+  "canonCloseTitle": "From which scene does it no longer hold?",
+  "canonRetract": "Retract",
+  "canonRetractTitle": "Retract this fact?",
+  "canonRetractBody": "It will no longer be relied on. Use this for a fact that was never true.",
+  "errCanonUnknownEntity": "An entry named here no longer exists.",
+  "errCanonClose": "This fact cannot be changed that way; it may already be closed or retracted.",
   "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
 }

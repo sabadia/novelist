@@ -1552,6 +1552,166 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use this for a mistake. To say the story has dealt with it, resolve it instead.';
 
   @override
+  String get tabCanon => 'Canon';
+
+  @override
+  String get canonHint =>
+      'Everything the story has established: what was read from the prose and what you stated.';
+
+  @override
+  String get canonSearchLabel => 'Words in the fact';
+
+  @override
+  String get canonSearch => 'Search';
+
+  @override
+  String get canonAbout => 'About';
+
+  @override
+  String get canonAny => 'Any';
+
+  @override
+  String get canonKind => 'Kind';
+
+  @override
+  String get canonStatus => 'Status';
+
+  @override
+  String get canonOrigin => 'Source';
+
+  @override
+  String get canonAsOf => 'Holds at scene';
+
+  @override
+  String get kindFact => 'Fact';
+
+  @override
+  String get kindBelief => 'Belief';
+
+  @override
+  String get kindPlan => 'Plan';
+
+  @override
+  String get kindRule => 'Rule';
+
+  @override
+  String get kindForeshadow => 'Foreshadowing';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusStale => 'Needs checking';
+
+  @override
+  String get statusRetracted => 'Retracted';
+
+  @override
+  String get originExtracted => 'Read from the prose';
+
+  @override
+  String get originAuthor => 'Stated by the author';
+
+  @override
+  String get canonFrom => 'From the start';
+
+  @override
+  String canonFromScene(int from) {
+    return 'From scene $from';
+  }
+
+  @override
+  String canonUntil(int to) {
+    return 'until scene $to';
+  }
+
+  @override
+  String canonKnownTo(String names) {
+    return 'Known to: $names';
+  }
+
+  @override
+  String get canonDetails => 'Details';
+
+  @override
+  String get canonEvidence => 'Read from';
+
+  @override
+  String get canonNoEvidence => 'No prose is cited for this fact.';
+
+  @override
+  String canonEvidenceScene(int scene) {
+    return 'Scene $scene';
+  }
+
+  @override
+  String get canonEvidenceGone => 'The cited text is not available.';
+
+  @override
+  String get canonState => 'State a fact';
+
+  @override
+  String get canonPredicate => 'What is said (like located_at)';
+
+  @override
+  String get canonPredicateInvalid =>
+      'Use lower-case English letters, digits and _, starting with a letter.';
+
+  @override
+  String get canonObjectEntity => 'Points to an entry';
+
+  @override
+  String get canonObjectValue => 'A value';
+
+  @override
+  String get canonValueLabel => 'Value';
+
+  @override
+  String get canonEntryLabel => 'Entry';
+
+  @override
+  String get canonFromLabel => 'Holds from scene (empty: the start)';
+
+  @override
+  String get canonUntilLabel => 'Holds until scene (empty: still holds)';
+
+  @override
+  String get canonKnownLabel => 'Who knows it';
+
+  @override
+  String get canonEveryone => 'Everyone';
+
+  @override
+  String get canonChoose => 'Choose one';
+
+  @override
+  String get canonNoEntities =>
+      'Add characters or places to the story bible first.';
+
+  @override
+  String get canonClose => 'Stops holding…';
+
+  @override
+  String get canonCloseTitle => 'From which scene does it no longer hold?';
+
+  @override
+  String get canonRetract => 'Retract';
+
+  @override
+  String get canonRetractTitle => 'Retract this fact?';
+
+  @override
+  String get canonRetractBody =>
+      'It will no longer be relied on. Use this for a fact that was never true.';
+
+  @override
+  String get errCanonUnknownEntity => 'An entry named here no longer exists.';
+
+  @override
+  String get errCanonClose =>
+      'This fact cannot be changed that way; it may already be closed or retracted.';
+
+  @override
   String get tokenNotSaved =>
       'Your token could not be saved on this device, so you will need to sign in again next time.';
 }

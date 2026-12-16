@@ -67,6 +67,8 @@ Future<void> openJobs(
   );
   await tester.tap(find.text('The Lighthouse').first);
   await tester.pumpAndSettle();
+  // The section row scrolls when the window is narrow.
+  await tester.ensureVisible(find.text('Jobs').last);
   await tester.tap(find.text('Jobs').last);
   await tester.pumpAndSettle();
 }
