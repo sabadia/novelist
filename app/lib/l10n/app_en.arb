@@ -448,5 +448,229 @@
   "reviseStarted": "The job was started. Its progress will appear under Jobs.",
   "reviseNeedsSave": "Save your changes first: the job reads the saved scene.",
   "moneyInvalid": "Enter an amount like 1.50 (up to 9999.999999, at most six decimals).",
-  "close": "Close"
+  "close": "Close",
+  "tabJobs": "Jobs",
+  "jobTitle": "{kind} job",
+  "@jobTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "kindSetup": "Setup",
+  "kindGenerate": "Writing",
+  "kindExport": "Export",
+  "kindRepair": "Repair",
+  "kindRevise": "Re-read",
+  "statusQueued": "Waiting to start",
+  "statusRunning": "Running",
+  "statusWaiting": "Waiting for your approval",
+  "statusPaused": "Paused: spending limit",
+  "statusSucceeded": "Finished",
+  "statusFailed": "Failed",
+  "statusCancelled": "Cancelled",
+  "gateBibleName": "the story bible",
+  "gateOutlineName": "the outline",
+  "gateSceneName": "the next scene",
+  "gateChapterName": "the chapter",
+  "gateTitle": "Approve {gate}?",
+  "@gateTitle": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "gateBibleBody": "The story bible is written: the characters, places and facts the novel will follow. Approve it to continue with the outline.",
+  "gateOutlineBody": "The chapter outline is written. Read it, change what you like, then approve it.",
+  "gateSceneBody": "The job is waiting before or after a scene. Read or write it, then approve to continue.",
+  "gateChapterBody": "A chapter is finished. Read it, then approve to continue.",
+  "gateUnknownBody": "The job is waiting for approval, but this server does not say which. Use the command line to approve it.",
+  "gateReview": "Review it",
+  "gateApprove": "Approve and continue",
+  "gateDecline": "Decline",
+  "gateSent": "Your answer was sent. Waiting for the worker.",
+  "declineTitle": "Decline and stop the job?",
+  "declineBody": "The job ends as cancelled. Work already written stays.",
+  "jobCancel": "Cancel job",
+  "jobCancelTitle": "Cancel this job?",
+  "jobCancelBody": "The job stops before its next step. Work already written stays, and what was spent is spent.",
+  "jobCancelConfirm": "Yes, cancel it",
+  "jobKeep": "Keep it running",
+  "jobResume": "Resume job",
+  "jobStopped": "This job stopped with the error code {code}.",
+  "@jobStopped": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPausedTitle": "The spending limit was reached",
+  "budgetPausedBody": "This job has spent {spent}. Raise its limit to continue, or cancel it. If the limit reached is the novel's, raise that one in the novel's settings.",
+  "@budgetPausedBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNewLimit": "New limit for this job (USD)",
+  "budgetRaise": "Raise the limit and continue",
+  "liveConnecting": "Connecting…",
+  "liveNow": "Live",
+  "liveReconnecting": "Reconnecting…",
+  "livePolling": "Checking every few seconds",
+  "liveEnded": "Finished following",
+  "liveRefused": "The live updates were refused. Reload to try again.",
+  "jobProgress": "Progress",
+  "jobNoEvents": "Nothing has happened yet.",
+  "eventStatus": "Now: {status}",
+  "@eventStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "eventBible": "Story bible written: {characters} characters, {facts} facts",
+  "@eventBible": {
+    "placeholders": {
+      "characters": {
+        "type": "int"
+      },
+      "facts": {
+        "type": "int"
+      }
+    }
+  },
+  "eventOutline": "Outline written: {chapters} chapters, {scenes} scenes",
+  "@eventOutline": {
+    "placeholders": {
+      "chapters": {
+        "type": "int"
+      },
+      "scenes": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSceneCommitted": "Scene {number} written: {words} words",
+  "@eventSceneCommitted": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSceneEdited": "Scene {number} revised by the editor: {words} words",
+  "@eventSceneEdited": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSceneNotes": "{repairs} repairs, {unresolved} unresolved",
+  "@eventSceneNotes": {
+    "placeholders": {
+      "repairs": {
+        "type": "int"
+      },
+      "unresolved": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSceneRevised": "Scene {number} re-read: {added} facts added, {retracted} retracted, {stale} later scenes to review",
+  "@eventSceneRevised": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "added": {
+        "type": "int"
+      },
+      "retracted": {
+        "type": "int"
+      },
+      "stale": {
+        "type": "int"
+      }
+    }
+  },
+  "eventRepair": "A repair is proposed for scene {number}",
+  "@eventRepair": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "eventExport": "The {format} export is ready",
+  "@eventExport": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPaused": "Paused: the spending limit was reached",
+  "jobNone": "No jobs have run for this novel yet.",
+  "jobOpen": "Open job",
+  "jobSpent": "Spent on this job: {spent}",
+  "@jobSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "setupButton": "Set up this novel",
+  "setupTitle": "Set up the novel",
+  "setupBody": "A job writes the story bible (characters, places, rules) and then an outline of chapters and scenes from your brief. It uses the language model, so it costs money.",
+  "setupBriefLabel": "What the novel is about",
+  "setupChapters": "Chapters",
+  "setupScenes": "Scenes per chapter",
+  "setupGateBible": "Pause for my approval after the story bible",
+  "setupGateOutline": "Pause for my approval after the outline",
+  "jobBudgetLabel": "Spending limit for this job (USD, optional)",
+  "setupStart": "Start setup",
+  "setupStarting": "Starting…",
+  "setupViewerOnly": "Your role can watch jobs but not start them.",
+  "numberRange": "Enter a number from {min} to {max}.",
+  "@numberRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noModels": "The server has no model configured, so a job would fail. The server's owner must configure one first.",
+  "noWorker": "No worker is running. The job will wait until one starts.",
+  "errJobNotStarted": "The job has not started yet, so there is nothing to answer.",
+  "errJobCannotResume": "This job cannot be resumed.",
+  "errJobState": "The job has moved on, so this can no longer be done.",
+  "errStillStarting": "The first request is still being handled. Try again in a moment.",
+  "errKeyReused": "That was already sent with different details. Try again.",
+  "errTierUnconfigured": "This novel asks for a model tier the server has not configured. Change it in the novel's model settings.",
+  "errBudgetExceeded": "The spending limit does not allow this.",
+  "jobErrOutput": "A model kept answering in a form that could not be used.",
+  "jobErrRequest": "A request to the model failed and no fallback could answer.",
+  "jobErrUnpriced": "A model has no known price, so its spending could not be limited.",
+  "jobErrDraft": "The draft was rejected on every attempt, so nothing was saved.",
+  "jobErrTier": "The novel asks for a model tier the server does not have.",
+  "jobErrEmbedding": "The model used to recall earlier passages failed.",
+  "jobErrContext": "The facts this scene needs do not fit what the model can read at once.",
+  "jobErrInternal": "An unexpected failure."
 }

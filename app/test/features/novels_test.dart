@@ -202,7 +202,7 @@ void main() {
     testWidgets('a working job is announced', (tester) async {
       await open(tester, novelServer(jobs: [jobJson('running')]));
       await tapText(tester, 'The Lighthouse');
-      expect(find.text('A job is running: generate'), findsOneWidget);
+      expect(find.text('A job is running: Writing'), findsOneWidget);
     });
 
     testWidgets('a job paused for money is announced differently', (

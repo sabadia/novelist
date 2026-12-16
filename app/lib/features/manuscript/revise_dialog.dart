@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:novelist_app/features/jobs/jobs_section.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/core/format.dart';
 import 'package:novelist_app/core/ids.dart';
@@ -35,7 +37,7 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
   final _budget = TextEditingController();
   final _key = newIdempotencyKey();
   bool _busy = false;
-  bool _started = false;
+  String? _jobId;
   AppError? _error;
 
   @override
@@ -53,7 +55,7 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
       _error = null;
     });
     try {
-      await ref
+      final job = await ref
           .read(manuscriptRepositoryProvider)!
           .startRevise(
             widget.novelId,
@@ -61,7 +63,8 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
             budgetUsd: _budget.text.trim().isEmpty ? null : _budget.text.trim(),
             idempotencyKey: _key,
           );
-      if (mounted) setState(() => _started = true);
+      ref.invalidate(latestJobProvider(widget.novelId));
+      if (mounted) setState(() => _jobId = job.id);
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -80,9 +83,18 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
       actions: [
         ShadButton.ghost(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(_started ? l10n.close : l10n.cancel),
+          child: Text(_jobId != null ? l10n.close : l10n.cancel),
         ),
-        if (!_started)
+        if (_jobId != null)
+          ShadButton(
+            onPressed: () {
+              final router = GoRouter.of(context);
+              Navigator.of(context).pop();
+              router.go('/novels/${widget.novelId}/jobs?job=$_jobId');
+            },
+            child: Text(l10n.jobOpen),
+          )
+        else
           ShadButton(
             onPressed: _busy || !_budgetOk ? null : _start,
             child: Text(_busy ? l10n.reviseStarting : l10n.reviseStart),
@@ -91,7 +103,7 @@ class _ReviseDialogState extends ConsumerState<_ReviseDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_started)
+          if (_jobId != null)
             ShadAlert(description: Text(l10n.reviseStarted))
           else ...[
             Text(l10n.reviseBudgetLabel, style: theme.textTheme.small),

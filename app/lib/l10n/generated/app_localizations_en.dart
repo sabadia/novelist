@@ -832,4 +832,333 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get tabJobs => 'Jobs';
+
+  @override
+  String jobTitle(String kind) {
+    return '$kind job';
+  }
+
+  @override
+  String get kindSetup => 'Setup';
+
+  @override
+  String get kindGenerate => 'Writing';
+
+  @override
+  String get kindExport => 'Export';
+
+  @override
+  String get kindRepair => 'Repair';
+
+  @override
+  String get kindRevise => 'Re-read';
+
+  @override
+  String get statusQueued => 'Waiting to start';
+
+  @override
+  String get statusRunning => 'Running';
+
+  @override
+  String get statusWaiting => 'Waiting for your approval';
+
+  @override
+  String get statusPaused => 'Paused: spending limit';
+
+  @override
+  String get statusSucceeded => 'Finished';
+
+  @override
+  String get statusFailed => 'Failed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get gateBibleName => 'the story bible';
+
+  @override
+  String get gateOutlineName => 'the outline';
+
+  @override
+  String get gateSceneName => 'the next scene';
+
+  @override
+  String get gateChapterName => 'the chapter';
+
+  @override
+  String gateTitle(String gate) {
+    return 'Approve $gate?';
+  }
+
+  @override
+  String get gateBibleBody =>
+      'The story bible is written: the characters, places and facts the novel will follow. Approve it to continue with the outline.';
+
+  @override
+  String get gateOutlineBody =>
+      'The chapter outline is written. Read it, change what you like, then approve it.';
+
+  @override
+  String get gateSceneBody =>
+      'The job is waiting before or after a scene. Read or write it, then approve to continue.';
+
+  @override
+  String get gateChapterBody =>
+      'A chapter is finished. Read it, then approve to continue.';
+
+  @override
+  String get gateUnknownBody =>
+      'The job is waiting for approval, but this server does not say which. Use the command line to approve it.';
+
+  @override
+  String get gateReview => 'Review it';
+
+  @override
+  String get gateApprove => 'Approve and continue';
+
+  @override
+  String get gateDecline => 'Decline';
+
+  @override
+  String get gateSent => 'Your answer was sent. Waiting for the worker.';
+
+  @override
+  String get declineTitle => 'Decline and stop the job?';
+
+  @override
+  String get declineBody =>
+      'The job ends as cancelled. Work already written stays.';
+
+  @override
+  String get jobCancel => 'Cancel job';
+
+  @override
+  String get jobCancelTitle => 'Cancel this job?';
+
+  @override
+  String get jobCancelBody =>
+      'The job stops before its next step. Work already written stays, and what was spent is spent.';
+
+  @override
+  String get jobCancelConfirm => 'Yes, cancel it';
+
+  @override
+  String get jobKeep => 'Keep it running';
+
+  @override
+  String get jobResume => 'Resume job';
+
+  @override
+  String jobStopped(String code) {
+    return 'This job stopped with the error code $code.';
+  }
+
+  @override
+  String get budgetPausedTitle => 'The spending limit was reached';
+
+  @override
+  String budgetPausedBody(String spent) {
+    return 'This job has spent $spent. Raise its limit to continue, or cancel it. If the limit reached is the novel\'s, raise that one in the novel\'s settings.';
+  }
+
+  @override
+  String get budgetNewLimit => 'New limit for this job (USD)';
+
+  @override
+  String get budgetRaise => 'Raise the limit and continue';
+
+  @override
+  String get liveConnecting => 'Connecting…';
+
+  @override
+  String get liveNow => 'Live';
+
+  @override
+  String get liveReconnecting => 'Reconnecting…';
+
+  @override
+  String get livePolling => 'Checking every few seconds';
+
+  @override
+  String get liveEnded => 'Finished following';
+
+  @override
+  String get liveRefused =>
+      'The live updates were refused. Reload to try again.';
+
+  @override
+  String get jobProgress => 'Progress';
+
+  @override
+  String get jobNoEvents => 'Nothing has happened yet.';
+
+  @override
+  String eventStatus(String status) {
+    return 'Now: $status';
+  }
+
+  @override
+  String eventBible(int characters, int facts) {
+    return 'Story bible written: $characters characters, $facts facts';
+  }
+
+  @override
+  String eventOutline(int chapters, int scenes) {
+    return 'Outline written: $chapters chapters, $scenes scenes';
+  }
+
+  @override
+  String eventSceneCommitted(int number, int words) {
+    return 'Scene $number written: $words words';
+  }
+
+  @override
+  String eventSceneEdited(int number, int words) {
+    return 'Scene $number revised by the editor: $words words';
+  }
+
+  @override
+  String eventSceneNotes(int repairs, int unresolved) {
+    return '$repairs repairs, $unresolved unresolved';
+  }
+
+  @override
+  String eventSceneRevised(int number, int added, int retracted, int stale) {
+    return 'Scene $number re-read: $added facts added, $retracted retracted, $stale later scenes to review';
+  }
+
+  @override
+  String eventRepair(int number) {
+    return 'A repair is proposed for scene $number';
+  }
+
+  @override
+  String eventExport(String format) {
+    return 'The $format export is ready';
+  }
+
+  @override
+  String get eventPaused => 'Paused: the spending limit was reached';
+
+  @override
+  String get jobNone => 'No jobs have run for this novel yet.';
+
+  @override
+  String get jobOpen => 'Open job';
+
+  @override
+  String jobSpent(String spent) {
+    return 'Spent on this job: $spent';
+  }
+
+  @override
+  String get setupButton => 'Set up this novel';
+
+  @override
+  String get setupTitle => 'Set up the novel';
+
+  @override
+  String get setupBody =>
+      'A job writes the story bible (characters, places, rules) and then an outline of chapters and scenes from your brief. It uses the language model, so it costs money.';
+
+  @override
+  String get setupBriefLabel => 'What the novel is about';
+
+  @override
+  String get setupChapters => 'Chapters';
+
+  @override
+  String get setupScenes => 'Scenes per chapter';
+
+  @override
+  String get setupGateBible => 'Pause for my approval after the story bible';
+
+  @override
+  String get setupGateOutline => 'Pause for my approval after the outline';
+
+  @override
+  String get jobBudgetLabel => 'Spending limit for this job (USD, optional)';
+
+  @override
+  String get setupStart => 'Start setup';
+
+  @override
+  String get setupStarting => 'Starting…';
+
+  @override
+  String get setupViewerOnly => 'Your role can watch jobs but not start them.';
+
+  @override
+  String numberRange(int min, int max) {
+    return 'Enter a number from $min to $max.';
+  }
+
+  @override
+  String get noModels =>
+      'The server has no model configured, so a job would fail. The server\'s owner must configure one first.';
+
+  @override
+  String get noWorker =>
+      'No worker is running. The job will wait until one starts.';
+
+  @override
+  String get errJobNotStarted =>
+      'The job has not started yet, so there is nothing to answer.';
+
+  @override
+  String get errJobCannotResume => 'This job cannot be resumed.';
+
+  @override
+  String get errJobState =>
+      'The job has moved on, so this can no longer be done.';
+
+  @override
+  String get errStillStarting =>
+      'The first request is still being handled. Try again in a moment.';
+
+  @override
+  String get errKeyReused =>
+      'That was already sent with different details. Try again.';
+
+  @override
+  String get errTierUnconfigured =>
+      'This novel asks for a model tier the server has not configured. Change it in the novel\'s model settings.';
+
+  @override
+  String get errBudgetExceeded => 'The spending limit does not allow this.';
+
+  @override
+  String get jobErrOutput =>
+      'A model kept answering in a form that could not be used.';
+
+  @override
+  String get jobErrRequest =>
+      'A request to the model failed and no fallback could answer.';
+
+  @override
+  String get jobErrUnpriced =>
+      'A model has no known price, so its spending could not be limited.';
+
+  @override
+  String get jobErrDraft =>
+      'The draft was rejected on every attempt, so nothing was saved.';
+
+  @override
+  String get jobErrTier =>
+      'The novel asks for a model tier the server does not have.';
+
+  @override
+  String get jobErrEmbedding =>
+      'The model used to recall earlier passages failed.';
+
+  @override
+  String get jobErrContext =>
+      'The facts this scene needs do not fit what the model can read at once.';
+
+  @override
+  String get jobErrInternal => 'An unexpected failure.';
 }

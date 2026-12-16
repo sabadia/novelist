@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a28052-b647-7eee-ae94-43e8edde19c3
+status: draft
+created_at: '2026-12-16T19:27:13Z'
+updated_at: '2026-12-16T19:27:13Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'A person can set up a novel and watch and steer a job: approve its gates, raise its budget, resume and cancel it'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A gate is answered differently from the button pressed, a paused job resumes before its limit is raised, progress stops arriving after a resume, or a viewer is offered a control
+evidence: []
+links:
+- path: app/lib/features/jobs/job_controller.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/jobs/job_panel.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/jobs/setup_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

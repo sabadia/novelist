@@ -1570,6 +1570,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @tabJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get tabJobs;
+
+  /// No description provided for @jobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} job'**
+  String jobTitle(String kind);
+
+  /// No description provided for @kindSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get kindSetup;
+
+  /// No description provided for @kindGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get kindGenerate;
+
+  /// No description provided for @kindExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get kindExport;
+
+  /// No description provided for @kindRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get kindRepair;
+
+  /// No description provided for @kindRevise.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-read'**
+  String get kindRevise;
+
+  /// No description provided for @statusQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to start'**
+  String get statusQueued;
+
+  /// No description provided for @statusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get statusRunning;
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval'**
+  String get statusWaiting;
+
+  /// No description provided for @statusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: spending limit'**
+  String get statusPaused;
+
+  /// No description provided for @statusSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get statusSucceeded;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get statusFailed;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @gateBibleName.
+  ///
+  /// In en, this message translates to:
+  /// **'the story bible'**
+  String get gateBibleName;
+
+  /// No description provided for @gateOutlineName.
+  ///
+  /// In en, this message translates to:
+  /// **'the outline'**
+  String get gateOutlineName;
+
+  /// No description provided for @gateSceneName.
+  ///
+  /// In en, this message translates to:
+  /// **'the next scene'**
+  String get gateSceneName;
+
+  /// No description provided for @gateChapterName.
+  ///
+  /// In en, this message translates to:
+  /// **'the chapter'**
+  String get gateChapterName;
+
+  /// No description provided for @gateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {gate}?'**
+  String gateTitle(String gate);
+
+  /// No description provided for @gateBibleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The story bible is written: the characters, places and facts the novel will follow. Approve it to continue with the outline.'**
+  String get gateBibleBody;
+
+  /// No description provided for @gateOutlineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The chapter outline is written. Read it, change what you like, then approve it.'**
+  String get gateOutlineBody;
+
+  /// No description provided for @gateSceneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The job is waiting before or after a scene. Read or write it, then approve to continue.'**
+  String get gateSceneBody;
+
+  /// No description provided for @gateChapterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A chapter is finished. Read it, then approve to continue.'**
+  String get gateChapterBody;
+
+  /// No description provided for @gateUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The job is waiting for approval, but this server does not say which. Use the command line to approve it.'**
+  String get gateUnknownBody;
+
+  /// No description provided for @gateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review it'**
+  String get gateReview;
+
+  /// No description provided for @gateApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and continue'**
+  String get gateApprove;
+
+  /// No description provided for @gateDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get gateDecline;
+
+  /// No description provided for @gateSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was sent. Waiting for the worker.'**
+  String get gateSent;
+
+  /// No description provided for @declineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline and stop the job?'**
+  String get declineTitle;
+
+  /// No description provided for @declineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The job ends as cancelled. Work already written stays.'**
+  String get declineBody;
+
+  /// No description provided for @jobCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel job'**
+  String get jobCancel;
+
+  /// No description provided for @jobCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this job?'**
+  String get jobCancelTitle;
+
+  /// No description provided for @jobCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The job stops before its next step. Work already written stays, and what was spent is spent.'**
+  String get jobCancelBody;
+
+  /// No description provided for @jobCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel it'**
+  String get jobCancelConfirm;
+
+  /// No description provided for @jobKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it running'**
+  String get jobKeep;
+
+  /// No description provided for @jobResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume job'**
+  String get jobResume;
+
+  /// No description provided for @jobStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'This job stopped with the error code {code}.'**
+  String jobStopped(String code);
+
+  /// No description provided for @budgetPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The spending limit was reached'**
+  String get budgetPausedTitle;
+
+  /// No description provided for @budgetPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This job has spent {spent}. Raise its limit to continue, or cancel it. If the limit reached is the novel\'s, raise that one in the novel\'s settings.'**
+  String budgetPausedBody(String spent);
+
+  /// No description provided for @budgetNewLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'New limit for this job (USD)'**
+  String get budgetNewLimit;
+
+  /// No description provided for @budgetRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the limit and continue'**
+  String get budgetRaise;
+
+  /// No description provided for @liveConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get liveConnecting;
+
+  /// No description provided for @liveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveNow;
+
+  /// No description provided for @liveReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get liveReconnecting;
+
+  /// No description provided for @livePolling.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking every few seconds'**
+  String get livePolling;
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished following'**
+  String get liveEnded;
+
+  /// No description provided for @liveRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The live updates were refused. Reload to try again.'**
+  String get liveRefused;
+
+  /// No description provided for @jobProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get jobProgress;
+
+  /// No description provided for @jobNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has happened yet.'**
+  String get jobNoEvents;
+
+  /// No description provided for @eventStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {status}'**
+  String eventStatus(String status);
+
+  /// No description provided for @eventBible.
+  ///
+  /// In en, this message translates to:
+  /// **'Story bible written: {characters} characters, {facts} facts'**
+  String eventBible(int characters, int facts);
+
+  /// No description provided for @eventOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline written: {chapters} chapters, {scenes} scenes'**
+  String eventOutline(int chapters, int scenes);
+
+  /// No description provided for @eventSceneCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {number} written: {words} words'**
+  String eventSceneCommitted(int number, int words);
+
+  /// No description provided for @eventSceneEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {number} revised by the editor: {words} words'**
+  String eventSceneEdited(int number, int words);
+
+  /// No description provided for @eventSceneNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{repairs} repairs, {unresolved} unresolved'**
+  String eventSceneNotes(int repairs, int unresolved);
+
+  /// No description provided for @eventSceneRevised.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {number} re-read: {added} facts added, {retracted} retracted, {stale} later scenes to review'**
+  String eventSceneRevised(int number, int added, int retracted, int stale);
+
+  /// No description provided for @eventRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'A repair is proposed for scene {number}'**
+  String eventRepair(int number);
+
+  /// No description provided for @eventExport.
+  ///
+  /// In en, this message translates to:
+  /// **'The {format} export is ready'**
+  String eventExport(String format);
+
+  /// No description provided for @eventPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the spending limit was reached'**
+  String get eventPaused;
+
+  /// No description provided for @jobNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs have run for this novel yet.'**
+  String get jobNone;
+
+  /// No description provided for @jobOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open job'**
+  String get jobOpen;
+
+  /// No description provided for @jobSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent on this job: {spent}'**
+  String jobSpent(String spent);
+
+  /// No description provided for @setupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up this novel'**
+  String get setupButton;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the novel'**
+  String get setupTitle;
+
+  /// No description provided for @setupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A job writes the story bible (characters, places, rules) and then an outline of chapters and scenes from your brief. It uses the language model, so it costs money.'**
+  String get setupBody;
+
+  /// No description provided for @setupBriefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What the novel is about'**
+  String get setupBriefLabel;
+
+  /// No description provided for @setupChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get setupChapters;
+
+  /// No description provided for @setupScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes per chapter'**
+  String get setupScenes;
+
+  /// No description provided for @setupGateBible.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause for my approval after the story bible'**
+  String get setupGateBible;
+
+  /// No description provided for @setupGateOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause for my approval after the outline'**
+  String get setupGateOutline;
+
+  /// No description provided for @jobBudgetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending limit for this job (USD, optional)'**
+  String get jobBudgetLabel;
+
+  /// No description provided for @setupStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start setup'**
+  String get setupStart;
+
+  /// No description provided for @setupStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get setupStarting;
+
+  /// No description provided for @setupViewerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role can watch jobs but not start them.'**
+  String get setupViewerOnly;
+
+  /// No description provided for @numberRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}.'**
+  String numberRange(int min, int max);
+
+  /// No description provided for @noModels.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has no model configured, so a job would fail. The server\'s owner must configure one first.'**
+  String get noModels;
+
+  /// No description provided for @noWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'No worker is running. The job will wait until one starts.'**
+  String get noWorker;
+
+  /// No description provided for @errJobNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The job has not started yet, so there is nothing to answer.'**
+  String get errJobNotStarted;
+
+  /// No description provided for @errJobCannotResume.
+  ///
+  /// In en, this message translates to:
+  /// **'This job cannot be resumed.'**
+  String get errJobCannotResume;
+
+  /// No description provided for @errJobState.
+  ///
+  /// In en, this message translates to:
+  /// **'The job has moved on, so this can no longer be done.'**
+  String get errJobState;
+
+  /// No description provided for @errStillStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'The first request is still being handled. Try again in a moment.'**
+  String get errStillStarting;
+
+  /// No description provided for @errKeyReused.
+  ///
+  /// In en, this message translates to:
+  /// **'That was already sent with different details. Try again.'**
+  String get errKeyReused;
+
+  /// No description provided for @errTierUnconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This novel asks for a model tier the server has not configured. Change it in the novel\'s model settings.'**
+  String get errTierUnconfigured;
+
+  /// No description provided for @errBudgetExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The spending limit does not allow this.'**
+  String get errBudgetExceeded;
+
+  /// No description provided for @jobErrOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'A model kept answering in a form that could not be used.'**
+  String get jobErrOutput;
+
+  /// No description provided for @jobErrRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'A request to the model failed and no fallback could answer.'**
+  String get jobErrRequest;
+
+  /// No description provided for @jobErrUnpriced.
+  ///
+  /// In en, this message translates to:
+  /// **'A model has no known price, so its spending could not be limited.'**
+  String get jobErrUnpriced;
+
+  /// No description provided for @jobErrDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft was rejected on every attempt, so nothing was saved.'**
+  String get jobErrDraft;
+
+  /// No description provided for @jobErrTier.
+  ///
+  /// In en, this message translates to:
+  /// **'The novel asks for a model tier the server does not have.'**
+  String get jobErrTier;
+
+  /// No description provided for @jobErrEmbedding.
+  ///
+  /// In en, this message translates to:
+  /// **'The model used to recall earlier passages failed.'**
+  String get jobErrEmbedding;
+
+  /// No description provided for @jobErrContext.
+  ///
+  /// In en, this message translates to:
+  /// **'The facts this scene needs do not fit what the model can read at once.'**
+  String get jobErrContext;
+
+  /// No description provided for @jobErrInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected failure.'**
+  String get jobErrInternal;
 }
 
 class _AppLocalizationsDelegate
