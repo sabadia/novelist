@@ -15,10 +15,23 @@ out="$root/app/packages/novelist_client"
 rm -rf "$out"
 
 cd "$root/clients/dart"
-npx --yes @openapitools/openapi-generator-cli@2.44.1 generate \
-  -i "$root/openapi/openapi.json" -g dart-dio -o "$out" \
-  --global-property=apiTests=false,modelTests=false,apiDocs=false,modelDocs=false \
-  --additional-properties=pubName=novelist_client
+# The generator jar is downloaded from Maven Central on first use, which sometimes answers 429 (rate
+# limit) to a shared CI address; try again a few times, waiting longer each time.
+for attempt in 1 2 3 4 5; do
+  if npx --yes @openapitools/openapi-generator-cli@2.44.1 generate \
+    -i "$root/openapi/openapi.json" -g dart-dio -o "$out" \
+    --global-property=apiTests=false,modelTests=false,apiDocs=false,modelDocs=false \
+    --additional-properties=pubName=novelist_client; then
+    break
+  fi
+  if [ "$attempt" = 5 ]; then
+    echo "The generator failed five times." >&2
+    exit 1
+  fi
+  echo "Generator failed (attempt $attempt); retrying in $((attempt * 30)) seconds." >&2
+  rm -rf "$out"
+  sleep $((attempt * 30))
+done
 
 cd "$out"
 dart pub get

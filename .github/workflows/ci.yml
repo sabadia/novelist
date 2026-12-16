@@ -133,6 +133,11 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: ./.github/actions/setup-flutter
+      - name: Keep the generator download between runs
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm/_npx
+          key: openapi-generator-cli-2.44.1-7.28.0
       - name: Regenerate the client from openapi/openapi.json
         run: scripts/generate_app_client.sh
       - name: The committed client is the generated one
