@@ -161,3 +161,24 @@ Map<String, Object?> chapterJson({
   'version': version,
   'scenes': scenes,
 };
+
+Map<String, Object?> revisionInfoJson(
+  int scene,
+  int step, {
+  String? parent,
+  String author = 'model',
+  bool head = false,
+  int words = 10,
+}) => {
+  'id': revisionId(scene, step),
+  'scene_id': sceneId(scene),
+  'parent_id': parent,
+  'author': author,
+  'job_id': null,
+  'step': step,
+  'words': words,
+  'is_head': head,
+};
+
+String revisionId(int scene, int step) =>
+    '44444444-4444-4444-8444-4444444444$scene$step';

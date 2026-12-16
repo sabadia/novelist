@@ -105,6 +105,103 @@ class ManuscriptRepository {
     );
     return response.data!;
   }
+
+  /// Saves [text] as a new revision on top of [baseRevisionId] (null for a
+  /// scene that has no prose yet). If the scene has moved on, this throws an
+  /// [AppError] of kind `stale` whose `extra['current_revision']` is the id
+  /// that is current now (or null when there is none).
+  Future<RevisionView> saveText(
+    String novelId,
+    String sceneId, {
+    required String? baseRevisionId,
+    required String text,
+  }) async {
+    final response = await guard(
+      () => _m.manuscriptPutText(
+        novelId: novelId,
+        sceneId: sceneId,
+        ifMatch: '"${baseRevisionId ?? 'none'}"',
+        proseWrite: ProseWrite((b) => b..text = text),
+        branch: branch,
+      ),
+    );
+    return response.data!;
+  }
+
+  /// Every revision of the scene, oldest first.
+  Future<List<RevisionInfo>> revisions(String novelId, String sceneId) async {
+    final found = <RevisionInfo>[];
+    String? cursor;
+    do {
+      final response = await guard(
+        () => _m.manuscriptListRevisions(
+          novelId: novelId,
+          sceneId: sceneId,
+          cursor: cursor,
+          limit: 200,
+          branch: branch,
+        ),
+      );
+      final page = response.data;
+      if (page == null) break;
+      found.addAll(page.items);
+      cursor = page.nextCursor;
+    } while (cursor != null);
+    return found;
+  }
+
+  Future<RevisionView> revision(
+    String novelId,
+    String sceneId,
+    String revisionId,
+  ) async {
+    final response = await guard(
+      () => _m.manuscriptGetRevision(
+        novelId: novelId,
+        sceneId: sceneId,
+        revisionId: revisionId,
+        branch: branch,
+      ),
+    );
+    return response.data!;
+  }
+
+  /// How [revisionId] differs from the one before it (or from [against]).
+  Future<DiffView> diff(
+    String novelId,
+    String sceneId,
+    String revisionId, {
+    String? against,
+  }) async {
+    final response = await guard(
+      () => _m.manuscriptGetDiff(
+        novelId: novelId,
+        sceneId: sceneId,
+        revisionId: revisionId,
+        against: against,
+      ),
+    );
+    return response.data!;
+  }
+
+  /// Starts the job that brings canon in line with a person's edit.
+  Future<JobView> startRevise(
+    String novelId,
+    String sceneId, {
+    String? budgetUsd,
+    required String idempotencyKey,
+  }) async {
+    final response = await guard(
+      () => _api.client.getJobsApi().jobsStartRevise(
+        novelId: novelId,
+        sceneId: sceneId,
+        reviseRequest: ReviseRequest((b) => b..budgetUsd = budgetUsd),
+        branch: branch,
+        idempotencyKey: idempotencyKey,
+      ),
+    );
+    return response.data!;
+  }
 }
 
 final manuscriptRepositoryProvider = Provider<ManuscriptRepository?>((ref) {

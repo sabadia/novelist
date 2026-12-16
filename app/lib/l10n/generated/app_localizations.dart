@@ -1264,6 +1264,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} words'**
   String words(int count);
+
+  /// No description provided for @tabWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get tabWrite;
+
+  /// No description provided for @writePickScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a scene to write'**
+  String get writePickScene;
+
+  /// No description provided for @writeNoScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a chapter and a scene in the outline first.'**
+  String get writeNoScenes;
+
+  /// No description provided for @writeBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief: {brief}'**
+  String writeBrief(String brief);
+
+  /// No description provided for @writeBriefEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This scene has no brief.'**
+  String get writeBriefEmpty;
+
+  /// No description provided for @writeNotWrittenYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is written for this scene yet. What you save becomes its first revision.'**
+  String get writeNotWrittenYet;
+
+  /// No description provided for @writeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save revision'**
+  String get writeSave;
+
+  /// No description provided for @writeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get writeSaving;
+
+  /// No description provided for @writeSavedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a new revision ({words} words).'**
+  String writeSavedAs(int words);
+
+  /// No description provided for @writeUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get writeUnsaved;
+
+  /// No description provided for @writeNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes to save.'**
+  String get writeNoChanges;
+
+  /// No description provided for @writeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The text cannot be empty.'**
+  String get writeEmpty;
+
+  /// No description provided for @writeTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is too long: {count} of at most {max} characters.'**
+  String writeTooLong(int count, int max);
+
+  /// No description provided for @writeDraftKept.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes from earlier on this scene.'**
+  String get writeDraftKept;
+
+  /// No description provided for @writeDraftRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore them'**
+  String get writeDraftRestore;
+
+  /// No description provided for @writeDraftDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard them'**
+  String get writeDraftDiscard;
+
+  /// No description provided for @writeReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can read this scene but not change it.'**
+  String get writeReadOnly;
+
+  /// No description provided for @writeWordsChars.
+  ///
+  /// In en, this message translates to:
+  /// **'{words} words · {chars} characters'**
+  String writeWordsChars(int words, int chars);
+
+  /// No description provided for @conflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone changed this scene'**
+  String get conflictTitle;
+
+  /// No description provided for @conflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scene was saved by someone else (or by a job) while you were writing. Below is what changed between their version and yours.'**
+  String get conflictBody;
+
+  /// No description provided for @conflictKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get conflictKeepMine;
+
+  /// No description provided for @conflictKeepMineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves yours on top of theirs. Theirs stays in the history.'**
+  String get conflictKeepMineNote;
+
+  /// No description provided for @conflictTakeTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Take theirs'**
+  String get conflictTakeTheirs;
+
+  /// No description provided for @conflictTakeTheirsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Discards what you typed.'**
+  String get conflictTakeTheirsNote;
+
+  /// No description provided for @conflictKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get conflictKeepEditing;
+
+  /// No description provided for @conflictLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading their version…'**
+  String get conflictLoading;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No revisions yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get historyCurrent;
+
+  /// No description provided for @historyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step}'**
+  String historyStep(int step);
+
+  /// No description provided for @authorModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get authorModel;
+
+  /// No description provided for @authorHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get authorHuman;
+
+  /// No description provided for @historyShowChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Show changes'**
+  String get historyShowChanges;
+
+  /// No description provided for @historyHideChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide changes'**
+  String get historyHideChanges;
+
+  /// No description provided for @historyRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this version'**
+  String get historyRestore;
+
+  /// No description provided for @historyRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored as a new revision.'**
+  String get historyRestored;
+
+  /// No description provided for @historyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First revision'**
+  String get historyFirst;
+
+  /// No description provided for @historyNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the version before it.'**
+  String get historyNoChange;
+
+  /// No description provided for @diffAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get diffAdded;
+
+  /// No description provided for @diffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get diffRemoved;
+
+  /// No description provided for @diffSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} words added, {removed} words removed'**
+  String diffSummary(int added, int removed);
+
+  /// No description provided for @reviseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update canon from my edit'**
+  String get reviseButton;
+
+  /// No description provided for @reviseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update canon from this scene?'**
+  String get reviseTitle;
+
+  /// No description provided for @reviseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts a job that reads the scene as it is now and brings the story\'s facts in line with it. It uses the language model, so it costs money.'**
+  String get reviseBody;
+
+  /// No description provided for @reviseBudgetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending limit for this job (USD, optional)'**
+  String get reviseBudgetLabel;
+
+  /// No description provided for @reviseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the job'**
+  String get reviseStart;
+
+  /// No description provided for @reviseStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get reviseStarting;
+
+  /// No description provided for @reviseStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The job was started. Its progress will appear under Jobs.'**
+  String get reviseStarted;
+
+  /// No description provided for @reviseNeedsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes first: the job reads the saved scene.'**
+  String get reviseNeedsSave;
+
+  /// No description provided for @moneyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount like 1.50 (up to 9999.999999, at most six decimals).'**
+  String get moneyInvalid;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate
