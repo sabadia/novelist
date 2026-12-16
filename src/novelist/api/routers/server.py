@@ -68,7 +68,7 @@ async def info(request: Request) -> Info:
         api_version=API_VERSION,
         app=AppCompatibility(min_version=MIN_APP_VERSION, max_version=None),
         languages=["en", "bn"],
-        features=FEATURES,
+        features={**FEATURES, "web_app": bool(getattr(request.app.state, "serves_app", False))},
         limits=LIMITS,
         max_job_usd=MAX_JOB_USD,
         max_novel_usd=MAX_NOVEL_USD,

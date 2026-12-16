@@ -54,6 +54,12 @@ class Settings(BaseSettings):
         description="Failed sign-ins (401) one client address may make per minute before all its "
         "requests are refused for the rest of that minute; 0 turns it off.",
     )
+    app_dir: str | None = Field(
+        default=None,
+        description="A directory holding the built web app (with an `index.html`). When set and "
+        "present, the API serves the app at `/`, with the API at `/v1`. The container image sets "
+        "it to `/srv/app`; set it to an empty value to turn the app off.",
+    )
     cors_origins: str = Field(
         default="",
         description="Browser origins allowed to call the API from another address, comma-separated "

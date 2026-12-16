@@ -13,6 +13,7 @@ tests
 evaluation
 eval-runs
 clients
+app
 openapi
 scripts
 deploy
