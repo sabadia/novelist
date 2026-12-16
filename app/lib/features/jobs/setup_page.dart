@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
-import 'package:novelist_app/core/format.dart';
 import 'package:novelist_app/core/ids.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/jobs/jobs_repository.dart';
 import 'package:novelist_app/features/jobs/jobs_section.dart';
+import 'package:novelist_app/features/jobs/start_widgets.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
 import 'package:novelist_app/l10n/l10n.dart';
@@ -79,7 +79,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
         brief.runes.length > max ||
         chapters == null ||
         scenes == null ||
-        (budget.isNotEmpty && !isValidUsdLimit(budget))) {
+        !JobBudgetField.accepts(budget)) {
       return;
     }
     setState(() => _busy = true);
@@ -122,21 +122,9 @@ class _SetupPageState extends ConsumerState<SetupPage> {
         child: Text(l10n.setupViewerOnly, style: theme.textTheme.muted),
       );
     }
-    final noModels =
-        ref.watch(serverInfoProvider).value?.modelsConfigured == false;
-    final noWorker = ref.watch(workerAliveProvider).value == false;
+    final noModels = ref.watch(noModelsProvider);
     final max = ref.watch(limitsProvider)['job_brief'];
     final length = _brief.text.runes.length;
-
-    Widget problem(String text) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Text(
-        text,
-        style: theme.textTheme.small.copyWith(
-          color: theme.colorScheme.destructive,
-        ),
-      ),
-    );
 
     Widget count(String label, TextEditingController field, int most) =>
         SizedBox(
@@ -152,7 +140,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                 onChanged: (_) => _changed(),
               ),
               if (_count(field, most) == null)
-                problem(l10n.numberRange(1, most)),
+                ProblemLine(l10n.numberRange(1, most)),
             ],
           ),
         );
@@ -181,14 +169,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           Text(l10n.setupTitle, style: theme.textTheme.h4),
           const SizedBox(height: 4),
           Text(l10n.setupBody, style: theme.textTheme.muted),
-          if (noModels) ...[
-            const SizedBox(height: 12),
-            ShadAlert.destructive(description: Text(l10n.noModels)),
-          ],
-          if (noWorker) ...[
-            const SizedBox(height: 12),
-            ShadAlert(description: Text(l10n.noWorker)),
-          ],
+          const StartWarnings(),
           const SizedBox(height: 16),
           Text(l10n.setupBriefLabel, style: theme.textTheme.small),
           const SizedBox(height: 6),
@@ -205,8 +186,9 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               style: theme.textTheme.muted,
             ),
           ),
-          if (_tried && _brief.text.trim().isEmpty) problem(l10n.fieldRequired),
-          if (length > max) problem(l10n.fieldTooLong(max, length)),
+          if (_tried && _brief.text.trim().isEmpty)
+            ProblemLine(l10n.fieldRequired),
+          if (length > max) ProblemLine(l10n.fieldTooLong(max, length)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 16,
@@ -220,11 +202,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           gate(l10n.setupGateBible, _gateBible, (v) => _gateBible = v),
           gate(l10n.setupGateOutline, _gateOutline, (v) => _gateOutline = v),
           const SizedBox(height: 8),
-          Text(l10n.jobBudgetLabel, style: theme.textTheme.small),
-          const SizedBox(height: 6),
-          ShadInput(controller: _budget, onChanged: (_) => _changed()),
-          if (_budget.text.trim().isNotEmpty && !isValidUsdLimit(_budget.text))
-            problem(l10n.moneyInvalid),
+          JobBudgetField(controller: _budget, onChanged: _changed),
           if (_error != null) ...[
             const SizedBox(height: 12),
             ShadAlert.destructive(description: Text(errorText(l10n, _error!))),

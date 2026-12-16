@@ -672,5 +672,38 @@
   "jobErrTier": "The novel asks for a model tier the server does not have.",
   "jobErrEmbedding": "The model used to recall earlier passages failed.",
   "jobErrContext": "The facts this scene needs do not fit what the model can read at once.",
-  "jobErrInternal": "An unexpected failure."
+  "jobErrInternal": "An unexpected failure.",
+  "generateTitle": "Write scenes",
+  "generateBody": "A job writes the prose of the outlined scenes, checking each against the story's facts. It uses the language model, so it costs money.",
+  "generateNoChapters": "There is nothing to write yet: the novel has no chapters.",
+  "generateAllChapters": "Write all chapters",
+  "generateChapterRow": "Chapter {number}: {written} of {scenes} scenes written",
+  "@generateChapterRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "written": {
+        "type": "int"
+      },
+      "scenes": {
+        "type": "int"
+      }
+    }
+  },
+  "generatePickOne": "Choose at least one chapter.",
+  "generateMode": "How much should it check in with you?",
+  "modeAutonomous": "On its own",
+  "modeAutonomousHint": "Writes everything without stopping.",
+  "modeGated": "Pause for approval",
+  "modeGatedHint": "Stops after each scene or chapter until you approve.",
+  "modeCowrite": "Write together",
+  "modeCowriteHint": "Stops before each unwritten scene, so you can direct it or write it yourself. What you write is read, not replaced.",
+  "gateAfterScene": "Pause after each scene",
+  "gateAfterChapter": "Pause after each chapter",
+  "generatePickGate": "Choose when to pause.",
+  "generateForceEditor": "Run the editor pass on every scene, even good ones",
+  "generateStart": "Start writing",
+  "generateButton": "Write scenes",
+  "gateWrite": "Write or edit"
 }

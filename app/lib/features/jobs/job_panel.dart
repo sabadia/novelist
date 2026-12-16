@@ -320,6 +320,12 @@ class _Gate extends StatelessWidget {
                     onPressed: () => context.go(review),
                     child: Text(l10n.gateReview),
                   ),
+                // Writing together stops before a scene so it can be written.
+                if (gate == 'scene' && canSteer)
+                  ShadButton.outline(
+                    onPressed: () => context.go('/novels/$novelId/write'),
+                    child: Text(l10n.gateWrite),
+                  ),
                 if (canSteer) ...[
                   ShadButton(
                     onPressed: busy ? null : () => onApprove(gate),

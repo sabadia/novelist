@@ -177,12 +177,19 @@ class _Stats extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-          ] else if (stats.chapters == 0 && canSetUp) ...[
+          ] else if (canSetUp) ...[
+            // Nothing is working on the novel: offer the next step.
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: ShadButton(
-                onPressed: () => context.go('/novels/$novelId/setup'),
-                child: Text(l10n.setupButton),
+                onPressed: () => context.go(
+                  stats.chapters == 0
+                      ? '/novels/$novelId/setup'
+                      : '/novels/$novelId/generate',
+                ),
+                child: Text(
+                  stats.chapters == 0 ? l10n.setupButton : l10n.generateButton,
+                ),
               ),
             ),
             const SizedBox(height: 16),
