@@ -133,9 +133,12 @@ class ErrorPanel extends StatelessWidget {
 /// Grey bars where content will be. They pulse gently, and hold still when the
 /// person has asked for less motion.
 class SkeletonList extends StatefulWidget {
-  const SkeletonList({super.key, this.rows = 4});
+  const SkeletonList({super.key, this.rows = 4, this.compact = false});
 
   final int rows;
+
+  /// Thin bars with no padding, for a small spot such as one scene's prose.
+  final bool compact;
 
   @override
   State<SkeletonList> createState() => _SkeletonListState();
@@ -173,8 +176,9 @@ class _SkeletonListState extends State<SkeletonList>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) => Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(widget.compact ? 0 : 24),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < widget.rows; i++)
@@ -183,7 +187,7 @@ class _SkeletonListState extends State<SkeletonList>
                     child: Opacity(
                       opacity: 0.55 + 0.45 * _controller.value,
                       child: Container(
-                        height: 48,
+                        height: widget.compact ? 16 : 48,
                         decoration: BoxDecoration(
                           color: muted,
                           borderRadius: BorderRadius.circular(8),

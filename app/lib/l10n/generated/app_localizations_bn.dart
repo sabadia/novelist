@@ -544,4 +544,119 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loadMore => 'আরও লোড করুন';
+
+  @override
+  String get tabOutline => 'রূপরেখা';
+
+  @override
+  String get outlineNoReorder =>
+      'অধ্যায় ও দৃশ্য শেষে যোগ হয়। পুনর্বিন্যাস এখনও নেই।';
+
+  @override
+  String get addChapter => 'অধ্যায় যোগ করুন';
+
+  @override
+  String get addScene => 'দৃশ্য যোগ করুন';
+
+  @override
+  String get addSceneNote => 'দৃশ্য শুধু শেষ অধ্যায়ে যোগ করা যায়।';
+
+  @override
+  String chapterLabel(int number) {
+    return 'অধ্যায় $number';
+  }
+
+  @override
+  String get chapterTitleLabel => 'অধ্যায়ের শিরোনাম';
+
+  @override
+  String get chapterOutlineLabel => 'এই অধ্যায়ে কী ঘটে';
+
+  @override
+  String get editChapter => 'অধ্যায় সম্পাদনা';
+
+  @override
+  String get newChapter => 'নতুন অধ্যায়';
+
+  @override
+  String get untitledChapter => 'শিরোনামহীন';
+
+  @override
+  String sceneLabel(int number) {
+    return 'দৃশ্য $number';
+  }
+
+  @override
+  String get sceneBriefLabel => 'এই দৃশ্যে কী ঘটে';
+
+  @override
+  String get editScene => 'দৃশ্য সম্পাদনা';
+
+  @override
+  String get newScene => 'নতুন দৃশ্য';
+
+  @override
+  String get sceneWritten => 'লেখা হয়েছে';
+
+  @override
+  String get sceneNotWritten => 'লেখা হয়নি';
+
+  @override
+  String get sceneStale => 'পর্যালোচনা দরকার';
+
+  @override
+  String get summaryStale => 'সারসংক্ষেপ পুরনো';
+
+  @override
+  String get outlineEmpty => 'এই উপন্যাসে এখনও কোনো অধ্যায় নেই।';
+
+  @override
+  String get outlineBusy =>
+      'এই উপন্যাসে একটি কাজ চলছে, তাই এখন অধ্যায় বা দৃশ্য যোগ করা যাবে না।';
+
+  @override
+  String get expand => 'দৃশ্য দেখান';
+
+  @override
+  String get collapse => 'দৃশ্য লুকান';
+
+  @override
+  String scenesCount(int count) {
+    return '$countটি দৃশ্য';
+  }
+
+  @override
+  String get read => 'পড়ুন';
+
+  @override
+  String get tabRead => 'পড়া';
+
+  @override
+  String get readEmpty => 'এখনও কিছু লেখা হয়নি।';
+
+  @override
+  String get readSceneNotWritten => 'এই দৃশ্য এখনও লেখা হয়নি।';
+
+  @override
+  String get readFontSize => 'লেখার আকার';
+
+  @override
+  String get readWidth => 'লাইনের প্রস্থ';
+
+  @override
+  String get readNarrow => 'সরু';
+
+  @override
+  String get readMedium => 'মাঝারি';
+
+  @override
+  String get readWide => 'চওড়া';
+
+  @override
+  String get readLoadError => 'এই দৃশ্য লোড করা যায়নি।';
+
+  @override
+  String words(int count) {
+    return '$count শব্দ';
+  }
 }

@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a2800a-26b8-7f6c-8e3f-a51ea9081baa
+status: draft
+created_at: '2026-12-16T18:07:58Z'
+updated_at: '2026-12-16T18:07:58Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can see a novel's outline, add and edit chapters and scenes, and read the prose chapter by chapter, with Bangla in the reading serif
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A chapter or scene edit is sent without the version it was based on, a viewer is offered an edit, a long outline builds every row at once, or the reader fails on a scene that is not written
+evidence: []
+links:
+- path: app/lib/features/manuscript/manuscript_repository.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/manuscript/outline_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/manuscript/reader_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
