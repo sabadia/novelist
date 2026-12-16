@@ -135,3 +135,4 @@ app/                 the Flutter app (and `app/packages/novelist_client`, the ge
 .github/workflows/   CI, docs publishing, release, CodeQL and the PR-title check
 models.example.toml  a documented model configuration to copy
 ```
+
