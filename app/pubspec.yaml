@@ -43,6 +43,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.5.6
   intl: ^0.20.3
+  http: ^1.7.0
+  fetch_client: ^1.2.1
 
 dev_dependencies:
   flutter_test:
