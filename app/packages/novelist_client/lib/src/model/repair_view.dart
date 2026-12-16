@@ -1,0 +1,259 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:novelist_client/src/model/repair_status.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'repair_view.g.dart';
+
+/// RepairView
+///
+/// Properties:
+/// * [baseRevisionId] - The revision this repair was written against.
+/// * [createdAt] 
+/// * [decidedAt] 
+/// * [id] 
+/// * [publishedRevisionId] - Set once it was approved.
+/// * [sceneId] 
+/// * [sceneOrdinal] 
+/// * [status] 
+/// * [unresolved] - Problems the validators still saw in the proposed text.
+/// * [words] 
+@BuiltValue()
+abstract class RepairView implements Built<RepairView, RepairViewBuilder> {
+  /// The revision this repair was written against.
+  @BuiltValueField(wireName: r'base_revision_id')
+  String get baseRevisionId;
+
+  @BuiltValueField(wireName: r'created_at')
+  DateTime? get createdAt;
+
+  @BuiltValueField(wireName: r'decided_at')
+  DateTime? get decidedAt;
+
+  @BuiltValueField(wireName: r'id')
+  String get id;
+
+  /// Set once it was approved.
+  @BuiltValueField(wireName: r'published_revision_id')
+  String? get publishedRevisionId;
+
+  @BuiltValueField(wireName: r'scene_id')
+  String get sceneId;
+
+  @BuiltValueField(wireName: r'scene_ordinal')
+  int get sceneOrdinal;
+
+  @BuiltValueField(wireName: r'status')
+  RepairStatus get status;
+  // enum statusEnum {  proposed,  approved,  rejected,  superseded,  };
+
+  /// Problems the validators still saw in the proposed text.
+  @BuiltValueField(wireName: r'unresolved')
+  int get unresolved;
+
+  @BuiltValueField(wireName: r'words')
+  int get words;
+
+  RepairView._();
+
+  factory RepairView([void updates(RepairViewBuilder b)]) = _$RepairView;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(RepairViewBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<RepairView> get serializer => _$RepairViewSerializer();
+}
+
+class _$RepairViewSerializer implements PrimitiveSerializer<RepairView> {
+  @override
+  final Iterable<Type> types = const [RepairView, _$RepairView];
+
+  @override
+  final String wireName = r'RepairView';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    RepairView object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'base_revision_id';
+    yield serializers.serialize(
+      object.baseRevisionId,
+      specifiedType: const FullType(String),
+    );
+    yield r'created_at';
+    yield object.createdAt == null ? null : serializers.serialize(
+      object.createdAt,
+      specifiedType: const FullType.nullable(DateTime),
+    );
+    yield r'decided_at';
+    yield object.decidedAt == null ? null : serializers.serialize(
+      object.decidedAt,
+      specifiedType: const FullType.nullable(DateTime),
+    );
+    yield r'id';
+    yield serializers.serialize(
+      object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'published_revision_id';
+    yield object.publishedRevisionId == null ? null : serializers.serialize(
+      object.publishedRevisionId,
+      specifiedType: const FullType.nullable(String),
+    );
+    yield r'scene_id';
+    yield serializers.serialize(
+      object.sceneId,
+      specifiedType: const FullType(String),
+    );
+    yield r'scene_ordinal';
+    yield serializers.serialize(
+      object.sceneOrdinal,
+      specifiedType: const FullType(int),
+    );
+    yield r'status';
+    yield serializers.serialize(
+      object.status,
+      specifiedType: const FullType(RepairStatus),
+    );
+    yield r'unresolved';
+    yield serializers.serialize(
+      object.unresolved,
+      specifiedType: const FullType(int),
+    );
+    yield r'words';
+    yield serializers.serialize(
+      object.words,
+      specifiedType: const FullType(int),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    RepairView object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required RepairViewBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'base_revision_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.baseRevisionId = valueDes;
+          break;
+        case r'created_at':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DateTime),
+          ) as DateTime?;
+          if (valueDes == null) continue;
+          result.createdAt = valueDes;
+          break;
+        case r'decided_at':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DateTime),
+          ) as DateTime?;
+          if (valueDes == null) continue;
+          result.decidedAt = valueDes;
+          break;
+        case r'id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.id = valueDes;
+          break;
+        case r'published_revision_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.publishedRevisionId = valueDes;
+          break;
+        case r'scene_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.sceneId = valueDes;
+          break;
+        case r'scene_ordinal':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.sceneOrdinal = valueDes;
+          break;
+        case r'status':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(RepairStatus),
+          ) as RepairStatus;
+          result.status = valueDes;
+          break;
+        case r'unresolved':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.unresolved = valueDes;
+          break;
+        case r'words':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.words = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  RepairView deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = RepairViewBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}
+
+

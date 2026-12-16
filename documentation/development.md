@@ -52,12 +52,15 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | Lint, types and layering | formatting, `ruff`, `ty` or the import-linter contract fails |
 | Tests (Python 3.12 and 3.13) | any test fails, against a real PostgreSQL |
 | API contract | `openapi/openapi.json` differs from what the code produces, or (on a pull request) the change breaks the base branch's contract without the `breaking-change` label |
-| Generated Dart client compiles | the `dart-dio` client generated from the contract has a compile error |
+| What changed | decides whether the app jobs run: they run for changes under `app/`, to the contract, the client generator or this workflow, and on every push to `main` |
+| App (format, analyze, test, web build) | `dart format`, `flutter analyze`, a test or the release web build fails |
+| App client is current | the committed `app/packages/novelist_client` is not what the generator makes from `openapi/openapi.json` |
+| App builds (linux, windows, macos, android, ios) | the app does not compile for that platform (a debug APK; iOS without code signing) |
 | Container image and Compose stack | the image does not build, the stack does not become ready, `deploy/smoke.sh` fails, or a backup does not restore (`deploy/test-restore.sh`) |
 | Conventional Commit title (its own workflow) | the pull request title is not one |
 | Build site (the docs workflow, run when docs, scripts, the contract or the code change) | the site does not build in strict mode: a broken link or anchor fails it |
 
-`CI passed` is the single check required on `main`; it covers all five jobs.
+`CI passed` is the single check required on `main`; it covers every job above (the app jobs count as passed when skipped).
 
 ## Working on the API and CLI
 
@@ -112,9 +115,10 @@ planned feature as built.
 src/novelist/        the package (layers: see Architecture)
 tests/               unit tests; tests/integration needs PostgreSQL; tests/support has the scripted worker
 documentation/       the hand-written docs and the decision records
-scripts/             docs build, OpenAPI export and breaking-change check, Dart client check
+scripts/             docs build, OpenAPI export and breaking-change check, app client generation
 openapi/             the committed OpenAPI contract
-clients/dart/        the pinned OpenAPI Generator version for the Dart client
+clients/dart/        the pinned OpenAPI Generator version for the app's Dart client
+app/                 the Flutter app (and `app/packages/novelist_client`, the generated client)
 .github/workflows/   CI, docs publishing, release, CodeQL and the PR-title check
 models.example.toml  a documented model configuration to copy
 ```

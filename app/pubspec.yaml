@@ -45,6 +45,8 @@ dependencies:
   intl: ^0.20.3
   http: ^1.7.0
   fetch_client: ^1.2.1
+  novelist_client:
+    path: packages/novelist_client
 
 dev_dependencies:
   flutter_test:
