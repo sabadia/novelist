@@ -1228,4 +1228,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gateWrite => 'Write or edit';
+
+  @override
+  String get tabSpend => 'Spend and models';
+
+  @override
+  String get spendTitle => 'What this novel has spent';
+
+  @override
+  String get spendTotal => 'Counted against the cap';
+
+  @override
+  String get spendCap => 'Cap';
+
+  @override
+  String get spendRemaining => 'Remaining';
+
+  @override
+  String get spendSettled => 'Billed';
+
+  @override
+  String get spendInFlight => 'Reserved by a running job';
+
+  @override
+  String get spendUnresolved => 'Possibly billed, never confirmed';
+
+  @override
+  String get spendPerThousand => 'Per 1,000 words';
+
+  @override
+  String get spendByRole => 'By role';
+
+  @override
+  String get spendNone => 'Nothing has been spent yet.';
+
+  @override
+  String spendRoleLine(int calls, String input, String output) {
+    String _temp0 = intl.Intl.pluralLogic(
+      calls,
+      locale: localeName,
+      other: '$calls calls',
+      one: '1 call',
+    );
+    return '$_temp0, $input tokens in, $output tokens out';
+  }
+
+  @override
+  String get novelSettingsTitle => 'Spending cap and models';
+
+  @override
+  String get settingsOwnerOnly =>
+      'Only an owner of this novel can change these.';
+
+  @override
+  String get capLabel =>
+      'Cap on all spending for this novel (USD, empty for none)';
+
+  @override
+  String get capInvalid =>
+      'Enter an amount like 5 or 12.50 (up to 999999.999999).';
+
+  @override
+  String capBelowSpent(String spent) {
+    return '$spent is already counted, so this cap stops all new work.';
+  }
+
+  @override
+  String get tiersTitle => 'Which models each role uses';
+
+  @override
+  String tierDefault(String tier) {
+    return 'Default ($tier)';
+  }
+
+  @override
+  String get tierPremium => 'Premium';
+
+  @override
+  String get tierStandard => 'Standard';
+
+  @override
+  String get tierEconomy => 'Economy';
+
+  @override
+  String get tierLocal => 'Local';
+
+  @override
+  String tierMissing(String tier) {
+    return '$tier (not configured)';
+  }
+
+  @override
+  String tiersUnconfigured(String roles) {
+    return 'These roles would use a tier the server has not configured, so jobs would fail: $roles.';
+  }
+
+  @override
+  String tierModels(String tier, String models) {
+    return '$tier: $models';
+  }
+
+  @override
+  String get roleArchitect => 'Story architect';
+
+  @override
+  String get roleOutliner => 'Outliner';
+
+  @override
+  String get rolePlanner => 'Scene planner';
+
+  @override
+  String get roleNovelist => 'Novelist';
+
+  @override
+  String get roleExtractor => 'Fact extractor';
+
+  @override
+  String get roleValidator => 'Validator';
+
+  @override
+  String get roleImpact => 'Impact checker';
+
+  @override
+  String get roleSummarizer => 'Summarizer';
+
+  @override
+  String get roleLineEditor => 'Line editor';
+
+  @override
+  String get spendOpen => 'Open spending';
+
+  @override
+  String get editorsOnly => 'Spending is shown to editors and owners.';
 }

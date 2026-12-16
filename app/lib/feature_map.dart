@@ -449,13 +449,15 @@ const featureMap = <String, FeatureEntry>{
   ),
   'usage.get_models': FeatureEntry(
     area: 'Spend and models',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 243,
+    file: 'lib/features/spend/spend_repository.dart',
   ),
   'usage.get_settings': FeatureEntry(
     area: 'Spend and models',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 243,
+    file: 'lib/features/spend/spend_repository.dart',
   ),
   'usage.job_usage': FeatureEntry(
     area: 'Jobs',
@@ -465,12 +467,14 @@ const featureMap = <String, FeatureEntry>{
   ),
   'usage.novel_usage': FeatureEntry(
     area: 'Spend and models',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 243,
+    file: 'lib/features/spend/spend_repository.dart',
   ),
   'usage.put_settings': FeatureEntry(
     area: 'Spend and models',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 243,
+    file: 'lib/features/spend/spend_repository.dart',
   ),
 };

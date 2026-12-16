@@ -1226,4 +1226,129 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get gateWrite => 'লিখুন বা সম্পাদনা করুন';
+
+  @override
+  String get tabSpend => 'খরচ ও মডেল';
+
+  @override
+  String get spendTitle => 'এই উপন্যাসে যা খরচ হয়েছে';
+
+  @override
+  String get spendTotal => 'সীমার হিসাবে ধরা';
+
+  @override
+  String get spendCap => 'সীমা';
+
+  @override
+  String get spendRemaining => 'বাকি';
+
+  @override
+  String get spendSettled => 'বিল হয়েছে';
+
+  @override
+  String get spendInFlight => 'চলমান কাজের জন্য সংরক্ষিত';
+
+  @override
+  String get spendUnresolved => 'বিল হতে পারে, নিশ্চিত হয়নি';
+
+  @override
+  String get spendPerThousand => 'প্রতি ১,০০০ শব্দে';
+
+  @override
+  String get spendByRole => 'ভূমিকা অনুযায়ী';
+
+  @override
+  String get spendNone => 'এখনও কিছু খরচ হয়নি।';
+
+  @override
+  String spendRoleLine(int calls, String input, String output) {
+    return '$callsটি কল, $input টোকেন গেছে, $output টোকেন এসেছে';
+  }
+
+  @override
+  String get novelSettingsTitle => 'খরচের সীমা ও মডেল';
+
+  @override
+  String get settingsOwnerOnly => 'শুধু এই উপন্যাসের মালিক এগুলো বদলাতে পারেন।';
+
+  @override
+  String get capLabel =>
+      'এই উপন্যাসের মোট খরচের সীমা (USD, সীমা না চাইলে খালি)';
+
+  @override
+  String get capInvalid =>
+      '৫ বা ১২.৫০-এর মতো একটি অঙ্ক দিন (সর্বোচ্চ ৯৯৯৯৯৯.৯৯৯৯৯৯)।';
+
+  @override
+  String capBelowSpent(String spent) {
+    return 'এরই মধ্যে $spent ধরা হয়েছে, তাই এই সীমা সব নতুন কাজ বন্ধ করে দেবে।';
+  }
+
+  @override
+  String get tiersTitle => 'কোন ভূমিকা কোন মডেল ব্যবহার করে';
+
+  @override
+  String tierDefault(String tier) {
+    return 'ডিফল্ট ($tier)';
+  }
+
+  @override
+  String get tierPremium => 'প্রিমিয়াম';
+
+  @override
+  String get tierStandard => 'স্ট্যান্ডার্ড';
+
+  @override
+  String get tierEconomy => 'ইকোনমি';
+
+  @override
+  String get tierLocal => 'লোকাল';
+
+  @override
+  String tierMissing(String tier) {
+    return '$tier (কনফিগার করা নেই)';
+  }
+
+  @override
+  String tiersUnconfigured(String roles) {
+    return 'এই ভূমিকাগুলো এমন স্তর ব্যবহার করবে যা সার্ভারে কনফিগার করা নেই, তাই কাজ ব্যর্থ হবে: $roles।';
+  }
+
+  @override
+  String tierModels(String tier, String models) {
+    return '$tier: $models';
+  }
+
+  @override
+  String get roleArchitect => 'গল্পের স্থপতি';
+
+  @override
+  String get roleOutliner => 'রূপরেখাকার';
+
+  @override
+  String get rolePlanner => 'দৃশ্য পরিকল্পক';
+
+  @override
+  String get roleNovelist => 'লেখক';
+
+  @override
+  String get roleExtractor => 'তথ্য আহরক';
+
+  @override
+  String get roleValidator => 'যাচাইকারী';
+
+  @override
+  String get roleImpact => 'প্রভাব যাচাইকারী';
+
+  @override
+  String get roleSummarizer => 'সারসংক্ষেপকারী';
+
+  @override
+  String get roleLineEditor => 'সম্পাদক';
+
+  @override
+  String get spendOpen => 'খরচ খুলুন';
+
+  @override
+  String get editorsOnly => 'খরচ শুধু সম্পাদক ও মালিকরা দেখতে পান।';
 }
