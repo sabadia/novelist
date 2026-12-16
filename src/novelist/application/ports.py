@@ -353,9 +353,21 @@ class JobRepository(Protocol):
         ...
 
     async def transition(
-        self, job_id: str, target: JobStatus, *, error_code: str | None = None
+        self,
+        job_id: str,
+        target: JobStatus,
+        *,
+        error_code: str | None = None,
+        gate: str | None = None,
     ) -> Job:
-        """Move the job along the status machine and log it, or raise :class:`JobStateError`."""
+        """Move the job along the status machine and log it, or raise :class:`JobStateError`.
+        ``gate`` names the gate a job opens when it becomes ``waiting_for_approval``; it is put in
+        the status event so a client can tell which approval is wanted."""
+        ...
+
+    async def waiting_gate(self, job_id: str) -> str | None:
+        """The gate the job is waiting at: what its latest status event named when it began to
+        wait, or ``None`` (not waiting, or an older job whose event named none)."""
         ...
 
     async def set_workflow(self, job_id: str, workflow_id: str) -> None: ...

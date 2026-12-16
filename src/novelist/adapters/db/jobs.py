@@ -86,7 +86,12 @@ class SqlJobs:
         return _job(row)
 
     async def transition(
-        self, job_id: str, target: JobStatus, *, error_code: str | None = None
+        self,
+        job_id: str,
+        target: JobStatus,
+        *,
+        error_code: str | None = None,
+        gate: str | None = None,
     ) -> Job:
         row = await self._locked(job_id)
         source = JobStatus(row.status)
@@ -103,14 +108,27 @@ class SqlJobs:
             # is kept: whoever held the old lease is still refused once a newer one exists.
             row.lease_owner = None
             row.lease_expires_at = None
-        self._s.add(
-            JobEventRow(
-                job_id=job_id, type="status", data={"from": source.value, "to": target.value}
-            )
-        )
+        data: dict[str, object] = {"from": source.value, "to": target.value}
+        if gate is not None and target is JobStatus.WAITING_FOR_APPROVAL:
+            data["gate"] = gate
+        self._s.add(JobEventRow(job_id=job_id, type="status", data=data))
         await self._s.flush()
         await self._s.refresh(row)
         return _job(row)
+
+    async def waiting_gate(self, job_id: str) -> str | None:
+        latest = (
+            await self._s.execute(
+                select(JobEventRow)
+                .where(JobEventRow.job_id == job_id, JobEventRow.type == "status")
+                .order_by(JobEventRow.id.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if latest is None or latest.data.get("to") != JobStatus.WAITING_FOR_APPROVAL.value:
+            return None
+        gate = latest.data.get("gate")
+        return gate if isinstance(gate, str) else None
 
     async def set_workflow(self, job_id: str, workflow_id: str) -> None:
         row = await self._locked(job_id)

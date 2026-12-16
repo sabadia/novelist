@@ -1427,6 +1427,18 @@
           },
           "status": {
             "$ref": "#/components/schemas/JobStatus"
+          },
+          "waiting_gate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While `waiting_for_approval`, the gate to answer with `approve`: `bible`, `outline`, `scene` or `chapter`. Only `GET /v1/jobs/{id}` fills it.",
+            "title": "Waiting Gate"
           }
         },
         "required": [

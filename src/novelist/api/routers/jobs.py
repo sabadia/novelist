@@ -94,6 +94,11 @@ class JobView(BaseModel):
     error_code: str | None
     created_at: dt.datetime | None
     finished_at: dt.datetime | None
+    waiting_gate: str | None = Field(
+        default=None,
+        description="While `waiting_for_approval`, the gate to answer with `approve`: `bible`, "
+        "`outline`, `scene` or `chapter`. Only `GET /v1/jobs/{id}` fills it.",
+    )
 
 
 class EventView(BaseModel):
@@ -459,7 +464,11 @@ async def job_for(caller: Principal, uow: Uow, job_id: str, need: Role) -> Job:
 
 @router.get("/v1/jobs/{job_id}", summary="Show a job", responses=_ERRORS)
 async def get_job(job_id: IdPath, caller: Caller, uow: Uow) -> JobView:
-    return view(await job_for(caller, uow, job_id, Role.VIEWER))
+    job = await job_for(caller, uow, job_id, Role.VIEWER)
+    shown = view(job)
+    if job.status is JobStatus.WAITING_FOR_APPROVAL:
+        shown.waiting_gate = await uow.jobs.waiting_gate(job.id)
+    return shown
 
 
 @router.get(
