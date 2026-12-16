@@ -24,6 +24,12 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.addSceneNote;
     case 'manuscript.entity_in_use':
       return l10n.errEntityInUse;
+    case 'canon.unknown_entity':
+      return l10n.errCanonUnknownEntity;
+    case 'canon.invalid_close':
+    case 'canon.already_retracted':
+    case 'canon.unknown_assertion':
+      return l10n.errCanonClose;
     case 'job.not_started':
       return l10n.errJobNotStarted;
     case 'job.cannot_resume':

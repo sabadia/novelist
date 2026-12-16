@@ -6,6 +6,7 @@ import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/bible/bible_page.dart';
+import 'package:novelist_app/features/canon/canon_page.dart';
 import 'package:novelist_app/features/jobs/generate_page.dart';
 import 'package:novelist_app/features/jobs/jobs_section.dart';
 import 'package:novelist_app/features/jobs/setup_page.dart';
@@ -94,6 +95,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('overview', l10n.tabOverview),
                 ('outline', l10n.tabOutline),
                 ('bible', l10n.tabBible),
+                ('canon', l10n.tabCanon),
                 ('read', l10n.tabRead),
                 ('write', l10n.tabWrite),
                 ('jobs', l10n.tabJobs),
@@ -154,6 +156,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 'generate' => GeneratePage(novelId: widget.novelId),
                 'spend' => SpendPage(novelId: widget.novelId),
                 'bible' => BiblePage(novelId: widget.novelId),
+                'canon' => CanonPage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

@@ -2800,6 +2800,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use this for a mistake. To say the story has dealt with it, resolve it instead.'**
   String get storyDeleteBody;
+
+  /// No description provided for @tabCanon.
+  ///
+  /// In en, this message translates to:
+  /// **'Canon'**
+  String get tabCanon;
+
+  /// No description provided for @canonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the story has established: what was read from the prose and what you stated.'**
+  String get canonHint;
+
+  /// No description provided for @canonSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Words in the fact'**
+  String get canonSearchLabel;
+
+  /// No description provided for @canonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get canonSearch;
+
+  /// No description provided for @canonAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get canonAbout;
+
+  /// No description provided for @canonAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get canonAny;
+
+  /// No description provided for @canonKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get canonKind;
+
+  /// No description provided for @canonStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get canonStatus;
+
+  /// No description provided for @canonOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get canonOrigin;
+
+  /// No description provided for @canonAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Holds at scene'**
+  String get canonAsOf;
+
+  /// No description provided for @kindFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact'**
+  String get kindFact;
+
+  /// No description provided for @kindBelief.
+  ///
+  /// In en, this message translates to:
+  /// **'Belief'**
+  String get kindBelief;
+
+  /// No description provided for @kindPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get kindPlan;
+
+  /// No description provided for @kindRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get kindRule;
+
+  /// No description provided for @kindForeshadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreshadowing'**
+  String get kindForeshadow;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActive;
+
+  /// No description provided for @statusStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs checking'**
+  String get statusStale;
+
+  /// No description provided for @statusRetracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Retracted'**
+  String get statusRetracted;
+
+  /// No description provided for @originExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the prose'**
+  String get originExtracted;
+
+  /// No description provided for @originAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Stated by the author'**
+  String get originAuthor;
+
+  /// No description provided for @canonFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From the start'**
+  String get canonFrom;
+
+  /// No description provided for @canonFromScene.
+  ///
+  /// In en, this message translates to:
+  /// **'From scene {from}'**
+  String canonFromScene(int from);
+
+  /// No description provided for @canonUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until scene {to}'**
+  String canonUntil(int to);
+
+  /// No description provided for @canonKnownTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Known to: {names}'**
+  String canonKnownTo(String names);
+
+  /// No description provided for @canonDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get canonDetails;
+
+  /// No description provided for @canonEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from'**
+  String get canonEvidence;
+
+  /// No description provided for @canonNoEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No prose is cited for this fact.'**
+  String get canonNoEvidence;
+
+  /// No description provided for @canonEvidenceScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {scene}'**
+  String canonEvidenceScene(int scene);
+
+  /// No description provided for @canonEvidenceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The cited text is not available.'**
+  String get canonEvidenceGone;
+
+  /// No description provided for @canonState.
+  ///
+  /// In en, this message translates to:
+  /// **'State a fact'**
+  String get canonState;
+
+  /// No description provided for @canonPredicate.
+  ///
+  /// In en, this message translates to:
+  /// **'What is said (like located_at)'**
+  String get canonPredicate;
+
+  /// No description provided for @canonPredicateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use lower-case English letters, digits and _, starting with a letter.'**
+  String get canonPredicateInvalid;
+
+  /// No description provided for @canonObjectEntity.
+  ///
+  /// In en, this message translates to:
+  /// **'Points to an entry'**
+  String get canonObjectEntity;
+
+  /// No description provided for @canonObjectValue.
+  ///
+  /// In en, this message translates to:
+  /// **'A value'**
+  String get canonObjectValue;
+
+  /// No description provided for @canonValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get canonValueLabel;
+
+  /// No description provided for @canonEntryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get canonEntryLabel;
+
+  /// No description provided for @canonFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Holds from scene (empty: the start)'**
+  String get canonFromLabel;
+
+  /// No description provided for @canonUntilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Holds until scene (empty: still holds)'**
+  String get canonUntilLabel;
+
+  /// No description provided for @canonKnownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who knows it'**
+  String get canonKnownLabel;
+
+  /// No description provided for @canonEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get canonEveryone;
+
+  /// No description provided for @canonChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get canonChoose;
+
+  /// No description provided for @canonNoEntities.
+  ///
+  /// In en, this message translates to:
+  /// **'Add characters or places to the story bible first.'**
+  String get canonNoEntities;
+
+  /// No description provided for @canonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops holding…'**
+  String get canonClose;
+
+  /// No description provided for @canonCloseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From which scene does it no longer hold?'**
+  String get canonCloseTitle;
+
+  /// No description provided for @canonRetract.
+  ///
+  /// In en, this message translates to:
+  /// **'Retract'**
+  String get canonRetract;
+
+  /// No description provided for @canonRetractTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retract this fact?'**
+  String get canonRetractTitle;
+
+  /// No description provided for @canonRetractBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer be relied on. Use this for a fact that was never true.'**
+  String get canonRetractBody;
+
+  /// No description provided for @errCanonUnknownEntity.
+  ///
+  /// In en, this message translates to:
+  /// **'An entry named here no longer exists.'**
+  String get errCanonUnknownEntity;
+
+  /// No description provided for @errCanonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'This fact cannot be changed that way; it may already be closed or retracted.'**
+  String get errCanonClose;
 }
 
 class _AppLocalizationsDelegate

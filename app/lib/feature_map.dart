@@ -108,28 +108,33 @@ const featureMap = <String, FeatureEntry>{
   ),
   'canon.add_assertion': FeatureEntry(
     area: 'Canon explorer',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 248,
+    file: 'lib/features/canon/canon_repository.dart',
   ),
   'canon.close_assertion': FeatureEntry(
     area: 'Canon explorer',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 248,
+    file: 'lib/features/canon/canon_repository.dart',
   ),
   'canon.get_assertion': FeatureEntry(
     area: 'Canon explorer',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 248,
+    file: 'lib/features/canon/canon_repository.dart',
   ),
   'canon.retract_assertion': FeatureEntry(
     area: 'Canon explorer',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 248,
+    file: 'lib/features/canon/canon_repository.dart',
   ),
   'canon.search_canon': FeatureEntry(
     area: 'Canon explorer',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 248,
+    file: 'lib/features/canon/canon_repository.dart',
   ),
   'exports.download_export': FeatureEntry(
     area: 'Exports',
