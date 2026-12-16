@@ -52,7 +52,7 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | Lint, types and layering | formatting, `ruff`, `ty` or the import-linter contract fails |
 | Tests (Python 3.12 and 3.13) | any test fails, against a real PostgreSQL |
 | API contract | `openapi/openapi.json` differs from what the code produces, or (on a pull request) the change breaks the base branch's contract without the `breaking-change` label |
-| What changed | decides whether the app jobs run: they run for changes under `app/`, to the contract, the client generator, this workflow or the local Flutter setup action, and on every push to `main` |
+| What changed | decides which jobs run (`scripts/ci_changes.sh`); see below |
 | App (format, analyze, test, web build) | the generated localizations are stale, `dart format` or `flutter analyze` fails, a test fails, or the release web build fails |
 | App client is current | the committed `app/packages/novelist_client` is not what the generator makes from `openapi/openapi.json` |
 | App builds (linux, windows, macos, android, ios) | the app does not compile for that platform (a debug APK; iOS without code signing) |
@@ -60,7 +60,18 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | Conventional Commit title (its own workflow) | the pull request title is not one |
 | Build site (the docs workflow, run when docs, scripts, the contract or the code change) | the site does not build in strict mode: a broken link or anchor fails it |
 
-`CI passed` is the single check required on `main`; it covers every job above (the app jobs count as passed when skipped).
+CI runs only the half a change touches, on pull requests and on pushes to `main` (the `.intentline/`
+records that come with commits are ignored):
+
+| A change to | Runs |
+|---|---|
+| only `app/`, `clients/`, `scripts/generate_app_client.sh` or `.github/actions/setup-flutter/` | the three app jobs |
+| `openapi/`, `.github/workflows/ci.yml`, `scripts/ci_changes.sh`, or files from both of the other rows | everything |
+| anything else (any other file, including new ones) | lint, tests, contract and container |
+
+`CI passed` is the single check required on `main`. It fails unless every job that should have run
+succeeded and every other one was skipped. CodeQL and the documentation site have their own workflows
+and are not part of this rule.
 
 ## Working on the API and CLI
 

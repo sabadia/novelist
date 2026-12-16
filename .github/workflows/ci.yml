@@ -9,12 +9,42 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A newer push to a pull request replaces the run before it. Every push to main gets its own group:
+  # a run only tests what its push changed, so none may be dropped from a queue.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Which halves of the repository this change needs: see scripts/ci_changes.sh.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.paths.outputs.backend }}
+      app: ${{ steps.paths.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A pull request is checked out merged into its base, so the first parent is the base.
+          # A push is compared with what the branch pointed at before it.
+          base="${BEFORE}"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then base="HEAD^1"; fi
+          files=""   # with no usable base, the script runs everything
+          if git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            files="$(git diff --name-only --no-renames "${base}" HEAD)"
+          fi
+          printf '%s\n' "${files}"
+          printf '%s\n' "${files}" | scripts/ci_changes.sh | tee -a "${GITHUB_OUTPUT}"
+
   lint:
     name: Lint, types and layering
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -29,6 +59,8 @@ jobs:
 
   test:
     name: Tests (Python ${{ matrix.python-version }})
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -59,6 +91,8 @@ jobs:
 
   contract:
     name: API contract (snapshot and breaking changes)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -83,26 +117,6 @@ jobs:
           else
             echo "The base branch has no openapi/openapi.json yet, so there is nothing to compare with."
           fi
-
-  changes:
-    name: What changed
-    runs-on: ubuntu-latest
-    outputs:
-      app: ${{ steps.paths.outputs.app }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - id: paths
-        run: |
-          app=false
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            app=true   # every push to main builds the app
-          elif git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD \
-              | grep -Eq '^(app/|openapi/openapi.json|clients/dart/|scripts/generate_app_client.sh|\.github/workflows/ci.yml|\.github/actions/)'; then
-            app=true
-          fi
-          echo "app=${app}" >> "${GITHUB_OUTPUT}"
 
   app:
     name: App (format, analyze, test, web build)
@@ -187,6 +201,8 @@ jobs:
 
   container:
     name: Container image and Compose stack
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -207,16 +223,34 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [lint, test, contract, changes, app, app-client, app-build, container]
+    needs: [changes, lint, test, contract, container, app, app-client, app-build]
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          test "${{ needs.lint.result }}" = "success"
-          test "${{ needs.test.result }}" = "success"
-          test "${{ needs.contract.result }}" = "success"
-          test "${{ needs.changes.result }}" = "success"
-          # The app jobs are skipped when nothing the app depends on changed.
-          for result in "${{ needs.app.result }}" "${{ needs.app-client.result }}" "${{ needs.app-build.result }}"; do
-            test "${result}" = "success" -o "${result}" = "skipped"
-          done
-          test "${{ needs.container.result }}" = "success"
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          BACKEND: ${{ needs.changes.outputs.backend }}
+          APP: ${{ needs.changes.outputs.app }}
+          LINT: ${{ needs.lint.result }}
+          TEST: ${{ needs.test.result }}
+          CONTRACT: ${{ needs.contract.result }}
+          CONTAINER: ${{ needs.container.result }}
+          APP_CHECKS: ${{ needs.app.result }}
+          APP_CLIENT: ${{ needs.app-client.result }}
+          APP_BUILD: ${{ needs.app-build.result }}
+        run: |
+          test "${CHANGES}" = "success"
+          # A job must succeed when its half changed, and be skipped when it did not. Anything else
+          # (a failure, a cancellation, a skip nobody asked for) fails the check.
+          check() {
+            local expected=skipped
+            if [ "$2" = "true" ]; then expected=success; fi
+            echo "$1: $3 (expected ${expected})"
+            [ "$3" = "${expected}" ]
+          }
+          check lint "${BACKEND}" "${LINT}"
+          check test "${BACKEND}" "${TEST}"
+          check contract "${BACKEND}" "${CONTRACT}"
+          check container "${BACKEND}" "${CONTAINER}"
+          check app "${APP}" "${APP_CHECKS}"
+          check app-client "${APP}" "${APP_CLIENT}"
+          check app-build "${APP}" "${APP_BUILD}"

@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2802e-72c8-7fbc-8aed-1173c5d5225c
+status: draft
+created_at: '2026-12-16T18:47:37Z'
+updated_at: '2026-12-16T18:47:37Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: CI runs only the half of the repository a change touches, and both for shared inputs
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A change that can break a side does not run that side, or CI passed succeeds while a job that should have run did not
+evidence: []
+links:
+- path: scripts/ci_changes.sh
+  start_line: null
+  end_line: null
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
