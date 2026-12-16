@@ -291,6 +291,147 @@ void main() {
     });
   });
 
+  group('threads and foreshadowing', () {
+    const threads = '/v1/novels/$novelId/threads';
+    const foreshadowing = '/v1/novels/$novelId/foreshadowing';
+    const item = '99999999-9999-4999-8999-999999999991';
+
+    Map<String, Object?> itemJson(
+      String text, {
+      String id = item,
+      int opensAt = 0,
+      int? resolvedAt,
+      int position = 1,
+    }) => {
+      'id': id,
+      'text': text,
+      'opens_at': opensAt,
+      'resolved_at': resolvedAt,
+      'state': resolvedAt == null ? 'open' : 'resolved',
+      'position': position,
+    };
+
+    FakeServer storyServer({String role = 'owner'}) => bibleServer(role: role)
+      ..reply(
+        'GET $threads',
+        Reply.ok(
+          page([
+            itemJson('Who wrote the second crossing?', opensAt: 3),
+            itemJson(
+              'The bell is cracked.',
+              id: '99999999-9999-4999-8999-999999999992',
+              resolvedAt: 7,
+              position: 2,
+            ),
+          ]),
+        ),
+      )
+      ..reply('GET $foreshadowing', Reply.ok(page([])))
+      ..on('POST $threads', (o) => Reply(201, itemJson('x')))
+      ..on('POST $threads/$item/resolve', (o) => Reply.ok(itemJson('x')))
+      ..on('DELETE $threads/$item', (o) => const Reply(204))
+      ..on('POST $foreshadowing', (o) => Reply(201, itemJson('x')));
+
+    Future<FakeServer> open(WidgetTester tester, [FakeServer? server]) async {
+      final fake = server ?? storyServer();
+      await openBible(tester, fake);
+      await tapText(tester, 'Plot threads');
+      return fake;
+    }
+
+    testWidgets('shows the open ones first, and the rest on request', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Who wrote the second crossing?'), findsOneWidget);
+      expect(find.text('Opened in scene 3'), findsOneWidget);
+      expect(find.text('The bell is cracked.'), findsNothing);
+      await tapText(tester, 'Resolved');
+      expect(find.text('The bell is cracked.'), findsOneWidget);
+      expect(find.text('From the start'), findsOneWidget);
+      expect(find.text('Resolved in scene 7'), findsOneWidget);
+      expect(find.text('Who wrote the second crossing?'), findsNothing);
+      await tapText(tester, 'All');
+      expect(find.text('Who wrote the second crossing?'), findsOneWidget);
+      expect(find.text('The bell is cracked.'), findsOneWidget);
+    });
+
+    testWidgets('one is added from the start or from a scene', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Add');
+      await tester.enterText(field(0), 'A ledger page is missing.');
+      await tapText(tester, 'Save changes');
+      await tapText(tester, 'Add');
+      await tester.enterText(field(0), 'The tide is early.');
+      await tester.enterText(field(1), '4');
+      await tapText(tester, 'Save changes');
+      final posts = [
+        for (final r in server.requests)
+          if (r.method == 'POST') r.data as Map,
+      ];
+      expect(posts[0]['text'], 'A ledger page is missing.');
+      expect(posts[0]['opens_at'], 0);
+      expect(posts[1]['opens_at'], 4);
+    });
+
+    testWidgets('an empty text or a bad scene is not sent', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Add');
+      await tester.enterText(field(1), '0');
+      await tapText(tester, 'Save changes');
+      expect(find.text('This is required.'), findsOneWidget);
+      expect(find.text('Enter a scene number of 1 or more.'), findsOneWidget);
+      expect(sent(server), isEmpty);
+    });
+
+    testWidgets('is resolved only after the scene that opened it', (
+      tester,
+    ) async {
+      final server = await open(tester);
+      await tapText(tester, 'Resolve');
+      await tester.enterText(field(0), '3');
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a scene number of 4 or more.'), findsOneWidget);
+      await tapText(tester, 'Resolve');
+      expect(sent(server), isEmpty);
+      await tester.enterText(field(0), '9');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Resolve');
+      final post = server.requests.singleWhere((r) => r.method == 'POST');
+      expect(post.path, '$threads/$item/resolve');
+      expect((post.data as Map)['at'], 9);
+    });
+
+    testWidgets('deleting asks first', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Delete');
+      expect(find.text('Delete this entry?'), findsOneWidget);
+      await tapText(tester, 'Cancel');
+      expect(sent(server), isEmpty);
+      await tapText(tester, 'Delete');
+      await tapText(tester, 'Delete');
+      expect(sent(server), ['DELETE $threads/$item']);
+    });
+
+    testWidgets('foreshadowing has its own list and requests', (tester) async {
+      final server = await open(tester);
+      await tapText(tester, 'Foreshadowing');
+      expect(find.text('Nothing here yet.'), findsOneWidget);
+      await tapText(tester, 'Add');
+      await tester.enterText(field(0), 'A key in the sand.');
+      await tapText(tester, 'Save changes');
+      expect(sent(server), ['POST $foreshadowing']);
+    });
+
+    testWidgets('a viewer reads and cannot change them', (tester) async {
+      await open(tester, storyServer(role: 'viewer'));
+      expect(find.text('Who wrote the second crossing?'), findsOneWidget);
+      expect(find.text('Add'), findsNothing);
+      expect(find.text('Resolve'), findsNothing);
+      expect(find.text('Delete'), findsNothing);
+    });
+  });
+
   test('other names are one per line without blanks', () {
     expect(aliasLines(' a \n\n  \nb'), ['a', 'b']);
     expect(aliasLines('  '), isEmpty);
