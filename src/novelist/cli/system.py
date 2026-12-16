@@ -37,6 +37,20 @@ def ready(json: Json = False) -> None:
     emit(Api(authenticated=False).get("/readyz"), as_json=json, text=lambda d: d["status"])
 
 
+server = typer.Typer(help="What the server is and can do.", no_args_is_help=True)
+
+
+@server.command("info")
+@operation("server.info")
+def info(json: Json = False) -> None:
+    """The server's version, limits, languages and optional features (no token needed)."""
+    emit(
+        Api(authenticated=False).get("/v1/info"),
+        as_json=json,
+        text=lambda d: f"{d['name']} {d['version']} (API {d['api_version']})",
+    )
+
+
 def whoami(json: Json = False) -> None:
     """The token's name, role and the novels it may reach."""
     emit(Api().get("/v1/me"), as_json=json)
@@ -72,6 +86,7 @@ def logout() -> None:
 
 def register(app: typer.Typer) -> None:
     app.add_typer(health, name="health")
+    app.add_typer(server, name="server")
     app.command("whoami")(operation("tokens.me")(whoami))
     app.command("models")(operation("usage.get_models")(models))
     app.command("login")(login)

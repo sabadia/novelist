@@ -99,6 +99,14 @@ Events carry counts and identifiers, never prose. Types: `status` (`from`, `to`)
 claims, dropped claims, advisory), `export.ready` (export id, format, words, bytes), `repair.proposed` (scene number, words, unresolved, proposal id; never the text), `scene.revised` (the same counts, plus how many facts were
 retracted and added, and how many later scenes were marked stale), and `paused_for_budget`.
 
+**What the server is.** `GET /v1/info` needs no token and tells an app, before it signs in, the server's
+version and API version, the oldest app it supports, the novel languages (`en`, `bn`), the optional features
+this build has (`pairing`, `admin_config`, `web_app`, `worker_status`, each `true` or `false`), the size
+limits below as numbers, the largest job and novel budgets in USD, whether the worker's model file
+configures any tier (`null` when this server has no model file to look at), and a `config_version` that
+changes when the server's configuration does. It never includes a path, a key or an environment variable
+name. On the command line: `novelist server info`.
+
 **Limits.** Novel title 200 characters; premise, style guide, chapter outline and scene brief 20,000; a
 rule or arc 2,000 (at most 200 of each); an entity's name 200, description 5,000, at most 50 aliases; a
 thread or foreshadowing text 2,000; a token's name 80; prose 200,000; a job brief 20,000. A USD budget is
