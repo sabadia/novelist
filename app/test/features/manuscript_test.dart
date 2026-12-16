@@ -87,6 +87,9 @@ void main() {
       await goTo(tester, twoChapterServer(), 'Outline');
       expect(find.text('Arrival'), findsOneWidget);
       expect(find.text('Curfew'), findsOneWidget);
+      // Numbered as the server numbers them: from one.
+      expect(find.text('Chapter 1'), findsOneWidget);
+      expect(find.text('Chapter 2'), findsOneWidget);
       expect(find.text('2 scenes'), findsOneWidget);
       expect(find.text('Scene 1'), findsNothing, reason: 'closed');
       await tester.tap(find.text('Arrival'));

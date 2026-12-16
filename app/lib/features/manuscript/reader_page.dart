@@ -107,8 +107,8 @@ class _Chapter extends ConsumerWidget {
     final chapters = outline.chapters.toList();
     final chapter = chapters[index];
     final title = chapter.title.trim().isEmpty
-        ? l10n.chapterLabel(chapter.ordinal + 1)
-        : '${l10n.chapterLabel(chapter.ordinal + 1)}: ${chapter.title}';
+        ? l10n.chapterLabel(chapter.ordinal)
+        : '${l10n.chapterLabel(chapter.ordinal)}: ${chapter.title}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -30,7 +30,7 @@ Map<String, Object?> sceneJson(
 }) => {
   'id': '22222222-2222-4222-8222-22222222222$ordinal',
   'chapter_id': '33333333-3333-4333-8333-333333333331',
-  'ordinal': ordinal,
+  'ordinal': ordinal + 1, // the server numbers from one
   'brief': 'brief $ordinal',
   'revision_id': written ? '44444444-4444-4444-8444-44444444444$ordinal' : null,
   'stale': stale,
@@ -50,7 +50,7 @@ Map<String, Object?> outlineJson({
     'chapters': [
       {
         'id': '33333333-3333-4333-8333-333333333331',
-        'ordinal': 0,
+        'ordinal': 1,
         'title': 'One',
         'outline': 'The ferry arrives.',
         'summary': '',
@@ -159,7 +159,7 @@ Map<String, Object?> chapterJson({
   String? id,
 }) => {
   'id': id ?? '33333333-3333-4333-8333-33333333333$ordinal',
-  'ordinal': ordinal,
+  'ordinal': ordinal + 1,
   'title': title,
   'outline': outline,
   'summary': '',
