@@ -122,7 +122,15 @@ It speaks plain HTTP, so to reach it from another machine put a reverse proxy wi
 and keep the API itself on loopback. Tokens travel in the `Authorization` header and must not cross an
 untrusted network unencrypted. Requests are limited per caller (`NOVELIST_RATE_LIMIT_PER_MINUTE`, default 600) and an address is locked out
 after 30 failed sign-ins in a minute (`NOVELIST_AUTH_FAILURES_PER_MINUTE`); both counters live in the API
-process. There is no CORS configuration.
+process.
+
+**Browser apps on another address.** The API sends no CORS headers by default, which is right when the app is
+served by the API itself or is a desktop or phone app. If a browser app is served from another origin (a
+development server, a separate static host), list that origin in `NOVELIST_CORS_ORIGINS`
+(comma-separated, for example `https://app.example,http://localhost:5000`). Only those origins may call the
+API; preflights allow the `Authorization`, `If-Match`, `Idempotency-Key` and `Last-Event-ID` request headers,
+and pages may read `ETag`, `Location`, `Retry-After` and `X-Request-ID`. `*` allows every origin (the API
+uses bearer tokens, not cookies); prefer a list.
 
 ## People and tokens
 

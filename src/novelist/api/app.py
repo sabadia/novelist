@@ -6,6 +6,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
@@ -30,7 +31,7 @@ from novelist.api.routers import (
 )
 from novelist.api.routers import jobs as jobs_router
 from novelist.application.ports import JobControl
-from novelist.config import Settings, get_settings
+from novelist.config import Settings, cors_origin_list, get_settings
 
 
 def operation_id(route: APIRoute) -> str:
@@ -81,7 +82,30 @@ def create_app(
         per_minute=active.rate_limit_per_minute,
         failures_per_minute=active.auth_failures_per_minute,
     )
-    app.add_middleware(RequestIdMiddleware)  # outermost: the limiter's refusals carry the id
+    app.add_middleware(RequestIdMiddleware)  # the limiter's refusals carry the id
+    origins = cors_origin_list(active)
+    if origins:  # outermost, so every refusal below it (401, 429, 5xx) is readable by the page
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "If-Match",
+                "If-None-Match",
+                "Idempotency-Key",
+                "Last-Event-ID",
+            ],
+            expose_headers=[
+                "ETag",
+                "Location",
+                "Retry-After",
+                "Idempotency-Replayed",
+                "X-Request-ID",
+            ],
+            max_age=600,
+        )
     problems.install(app)
     app.include_router(health.router)
     app.include_router(tokens.router)
