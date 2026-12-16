@@ -15,8 +15,8 @@ from novelist.domain.canon import Asserted, Assertion, AssertionKind, Origin
 from novelist.domain.content import AGE_PREDICATE, age_problems
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobStatus
-from novelist.domain.manuscript import Chapter, Entity, EntityKind, Scene
-from novelist.workflows import prompts
+from novelist.domain.manuscript import Chapter, Entity, EntityKind, Novel, Scene
+from novelist.workflows import floor, prompts
 from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.services import Gates, Services, Steps
 
@@ -50,6 +50,19 @@ class BibleRejectedError(Exception):
 
     def __reduce__(self) -> tuple[object, ...]:
         return (type(self), (self.codes,))
+
+
+async def _floor_codes(services: Services, novel: Novel, text: str) -> list[str]:
+    return list(await floor.inspect(services, novel, text))
+
+
+async def _require_clean(
+    steps: Steps, name: str, services: Services, novel: Novel, text: str
+) -> None:
+    """The floor check is a step, so a replay does not pay for the classifier twice."""
+    codes = await steps.step(name, lambda: _floor_codes(services, novel, text))
+    if codes:
+        raise floor.FloorViolationError(codes)
 
 
 async def persist_bible(services: Services, novel_id: str, bible: StoryBible) -> int:
@@ -231,6 +244,7 @@ async def run_setup(
     # A resumed job must not pay for work an earlier attempt finished. The checks are steps so a
     # replay takes the same branch it took the first time.
     if not await steps.step("has-bible", has_bible):
+        await _require_clean(steps, "floor-brief", services, novel, params.brief)
         bible = await retrying_when_funded(
             services,
             steps,
@@ -245,6 +259,7 @@ async def run_setup(
                 job_id=job_id,
             ),
         )
+        await _require_clean(steps, "floor-bible", services, novel, floor.bible_text(bible))
         kept = await steps.step("persist-bible", lambda: persist_bible(services, novel_id, bible))
         await say("setup.bible", characters=len(bible.characters), facts=kept)
     await gate("bible", params.gate_bible)
@@ -266,6 +281,7 @@ async def run_setup(
                 job_id=job_id,
             ),
         )
+        await _require_clean(steps, "floor-outline", services, novel, floor.outline_text(result))
         scenes = await steps.step(
             "persist-outline", lambda: persist_outline(services, novel_id, result)
         )

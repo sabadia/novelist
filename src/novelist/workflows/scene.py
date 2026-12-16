@@ -39,7 +39,7 @@ from novelist.memory.context import Budget, SceneContextInputs, Summary, build_s
 from novelist.memory.context import Passage as ContextPassage
 from novelist.memory.indexing import embed_pending, passages_for_revision
 from novelist.memory.retrieval import RecallRequest, Retriever
-from novelist.workflows import prompts
+from novelist.workflows import floor, prompts
 from novelist.workflows.claims import canon_events, clean_delta, convert_claims
 from novelist.workflows.services import Services, Steps
 
@@ -422,8 +422,10 @@ async def refine(
             job_id=job_id,
         )
         repairs += 1
-        if not check_draft(revised.prose, language, cfg.draft_limits):
-            text = revised.prose  # a repair that is not a scene is dropped and the draft kept
+        if not check_draft(revised.prose, language, cfg.draft_limits) and not await floor.inspect(
+            services, inputs.novel, revised.prose
+        ):
+            text = revised.prose  # a repair that is not a scene, or breaks the floor, is dropped
 
 
 async def draft_scene(
@@ -468,19 +470,32 @@ async def draft_scene(
         Budget(total_tokens=cfg.context_tokens),
     )
     problems: list[str] = []
+    refused: tuple[str, ...] = ()  # the floor codes of the last draft, never its text
     for _ in range(cfg.draft_attempts):
         result = await services.runner.run_as(
             Draft,
             Role.NOVELIST,
             language,
-            prompts.draft(context.body, plan_text, language, cfg.scene_words),
+            prompts.draft(
+                context.body,
+                plan_text,
+                language,
+                cfg.scene_words,
+                refused=refused,
+                min_age=inputs.novel.content.min_age,
+            ),
             novel_id=novel_id,
             job_id=job_id,
             stable_prefix=context.prefix,
         )
         problems = [p.value for p in check_draft(result.prose, language, cfg.draft_limits)]
-        if not problems:
+        if problems:
+            continue
+        refused = await floor.inspect(services, inputs.novel, result.prose)
+        if not refused:
             return result.prose, ids
+    if refused:
+        raise floor.FloorViolationError(refused)
     raise DraftRejectedError(problems)
 
 

@@ -35,6 +35,7 @@ class Script:
     on_draft: Callable[[int], Awaitable[None]] | None = None
     editor_prose: str = SCENE + " The tide turned."
     bible_extra_facts: list[dict[str, Any]] = field(default_factory=list)
+    bible_ages: tuple[int, int] | None = None  # the architect states these ages when set
     last_prompts: dict[str, str] = field(default_factory=dict)
     all_prompts: dict[str, list[str]] = field(default_factory=dict)
 
@@ -57,6 +58,15 @@ class Script:
                     "characters": [
                         {"name": "Mara", "description": "A ferry clerk."},
                         {"name": "Keeper", "description": "A retired keeper."},
+                    ]
+                    if self.bible_ages is None
+                    else [
+                        {
+                            "name": "Mara",
+                            "description": "A ferry clerk.",
+                            "age": self.bible_ages[0],
+                        },
+                        {"name": "Keeper", "description": "A keeper.", "age": self.bible_ages[1]},
                     ],
                     "locations": [{"name": "Harbor", "description": "A small harbor."}],
                     "world_rules": ["The ferry stops at dusk."],

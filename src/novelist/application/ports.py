@@ -324,6 +324,20 @@ class PassageStore(Protocol):
         ...
 
 
+class SafetyClassifierError(RuntimeError):
+    """The classifier could not give an answer. The safety floor treats that as a refusal."""
+
+    code = "floor.classifier_unavailable"
+
+
+class SafetyClassifier(Protocol):
+    """Second layer of the safety floor: a model that reads a text and names the floor codes it
+    trips (``floor.minor``, ``floor.age_vague``, ``floor.bestiality``, ``floor.real_person``).
+    It raises :class:`SafetyClassifierError` when it cannot answer, and never returns the text."""
+
+    async def classify(self, text: str) -> tuple[str, ...]: ...
+
+
 class Embedder(Protocol):
     """Turns text into vectors. Vectors from different ``name``s are never compared."""
 

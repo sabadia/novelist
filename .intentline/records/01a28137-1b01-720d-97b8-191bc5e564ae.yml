@@ -1,0 +1,70 @@
+schema_version: 1
+id: 01a28137-1b01-720d-97b8-191bc5e564ae
+status: draft
+created_at: '2026-12-16T23:36:41Z'
+updated_at: '2026-12-16T23:36:41Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Add the safety floor every explicit novel passes and no setting turns off: no character under the minimum age or with a vague age, no real identifiable person, no sex with an animal. Deterministic English and Bangla checks run first, then a configurable classifier; the gate fails closed when the classifier is missing or errors. It runs on the brief, bible, outline, every draft and every repair.'
+constraints: []
+rejected:
+- option: 'Llama Guard 4 as the classifier: the gateway lists it but answers 410 (end of life 2026-11-16), so the classifier is a configurable [classifier] entry that must be marked uncensored. Feeding the refused text back to the model: only the rule code goes back.'
+  reason: ''
+assumptions: []
+falsifier: An explicit novel commits a scene whose draft states an age under the minimum, or commits one when the classifier is missing or down.
+evidence: []
+links:
+- path: src/novelist/adapters/durable/runtime.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/model_config.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/safety.py
+  start_line: null
+  end_line: null
+- path: src/novelist/application/ports.py
+  start_line: null
+  end_line: null
+- path: src/novelist/config.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/floor.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/floor.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/prompts.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/services.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/setup.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_floor_pipeline.py
+  start_line: null
+  end_line: null
+- path: tests/support/scripted.py
+  start_line: null
+  end_line: null
+- path: tests/test_floor.py
+  start_line: null
+  end_line: null
+- path: tests/test_safety_classifier.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
