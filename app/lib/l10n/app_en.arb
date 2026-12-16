@@ -982,5 +982,6 @@
   "canonRetractTitle": "Retract this fact?",
   "canonRetractBody": "It will no longer be relied on. Use this for a fact that was never true.",
   "errCanonUnknownEntity": "An entry named here no longer exists.",
-  "errCanonClose": "This fact cannot be changed that way; it may already be closed or retracted."
+  "errCanonClose": "This fact cannot be changed that way; it may already be closed or retracted.",
+  "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
 }

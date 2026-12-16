@@ -1699,4 +1699,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get errCanonClose =>
       'এই তথ্য এভাবে বদলানো যাবে না; হয়তো আগেই শেষ বা প্রত্যাহৃত।';
+
+  @override
+  String get tokenNotSaved =>
+      'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
 }

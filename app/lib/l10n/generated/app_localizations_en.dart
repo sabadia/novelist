@@ -1710,4 +1710,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errCanonClose =>
       'This fact cannot be changed that way; it may already be closed or retracted.';
+
+  @override
+  String get tokenNotSaved =>
+      'Your token could not be saved on this device, so you will need to sign in again next time.';
 }

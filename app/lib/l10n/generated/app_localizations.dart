@@ -3094,6 +3094,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This fact cannot be changed that way; it may already be closed or retracted.'**
   String get errCanonClose;
+
+  /// No description provided for @tokenNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your token could not be saved on this device, so you will need to sign in again next time.'**
+  String get tokenNotSaved;
 }
 
 class _AppLocalizationsDelegate
