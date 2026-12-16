@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
+import 'package:novelist_app/core/format.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/jobs/job_text.dart';
 import 'package:novelist_app/l10n/l10n.dart';
@@ -168,11 +169,7 @@ class JobHistoryList extends ConsumerWidget {
                   if (created != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      l10n.jobsStartedAt(
-                        DateFormat.yMMMd(locale)
-                            .add_Hm()
-                            .format(created.toLocal()),
-                      ),
+                      l10n.jobsStartedAt(formatDateTime(created, locale)),
                       style: theme.textTheme.muted,
                     ),
                   ],

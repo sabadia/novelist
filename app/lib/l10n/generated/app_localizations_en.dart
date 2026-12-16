@@ -1902,6 +1902,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareSame => 'Both say the same.';
 
   @override
+  String get tabExports => 'Exports';
+
+  @override
+  String get exportsHint =>
+      'The whole manuscript as one file. Exports expire after a while; make a new one when one does.';
+
+  @override
+  String get exportMake => 'Make an export';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportsNone => 'No exports yet.';
+
+  @override
+  String get exportDownload => 'Download';
+
+  @override
+  String get exportDownloading => 'Downloading…';
+
+  @override
+  String exportSaved(String name) {
+    return 'Saved $name.';
+  }
+
+  @override
+  String get exportExpired => 'Expired';
+
+  @override
+  String exportExpires(String when) {
+    return 'Expires $when';
+  }
+
+  @override
+  String exportDetails(String words, String size) {
+    return '$words words · $size';
+  }
+
+  @override
+  String get exportSaveFailed => 'The file could not be saved.';
+
+  @override
+  String get exportsGo => 'Go to exports';
+
+  @override
   String get tokenNotSaved =>
       'Your token could not be saved on this device, so you will need to sign in again next time.';
 }

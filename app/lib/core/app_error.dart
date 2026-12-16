@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 /// What went wrong, in the terms the interface cares about. Screens show a
@@ -112,8 +114,9 @@ class AppError implements Exception {
 
   /// Reads a status, a body and headers, however they were obtained.
   factory AppError.fromResponse(int status, Object? body, Headers? headers) {
-    final map = body is Map
-        ? body.cast<String, Object?>()
+    final document = body is List<int> ? _decode(body) : body;
+    final map = document is Map
+        ? document.cast<String, Object?>()
         : const <String, Object?>{};
     final retryHeader = int.tryParse(headers?.value('retry-after') ?? '');
     final retryBody = map['retry_after_seconds'];
@@ -130,6 +133,15 @@ class AppError implements Exception {
       fields: _fieldsOf(map['errors']),
       extra: map,
     );
+  }
+
+  /// A call that asked for bytes (a download) gets its error as bytes too.
+  static Object? _decode(List<int> body) {
+    try {
+      return jsonDecode(utf8.decode(body));
+    } on FormatException {
+      return null;
+    }
   }
 
   static AppErrorKind _kindOf(int status) => switch (status) {

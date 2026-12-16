@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novelist_app/core/app_error.dart';
@@ -21,6 +24,31 @@ DioException response(
 }
 
 void main() {
+  test('a problem that arrives as bytes is still read', () {
+    // A download asks for bytes, so its error reply comes as bytes too.
+    final body = Uint8List.fromList(
+      utf8.encode(
+        '{"code": "export.expired", "detail": "বেশি পুরনো", "request_id": "r1"}',
+      ),
+    );
+    final error = AppError.fromResponse(410, body, null);
+    expect(error.code, 'export.expired');
+    expect(error.detail, 'বেশি পুরনো');
+    expect(error.requestId, 'r1');
+  });
+
+  test('bytes that are not a problem document are ignored', () {
+    for (final bytes in [
+      [255, 0, 1],
+      utf8.encode('<html>bad gateway</html>'),
+      utf8.encode('"just a string"'),
+    ]) {
+      final error = AppError.fromResponse(502, Uint8List.fromList(bytes), null);
+      expect(error.code, isNull);
+      expect(error.status, 502);
+    }
+  });
+
   group('a problem document', () {
     test('code, title, detail and request id are kept', () {
       final error = AppError.fromDio(

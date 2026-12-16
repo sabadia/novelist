@@ -9,6 +9,7 @@ import 'package:novelist_app/core/preferences.dart';
 import 'package:novelist_app/design/theme_settings.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/auth/token_store.dart';
+import 'package:novelist_app/features/exports/exports_repository.dart';
 import 'package:novelist_app/features/jobs/jobs_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,6 +30,7 @@ Future<ProviderContainer> pumpApp(
   Map<String, String> tokens = const {},
   HttpClientAdapter? server,
   FakeEvents? events,
+  FileSaver? saver,
   Color? systemAccent,
   String appVersion = '1.0.2',
   Size size = const Size(900, 1400),
@@ -54,6 +56,8 @@ Future<ProviderContainer> pumpApp(
       streamingClientProvider.overrideWithValue(
         (events ?? FakeEvents()).client,
       ),
+      // Never a real dialog: saving does nothing unless the test says so.
+      fileSaverProvider.overrideWithValue(saver ?? (_, _, _) async => true),
       systemAccentProvider.overrideWith(() => FakeSystemAccent(systemAccent)),
     ],
   );
