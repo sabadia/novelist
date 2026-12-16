@@ -255,7 +255,7 @@ void main() {
       );
       expect(find.text('Nothing has happened yet.'), findsOneWidget);
       events.push('scene.committed', {
-        'ordinal': 0,
+        'ordinal': 1,
         'words': 800,
         'repairs': 1,
         'unresolved': 0,
@@ -384,7 +384,7 @@ void main() {
       expect(find.text('Running'), findsOneWidget);
       // Following had ended, so it starts again and hears what comes next.
       expect(events.requests, hasLength(2));
-      events.push('scene.committed', {'ordinal': 2, 'words': 10});
+      events.push('scene.committed', {'ordinal': 3, 'words': 10});
       await tester.pumpAndSettle();
       expect(find.text('Scene 3 written: 10 words'), findsOneWidget);
     });
@@ -469,14 +469,14 @@ void main() {
     test('cover every type the server documents', () {
       final l10n = lookupAppLocalizations(const Locale('en'));
       expect(
-        eventText(l10n, event('scene.edited', {'ordinal': 4, 'words': 7})),
+        eventText(l10n, event('scene.edited', {'ordinal': 5, 'words': 7})),
         'Scene 5 revised by the editor: 7 words',
       );
       expect(
         eventText(
           l10n,
           event('scene.revised', {
-            'ordinal': 0,
+            'ordinal': 1,
             'added': 2,
             'retracted': 1,
             'marked_stale': 3,
@@ -485,7 +485,7 @@ void main() {
         'Scene 1 re-read: 2 facts added, 1 retracted, 3 later scenes to review',
       );
       expect(
-        eventText(l10n, event('repair.proposed', {'ordinal': 1})),
+        eventText(l10n, event('repair.proposed', {'ordinal': 2})),
         'A repair is proposed for scene 2',
       );
       expect(

@@ -133,7 +133,7 @@ class _ChapterCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.chapterLabel(chapter.ordinal + 1),
+                        l10n.chapterLabel(chapter.ordinal),
                         style: theme.textTheme.muted,
                       ),
                       Text(title, style: theme.textTheme.large),
@@ -244,7 +244,7 @@ class _SceneRow extends ConsumerWidget {
                   Row(
                     children: [
                       Text(
-                        l10n.sceneLabel(scene.ordinal + 1),
+                        l10n.sceneLabel(scene.ordinal),
                         style: theme.textTheme.small,
                       ),
                       const SizedBox(width: 8),

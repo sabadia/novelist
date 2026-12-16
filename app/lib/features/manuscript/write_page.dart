@@ -67,8 +67,8 @@ class _WritePageState extends ConsumerState<WritePage> {
           for (final candidate in chapter.scenes) {
             if (candidate.id == widget.sceneId) {
               scene = candidate;
-              chapterNumber = chapter.ordinal + 1;
-              sceneNumber = candidate.ordinal + 1;
+              chapterNumber = chapter.ordinal;
+              sceneNumber = candidate.ordinal;
             }
           }
         }
@@ -172,7 +172,7 @@ class _SceneList extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.only(top: 12, bottom: 4),
                 child: Text(
-                  '${l10n.chapterLabel(row.ordinal + 1)}$title',
+                  '${l10n.chapterLabel(row.ordinal)}$title',
                   style: theme.textTheme.large,
                 ),
               );
@@ -193,7 +193,7 @@ class _SceneList extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          l10n.sceneLabel(scene.ordinal + 1),
+                          l10n.sceneLabel(scene.ordinal),
                           style: scene.id == current
                               ? theme.textTheme.small.copyWith(
                                   fontWeight: FontWeight.w700,

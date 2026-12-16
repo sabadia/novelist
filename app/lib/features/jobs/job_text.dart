@@ -57,8 +57,8 @@ String eventText(AppLocalizations l10n, JobEvent event) {
     final num value => value.toInt(),
     _ => 0,
   };
-  // The server counts scenes from zero across the whole novel.
-  final number = n('ordinal') + 1;
+  // The server counts scenes from one across the whole novel.
+  final number = n('ordinal');
   switch (event.type) {
     case 'status':
       return l10n.eventStatus(statusNameText(l10n, '${event.data['to']}'));
