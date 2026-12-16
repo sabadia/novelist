@@ -1948,6 +1948,51 @@
         "title": "Page[TokenView]",
         "type": "object"
       },
+      "PairingCreated": {
+        "properties": {
+          "code": {
+            "description": "Shown once. Give it to the person, or show it as a QR code; it works once, within ten minutes, and is then swapped for a token.",
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/novelist__domain__auth__Role"
+          }
+        },
+        "required": [
+          "code",
+          "expires_at",
+          "name",
+          "role"
+        ],
+        "title": "PairingCreated",
+        "type": "object"
+      },
+      "PairingRedeem": {
+        "properties": {
+          "code": {
+            "description": "The code, with or without the dash.",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "PairingRedeem",
+        "type": "object"
+      },
       "Problem": {
         "additionalProperties": true,
         "description": "The body of every error response.",
@@ -11422,6 +11467,165 @@
         "summary": "What the novel has spent",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/v1/pair/redeem": {
+      "post": {
+        "description": "No token is needed. A wrong, used or expired code is one and the same ``401``, and counts\nagainst the caller's failed-sign-in limit.",
+        "operationId": "tokens.redeem_pairing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingRedeem"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Swap a pairing code for a token",
+        "tags": [
+          "tokens"
+        ]
+      }
+    },
+    "/v1/pairing-codes": {
+      "post": {
+        "description": "The code stands for the token described here; nothing is created until it is redeemed.",
+        "operationId": "tokens.create_pairing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make a one-time pairing code for a new token",
+        "tags": [
+          "tokens"
         ]
       }
     },

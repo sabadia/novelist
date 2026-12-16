@@ -11,8 +11,10 @@ from novelist.api.deps import Caller, Owner, Uow
 from novelist.api.models import Cursor, Id, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.application.ports import NotFoundError
+from novelist.domain import pairing
 from novelist.domain.auth import Role, TokenRecord, new_token
 from novelist.domain.ids import new_id
+from novelist.domain.pairing import PairingSpec
 
 router = APIRouter(prefix="/v1", tags=["tokens"])
 _ERRORS = problem_responses(401, 403, 404, 422)
@@ -46,6 +48,22 @@ class TokenCreated(TokenView):
 
 class GrantBody(RequestModel):
     role: Role
+
+
+class PairingCreated(BaseModel):
+    code: str = Field(
+        description="Shown once. Give it to the person, or show it as a QR code; it works once, "
+        "within ten minutes, and is then swapped for a token."
+    )
+    expires_at: dt.datetime
+    name: str
+    role: Role
+
+
+class PairingRedeem(RequestModel):
+    code: str = Field(
+        min_length=1, max_length=40, description="The code, with or without the dash."
+    )
 
 
 class Me(BaseModel):
@@ -107,6 +125,67 @@ async def create_token(
         grants={g.novel_id: g.role for g in body.grants},
     )
     await uow.tokens.create(record, digest)
+    await uow.commit()
+    stored = await _must_get(uow, record.id)
+    response.headers["Location"] = f"/v1/tokens/{record.id}"
+    return TokenCreated(**view(stored).model_dump(), token=secret)
+
+
+@router.post(
+    "/pairing-codes",
+    status_code=201,
+    summary="Make a one-time pairing code for a new token",
+    responses=_ERRORS,
+)
+async def create_pairing(body: TokenCreate, owner: Owner, uow: Uow) -> PairingCreated:
+    """The code stands for the token described here; nothing is created until it is redeemed."""
+    for grant in body.grants:
+        if await uow.manuscript.get_novel(grant.novel_id) is None:
+            raise NotFoundError(f"novel {grant.novel_id} not found")
+    code, digest = pairing.new_code()
+    now = dt.datetime.now(dt.UTC)
+    expires = now + pairing.LIFETIME
+    spec = PairingSpec(
+        name=body.name,
+        role=body.role,
+        expires_in_days=body.expires_in_days,
+        grants={g.novel_id: g.role for g in body.grants},
+    )
+    await uow.pairing.create(digest, spec, created_by=owner.token_id, expires_at=expires, now=now)
+    await uow.commit()
+    return PairingCreated(code=code, expires_at=expires, name=body.name, role=body.role)
+
+
+@router.post(
+    "/pair/redeem",
+    status_code=201,
+    summary="Swap a pairing code for a token",
+    responses=problem_responses(401, 422, 429),
+)
+async def redeem_pairing(body: PairingRedeem, uow: Uow, response: Response) -> TokenCreated:
+    """No token is needed. A wrong, used or expired code is one and the same ``401``, and counts
+    against the caller's failed-sign-in limit."""
+    now = dt.datetime.now(dt.UTC)
+    spec = (
+        await uow.pairing.redeem(pairing.digest(body.code), now=now)
+        if pairing.looks_like_a_code(body.code)
+        else None
+    )
+    if spec is None:
+        raise ApiError(401, "pair.invalid_code", "The pairing code is not valid")
+    grants = {
+        novel_id: role
+        for novel_id, role in spec.grants.items()
+        if await uow.manuscript.get_novel(novel_id) is not None
+    }
+    secret, token_digest = new_token()
+    expires = (
+        None if spec.expires_in_days is None else now + dt.timedelta(days=spec.expires_in_days)
+    )
+    record = TokenRecord(
+        id=new_id(), name=spec.name, role=spec.role, expires_at=expires, grants=grants
+    )
+    await uow.tokens.create(record, token_digest)
     await uow.commit()
     stored = await _must_get(uow, record.id)
     response.headers["Location"] = f"/v1/tokens/{record.id}"

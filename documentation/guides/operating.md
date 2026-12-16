@@ -147,6 +147,23 @@ novelist token grant TOKEN_ID NOVEL_ID --role editor
 `admin token ...` needs no token and works on the database, so it is also how you recover when none
 works; protect shell access to the server accordingly.
 
+### Pairing codes
+
+A long token is awkward to type on a phone. Instead, make a **pairing code** and give that to the person:
+
+```sh
+novelist token pair "Asha's phone" --role editor --novel NOVEL_ID:editor    # prints e.g. K7M2P-9QXDT
+novelist pair                                  # on the other machine: reads the code, saves the token
+```
+
+The code stands for a token described when you made it (name, role, expiry, grants); nothing exists until it
+is redeemed. It works **once**, within **ten minutes**, and is stored only as a digest. The redeeming call
+(`POST /v1/pair/redeem`) needs no token; a wrong, used or expired code is one and the same `401`
+(`pair.invalid_code`) and counts against the address's failed-sign-in limit, so a code cannot be guessed
+by trying. A code carries about 50 bits and the limit is 30 failures a minute per address, which is
+enough for a ten-minute code but means: do not paste a code where others can read it, and revoke the token
+if it was redeemed by someone else (`novelist token list` shows when it was made).
+
 ## The web app
 
 The container image carries the Novelist web app and the API serves it at `/` (the API stays at `/v1`, its

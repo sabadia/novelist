@@ -205,8 +205,9 @@ _ON_A_BRANCH = re.compile(r"^/v1/novels/[^/]+/(?!branches(?:/|$))")
 class Api:
     """A thin synchronous client. Any error response ends the command with the right exit code."""
 
-    def __init__(self, *, authenticated: bool = True) -> None:
-        url, token = resolve_credentials()
+    def __init__(self, *, authenticated: bool = True, url: str | None = None) -> None:
+        saved_url, token = resolve_credentials()
+        url = url or saved_url
         if authenticated and token is None:
             fail("No token. Run `novelist login`, or set NOVELIST_API_TOKEN.", DENIED)
         headers = {"Authorization": f"Bearer {token}"} if token and authenticated else {}
