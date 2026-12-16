@@ -63,6 +63,7 @@ from novelist.domain.canon import (
     Origin,
     apply_event,
 )
+from novelist.domain.content import ContentProfile
 from novelist.domain.ids import new_id
 from novelist.domain.manuscript import (
     EMBEDDING_DIMENSIONS,
@@ -94,6 +95,7 @@ class SqlManuscript:
                 style_guide=novel.style_guide,
                 world_rules=list(novel.world_rules),
                 arcs=list(novel.arcs),
+                content=novel.content.model_dump(mode="json"),
             )
         )
         await self._s.flush()  # the branch row references the novel
@@ -145,6 +147,7 @@ class SqlManuscript:
         style_guide: str | None = None,
         world_rules: Sequence[str] | None = None,
         arcs: Sequence[str] | None = None,
+        content: ContentProfile | None = None,
     ) -> Novel:
         values: dict[str, Any] = {
             "title": title,
@@ -152,6 +155,7 @@ class SqlManuscript:
             "style_guide": style_guide,
             "world_rules": None if world_rules is None else list(world_rules),
             "arcs": None if arcs is None else list(arcs),
+            "content": None if content is None else content.model_dump(mode="json"),
         }
         row = await self._edit(
             NovelRow,
@@ -456,6 +460,7 @@ def _novel(row: NovelRow) -> Novel:
             "version": row.version,
             "usd_budget": row.usd_budget,
             "role_tiers": dict(row.role_tiers or {}),
+            "content": dict(row.content or {}),
         }
     )
 

@@ -55,6 +55,7 @@ class NovelRow(Base):
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     usd_budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
     role_tiers: Mapped[dict[str, str]] = mapped_column(JSONB, server_default="{}")
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     created_at: Mapped[dt.datetime] = _created()
 
     __table_args__ = (CheckConstraint("language in ('en', 'bn')", name="novels_language"),)

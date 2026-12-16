@@ -25,6 +25,7 @@ class CharacterSpec(RoleOutput):
     name: Text
     description: Text
     aliases: list[Text] = []
+    age: Annotated[int, Field(ge=0, le=130)] | None = None  # required for an explicit novel
 
 
 class PlaceSpec(RoleOutput):

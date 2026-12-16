@@ -5,12 +5,14 @@ Every persistence function is idempotent, so replaying a step after a restart ch
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from novelist.agents.roles import Outline, StoryBible
 from novelist.application.ports import NotFoundError
 from novelist.application.routing import Role
 from novelist.domain.canon import Asserted, Assertion, AssertionKind, Origin
+from novelist.domain.content import AGE_PREDICATE, age_problems
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobStatus
 from novelist.domain.manuscript import Chapter, Entity, EntityKind, Scene
@@ -37,11 +39,30 @@ class SetupRejectedError(Exception):
     code = "setup.rejected"
 
 
+class BibleRejectedError(Exception):
+    """The bible breaks a rule that no setting turns off, such as a missing or low age. The job
+    fails with the first code; nothing is saved."""
+
+    def __init__(self, codes: Sequence[str]) -> None:
+        super().__init__("The story bible was rejected: " + ", ".join(codes))
+        self.codes = tuple(codes)
+        self.code = self.codes[0]
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (self.codes,))
+
+
 async def persist_bible(services: Services, novel_id: str, bible: StoryBible) -> int:
     """Store the bible, its entities and its author facts. Returns how many facts were kept."""
     async with services.uow() as uow:
         if await uow.manuscript.entities(novel_id):
             return 0  # already done: a replay
+        novel = await uow.manuscript.get_novel(novel_id)
+        if novel is None:
+            raise NotFoundError(f"novel {novel_id} not found")
+        codes = age_problems(novel.content, {c.name: c.age for c in bible.characters})
+        if codes:
+            raise BibleRejectedError(codes)
         branch = await uow.manuscript.main_branch(novel_id)
         await uow.manuscript.set_bible(
             novel_id,
@@ -51,6 +72,7 @@ async def persist_bible(services: Services, novel_id: str, bible: StoryBible) ->
             arcs=bible.arcs,
         )
         ids: dict[str, str] = {}
+        ages: list[tuple[str, int]] = []
         for character in bible.characters:
             entity = Entity(
                 id=new_id(),
@@ -62,6 +84,8 @@ async def persist_bible(services: Services, novel_id: str, bible: StoryBible) ->
             )
             await uow.manuscript.add_entity(entity)
             ids[character.name.casefold()] = entity.id
+            if character.age is not None:
+                ages.append((entity.id, character.age))
         for place in bible.locations:
             entity = Entity(
                 id=new_id(),
@@ -72,7 +96,21 @@ async def persist_bible(services: Services, novel_id: str, bible: StoryBible) ->
             )
             await uow.manuscript.add_entity(entity)
             ids[place.name.casefold()] = entity.id
-        events = []
+        events = [
+            Asserted(
+                assertion=Assertion(
+                    id=new_id(),
+                    subject=entity_id,
+                    predicate=AGE_PREDICATE,
+                    object_value=str(age),
+                    kind=AssertionKind.FACT,
+                    valid_from=0,
+                    known_to=None,
+                    origin=Origin.AUTHOR,
+                )
+            )
+            for entity_id, age in ages
+        ]
         for fact in bible.facts:
             subject = ids.get(fact.subject.casefold())
             if subject is None:

@@ -1,0 +1,55 @@
+schema_version: 1
+id: 01a2812b-878e-7b58-bc43-050baaa27acf
+status: draft
+created_at: '2026-12-16T23:24:03Z'
+updated_at: '2026-12-16T23:24:03Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Give a novel a content profile (genre, rating, form, opt-in lanes, dialect, dialogue format, minimum age of at least 18) so adult fiction can be built on it, and make the age rule hold when a story bible is stored: an explicit novel needs every character''s age and no age may be below the minimum.'
+constraints: []
+rejected:
+- option: 'Putting the age rule in the API only: the architect model writes the bible inside a durable job, so the rule has to hold where the bible is persisted. Free-text style_guide for the genre: it cannot be validated or routed on.'
+  reason: ''
+assumptions: []
+falsifier: A bible with a missing or under-minimum age reaches the database, or an existing novel changes behaviour after migration 0016.
+evidence: []
+links:
+- path: src/novelist/adapters/db/migrations/versions/0016_content_profile.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/models.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+- path: src/novelist/application/ports.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/content.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/manuscript.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/setup.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_content_profile_db.py
+  start_line: null
+  end_line: null
+- path: tests/test_content_profile.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
