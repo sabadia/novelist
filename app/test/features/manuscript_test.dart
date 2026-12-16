@@ -275,6 +275,7 @@ void main() {
       }
 
       await letIsolatesFinish(find.text('Delete novel'));
+      await tester.ensureVisible(find.text('Outline').first);
       await tester.tap(find.text('Outline').first);
       await letIsolatesFinish(find.text('Chapter title 0'));
       expect(find.text('Chapter title 0'), findsOneWidget);

@@ -3095,6 +3095,180 @@ abstract class AppLocalizations {
   /// **'This fact cannot be changed that way; it may already be closed or retracted.'**
   String get errCanonClose;
 
+  /// No description provided for @tabReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get tabReview;
+
+  /// No description provided for @impactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes an edit may have left behind'**
+  String get impactTitle;
+
+  /// No description provided for @impactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When you change a scene, later scenes that relied on the old facts are listed here.'**
+  String get impactHint;
+
+  /// No description provided for @impactNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs review.'**
+  String get impactNone;
+
+  /// No description provided for @impactChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: “{predicate}” changed'**
+  String impactChanged(String name, String predicate);
+
+  /// No description provided for @impactMentions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions {name}, who changed'**
+  String impactMentions(String name);
+
+  /// No description provided for @impactDeletedEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'a removed entry'**
+  String get impactDeletedEntry;
+
+  /// No description provided for @impactCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Caused by the edit of scene {scene}'**
+  String impactCause(int scene);
+
+  /// No description provided for @impactFine.
+  ///
+  /// In en, this message translates to:
+  /// **'It is fine as it is'**
+  String get impactFine;
+
+  /// No description provided for @impactOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the scene'**
+  String get impactOpen;
+
+  /// No description provided for @repairPropose.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Propose a repair for 1 scene} other{Propose repairs for {count} scenes}}'**
+  String repairPropose(int count);
+
+  /// No description provided for @repairProposeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A job writes a proposed new version of each chosen scene. Nothing changes until you approve it.'**
+  String get repairProposeHint;
+
+  /// No description provided for @repairsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed repairs'**
+  String get repairsTitle;
+
+  /// No description provided for @repairsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No proposed repairs.'**
+  String get repairsNone;
+
+  /// No description provided for @repairsShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show decided ones too'**
+  String get repairsShowAll;
+
+  /// No description provided for @repairScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {scene}'**
+  String repairScene(int scene);
+
+  /// No description provided for @repairUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} problems still seen'**
+  String repairUnresolved(int count);
+
+  /// No description provided for @repairClean.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems seen'**
+  String get repairClean;
+
+  /// No description provided for @repairProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed'**
+  String get repairProposed;
+
+  /// No description provided for @repairApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get repairApproved;
+
+  /// No description provided for @repairRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get repairRejected;
+
+  /// No description provided for @repairSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced'**
+  String get repairSuperseded;
+
+  /// No description provided for @repairReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get repairReview;
+
+  /// No description provided for @repairApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish this version'**
+  String get repairApprove;
+
+  /// No description provided for @repairReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get repairReject;
+
+  /// No description provided for @repairFullText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole proposed text'**
+  String get repairFullText;
+
+  /// No description provided for @repairChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the changes'**
+  String get repairChanges;
+
+  /// No description provided for @errRepairNotProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'This repair was already decided.'**
+  String get errRepairNotProposed;
+
+  /// No description provided for @errRepairStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The scene changed after this repair was written, so it cannot be published.'**
+  String get errRepairStale;
+
   /// No description provided for @tokenNotSaved.
   ///
   /// In en, this message translates to:

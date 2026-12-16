@@ -983,5 +983,79 @@
   "canonRetractBody": "It will no longer be relied on. Use this for a fact that was never true.",
   "errCanonUnknownEntity": "An entry named here no longer exists.",
   "errCanonClose": "This fact cannot be changed that way; it may already be closed or retracted.",
+  "tabReview": "Review",
+  "impactTitle": "Scenes an edit may have left behind",
+  "impactHint": "When you change a scene, later scenes that relied on the old facts are listed here.",
+  "impactNone": "Nothing needs review.",
+  "impactChanged": "{name}: “{predicate}” changed",
+  "@impactChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "predicate": {
+        "type": "String"
+      }
+    }
+  },
+  "impactMentions": "Mentions {name}, who changed",
+  "@impactMentions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "impactDeletedEntry": "a removed entry",
+  "impactCause": "Caused by the edit of scene {scene}",
+  "@impactCause": {
+    "placeholders": {
+      "scene": {
+        "type": "int"
+      }
+    }
+  },
+  "impactFine": "It is fine as it is",
+  "impactOpen": "Open the scene",
+  "repairPropose": "{count, plural, =1{Propose a repair for 1 scene} other{Propose repairs for {count} scenes}}",
+  "@repairPropose": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repairProposeHint": "A job writes a proposed new version of each chosen scene. Nothing changes until you approve it.",
+  "repairsTitle": "Proposed repairs",
+  "repairsNone": "No proposed repairs.",
+  "repairsShowAll": "Show decided ones too",
+  "repairScene": "Scene {scene}",
+  "@repairScene": {
+    "placeholders": {
+      "scene": {
+        "type": "int"
+      }
+    }
+  },
+  "repairUnresolved": "{count} problems still seen",
+  "@repairUnresolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repairClean": "No problems seen",
+  "repairProposed": "Proposed",
+  "repairApproved": "Approved",
+  "repairRejected": "Rejected",
+  "repairSuperseded": "Replaced",
+  "repairReview": "Review",
+  "repairApprove": "Publish this version",
+  "repairReject": "Reject",
+  "repairFullText": "Show the whole proposed text",
+  "repairChanges": "Show the changes",
+  "errRepairNotProposed": "This repair was already decided.",
+  "errRepairStale": "The scene changed after this repair was written, so it cannot be published.",
   "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
 }

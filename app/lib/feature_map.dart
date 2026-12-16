@@ -165,13 +165,15 @@ const featureMap = <String, FeatureEntry>{
   ),
   'impact.dismiss': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'impact.get_impact': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'jobs.approve_job': FeatureEntry(
     area: 'Jobs',
@@ -228,8 +230,9 @@ const featureMap = <String, FeatureEntry>{
   ),
   'jobs.start_repair': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'jobs.start_revise': FeatureEntry(
     area: 'Revisions and diff',
@@ -351,23 +354,27 @@ const featureMap = <String, FeatureEntry>{
   ),
   'repairs.approve': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'repairs.get_repair': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'repairs.list_repairs': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'repairs.reject': FeatureEntry(
     area: 'Impact and repairs',
-    status: FeatureStatus.planned,
+    status: FeatureStatus.built,
     issue: 249,
+    file: 'lib/features/review/review_repository.dart',
   ),
   'server.info': FeatureEntry(
     area: 'Connection check',

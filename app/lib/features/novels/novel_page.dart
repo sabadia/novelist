@@ -17,6 +17,7 @@ import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novel_form.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
+import 'package:novelist_app/features/review/review_page.dart';
 import 'package:novelist_app/features/spend/spend_page.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:novelist_client/novelist_client.dart';
@@ -99,6 +100,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 ('read', l10n.tabRead),
                 ('write', l10n.tabWrite),
                 ('jobs', l10n.tabJobs),
+                ('review', l10n.tabReview),
                 ('brief', l10n.tabBrief),
                 if (canEdit) ('spend', l10n.tabSpend),
               ],
@@ -157,6 +159,7 @@ class _NovelPageState extends ConsumerState<NovelPage> {
                 'spend' => SpendPage(novelId: widget.novelId),
                 'bible' => BiblePage(novelId: widget.novelId),
                 'canon' => CanonPage(novelId: widget.novelId),
+                'review' => ReviewPage(novelId: widget.novelId),
                 'write' => WritePage(
                   novelId: widget.novelId,
                   sceneId: widget.sceneId,

@@ -103,6 +103,7 @@ Future<void> type(WidgetTester tester, String text) async {
 }
 
 Future<void> tapText(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label).first);
   await tester.tap(find.text(label).first);
   await tester.pumpAndSettle();
 }
@@ -143,6 +144,7 @@ void main() {
       expect(container, isNotNull);
       await tester.tap(find.text('The Lighthouse').first);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Write').first);
       await tester.tap(find.text('Write').first);
       await tester.pumpAndSettle();
       expect(find.text('Choose a scene to write'), findsWidgets);
@@ -159,6 +161,7 @@ void main() {
       );
       await tester.tap(find.text('The Lighthouse').first);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Write').first);
       await tester.tap(find.text('Write').first);
       await tester.pumpAndSettle();
       expect(
