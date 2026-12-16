@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fbf-3668-78a2-b33d-465567910903
+status: draft
+created_at: '2026-12-16T16:46:07Z'
+updated_at: '2026-12-16T16:46:07Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Bangla and English text render with bundled fonts only, conjuncts shaped, with Bangla as the fallback of every text style
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A conjunct is drawn as separate letters, a text style lacks the Bangla fallback, or a font is fetched from a server
+evidence: []
+links:
+- path: app/lib/design/typography.dart
+  start_line: null
+  end_line: null
+- path: documentation/adr/0011-flutter-app.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

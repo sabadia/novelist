@@ -17,5 +17,6 @@ Status **provisional** means the decision rests on a small sample and is meant t
 | [0008](0008-embedding-model.md) | Embedding model for vector recall |
 | [0009](0009-llm-layer.md) | The LLM layer: tiers, fallback, metering and privacy |
 | [0010](0010-generation-pipeline.md) | The generation pipeline: durable jobs, a fenced commit and a scene loop |
+| [0011](0011-flutter-app.md) | The Flutter app: one code base, a shadcn look, bundled fonts |
 
 The [threat model](../threat-model.md) lists what the design defends against.
