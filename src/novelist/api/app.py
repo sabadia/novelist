@@ -25,6 +25,7 @@ from novelist.api.routers import (
     manuscript,
     novels,
     repairs,
+    server,
     story,
     tokens,
     usage,
@@ -108,6 +109,7 @@ def create_app(
         )
     problems.install(app)
     app.include_router(health.router)
+    app.include_router(server.router)
     app.include_router(tokens.router)
     app.include_router(novels.router)
     app.include_router(bible.router)

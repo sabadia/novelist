@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a27fa9-2a49-7fc3-b6c7-06879e9a9d0f
+status: draft
+created_at: '2026-12-16T16:22:02Z'
+updated_at: '2026-12-16T16:22:02Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An app can learn the server's version, limits, languages, features and whether models are configured before signing in, without any secret
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The answer needs a token, leaks a path or key name, or a published limit differs from what the request models enforce
+evidence: []
+links:
+- path: src/novelist/api/routers/server.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/limits.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

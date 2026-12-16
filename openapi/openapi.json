@@ -1,6 +1,33 @@
 {
   "components": {
     "schemas": {
+      "AppCompatibility": {
+        "properties": {
+          "max_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest app known to work, or null when there is no known upper bound.",
+            "title": "Max Version"
+          },
+          "min_version": {
+            "description": "The oldest app this server supports.",
+            "title": "Min Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min_version",
+          "max_version"
+        ],
+        "title": "AppCompatibility",
+        "type": "object"
+      },
       "Approval": {
         "properties": {
           "approved": {
@@ -1125,6 +1152,90 @@
           "chapters_with_stale_summaries"
         ],
         "title": "Impact",
+        "type": "object"
+      },
+      "Info": {
+        "properties": {
+          "api_version": {
+            "description": "The URL prefix of the API contract, such as `v1`.",
+            "title": "Api Version",
+            "type": "string"
+          },
+          "app": {
+            "$ref": "#/components/schemas/AppCompatibility"
+          },
+          "config_version": {
+            "description": "Changes when the server's configuration does.",
+            "title": "Config Version",
+            "type": "integer"
+          },
+          "features": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Features",
+            "type": "object"
+          },
+          "languages": {
+            "description": "Languages a novel can be written in.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Maximum lengths and counts the API accepts.",
+            "title": "Limits",
+            "type": "object"
+          },
+          "max_job_usd": {
+            "title": "Max Job Usd",
+            "type": "integer"
+          },
+          "max_novel_usd": {
+            "title": "Max Novel Usd",
+            "type": "integer"
+          },
+          "models_configured": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the worker's model file configures any tier; null if this server has no model file to look at (the worker may still have one).",
+            "title": "Models Configured"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "description": "The server's release version.",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "api_version",
+          "app",
+          "languages",
+          "features",
+          "limits",
+          "max_job_usd",
+          "max_novel_usd",
+          "models_configured",
+          "config_version"
+        ],
+        "title": "Info",
         "type": "object"
       },
       "ItemCreate": {
@@ -3313,6 +3424,27 @@
         "summary": "Download an export",
         "tags": [
           "exports"
+        ]
+      }
+    },
+    "/v1/info": {
+      "get": {
+        "operationId": "server.info",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What this server is and can do",
+        "tags": [
+          "server"
         ]
       }
     },
