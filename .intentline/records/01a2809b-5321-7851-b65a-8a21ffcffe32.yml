@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2809b-5321-7851-b65a-8a21ffcffe32
+status: draft
+created_at: '2026-12-16T20:46:32Z'
+updated_at: '2026-12-16T20:46:32Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The Android build does not fail on a broken or rate-limited download
+constraints: []
+rejected: []
+assumptions: []
+falsifier: One corrupt NDK download or one Maven 429 fails CI
+evidence: []
+links:
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
