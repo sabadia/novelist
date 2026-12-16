@@ -1540,4 +1540,163 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get storyDeleteBody =>
       'ভুল হলে এটি ব্যবহার করুন। গল্পে এর নিষ্পত্তি হয়েছে বোঝাতে মীমাংসা করুন।';
+
+  @override
+  String get tabCanon => 'ক্যানন';
+
+  @override
+  String get canonHint =>
+      'গল্পে যা কিছু প্রতিষ্ঠিত: গদ্য থেকে যা পড়া হয়েছে এবং আপনি যা বলেছেন।';
+
+  @override
+  String get canonSearchLabel => 'তথ্যের শব্দ';
+
+  @override
+  String get canonSearch => 'খুঁজুন';
+
+  @override
+  String get canonAbout => 'কার সম্পর্কে';
+
+  @override
+  String get canonAny => 'যেকোনো';
+
+  @override
+  String get canonKind => 'ধরন';
+
+  @override
+  String get canonStatus => 'অবস্থা';
+
+  @override
+  String get canonOrigin => 'উৎস';
+
+  @override
+  String get canonAsOf => 'যে দৃশ্যে প্রযোজ্য';
+
+  @override
+  String get kindFact => 'তথ্য';
+
+  @override
+  String get kindBelief => 'বিশ্বাস';
+
+  @override
+  String get kindPlan => 'পরিকল্পনা';
+
+  @override
+  String get kindRule => 'নিয়ম';
+
+  @override
+  String get kindForeshadow => 'পূর্বাভাস';
+
+  @override
+  String get statusActive => 'সক্রিয়';
+
+  @override
+  String get statusStale => 'যাচাই দরকার';
+
+  @override
+  String get statusRetracted => 'প্রত্যাহৃত';
+
+  @override
+  String get originExtracted => 'গদ্য থেকে পড়া';
+
+  @override
+  String get originAuthor => 'লেখকের বলা';
+
+  @override
+  String get canonFrom => 'শুরু থেকে';
+
+  @override
+  String canonFromScene(int from) {
+    return 'দৃশ্য $from থেকে';
+  }
+
+  @override
+  String canonUntil(int to) {
+    return 'দৃশ্য $to পর্যন্ত';
+  }
+
+  @override
+  String canonKnownTo(String names) {
+    return 'জানে: $names';
+  }
+
+  @override
+  String get canonDetails => 'বিস্তারিত';
+
+  @override
+  String get canonEvidence => 'যেখান থেকে পড়া';
+
+  @override
+  String get canonNoEvidence => 'এই তথ্যের জন্য কোনো গদ্য উদ্ধৃত নেই।';
+
+  @override
+  String canonEvidenceScene(int scene) {
+    return 'দৃশ্য $scene';
+  }
+
+  @override
+  String get canonEvidenceGone => 'উদ্ধৃত লেখা পাওয়া যাচ্ছে না।';
+
+  @override
+  String get canonState => 'একটি তথ্য বলুন';
+
+  @override
+  String get canonPredicate => 'কী বলা হচ্ছে (যেমন located_at)';
+
+  @override
+  String get canonPredicateInvalid =>
+      'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও _ ব্যবহার করুন, শুরুতে অক্ষর।';
+
+  @override
+  String get canonObjectEntity => 'একটি ভুক্তিকে নির্দেশ করে';
+
+  @override
+  String get canonObjectValue => 'একটি মান';
+
+  @override
+  String get canonValueLabel => 'মান';
+
+  @override
+  String get canonEntryLabel => 'ভুক্তি';
+
+  @override
+  String get canonFromLabel => 'কোন দৃশ্য থেকে (খালি: শুরু)';
+
+  @override
+  String get canonUntilLabel => 'কোন দৃশ্য পর্যন্ত (খালি: এখনও)';
+
+  @override
+  String get canonKnownLabel => 'কে জানে';
+
+  @override
+  String get canonEveryone => 'সবাই';
+
+  @override
+  String get canonChoose => 'একটি বেছে নিন';
+
+  @override
+  String get canonNoEntities => 'আগে গল্পের বাইবেলে চরিত্র বা জায়গা যোগ করুন।';
+
+  @override
+  String get canonClose => 'আর প্রযোজ্য নয়…';
+
+  @override
+  String get canonCloseTitle => 'কোন দৃশ্য থেকে এটি আর প্রযোজ্য নয়?';
+
+  @override
+  String get canonRetract => 'প্রত্যাহার';
+
+  @override
+  String get canonRetractTitle => 'এই তথ্য প্রত্যাহার করবেন?';
+
+  @override
+  String get canonRetractBody =>
+      'এর ওপর আর নির্ভর করা হবে না। যা কখনও সত্য ছিল না তার জন্য ব্যবহার করুন।';
+
+  @override
+  String get errCanonUnknownEntity => 'এখানে উল্লেখিত একটি ভুক্তি আর নেই।';
+
+  @override
+  String get errCanonClose =>
+      'এই তথ্য এভাবে বদলানো যাবে না; হয়তো আগেই শেষ বা প্রত্যাহৃত।';
 }

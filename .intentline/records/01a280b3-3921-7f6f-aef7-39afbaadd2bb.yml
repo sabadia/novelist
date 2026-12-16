@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a280b3-3921-7f6f-aef7-39afbaadd2bb
+status: draft
+created_at: '2026-12-16T21:12:38Z'
+updated_at: '2026-12-16T21:12:38Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A person can search the story's canon, see the words a fact came from, state a fact, and close or retract one
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A search sends other filters than those shown, a fact is retracted without asking, a viewer is offered a change, or a quote is shown that the server did not give
+evidence: []
+links:
+- path: app/lib/features/canon/canon_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/canon/canon_dialogs.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
