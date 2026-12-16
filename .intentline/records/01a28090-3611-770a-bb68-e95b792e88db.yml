@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a28090-3611-770a-bb68-e95b792e88db
+status: draft
+created_at: '2026-12-16T20:34:24Z'
+updated_at: '2026-12-16T20:34:24Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: CI does not fail when Docker Hub rate-limits the runners
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A CI job still pulls an image from docker.io directly, or the stack is built from a different image
+evidence: []
+links:
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

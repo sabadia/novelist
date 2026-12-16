@@ -69,7 +69,8 @@ jobs:
     # Integration tests run against a real PostgreSQL 18 with pgvector.
     services:
       postgres:
-        image: pgvector/pgvector:pg18
+        # Through Google's pull-through mirror of Docker Hub, which does not rate-limit the runners.
+        image: mirror.gcr.io/pgvector/pgvector:pg18
         env:
           POSTGRES_PASSWORD: novelist-test
           POSTGRES_DB: novelist_test
@@ -210,6 +211,13 @@ jobs:
         run: |
           printf 'POSTGRES_PASSWORD=%s\nDUMMY_KEY=ci-only\nAPI_HOST_PORT=8000\n' "$(openssl rand -hex 24)" > .env
           printf '[[tiers.premium]]\nprovider = "anthropic"\nmodel = "claude-sonnet-5-5"\napi_key_env = "DUMMY_KEY"\n[[tiers.economy]]\nprovider = "anthropic"\nmodel = "claude-haiku-5-5"\napi_key_env = "DUMMY_KEY"\n' > models.toml
+      - name: Pull Docker Hub images through Google's mirror
+        # Docker Hub rate-limits anonymous pulls from shared runners (429). The images are the same.
+        run: |
+          config=/etc/docker/daemon.json
+          current="$(sudo cat "${config}" 2>/dev/null || echo '{}')"
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"${current}" | sudo tee "${config}"
+          sudo systemctl restart docker
       - run: docker compose up -d --build --wait
       - run: deploy/smoke.sh
       - name: A backup restores into an empty database
