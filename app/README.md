@@ -14,3 +14,4 @@ Layout: `lib/core` (routing, networking, storage), `lib/design` (theme and share
 `lib/features/<area>` (one folder per area of the product), `lib/l10n` (English and Bangla strings).
 
 Status: skeleton. The plan and progress are in the repository's issues (milestones F0 to F8).
+
