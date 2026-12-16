@@ -122,7 +122,13 @@ FakeServer novelServer({
       'GET /v1/novels/$novelId/outline',
       Reply.ok(outline ?? outlineJson()),
     )
-    ..reply('GET /v1/novels/$novelId/usage', Reply.ok(usage ?? usageJson()))
+    ..on(
+      'GET /v1/novels/$novelId/usage',
+      // As the server does: spending is for editors.
+      (o) => role == 'viewer' && !grants.containsValue('editor')
+          ? Reply.problem(403, 'auth.forbidden')
+          : Reply.ok(usage ?? usageJson()),
+    )
     ..reply('GET /v1/novels/$novelId/jobs', Reply.ok(page(jobs)));
 }
 

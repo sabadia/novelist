@@ -193,6 +193,18 @@ void main() {
       expect(find.text('Scenes to review'), findsOneWidget);
     });
 
+    testWidgets('a viewer sees progress without the spending', (tester) async {
+      final server = novelServer(role: 'viewer');
+      await open(tester, server);
+      await tapText(tester, 'The Lighthouse');
+      expect(find.text('3 of 4 scenes written'), findsOneWidget);
+      expect(find.text('Chapters'), findsOneWidget);
+      expect(find.text('Spent'), findsNothing);
+      expect(find.text('Budget left'), findsNothing);
+      expect(find.text('Words'), findsNothing);
+      expect(server.requests.where((r) => r.path.endsWith('/usage')), isEmpty);
+    });
+
     testWidgets('no cap is said as such', (tester) async {
       await open(tester, novelServer());
       await tapText(tester, 'The Lighthouse');

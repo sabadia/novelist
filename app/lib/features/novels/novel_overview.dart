@@ -26,7 +26,7 @@ class NovelStats {
 
   factory NovelStats.from(
     Outline outline,
-    UsageView usage,
+    UsageView? usage,
     List<JobView> jobs,
   ) {
     var scenes = 0;
@@ -45,9 +45,9 @@ class NovelStats {
       scenes: scenes,
       written: written,
       stale: stale,
-      words: usage.words ?? 0,
-      spent: usage.totalUsd,
-      budgetLeft: usage.remainingUsd,
+      words: usage?.words ?? (usage == null ? null : 0),
+      spent: usage?.totalUsd,
+      budgetLeft: usage?.remainingUsd,
       activeJob: active.isEmpty ? null : active.first,
     );
   }
@@ -56,10 +56,12 @@ class NovelStats {
   final int scenes;
   final int written;
   final int stale;
-  final int words;
+
+  /// Null, like [spent], for someone who may not see the spending.
+  final int? words;
 
   /// USD, as the server wrote it.
-  final String spent;
+  final String? spent;
 
   /// USD left under the novel's cap, or null when there is no cap.
   final String? budgetLeft;
@@ -83,15 +85,19 @@ final novelStatsProvider = FutureProvider.family<NovelStats, String>((
 ) async {
   final repo = ref.watch(novelsRepositoryProvider);
   if (repo == null) throw StateError('not signed in');
-  final results = await Future.wait<Object>([
+  // The server tells only editors what a novel has spent.
+  final session = ref.watch(sessionProvider).value;
+  final seesSpending =
+      session is SignedIn && session.identity.can(Role.editor, novelId: id);
+  final results = await Future.wait<Object?>([
     repo.outline(id),
-    repo.usage(id),
+    seesSpending ? repo.usage(id) : Future<UsageView?>.value(),
     repo.recentJobs(id),
   ]);
   return NovelStats.from(
-    results[0] as Outline,
-    results[1] as UsageView,
-    results[2] as List<JobView>,
+    results[0]! as Outline,
+    results[1] as UsageView?,
+    results[2]! as List<JobView>,
   );
 });
 
@@ -208,15 +214,18 @@ class _Stats extends StatelessWidget {
               tile(l10n.statChapters, formatCount(stats.chapters, locale)),
               tile(l10n.statScenes, formatCount(stats.scenes, locale)),
               tile(l10n.statWritten, formatCount(stats.written, locale)),
-              tile(l10n.statWords, formatCount(stats.words, locale)),
+              if (stats.words != null)
+                tile(l10n.statWords, formatCount(stats.words!, locale)),
               tile(l10n.statStale, formatCount(stats.stale, locale)),
-              tile(l10n.statSpent, formatUsd(stats.spent)),
-              tile(
-                l10n.statBudget,
-                stats.budgetLeft == null
-                    ? l10n.statNoBudget
-                    : formatUsd(stats.budgetLeft!),
-              ),
+              if (stats.spent != null) ...[
+                tile(l10n.statSpent, formatUsd(stats.spent!)),
+                tile(
+                  l10n.statBudget,
+                  stats.budgetLeft == null
+                      ? l10n.statNoBudget
+                      : formatUsd(stats.budgetLeft!),
+                ),
+              ],
             ],
           ),
         ],
