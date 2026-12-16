@@ -53,7 +53,7 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | Tests (Python 3.12 and 3.13) | any test fails, against a real PostgreSQL |
 | API contract | `openapi/openapi.json` differs from what the code produces, or (on a pull request) the change breaks the base branch's contract without the `breaking-change` label |
 | What changed | decides whether the app jobs run: they run for changes under `app/`, to the contract, the client generator, this workflow or the local Flutter setup action, and on every push to `main` |
-| App (format, analyze, test, web build) | `dart format`, `flutter analyze`, a test or the release web build fails |
+| App (format, analyze, test, web build) | the generated localizations are stale, `dart format` or `flutter analyze` fails, a test fails, or the release web build fails |
 | App client is current | the committed `app/packages/novelist_client` is not what the generator makes from `openapi/openapi.json` |
 | App builds (linux, windows, macos, android, ios) | the app does not compile for that platform (a debug APK; iOS without code signing) |
 | Container image and Compose stack | the image does not build, the stack does not become ready, `deploy/smoke.sh` fails, or a backup does not restore (`deploy/test-restore.sh`) |

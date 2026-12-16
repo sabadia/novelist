@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/router.dart';
 import 'package:novelist_app/design/theme.dart';
 import 'package:novelist_app/design/theme_settings.dart';
+import 'package:novelist_app/features/auth/session.dart';
+import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 /// The root of the app: shadcn styling that follows the system light/dark mode
@@ -15,8 +17,12 @@ class NovelistApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(themeSettingsProvider);
     final systemAccent = ref.watch(systemAccentProvider);
+    final session = ref.watch(sessionProvider);
+    if (session.isLoading) return const SizedBox.shrink();
     return ShadApp.router(
       title: 'Novelist',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(
         Brightness.light,

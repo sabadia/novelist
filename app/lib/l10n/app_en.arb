@@ -1,0 +1,125 @@
+{
+  "@@locale": "en",
+  "appName": "Novelist",
+  "connectTitle": "Connect to a server",
+  "connectIntro": "Novelist runs on a server you control. Enter its address, then sign in.",
+  "serverAddress": "Server address",
+  "serverAddressHint": "https://novelist.example",
+  "serverNameLabel": "Name (optional)",
+  "checkServer": "Check server",
+  "checking": "Checking…",
+  "savedServers": "Saved servers",
+  "forgetServer": "Forget this server",
+  "urlEmpty": "Enter the server's address.",
+  "urlBadScheme": "Use an address that starts with http:// or https://.",
+  "urlNoHost": "The address has no server name in it.",
+  "urlMalformed": "That is not a valid address.",
+  "urlInsecure": "This address uses plain http. Your token and your writing would cross the network unencrypted. Use https unless the server is on your own network.",
+  "checkOk": "Connected to Novelist {version}.",
+  "@checkOk": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkOkNoVersion": "Connected. This server is older than 1.0.2 and did not report its version.",
+  "checkNotReady": "The server is running but not ready: {reasons}. Sign-in may fail until it is.",
+  "@checkNotReady": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "compatAppTooOld": "This server needs app version {version} or newer. Update the app.",
+  "@compatAppTooOld": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "compatAppNewer": "This app is newer than the server knows. It may work, but update the server when you can.",
+  "compatDifferentApi": "This server uses a different API version ({version}), which this app cannot talk to.",
+  "@compatDifferentApi": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "signInWithToken": "Token",
+  "signInWithPairing": "Pairing code",
+  "tokenLabel": "Access token",
+  "tokenHint": "Paste the token the server owner gave you (it starts with nvl_).",
+  "tokenEmpty": "Paste a token.",
+  "pairingLabel": "Pairing code",
+  "pairingHint": "Ten letters and digits, like K7M2P-9QXDT. It works once, for ten minutes.",
+  "pairingEmpty": "Enter the pairing code.",
+  "pairingShape": "A pairing code is ten letters and digits.",
+  "rememberOnDevice": "Remember me on this device",
+  "rememberWebWarning": "In a browser the saved token is only lightly protected. Leave this off on a shared computer.",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "signOut": "Sign out",
+  "signedOutTokenRejected": "The server no longer accepts your token. It may have been revoked or expired. Sign in again.",
+  "signedOutServerUnavailable": "Could not reach {server} to sign you in. Your token is still saved.",
+  "@signedOutServerUnavailable": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Try again",
+  "requestId": "Request id: {id}",
+  "@requestId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "errUnreachable": "Cannot reach the server. Check the address, that the server is running, and your network.",
+  "errTimeout": "The server took too long to answer.",
+  "errCertificate": "The server's security certificate was refused. Check the address, or ask the server's owner to fix the certificate.",
+  "errMixedContent": "A page opened over https cannot talk to an http server. Use the server's https address.",
+  "errUnauthenticated": "The server does not accept this token.",
+  "errTokenInvalid": "That token is not valid. It may be mistyped, revoked or expired.",
+  "errPairInvalid": "That pairing code is not valid. It may be mistyped, already used, or older than ten minutes. Ask for a new one.",
+  "errForbidden": "Your token's role does not allow this.",
+  "errNotFound": "That does not exist, or you cannot see it.",
+  "errConflict": "That conflicts with the current state, for example a job is already running.",
+  "errStale": "This changed since you opened it. Reload to see the latest version.",
+  "errGone": "That is gone, for example an export that expired.",
+  "errInvalid": "Some of what you entered is not valid.",
+  "errRateLimited": "Too many requests. Try again in {seconds} seconds.",
+  "@errRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errRateLimitedNoWait": "Too many requests. Wait a moment and try again.",
+  "errServer": "The server had a problem. Try again in a moment.",
+  "errUnknown": "Something went wrong.",
+  "homeSignedInAs": "Signed in as {name} ({role})",
+  "@homeSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "roleViewer": "viewer",
+  "roleEditor": "editor",
+  "roleOwner": "owner",
+  "reload": "Reload",
+  "emptyDefault": "Nothing here yet.",
+  "loadingLabel": "Loading"
+}

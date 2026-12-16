@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:novelist_app/core/preferences.dart';
 import 'package:novelist_app/design/accent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:system_theme/system_theme.dart';
@@ -67,11 +68,6 @@ ThemeSettings readThemeSettings(SharedPreferences prefs) {
     density: density(),
   );
 }
-
-/// Set in `main` after the preferences have loaded.
-final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw StateError('sharedPreferencesProvider was not overridden'),
-);
 
 class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   @override

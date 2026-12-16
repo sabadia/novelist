@@ -47,6 +47,10 @@ dependencies:
   fetch_client: ^1.2.1
   novelist_client:
     path: packages/novelist_client
+  flutter_localizations:
+    sdk: flutter
+  pub_semver: ^2.2.1
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +68,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
