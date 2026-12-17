@@ -21,7 +21,7 @@ from novelist.domain.impact import StaleMark
 from novelist.domain.jobs import Lease
 from novelist.domain.projection import entering
 from novelist.domain.repairs import RepairProposal, within_bounds
-from novelist.workflows import genre, prompts
+from novelist.workflows import floor, genre, prompts
 from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.scene import (
     SceneInputs,
@@ -156,6 +156,7 @@ async def _propose_one(
             not draft_problems(result.prose, inputs, cfg.draft_limits)
             and within_bounds(text, result.prose)
             and result.prose.strip() != text.strip()
+            and not await floor.inspect(services, inputs.novel, result.prose)
         ):
             proposed = result.prose
             break

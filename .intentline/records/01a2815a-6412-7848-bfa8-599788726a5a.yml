@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2815a-6412-7848-bfa8-599788726a5a
+status: draft
+created_at: '2026-12-17T00:15:14Z'
+updated_at: '2026-12-17T00:15:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Apply the safety floor to repair proposals: the editor''s rewrite of a stale scene in an explicit novel is stored only if it passes the same checks as every other generated text.'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A repair proposal for an explicit novel that states an age under the minimum is stored.
+evidence: []
+links:
+- path: src/novelist/workflows/repair.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_repair.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
