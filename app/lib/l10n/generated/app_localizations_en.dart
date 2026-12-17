@@ -2218,6 +2218,67 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get adminStatus => 'Status';
+
+  @override
+  String get statusHint =>
+      'Whether the worker that runs jobs is there, how many jobs wait, and whether any model is set up.';
+
+  @override
+  String get statusRefresh => 'Refresh';
+
+  @override
+  String get statusWorkers => 'Workers';
+
+  @override
+  String statusNoWorkers(int seconds) {
+    return 'No worker has reported in the last $seconds seconds, so a started job waits.';
+  }
+
+  @override
+  String statusWorkerLine(String id, String version, String when) {
+    return '$id: version $version, last seen $when';
+  }
+
+  @override
+  String statusQueue(int queued, int running) {
+    return '$queued waiting, $running running';
+  }
+
+  @override
+  String get statusModels => 'Model setup';
+
+  @override
+  String get statusModelsOk => 'At least one tier is configured.';
+
+  @override
+  String get statusModelsNone => 'No tier is configured, so a job would fail.';
+
+  @override
+  String get statusModelsUnknown => 'This server cannot say.';
+
+  @override
+  String statusConfigVersion(int version) {
+    return 'Configuration version $version';
+  }
+
+  @override
+  String get bannerNoWorker =>
+      'No worker is running, so jobs you start will wait.';
+
+  @override
+  String get bannerNoModels => 'No model is configured, so jobs would fail.';
+
+  @override
+  String get bannerStatus => 'Open status';
+
+  @override
+  String get bannerModels => 'Set up models';
+
+  @override
+  String get bannerCheck => 'Check again';
+
+  @override
   String get adminModels => 'Models';
 
   @override

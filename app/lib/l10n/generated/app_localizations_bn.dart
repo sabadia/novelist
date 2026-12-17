@@ -2201,6 +2201,67 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get adminStatus => 'অবস্থা';
+
+  @override
+  String get statusHint =>
+      'জব চালানো ওয়ার্কার আছে কি না, কতগুলো জব অপেক্ষায়, এবং কোনো মডেল ঠিক করা আছে কি না।';
+
+  @override
+  String get statusRefresh => 'রিফ্রেশ';
+
+  @override
+  String get statusWorkers => 'ওয়ার্কার';
+
+  @override
+  String statusNoWorkers(int seconds) {
+    return 'গত $seconds সেকেন্ডে কোনো ওয়ার্কার সাড়া দেয়নি, তাই শুরু হওয়া জব অপেক্ষা করে।';
+  }
+
+  @override
+  String statusWorkerLine(String id, String version, String when) {
+    return '$id: সংস্করণ $version, শেষ দেখা $when';
+  }
+
+  @override
+  String statusQueue(int queued, int running) {
+    return '$queuedটি অপেক্ষায়, $runningটি চলছে';
+  }
+
+  @override
+  String get statusModels => 'মডেল সেটআপ';
+
+  @override
+  String get statusModelsOk => 'অন্তত একটি টিয়ার ঠিক করা আছে।';
+
+  @override
+  String get statusModelsNone => 'কোনো টিয়ার ঠিক করা নেই, তাই জব ব্যর্থ হবে।';
+
+  @override
+  String get statusModelsUnknown => 'এই সার্ভার বলতে পারছে না।';
+
+  @override
+  String statusConfigVersion(int version) {
+    return 'কনফিগারেশন সংস্করণ $version';
+  }
+
+  @override
+  String get bannerNoWorker =>
+      'কোনো ওয়ার্কার চলছে না, তাই আপনার শুরু করা জব অপেক্ষা করবে।';
+
+  @override
+  String get bannerNoModels => 'কোনো মডেল ঠিক করা নেই, তাই জব ব্যর্থ হবে।';
+
+  @override
+  String get bannerStatus => 'অবস্থা দেখুন';
+
+  @override
+  String get bannerModels => 'মডেল ঠিক করুন';
+
+  @override
+  String get bannerCheck => 'আবার দেখুন';
+
+  @override
   String get adminModels => 'মডেল';
 
   @override

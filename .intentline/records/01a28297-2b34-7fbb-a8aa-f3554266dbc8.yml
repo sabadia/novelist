@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28297-2b34-7fbb-a8aa-f3554266dbc8
+status: draft
+created_at: '2026-12-17T06:01:14Z'
+updated_at: '2026-12-17T06:01:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An owner sees on every page when no worker runs or no model is configured, with the way to fix it, and can open a status page of workers, queue and models
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A non-owner sees the banner, a healthy server shows one, the banner repeats on the status page, or the status page guesses when the server cannot say
+evidence: []
+links:
+- path: app/lib/features/shell/config_banner.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/admin/status_page.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

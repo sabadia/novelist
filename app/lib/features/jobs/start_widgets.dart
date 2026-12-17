@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/format.dart';
-import 'package:novelist_app/features/jobs/jobs_repository.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -19,17 +18,12 @@ class StartWarnings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final noModels = ref.watch(noModelsProvider);
-    final noWorker = ref.watch(workerAliveProvider).value == false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (noModels) ...[
           const SizedBox(height: 12),
           ShadAlert.destructive(description: Text(l10n.noModels)),
-        ],
-        if (noWorker) ...[
-          const SizedBox(height: 12),
-          ShadAlert(description: Text(l10n.noWorker)),
         ],
       ],
     );

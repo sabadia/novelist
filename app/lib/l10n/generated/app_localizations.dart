@@ -3953,6 +3953,108 @@ abstract class AppLocalizations {
   /// **'by {name}'**
   String auditBy(String name);
 
+  /// No description provided for @adminStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get adminStatus;
+
+  /// No description provided for @statusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the worker that runs jobs is there, how many jobs wait, and whether any model is set up.'**
+  String get statusHint;
+
+  /// No description provided for @statusRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get statusRefresh;
+
+  /// No description provided for @statusWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers'**
+  String get statusWorkers;
+
+  /// No description provided for @statusNoWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'No worker has reported in the last {seconds} seconds, so a started job waits.'**
+  String statusNoWorkers(int seconds);
+
+  /// No description provided for @statusWorkerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{id}: version {version}, last seen {when}'**
+  String statusWorkerLine(String id, String version, String when);
+
+  /// No description provided for @statusQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'{queued} waiting, {running} running'**
+  String statusQueue(int queued, int running);
+
+  /// No description provided for @statusModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Model setup'**
+  String get statusModels;
+
+  /// No description provided for @statusModelsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one tier is configured.'**
+  String get statusModelsOk;
+
+  /// No description provided for @statusModelsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tier is configured, so a job would fail.'**
+  String get statusModelsNone;
+
+  /// No description provided for @statusModelsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This server cannot say.'**
+  String get statusModelsUnknown;
+
+  /// No description provided for @statusConfigVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration version {version}'**
+  String statusConfigVersion(int version);
+
+  /// No description provided for @bannerNoWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'No worker is running, so jobs you start will wait.'**
+  String get bannerNoWorker;
+
+  /// No description provided for @bannerNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No model is configured, so jobs would fail.'**
+  String get bannerNoModels;
+
+  /// No description provided for @bannerStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Open status'**
+  String get bannerStatus;
+
+  /// No description provided for @bannerModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up models'**
+  String get bannerModels;
+
+  /// No description provided for @bannerCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get bannerCheck;
+
   /// No description provided for @adminModels.
   ///
   /// In en, this message translates to:

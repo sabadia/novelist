@@ -51,7 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/admin',
-            redirect: (context, state) => '/admin/access',
+            redirect: (context, state) => '/admin/status',
           ),
           GoRoute(
             path: '/admin/:section',

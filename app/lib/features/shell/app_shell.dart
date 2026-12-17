@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show Scaffold;
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/shell/command_palette.dart';
+import 'package:novelist_app/features/shell/config_banner.dart';
 import 'package:novelist_app/features/shell/commands.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -32,14 +33,18 @@ class AppShell extends ConsumerWidget {
     void search() => showCommandPalette(context);
 
     final session = ref.watch(sessionProvider).value;
-    final page = session is SignedIn && session.notSaved
+    final page = session is SignedIn
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: ShadAlert(description: Text(context.l10n.tokenNotSaved)),
-              ),
+              if (session.notSaved)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: ShadAlert(
+                    description: Text(context.l10n.tokenNotSaved),
+                  ),
+                ),
+              if (!location.startsWith('/admin/status')) const ConfigBanner(),
               Expanded(child: child),
             ],
           )
