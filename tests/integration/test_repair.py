@@ -92,3 +92,38 @@ async def test_a_new_revision_supersedes_the_open_proposal(sessions) -> None:
         mine = await uow.repairs.proposals(novel_id, branch.id, scene_id=scene_id)
     assert mine and all(p.status is RepairStatus.SUPERSEDED for p in mine)
     assert SCENE
+
+
+async def make_explicit(sessions, novel_id: str) -> None:
+    from novelist.domain.content import ContentProfile, Genre, Rating
+
+    async with SqlUnitOfWork(sessions) as uow:
+        novel = await uow.manuscript.get_novel(novel_id)
+        assert novel is not None
+        await uow.manuscript.update_novel(
+            novel_id,
+            expected_version=novel.version,
+            content=ContentProfile(genre=Genre.EROTICA, rating=Rating.EXPLICIT),
+        )
+        await uow.commit()
+
+
+async def test_a_repair_that_breaks_the_floor_is_not_proposed(sessions) -> None:
+    from tests.integration.test_floor_pipeline import UNDERAGE_SCENE, Classifier
+    from tests.integration.test_floor_pipeline import services_for as floor_services
+    from tests.support.scripted import Script
+
+    _, novel_id, branch, _ = await stale_novel(sessions)
+    await make_explicit(sessions, novel_id)
+
+    refused = floor_services(sessions, Script(editor_prose=UNDERAGE_SCENE), Classifier())
+    job_id = await repair(sessions, refused, novel_id)
+    _, events = await job(sessions, job_id)
+    assert not [e for e in events if e.type == "repair.proposed"]
+    async with SqlUnitOfWork(sessions) as uow:
+        assert await uow.repairs.proposals(novel_id, branch.id) == []
+
+    clean = floor_services(sessions, Script(editor_prose=SCENE + " The tide turned."), Classifier())
+    await repair(sessions, clean, novel_id)  # the same job, with a text that passes
+    async with SqlUnitOfWork(sessions) as uow:
+        assert await uow.repairs.proposals(novel_id, branch.id)
