@@ -1,0 +1,46 @@
+schema_version: 1
+id: 01a281e2-b0b7-72a9-8858-535ebb4c86ba
+status: draft
+created_at: '2026-12-17T02:44:06Z'
+updated_at: '2026-12-17T02:44:06Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Add the draft.faded check from the plan without putting vocabulary in the repository: the operator''s private lexicon doubles as a register check, so a scene planned at heat 3 or 4 in an explicit novel that uses too few of its words fails the attempt. With no lexicon, which is what ships, it is off.'
+constraints: []
+rejected:
+- option: 'Detecting a fade by time-skip phrases: legitimate aftermath paragraphs would be refused, in two languages. Shipping a word list: the repository stays clinical.'
+  reason: ''
+assumptions: []
+falsifier: A heat 3 scene with a lexicon set commits using none of it, or a novel with no lexicon is held to the check.
+evidence: []
+links:
+- path: documentation/guides/adult-fiction.md
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/genres/__init__.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/drafts.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/repair.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_content_pipeline.py
+  start_line: null
+  end_line: null
+- path: tests/test_register_check.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

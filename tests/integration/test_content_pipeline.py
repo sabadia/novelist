@@ -128,3 +128,65 @@ async def test_an_exported_serial_carries_the_rating_and_part_headings(sessions)
         text = (await uow.exports.content(export_id) or b"").decode()
     assert "*Rating: Explicit (adults only)*" in text
     assert f"## Chapter 1 {chr(0x2013)} Part 1" in text
+
+
+FADED = "draft.faded"
+THIN = " ".join(["Dana laughed and Marcus answered quietly."] * 40)  # none of the register
+
+
+def with_register(services, tmp_path, words: str):
+    from dataclasses import replace
+
+    from novelist.agents.genres import PackLibrary
+
+    (tmp_path / "erotica_en.toml").write_text(f"lexicon = {words}\n", encoding="utf-8")
+    return replace(services, packs=PackLibrary(tmp_path))
+
+
+async def test_a_heat_three_scene_that_does_not_use_the_register_is_refused(
+    sessions, tmp_path
+) -> None:
+    script = Script(bible_ages=(34, 41), scene_heat=[3, 3], prose=THIN * 2)
+    services = with_register(
+        services_for(sessions, script, Classifier(), draft_attempts=1),
+        tmp_path,
+        '["harbor", "lamp", "rope"]',
+    )
+    novel_id = await make_novel(sessions, SERIAL)
+    await setup(services, sessions, novel_id)
+    with pytest.raises(DraftRejectedError) as raised:
+        await generate(services, sessions, novel_id)
+    assert raised.value.problems == (FADED,)
+
+
+async def test_a_heat_three_scene_that_uses_it_is_committed(sessions, tmp_path) -> None:
+    script = Script(bible_ages=(34, 41), scene_heat=[3, 3], prose=SCENE + " " + SCENE)
+    services = with_register(
+        services_for(sessions, script, Classifier()), tmp_path, '["harbor", "lamp", "rope"]'
+    )
+    novel_id = await make_novel(sessions, SERIAL)
+    await setup(services, sessions, novel_id)
+    await generate(services, sessions, novel_id)
+    async with SqlUnitOfWork(sessions) as uow:
+        branch = await uow.manuscript.main_branch(novel_id)
+        assert len(await uow.manuscript.heads(branch.id)) == 4
+
+
+async def test_a_scene_below_heat_three_is_not_held_to_the_register(sessions, tmp_path) -> None:
+    script = Script(bible_ages=(34, 41), scene_heat=[1, 2], prose=THIN * 2)
+    services = with_register(
+        services_for(sessions, script, Classifier(), draft_attempts=1),
+        tmp_path,
+        '["harbor", "lamp", "rope"]',
+    )
+    novel_id = await make_novel(sessions, SERIAL)
+    await setup(services, sessions, novel_id)
+    await generate(services, sessions, novel_id)  # no draft.faded: the scenes are heat 1 and 2
+
+
+async def test_with_no_lexicon_the_check_is_off_at_any_heat(sessions) -> None:
+    script = Script(bible_ages=(34, 41), scene_heat=[4, 4], prose=THIN * 2)
+    services = services_for(sessions, script, Classifier(), draft_attempts=1)
+    novel_id = await make_novel(sessions, SERIAL)
+    await setup(services, sessions, novel_id)
+    await generate(services, sessions, novel_id)

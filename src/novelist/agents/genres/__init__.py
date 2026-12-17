@@ -93,6 +93,12 @@ class PackLibrary:
     def pack(self, genre: Genre, language: Language) -> GenrePack | None:
         return self._packs.get((genre, language))
 
+    def lexicon(self, profile: ContentProfile, language: Language) -> tuple[str, ...]:
+        """The register words the operator's private pack lists, for an explicit novel; empty when
+        there are none, which turns the register check off."""
+        pack = self.pack(Genre.EROTICA, language) if profile.explicit else None
+        return tuple(pack.lexicon) if pack else ()
+
     def addendum(self, profile: ContentProfile, language: Language, role: Role) -> str:
         """What to add to ``role``'s instructions for this novel; empty unless the novel is
         explicit, and for a role the guidance does not shape."""
