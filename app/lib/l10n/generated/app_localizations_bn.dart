@@ -2675,4 +2675,19 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adultGateBody =>
       'এই উপন্যাসের রেটিং স্পষ্ট। খুলতে নিশ্চিত করুন যে আপনার বয়স ১৮ বা তার বেশি।';
+
+  @override
+  String get searchLabel => 'খুঁজুন বা কমান্ড চালান';
+
+  @override
+  String get readerPrevChapter => 'আগের অধ্যায়';
+
+  @override
+  String get readerNextChapter => 'পরের অধ্যায়';
+
+  @override
+  String get readerTextSmaller => 'ছোট লেখা';
+
+  @override
+  String get readerTextLarger => 'বড় লেখা';
 }

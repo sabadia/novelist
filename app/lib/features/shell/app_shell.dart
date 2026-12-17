@@ -214,7 +214,11 @@ class _BottomBar extends StatelessWidget {
             ),
           ShadIconButton.ghost(
             onPressed: onSearch,
-            icon: const Icon(LucideIcons.search, size: 18),
+            icon: Icon(
+              LucideIcons.search,
+              size: 18,
+              semanticLabel: context.l10n.searchLabel,
+            ),
           ),
         ],
       ),

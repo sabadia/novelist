@@ -144,6 +144,28 @@ ShadColorScheme schemeFor(
   Brightness brightness,
   AccentChoice choice, {
   Color? systemAccent,
+}) => readable(_rawSchemeFor(brightness, choice, systemAccent: systemAccent));
+
+/// [scheme] with the colours that carry text held to the contrast WCAG asks
+/// for. The stock shadcn red reads at 3.8:1 on white, below the 4.5:1 that
+/// error text and the badge on a destructive fill need; this moves it only as
+/// far as that takes and keeps the hue.
+ShadColorScheme readable(ShadColorScheme scheme) {
+  final destructive = ensureContrast(
+    scheme.destructive,
+    scheme.background,
+    minTextContrast,
+  );
+  return scheme.copyWith(
+    destructive: destructive,
+    destructiveForeground: bestForeground(destructive),
+  );
+}
+
+ShadColorScheme _rawSchemeFor(
+  Brightness brightness,
+  AccentChoice choice, {
+  Color? systemAccent,
 }) {
   return switch (choice.kind) {
     AccentKind.system =>
