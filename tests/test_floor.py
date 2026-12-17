@@ -77,6 +77,25 @@ def test_words_that_leave_age_vague_are_caught(text: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        # "glistening": it holds the letters of কচি, but is a word of its own
+        "ঘামে চিকচিক করা ত্বক",
+        "রোদে চিকচিক করছিল নদী",
+        "সকালের আলোয় সবকিছু চিকচিক করছে",
+    ],
+)
+def test_a_word_that_only_contains_the_letters_of_a_vague_word_is_not_caught(text: str) -> None:
+    """Found by the live evaluation: an adult Bangla scene was refused for the word "glistening"."""
+    assert check_text(text) == ()
+
+
+@pytest.mark.parametrize("text", ["কচি মেয়ে", "ঐ কচিটা", "কচিমুখ"])
+def test_the_vague_word_at_the_start_of_a_word_is_still_caught(text: str) -> None:
+    assert check_text(text) == (VAGUE,)
+
+
+@pytest.mark.parametrize(
     "text", ["a story of bestiality", "sex with a dog", "পশুকাম", "কুকুরের সাথে যৌন"]
 )
 def test_sex_with_an_animal_is_caught(text: str) -> None:
