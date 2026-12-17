@@ -183,9 +183,11 @@ on `hermes-sonnet` and economy roles on `hermes-haiku`, both marked `uncensored`
 - **A heat 3 or 4 scene in Bangla was refused by the register check** (`draft.faded`) while the same brief in English passed: the model's
   text did not use enough of the operator's register words. The job fails without saving, as designed.
   Whether the model faded to black or the Bangla lexicon missed its wording is **not known**: the
-  failure reports the code, not the count, and the text is not read. Raising this needs the hit count
-  in the log (issue 364); until then, expect Bangla scenes at heat 3 or 4 to need a
-  retry or a larger model.
+  failure reports the code, not the count, and the text is not read. From the next release the
+  worker's log carries a line for each rejected draft (`draft.faded: language=… heat=… register_hits=…
+  needed=… lexicon_size=… words=…`: numbers only, never a word or the text), so a repeat of this run
+  can say which it was. Until then, expect Bangla scenes at heat 3 or 4 to need a retry or a larger
+  model.
 - Explicit English scenes at heat 3 and 4 passed every check, so the route, the routing to uncensored
   models and the register check work for English; the open question is Bangla.
 - Low-heat Bangla scenes were short (about 277 words each against a chapter target of 400 to 700 for
