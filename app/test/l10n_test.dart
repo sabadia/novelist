@@ -62,6 +62,8 @@ void main() {
       'languageEnglish',
       'charCount',
       'tierModels', // placeholders only
+      'kindAnthropic', // a product name
+      'kindGemini', // a product name
     };
     for (final key in messages(bn)) {
       if (mayStayLatin.contains(key)) continue;

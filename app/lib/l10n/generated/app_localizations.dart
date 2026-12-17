@@ -3497,6 +3497,192 @@ abstract class AppLocalizations {
   /// **'Your token could not be saved on this device, so you will need to sign in again next time.'**
   String get tokenNotSaved;
 
+  /// No description provided for @adminProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get adminProviders;
+
+  /// No description provided for @providersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A provider connection is where models are called and the key that signs in. Models are set up on the Models page and refer to a connection.'**
+  String get providersHint;
+
+  /// No description provided for @secretStoreOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no secret key set (NOVELIST_SECRET_KEY), so it cannot keep provider keys. Set it and restart the server.'**
+  String get secretStoreOff;
+
+  /// No description provided for @secretStoreUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stored key cannot be read: the server\'s secret key changed. Enter it again.} other{{count} stored keys cannot be read: the server\'s secret key changed. Enter them again.}}'**
+  String secretStoreUnreadable(int count);
+
+  /// No description provided for @providerNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New provider'**
+  String get providerNew;
+
+  /// No description provided for @providerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get providerEdit;
+
+  /// No description provided for @providerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get providerSave;
+
+  /// No description provided for @providerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get providerName;
+
+  /// No description provided for @providerKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get providerKind;
+
+  /// No description provided for @providerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get providerUrl;
+
+  /// No description provided for @providerUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://… (http only for this computer)'**
+  String get providerUrlHint;
+
+  /// No description provided for @providerUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an https:// address; http works only for localhost.'**
+  String get providerUrlInvalid;
+
+  /// No description provided for @providerUrlNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of connection needs an address.'**
+  String get providerUrlNeeded;
+
+  /// No description provided for @providerKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get providerKey;
+
+  /// No description provided for @providerKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept sealed on the server. It is never shown again.'**
+  String get providerKeyHint;
+
+  /// No description provided for @providerKeyStored.
+  ///
+  /// In en, this message translates to:
+  /// **'A key is stored'**
+  String get providerKeyStored;
+
+  /// No description provided for @providerKeyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No key'**
+  String get providerKeyNone;
+
+  /// No description provided for @providerKeyUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored key cannot be read'**
+  String get providerKeyUnreadable;
+
+  /// No description provided for @providerSetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Set key'**
+  String get providerSetKey;
+
+  /// No description provided for @providerReplaceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace key'**
+  String get providerReplaceKey;
+
+  /// No description provided for @providerClearKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get providerClearKey;
+
+  /// No description provided for @providerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get providerDelete;
+
+  /// No description provided for @providerDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? Its stored key is removed too.'**
+  String providerDeleteConfirm(String name);
+
+  /// No description provided for @providersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No providers yet.'**
+  String get providersNone;
+
+  /// No description provided for @kindAnthropic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic'**
+  String get kindAnthropic;
+
+  /// No description provided for @kindGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Gemini'**
+  String get kindGemini;
+
+  /// No description provided for @kindOpenai.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI-compatible'**
+  String get kindOpenai;
+
+  /// No description provided for @kindOllama.
+  ///
+  /// In en, this message translates to:
+  /// **'Ollama (this network)'**
+  String get kindOllama;
+
+  /// No description provided for @errProviderInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved model configuration still uses this connection. Change the configuration first.'**
+  String get errProviderInUse;
+
+  /// No description provided for @errProviderName.
+  ///
+  /// In en, this message translates to:
+  /// **'A provider with this name exists.'**
+  String get errProviderName;
+
+  /// No description provided for @errSecretStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no secret key, so a key cannot be stored.'**
+  String get errSecretStore;
+
   /// No description provided for @navAdmin.
   ///
   /// In en, this message translates to:
@@ -3742,6 +3928,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Administration'**
   String get adminTitle;
+
+  /// No description provided for @adminAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get adminAudit;
+
+  /// No description provided for @auditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed the server\'s configuration, and which fields. Values and keys are never recorded.'**
+  String get auditHint;
+
+  /// No description provided for @auditNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been changed yet.'**
+  String get auditNone;
+
+  /// No description provided for @auditBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String auditBy(String name);
 }
 
 class _AppLocalizationsDelegate

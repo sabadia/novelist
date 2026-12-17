@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/features/admin/access_page.dart';
+import 'package:novelist_app/features/admin/audit_page.dart';
+import 'package:novelist_app/features/admin/providers_page.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -20,7 +22,11 @@ class AdminPage extends ConsumerWidget {
     final theme = ShadTheme.of(context);
     final session = ref.watch(sessionProvider).value;
     final isOwner = session is SignedIn && session.identity.role == Role.owner;
-    final sections = <(String, String)>[('access', l10n.adminAccess)];
+    final sections = <(String, String)>[
+      ('access', l10n.adminAccess),
+      ('providers', l10n.adminProviders),
+      ('audit', l10n.adminAudit),
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
@@ -52,7 +58,8 @@ class AdminPage extends ConsumerWidget {
             ),
             Expanded(
               child: switch (section) {
-                'access' => const AccessPage(),
+                'providers' => const ProvidersPage(),
+                'audit' => const AuditPage(),
                 _ => const AccessPage(),
               },
             ),

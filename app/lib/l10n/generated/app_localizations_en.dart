@@ -1952,6 +1952,116 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your token could not be saved on this device, so you will need to sign in again next time.';
 
   @override
+  String get adminProviders => 'Providers';
+
+  @override
+  String get providersHint =>
+      'A provider connection is where models are called and the key that signs in. Models are set up on the Models page and refer to a connection.';
+
+  @override
+  String get secretStoreOff =>
+      'This server has no secret key set (NOVELIST_SECRET_KEY), so it cannot keep provider keys. Set it and restart the server.';
+
+  @override
+  String secretStoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count stored keys cannot be read: the server\'s secret key changed. Enter them again.',
+      one: '1 stored key cannot be read: the server\'s secret key changed. Enter it again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerNew => 'New provider';
+
+  @override
+  String get providerEdit => 'Edit';
+
+  @override
+  String get providerSave => 'Save';
+
+  @override
+  String get providerName => 'Name';
+
+  @override
+  String get providerKind => 'Kind';
+
+  @override
+  String get providerUrl => 'Address';
+
+  @override
+  String get providerUrlHint => 'https://… (http only for this computer)';
+
+  @override
+  String get providerUrlInvalid =>
+      'Use an https:// address; http works only for localhost.';
+
+  @override
+  String get providerUrlNeeded => 'This kind of connection needs an address.';
+
+  @override
+  String get providerKey => 'API key';
+
+  @override
+  String get providerKeyHint =>
+      'Kept sealed on the server. It is never shown again.';
+
+  @override
+  String get providerKeyStored => 'A key is stored';
+
+  @override
+  String get providerKeyNone => 'No key';
+
+  @override
+  String get providerKeyUnreadable => 'The stored key cannot be read';
+
+  @override
+  String get providerSetKey => 'Set key';
+
+  @override
+  String get providerReplaceKey => 'Replace key';
+
+  @override
+  String get providerClearKey => 'Remove key';
+
+  @override
+  String get providerDelete => 'Delete';
+
+  @override
+  String providerDeleteConfirm(String name) {
+    return 'Delete “$name”? Its stored key is removed too.';
+  }
+
+  @override
+  String get providersNone => 'No providers yet.';
+
+  @override
+  String get kindAnthropic => 'Anthropic';
+
+  @override
+  String get kindGemini => 'Google Gemini';
+
+  @override
+  String get kindOpenai => 'OpenAI-compatible';
+
+  @override
+  String get kindOllama => 'Ollama (this network)';
+
+  @override
+  String get errProviderInUse =>
+      'The saved model configuration still uses this connection. Change the configuration first.';
+
+  @override
+  String get errProviderName => 'A provider with this name exists.';
+
+  @override
+  String get errSecretStore =>
+      'This server has no secret key, so a key cannot be stored.';
+
+  @override
   String get navAdmin => 'Admin';
 
   @override
@@ -2091,4 +2201,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTitle => 'Administration';
+
+  @override
+  String get adminAudit => 'Changes';
+
+  @override
+  String get auditHint =>
+      'Who changed the server\'s configuration, and which fields. Values and keys are never recorded.';
+
+  @override
+  String get auditNone => 'Nothing has been changed yet.';
+
+  @override
+  String auditBy(String name) {
+    return 'by $name';
+  }
 }

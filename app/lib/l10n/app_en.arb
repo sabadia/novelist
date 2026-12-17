@@ -1147,6 +1147,51 @@
   "exportSaveFailed": "The file could not be saved.",
   "exportsGo": "Go to exports",
   "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time.",
+  "adminProviders": "Providers",
+  "providersHint": "A provider connection is where models are called and the key that signs in. Models are set up on the Models page and refer to a connection.",
+  "secretStoreOff": "This server has no secret key set (NOVELIST_SECRET_KEY), so it cannot keep provider keys. Set it and restart the server.",
+  "secretStoreUnreadable": "{count, plural, =1{1 stored key cannot be read: the server's secret key changed. Enter it again.} other{{count} stored keys cannot be read: the server's secret key changed. Enter them again.}}",
+  "@secretStoreUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerNew": "New provider",
+  "providerEdit": "Edit",
+  "providerSave": "Save",
+  "providerName": "Name",
+  "providerKind": "Kind",
+  "providerUrl": "Address",
+  "providerUrlHint": "https://… (http only for this computer)",
+  "providerUrlInvalid": "Use an https:// address; http works only for localhost.",
+  "providerUrlNeeded": "This kind of connection needs an address.",
+  "providerKey": "API key",
+  "providerKeyHint": "Kept sealed on the server. It is never shown again.",
+  "providerKeyStored": "A key is stored",
+  "providerKeyNone": "No key",
+  "providerKeyUnreadable": "The stored key cannot be read",
+  "providerSetKey": "Set key",
+  "providerReplaceKey": "Replace key",
+  "providerClearKey": "Remove key",
+  "providerDelete": "Delete",
+  "providerDeleteConfirm": "Delete “{name}”? Its stored key is removed too.",
+  "@providerDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providersNone": "No providers yet.",
+  "kindAnthropic": "Anthropic",
+  "kindGemini": "Google Gemini",
+  "kindOpenai": "OpenAI-compatible",
+  "kindOllama": "Ollama (this network)",
+  "errProviderInUse": "The saved model configuration still uses this connection. Change the configuration first.",
+  "errProviderName": "A provider with this name exists.",
+  "errSecretStore": "This server has no secret key, so a key cannot be stored.",
   "navAdmin": "Admin",
   "adminAccess": "Access",
   "adminOwnerOnly": "Administration needs an owner token.",
@@ -1215,5 +1260,16 @@
   "tokenAdultAllowed": "Explicit novels allowed",
   "tokenAdultNot": "Explicit novels not allowed",
   "tokensNone": "No tokens.",
-  "adminTitle": "Administration"
+  "adminTitle": "Administration",
+  "adminAudit": "Changes",
+  "auditHint": "Who changed the server's configuration, and which fields. Values and keys are never recorded.",
+  "auditNone": "Nothing has been changed yet.",
+  "auditBy": "by {name}",
+  "@auditBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
