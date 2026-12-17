@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28250-481c-7974-850c-0f95e6c38852
+status: draft
+created_at: '2026-12-17T04:43:49Z'
+updated_at: '2026-12-17T04:43:49Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'The owner can keep provider connections and their API keys in the database: keys are sealed, write-only and every change is audited'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A key appears in a response, a log, the audit trail or the stored row in the clear, a non-owner reaches it, or a sealed key opens under another row
+evidence: []
+links:
+- path: src/novelist/adapters/secret_box.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/admin.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

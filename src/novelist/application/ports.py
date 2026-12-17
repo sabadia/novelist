@@ -8,6 +8,7 @@ from decimal import Decimal
 from types import TracebackType
 from typing import Any, Protocol, Self
 
+from novelist.domain.admin import AuditEntry, ProviderRecord
 from novelist.domain.auth import Role, TokenRecord
 from novelist.domain.canon import (
     Assertion,
@@ -65,6 +66,22 @@ class StaleVersionError(Exception):
 
     def __reduce__(self) -> tuple[object, ...]:
         return (type(self), (self.current,))
+
+
+class SecretStoreNotConfiguredError(Exception):
+    """A key was to be stored or read but the server has no ``NOVELIST_SECRET_KEY``."""
+
+    code = "secret_store.not_configured"
+
+
+class SecretUnreadableError(Exception):
+    """A stored key cannot be opened: the secret key changed, or the stored value was altered."""
+
+    code = "secret_store.unreadable"
+
+
+class ProviderNameTakenError(Exception):
+    code = "provider.name_taken"
 
 
 class EntityInUseError(Exception):
@@ -473,6 +490,84 @@ class PairingStore(Protocol):
         ...
 
 
+class SecretBox(Protocol):
+    """Seals a secret so it can be kept in the database, and opens it again. The ``context`` names
+    what the secret belongs to; a sealed value opens only under the context it was sealed for."""
+
+    @property
+    def configured(self) -> bool: ...
+
+    def seal(self, plaintext: str, context: str) -> bytes:
+        """Raises :class:`SecretStoreNotConfiguredError`."""
+        ...
+
+    def open(self, blob: bytes, context: str) -> str:
+        """Raises :class:`SecretUnreadableError` for anything that does not open."""
+        ...
+
+
+class ProviderStore(Protocol):
+    async def all(self) -> list[ProviderRecord]: ...
+
+    async def get(self, provider_id: str) -> ProviderRecord | None: ...
+
+    async def create(
+        self,
+        *,
+        name: str,
+        provider: str,
+        base_url: str | None,
+        key_blob: bytes | None,
+        key_last4: str | None,
+        created_by: str | None,
+    ) -> ProviderRecord:
+        """Raises :class:`ProviderNameTakenError`."""
+        ...
+
+    async def update(
+        self, provider_id: str, *, version: int, name: str | None, base_url: str | None
+    ) -> ProviderRecord:
+        """Raises :class:`NotFoundError`, :class:`StaleVersionError` and
+        :class:`ProviderNameTakenError`."""
+        ...
+
+    async def set_key(
+        self, provider_id: str, *, blob: bytes | None, last4: str | None
+    ) -> ProviderRecord:
+        """Store a sealed key, or remove it with ``None``. Raises :class:`NotFoundError`."""
+        ...
+
+    async def delete(self, provider_id: str) -> None:
+        """Raises :class:`NotFoundError`."""
+        ...
+
+
+class AuditStore(Protocol):
+    async def record(
+        self,
+        *,
+        token_id: str | None,
+        token_name: str,
+        action: str,
+        target_kind: str,
+        target_id: str | None,
+        fields: Sequence[str] = (),
+    ) -> None: ...
+
+    async def page(self, *, before: str | None = None, limit: int = 50) -> list[AuditEntry]:
+        """Newest first."""
+        ...
+
+
+class ConfigState(Protocol):
+    """A counter that goes up whenever the database configuration changes, so a worker can tell
+    that what it loaded is out of date."""
+
+    async def version(self) -> int: ...
+
+    async def bump(self) -> int: ...
+
+
 class WorkerStatusStore(Protocol):
     async def beat(self, worker_id: str, version: str, *, now: dt.datetime) -> None: ...
 
@@ -628,6 +723,15 @@ class UnitOfWork(Protocol):
 
     @property
     def workers(self) -> WorkerStatusStore: ...
+
+    @property
+    def providers(self) -> ProviderStore: ...
+
+    @property
+    def audit(self) -> AuditStore: ...
+
+    @property
+    def config(self) -> ConfigState: ...
 
     async def __aenter__(self) -> Self: ...
 

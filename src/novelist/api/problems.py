@@ -22,6 +22,8 @@ from novelist.application.ports import (
     LeaseHeldError,
     LeaseLostError,
     NotFoundError,
+    ProviderNameTakenError,
+    SecretStoreNotConfiguredError,
     StaleVersionError,
 )
 from novelist.domain.canon import CanonError
@@ -98,6 +100,8 @@ def respond(
 # Domain errors a route may let through, with the status and title each means to a client.
 _DOMAIN: dict[type[Exception], tuple[int, str]] = {
     NotFoundError: (404, "Not found"),
+    ProviderNameTakenError: (409, "A connection with this name already exists"),
+    SecretStoreNotConfiguredError: (409, "The server has no secret key to store keys with"),
     EntityInUseError: (409, "Canon still refers to this entity"),
     JobStateError: (409, "The job is not in a state that allows this"),
     LeaseHeldError: (409, "Another worker holds this job"),

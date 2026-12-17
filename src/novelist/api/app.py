@@ -12,10 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
+from novelist.adapters.secret_box import AesGcmSecretBox
 from novelist.api import docs, problems, webapp
 from novelist.api.ratelimit import RateLimitMiddleware
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
+    admin,
     bible,
     branches,
     canon,
@@ -76,6 +78,7 @@ def create_app(
         app.state.engine = sessions.kw["bind"]
     app.state.jobs = jobs
     app.state.models_file = lambda: (settings or get_settings()).models_file
+    app.state.secret_box = AesGcmSecretBox.from_setting((settings or get_settings()).secret_key)
     app.state.adult_content = lambda: (settings or get_settings()).adult_content
     app.state.jobs_factory = lambda: _durable_jobs(app, settings)
     active = settings or get_settings()
@@ -112,6 +115,7 @@ def create_app(
     app.include_router(health.router)
     app.include_router(server.router)
     app.include_router(tokens.router)
+    app.include_router(admin.router)
     app.include_router(novels.router)
     app.include_router(bible.router)
     app.include_router(story.router)

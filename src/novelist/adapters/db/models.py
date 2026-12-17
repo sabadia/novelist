@@ -509,3 +509,55 @@ class IdempotencyKeyRow(Base):
         PrimaryKeyConstraint("principal", "key"),
         Index("idempotency_created", "created_at"),
     )
+
+
+class ProviderConnectionRow(Base):
+    """A named connection to a model provider. The key is sealed (AES-GCM) and never read back
+    except by the code that signs in with it."""
+
+    __tablename__ = "provider_connections"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    provider: Mapped[str] = mapped_column(Text)
+    base_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    key_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    key_last4: Mapped[str | None] = mapped_column(Text, nullable=True)
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+    created_by: Mapped[str | None] = mapped_column(
+        ID, ForeignKey("api_tokens.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[dt.datetime] = _created()
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (Index("provider_connections_name", func.lower(name), unique=True),)
+
+
+class AdminAuditRow(Base):
+    """Who changed the configuration, when and what: field names only, never values."""
+
+    __tablename__ = "admin_audit"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    at: Mapped[dt.datetime] = _created()
+    token_id: Mapped[str | None] = mapped_column(
+        ID, ForeignKey("api_tokens.id", ondelete="SET NULL"), nullable=True
+    )
+    token_name: Mapped[str] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text)
+    target_kind: Mapped[str] = mapped_column(Text)
+    target_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fields: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
+
+
+class ConfigStateRow(Base):
+    """One row whose version goes up with every change to the database configuration."""
+
+    __tablename__ = "config_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[int] = mapped_column(BigInteger, server_default="1")
+
+    __table_args__ = (CheckConstraint("id = 1", name="config_state_single"),)

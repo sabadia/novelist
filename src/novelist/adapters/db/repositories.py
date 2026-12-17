@@ -43,6 +43,7 @@ from novelist.adapters.db.models import (
     StaleMarkRow,
 )
 from novelist.adapters.db.pairing import SqlPairing
+from novelist.adapters.db.providers import SqlAudit, SqlConfigState, SqlProviders
 from novelist.adapters.db.tokens import SqlTokens
 from novelist.adapters.db.vector import to_literal
 from novelist.adapters.db.workers import SqlWorkers
@@ -938,6 +939,9 @@ class SqlUnitOfWork:
     tokens: SqlTokens
     pairing: SqlPairing
     workers: SqlWorkers
+    providers: SqlProviders
+    audit: SqlAudit
+    config: SqlConfigState
 
     def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = factory
@@ -957,6 +961,9 @@ class SqlUnitOfWork:
         self.tokens = SqlTokens(self._session)
         self.pairing = SqlPairing(self._session)
         self.workers = SqlWorkers(self._session)
+        self.providers = SqlProviders(self._session)
+        self.audit = SqlAudit(self._session)
+        self.config = SqlConfigState(self._session)
         return self
 
     async def __aexit__(
