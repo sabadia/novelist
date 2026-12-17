@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28416-8b9d-7e72-87fc-a0effa04a6e3
+status: draft
+created_at: '2026-12-17T12:59:59Z'
+updated_at: '2026-12-17T12:59:59Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The release image carries the web app built at the tag, the zip is attached to the release, and the app's version follows the release
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A release image has no app, the zip is missing from the release, or the app version stays behind the server's
+evidence: []
+links:
+- path: .github/workflows/release.yml
+  start_line: null
+  end_line: null
+- path: release-please-config.json
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
