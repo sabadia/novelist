@@ -12,6 +12,10 @@ on:
       tag:
         description: "Publish the artifacts of this existing tag (for example v1.0.0)"
         required: true
+      apps_only:
+        description: "Build and attach only the apps (not the wheel, PyPI or the image), to redo a failed app build"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,7 +85,7 @@ jobs:
     name: Build the wheel
     needs: [target]
     # A skipped release-please job (a manual run) would otherwise skip everything after it.
-    if: always() && needs.target.result == 'success'
+    if: always() && needs.target.result == 'success' && inputs.apps_only != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -138,7 +142,7 @@ jobs:
   web:
     name: Build the web app
     needs: [target]
-    if: always() && needs.target.result == 'success'
+    if: always() && needs.target.result == 'success' && inputs.apps_only != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -217,12 +221,16 @@ jobs:
       - if: matrix.target == 'android'
         name: Fetch the NDK, trying again if the download is broken
         run: |
+          # The job's shell has pipefail on, and `yes` ends with SIGPIPE when sdkmanager stops reading, so
+          # the pipe would always count as failed.
+          set +o pipefail
           ndk=28.2.13676358
           for attempt in 1 2 3; do
             if yes 2>/dev/null | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${ndk}" >/dev/null \
               && [ -f "${ANDROID_HOME}/ndk/${ndk}/source.properties" ]; then
               exit 0
             fi
+            echo "NDK download failed (attempt ${attempt})." >&2
             rm -rf "${ANDROID_HOME}/ndk/${ndk}"
             sleep $((attempt * 20))
           done

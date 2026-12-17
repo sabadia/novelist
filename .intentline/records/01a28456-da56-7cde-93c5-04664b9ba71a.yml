@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a28456-da56-7cde-93c5-04664b9ba71a
+status: draft
+created_at: '2026-12-17T14:10:14Z'
+updated_at: '2026-12-17T14:10:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'The release builds the Android app: the NDK step does not fail on SIGPIPE, and a failed app build can be redone without republishing the wheel or image'
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The Android release job fails at the NDK step again, or apps_only republishes PyPI or the image
+evidence: []
+links:
+- path: .github/workflows/release.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
