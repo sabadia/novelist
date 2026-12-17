@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/core/branch.dart';
+import 'package:novelist_app/design/pressable.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/design/typography.dart';
 import 'package:novelist_app/features/auth/session.dart';
@@ -188,36 +189,27 @@ class _SceneList extends StatelessWidget {
               );
             }
             final scene = row as SceneSummary;
-            return Semantics(
-              button: true,
+            return Pressable(
               selected: scene.id == current,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.of(context).pop(scene.id),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 8,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.sceneLabel(scene.ordinal),
-                          style: scene.id == current
-                              ? theme.textTheme.small.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                )
-                              : theme.textTheme.small,
-                        ),
+              onTap: () => Navigator.of(context).pop(scene.id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.sceneLabel(scene.ordinal),
+                        style: scene.id == current
+                            ? theme.textTheme.small.copyWith(
+                                fontWeight: FontWeight.w700,
+                              )
+                            : theme.textTheme.small,
                       ),
-                      scene.revisionId != null
-                          ? ShadBadge.secondary(child: Text(l10n.sceneWritten))
-                          : ShadBadge.outline(
-                              child: Text(l10n.sceneNotWritten),
-                            ),
-                    ],
-                  ),
+                    ),
+                    scene.revisionId != null
+                        ? ShadBadge.secondary(child: Text(l10n.sceneWritten))
+                        : ShadBadge.outline(child: Text(l10n.sceneNotWritten)),
+                  ],
                 ),
               ),
             );

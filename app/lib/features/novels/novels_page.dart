@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
+import 'package:novelist_app/design/pressable.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/adult/adult.dart';
 import 'package:novelist_app/features/adult/adult_widgets.dart';
@@ -92,7 +93,7 @@ class _NovelCard extends StatelessWidget {
     final language = novel.language == NovelViewLanguageEnum.bn
         ? l10n.novelLanguageBn
         : l10n.novelLanguageEn;
-    return GestureDetector(
+    return Pressable(
       onTap: () => context.go('/novels/${novel.id}'),
       child: ShadCard(
         padding: const EdgeInsets.all(16),

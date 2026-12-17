@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:novelist_app/core/locale.dart';
 import 'package:novelist_app/core/preferences.dart';
+import 'package:novelist_app/design/pressable.dart';
 import 'package:novelist_app/design/accent.dart';
 import 'package:novelist_app/design/theme_settings.dart';
 import 'package:novelist_app/features/adult/adult.dart';
@@ -291,26 +292,24 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: ShadTooltip(
-        builder: (_) => Text(label),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected
-                    ? theme.colorScheme.foreground
-                    : theme.colorScheme.border,
-                width: selected ? 3 : 1,
-              ),
+    return ShadTooltip(
+      builder: (_) => Text(label),
+      child: Pressable(
+        label: label,
+        selected: selected,
+        radius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected
+                  ? theme.colorScheme.foreground
+                  : theme.colorScheme.border,
+              width: selected ? 3 : 1,
             ),
           ),
         ),
