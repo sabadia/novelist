@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a28427-3fe9-79b9-93e7-d1a862bd3a35
+status: draft
+created_at: '2026-12-17T13:18:14Z'
+updated_at: '2026-12-17T13:18:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A visitor who knows nothing can sign in to the app, use every screen, set up the server from the Admin area, get and build the app, and knows what is not verified
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The guide names a screen, setting, file or release asset the code does not have, or hides a limitation
+evidence: []
+links:
+- path: documentation/guides/app.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

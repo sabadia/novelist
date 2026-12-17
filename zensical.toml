@@ -10,6 +10,7 @@ nav = [
   "getting-started.md",
   { "Guides" = [
     "guides/writing-a-novel.md",
+    "guides/app.md",
     "guides/api.md",
     "guides/models.md",
     "guides/adult-fiction.md",
