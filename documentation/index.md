@@ -45,8 +45,8 @@ You host it yourself. You drive it from the **app** (web, Windows, macOS, Linux,
 
 ## Status
 
-Novelist is at the **1.x** series (see [Downloads and releases](releases.md) for the current version). The `/v1` REST contract and the command line are stable (CI blocks
-breaking changes), and the pipeline, revision tools, exports, container stack, backups, web app and
+Novelist is in the **1.x** series (see [Downloads and releases](releases.md) for the current version). The `/v1` REST
+contract is stable (CI blocks breaking changes) and the command line is meant to stay stable too. The pipeline, revision tools, exports, container stack, backups, web app and
 the desktop and phone apps are built and tested. That is a statement about the interface and the
 engineering, not about output quality: the pipeline has written complete three-chapter novels in English and
 Bangla and one 26-chapter economy-tier run with real models ([Quality and cost](quality.md) has the
