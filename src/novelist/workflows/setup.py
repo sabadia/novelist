@@ -16,7 +16,7 @@ from novelist.domain.content import AGE_PREDICATE, age_problems
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobStatus
 from novelist.domain.manuscript import Chapter, Entity, EntityKind, Novel, Scene
-from novelist.workflows import floor, prompts
+from novelist.workflows import floor, genre, prompts
 from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.services import Gates, Services, Steps
 
@@ -258,6 +258,7 @@ async def run_setup(
                 prompts.bible(novel.title, novel.language, params.brief),
                 novel_id=novel_id,
                 job_id=job_id,
+                addendum=genre.addendum(services, novel, Role.ARCHITECT),
             ),
         )
         await _require_clean(steps, "floor-bible", services, novel, floor.bible_text(bible))
@@ -280,6 +281,7 @@ async def run_setup(
                 prompts.outline(novel, novel.language, params.chapters, params.scenes_per_chapter),
                 novel_id=novel_id,
                 job_id=job_id,
+                addendum=genre.addendum(services, novel, Role.OUTLINER),
             ),
         )
         await _require_clean(steps, "floor-outline", services, novel, floor.outline_text(result))

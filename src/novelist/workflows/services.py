@@ -11,6 +11,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
+from novelist.agents.genres import PackLibrary
 from novelist.agents.runner import RoleRunner
 from novelist.application.ports import Embedder, SafetyClassifier, UnitOfWork
 from novelist.domain.drafts import DraftLimits
@@ -84,3 +85,4 @@ class Services:
     config: PipelineConfig = field(default_factory=PipelineConfig)
     classifier: SafetyClassifier | None = None  # the safety floor's second layer
     real_names: frozenset[str] = frozenset()  # names of real people the floor refuses
+    packs: PackLibrary = field(default_factory=PackLibrary)  # craft guidance by genre

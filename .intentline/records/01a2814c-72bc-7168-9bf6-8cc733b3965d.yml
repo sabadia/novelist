@@ -1,0 +1,76 @@
+schema_version: 1
+id: 01a2814c-72bc-7168-9bf6-8cc733b3965d
+status: draft
+created_at: '2026-12-17T00:00:00Z'
+updated_at: '2026-12-17T00:00:00Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Give each role of an adult novel the craft guidance of its genre: public packs in plain clinical language for English and Bangla, plus an optional private directory whose text is added after them, so explicit vocabulary and samples never enter the repository. The guidance depends on the novel''s lanes, dialect, form and dialogue format, so it travels with each request.'
+constraints: []
+rejected:
+- option: 'Putting the guidance in the agent''s fixed instructions: agents are built once at startup and serve every novel. Listing explicit words in the test that guards the public packs: it stores their hashes instead.'
+  reason: ''
+assumptions: []
+falsifier: A public pack contains a word on the blocklist, a lane the author did not choose is not marked as forbidden, or private text reaches a role that should not get it.
+evidence: []
+links:
+- path: .gitignore
+  start_line: null
+  end_line: null
+- path: documentation/reference/errors.md
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/durable/runtime.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/genres/__init__.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/genres/erotica_bn.toml
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/genres/erotica_en.toml
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/runner.py
+  start_line: null
+  end_line: null
+- path: src/novelist/config.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/genre.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/repair.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/services.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/setup.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_genre_pipeline.py
+  start_line: null
+  end_line: null
+- path: tests/support/scripted.py
+  start_line: null
+  end_line: null
+- path: tests/test_genre_packs.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

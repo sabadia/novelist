@@ -152,3 +152,7 @@ Desktop.ini
 # Operator model chains reference key variable names only, but stay local
 /models.toml
 !.env.example
+
+# Private genre packs: explicit vocabulary and style samples never go in the repository
+/genre-packs/
+*.private.toml

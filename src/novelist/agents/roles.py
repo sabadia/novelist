@@ -207,6 +207,12 @@ class RoleDeps(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     stable_prefix: str = ""
+    # Craft guidance for this novel's genre. It depends on the novel, so it rides with the request.
+    addendum: str = ""
+
+
+def _addendum(context: RunContext[RoleDeps | None]) -> str:
+    return context.deps.addendum if context.deps else ""
 
 
 def _prefix(context: RunContext[RoleDeps | None]) -> str:
@@ -233,7 +239,7 @@ def role_agent(
     return Agent(
         model,
         name=f"{role.value}-{language}{name_suffix}",
-        instructions=[instructions, _prefix],
+        instructions=[instructions, _addendum, _prefix],
         output_type=schema,
         deps_type=RoleDeps | None,
         model_settings=ModelSettings(max_tokens=OUTPUT_TOKEN_LIMITS[role]),

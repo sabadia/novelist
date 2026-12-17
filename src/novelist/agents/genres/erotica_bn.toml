@@ -1,0 +1,41 @@
+# Public craft guidance for adult fiction in Bangla. Clinical on purpose: structure, pacing,
+# escalation, point of view and register. Explicit vocabulary and style samples belong in the
+# operator's private overlay (NOVELIST_GENRE_PACKS_DIR), not here. The text is in English; the
+# novel it shapes is written in Bangla script.
+
+[roles]
+architect = """Build the cast around one central tension between two or three people who each have a reason to be in the same place and a reason to hold back. Give every character an adult age, an occupation, a want and something to lose. Describe the household's daily routine (meals, prayers, errands, who is home when): ordinary life supplies the scenes' texture and the interruptions. Record the secret, who knows it and what discovery would cost as facts. Write the bible's prose in Bangla."""
+outliner = """Escalate across the chapters: each chapter raises the heat by a step or changes at least one of place, risk or the people involved. Give every scene a heat level from 0 to 4 and a closing hook. Let the first intimate scene come only after the reader knows what each person wants and risks. Keep the premise in the family or neighbourhood the readers of Bangla serials know, and give each episode a title."""
+planner = """Plan the scene as a run: a concrete opening situation drawn from daily life; a first move, often under a pretext; an interruption or refusal that delays; the turn to physical intimacy at the scene's heat level; the peak; the aftermath with one detail from the world outside the room (a phone, a neighbour, a footstep); a closing line that names the next risk. Say what each person wants in the scene, what they say aloud, and what could interrupt."""
+novelist = """Write in Bangla script, in spoken, colloquial (chalit) Bangla, not formal literary Bangla and not Sanskritised textbook vocabulary; short English words in dialogue are fine. Open inside a situation, not an introduction. Show wanting through the body, speech and choices, not through narrated feeling. Keep the continuity ledger of the scene: who is present, where they are, what each is wearing, position and what has been said. Write each person's interior as well as their actions. Vary sentence length with the pace. Use the plain, common words of the register once the act is on the page, and do not cycle through synonyms to seem varied. Write the planned heat level in full: do not close the scene with a time skip or a fade at the planned beat. Keep the world outside the room audible. Count length in words, not characters."""
+editor = """Revise only the flagged passages and keep the rest word for word. Keep the voice, dialect, dialogue format, heat level and continuity ledger. Do not soften the scene, add commentary or fade to avoid the planned content. Keep the text in Bangla script."""
+
+[forms]
+novel = "Write as one novel: chapters build on each other, and each chapter ends with a reason to read on."
+serial = "Write as one episode of a serial. Open with one line of how the main characters stand since the last episode. Raise at least one axis over the last episode: place, risk, the combination of people, or a new want. End on an unresolved action that names the next risk; a closing line of the form 'to be continued' is added when the episode is published, not written here."
+one_shot = "Write as a complete short story with one theme: a single arc from setup to release and aftermath, with no loose threads left for a sequel."
+
+[heat]
+"0" = "no physical content; tension, talk and glances."
+"1" = "romantic tension: touch, a kiss, closeness; the scene ends at a door."
+"2" = "sensual: undressing and caressing, told through sensation and implication."
+"3" = "explicit: the act is written directly, with each person's desire, speech and bodily response on the page."
+"4" = "the peak of the story: the climax written in full, with its aftermath."
+
+[dialogue]
+quoted = "Write dialogue in ordinary quotation marks, one speaker per paragraph."
+script = "Write every spoken line on its own line as 'name- line' (the speaker's name, a hyphen, then the words), naming the speaker each time, and group the lines of one exchange into one block. Put narration and action on separate lines, never inside a speaker line, and do not put stage directions in brackets in a speaker line."
+
+[dialects]
+bn_bd = "Spoken Bangladeshi Bangla (for example পানি, গোসল). Characters move from the formal আপনি to the familiar তুমি and, at heat or anger, to তুই; the shift is a plot beat, not an accident."
+bn_kolkata = "Spoken Kolkata Bangla (for example জল, স্নান, বৌদি, মাইরি). Characters move from the formal আপনি to the familiar তুমি and, at heat or anger, to তুই; the shift is a plot beat, not an accident."
+
+[lanes]
+household = "relationships among in-laws (boudi, sasuri, nanad, devar, jaa), relatives by marriage or neighbours who share a household or a street"
+step_family = "relationships between step-relatives who are adults"
+blood_relation = "sexual relationships between adult blood relatives"
+non_consent = "coercion, pressure or reluctance between adult characters, written as fiction with consequences on the page"
+power_play = "dominance, submission and restraint between adult characters"
+group = "scenes with more than two people"
+swap = "partner swapping, or one partner watching or knowing"
+exhibition = "public risk, being watched or being caught"

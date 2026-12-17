@@ -23,6 +23,7 @@ from novelist.adapters.durable.client import JobClient
 from novelist.adapters.model_config import load_classifier, load_embedder, load_registry
 from novelist.adapters.runtime import build_role_runner, job_is_adult, job_role_tiers
 from novelist.adapters.telemetry import configure_telemetry
+from novelist.agents.genres import PackLibrary
 from novelist.config import Settings, dbos_url
 from novelist.workflows.services import PipelineConfig, Services
 
@@ -64,6 +65,7 @@ def services_for(
         config=PipelineConfig(),
         classifier=load_classifier(path, environ),
         real_names=real_names(settings),
+        packs=PackLibrary(settings.genre_packs_dir),
     )
 
 

@@ -22,7 +22,7 @@ from novelist.domain.impact import StaleMark
 from novelist.domain.jobs import Lease
 from novelist.domain.projection import entering
 from novelist.domain.repairs import RepairProposal, within_bounds
-from novelist.workflows import prompts
+from novelist.workflows import genre, prompts
 from novelist.workflows.budget import retrying_when_funded
 from novelist.workflows.scene import SceneInputs, _branch, _check, _render, gather, on_stage
 from novelist.workflows.services import Gates, Services, Steps
@@ -143,6 +143,7 @@ async def _propose_one(
             ),
             novel_id=novel_id,
             job_id=job_id,
+            addendum=genre.addendum(services, inputs.novel, Role.EDITOR),
         )
         if (
             not check_draft(result.prose, inputs.novel.language, cfg.draft_limits)
