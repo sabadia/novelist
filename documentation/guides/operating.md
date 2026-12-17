@@ -262,7 +262,8 @@ if it was redeemed by someone else (`novelist token list` shows when it was made
 
 ## The web app
 
-The container image carries the Novelist web app and the API serves it at `/` (the API stays at `/v1`, its
+The published container image carries the Novelist web app (from the release after 1.2.0; 1.2.0 and earlier
+images hold the API alone, and `GET /v1/info` says which with `features.web_app`) and the API serves it at `/` (the API stays at `/v1`, its
 reference at `/docs`), so one address and one origin do both and no CORS is needed. Open the server's address
 in a browser, enter the address (the page's own) and a token or pairing code. Any path that is not a file gets
 the app's start page, so links into the app work; a mistyped API path is still a JSON problem, and a missing
@@ -276,7 +277,8 @@ file is a `404`.
   load; other files may be cached for an hour.
 - **Building the image yourself:** pass the built web app as a build context,
   `docker build --build-context web=app/build/web .`. Without it the image has no app and the API runs alone.
-- `GET /v1/info` reports `features.web_app`, so an app or script can tell.
+- `GET /v1/info` reports `features.web_app`, so an app or script can tell. Each release also attaches
+  `novelist-web.zip`, the same build, to the GitHub release.
 
 ## The API reference page
 
