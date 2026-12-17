@@ -5,6 +5,21 @@ API itself), and has builds for Linux, Windows, macOS, Android and iOS. The scre
 themes and the owner's administration area are described here. What has not been checked is listed at the
 [end](#what-is-not-verified).
 
+## A first look
+
+![A novel's overview in the light theme](../assets/screens/overview-light.png)
+
+The overview: progress, counts, spend and a button to write the next scenes. On a wide window the navigation is a
+side bar; on a phone it is a bar at the bottom.
+
+![The library in the dark theme](../assets/screens/library-dark.png)
+![The outline in the light theme](../assets/screens/outline-light.png)
+![The owner's Admin status page](../assets/screens/admin-status-dark.png)
+![A novel's overview on a phone, in the dark theme](../assets/screens/phone-overview-dark.png)
+
+*These images are rendered by the app's own tests from synthetic data, to show the look; they are not a recording
+of a real server. Light and dark follow the system unless you choose.*
+
 ## Getting it
 
 | Where | What you get |

@@ -194,6 +194,19 @@ writing scenes yourself: [Cookbook](https://novelist.slog.cloud/guides/cookbook/
 
 One Flutter app for every platform, in English and Bangla, light and dark, with an accent you can pick:
 
+<p align="center">
+  <img src="documentation/assets/screens/overview-light.png" alt="A novel's overview in the light theme: progress, chapters, scenes, words, scenes to review and spend" width="49%">
+  <img src="documentation/assets/screens/library-dark.png" alt="The library in the dark theme" width="49%">
+</p>
+<p align="center">
+  <img src="documentation/assets/screens/outline-light.png" alt="A novel's outline in the light theme" width="49%">
+  <img src="documentation/assets/screens/admin-status-dark.png" alt="The owner's Admin status page in the dark theme" width="49%">
+</p>
+
+<sub>Rendered by the app's own tests from synthetic data (a novel called "The Lighthouse"), to show the look; not a
+recording of a real server. `flutter test test/screenshots_test.dart` with `NOVELIST_SCREENSHOTS` set remakes them.</sub>
+
+
 - **Library and novel overview** with progress, spend and what is running.
 - **Outline** (chapters and scenes) and the **story bible** (characters, places, items, groups, rules, arcs,
   plot threads, foreshadowing).

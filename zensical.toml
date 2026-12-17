@@ -24,6 +24,7 @@ nav = [
   { "Concepts" = [
     "concepts/how-it-works.md",
     "concepts/data-model.md",
+    "concepts/languages.md",
     "concepts/glossary.md",
     "architecture.md",
     "threat-model.md",
