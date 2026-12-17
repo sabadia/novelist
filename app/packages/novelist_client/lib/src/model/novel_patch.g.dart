@@ -10,6 +10,8 @@ class _$NovelPatch extends NovelPatch {
   @override
   final BuiltList<String>? arcs;
   @override
+  final ContentProfile? content;
+  @override
   final String? premise;
   @override
   final String? styleGuide;
@@ -22,7 +24,12 @@ class _$NovelPatch extends NovelPatch {
       (NovelPatchBuilder()..update(updates))._build();
 
   _$NovelPatch._(
-      {this.arcs, this.premise, this.styleGuide, this.title, this.worldRules})
+      {this.arcs,
+      this.content,
+      this.premise,
+      this.styleGuide,
+      this.title,
+      this.worldRules})
       : super._();
   @override
   NovelPatch rebuild(void Function(NovelPatchBuilder) updates) =>
@@ -36,6 +43,7 @@ class _$NovelPatch extends NovelPatch {
     if (identical(other, this)) return true;
     return other is NovelPatch &&
         arcs == other.arcs &&
+        content == other.content &&
         premise == other.premise &&
         styleGuide == other.styleGuide &&
         title == other.title &&
@@ -46,6 +54,7 @@ class _$NovelPatch extends NovelPatch {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, arcs.hashCode);
+    _$hash = $jc(_$hash, content.hashCode);
     _$hash = $jc(_$hash, premise.hashCode);
     _$hash = $jc(_$hash, styleGuide.hashCode);
     _$hash = $jc(_$hash, title.hashCode);
@@ -58,6 +67,7 @@ class _$NovelPatch extends NovelPatch {
   String toString() {
     return (newBuiltValueToStringHelper(r'NovelPatch')
           ..add('arcs', arcs)
+          ..add('content', content)
           ..add('premise', premise)
           ..add('styleGuide', styleGuide)
           ..add('title', title)
@@ -72,6 +82,11 @@ class NovelPatchBuilder implements Builder<NovelPatch, NovelPatchBuilder> {
   ListBuilder<String>? _arcs;
   ListBuilder<String> get arcs => _$this._arcs ??= ListBuilder<String>();
   set arcs(ListBuilder<String>? arcs) => _$this._arcs = arcs;
+
+  ContentProfileBuilder? _content;
+  ContentProfileBuilder get content =>
+      _$this._content ??= ContentProfileBuilder();
+  set content(ContentProfileBuilder? content) => _$this._content = content;
 
   String? _premise;
   String? get premise => _$this._premise;
@@ -99,6 +114,7 @@ class NovelPatchBuilder implements Builder<NovelPatch, NovelPatchBuilder> {
     final $v = _$v;
     if ($v != null) {
       _arcs = $v.arcs?.toBuilder();
+      _content = $v.content?.toBuilder();
       _premise = $v.premise;
       _styleGuide = $v.styleGuide;
       _title = $v.title;
@@ -127,6 +143,7 @@ class NovelPatchBuilder implements Builder<NovelPatch, NovelPatchBuilder> {
       _$result = _$v ??
           _$NovelPatch._(
             arcs: _arcs?.build(),
+            content: _content?.build(),
             premise: premise,
             styleGuide: styleGuide,
             title: title,
@@ -137,6 +154,8 @@ class NovelPatchBuilder implements Builder<NovelPatch, NovelPatchBuilder> {
       try {
         _$failedField = 'arcs';
         _arcs?.build();
+        _$failedField = 'content';
+        _content?.build();
 
         _$failedField = 'worldRules';
         _worldRules?.build();

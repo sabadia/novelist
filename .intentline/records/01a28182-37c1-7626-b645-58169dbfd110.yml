@@ -1,0 +1,37 @@
+schema_version: 1
+id: 01a28182-37c1-7626-b645-58169dbfd110
+status: draft
+created_at: '2026-12-17T00:58:44Z'
+updated_at: '2026-12-17T00:58:44Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Expose the content profile and its consent boundary over the API and CLI: a server switch, owner-set consent per token, explicit novels hidden as not found without it, content on the novel endpoints, CLI commands, OpenAPI and Dart client.'
+constraints: []
+rejected:
+- option: 'A per-request lookup of each novel''s rating: the principal carries the explicit novel ids instead. Cross-field profile rules: JSON Schema cannot state them, so the contract would 422 valid-looking data.'
+  reason: ''
+assumptions: []
+falsifier: A token without consent can read, list, stream or start a job on an explicit novel, or the schema accepts a request the API refuses.
+evidence: []
+links:
+- path: src/novelist/api/routers/novels.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/tokens.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/deps.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/auth.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

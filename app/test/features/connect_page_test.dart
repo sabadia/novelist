@@ -28,6 +28,8 @@ FakeServer server() => FakeServer.healthy()
         'role': 'editor',
         'revoked': false,
         'grants': <String, Object?>{},
+        'adult_content': false,
+        'adult_content_at': null,
       });
     }
     return Reply.problem(401, 'pair.invalid_code');

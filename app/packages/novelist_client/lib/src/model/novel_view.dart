@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:novelist_client/src/model/content_profile.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,6 +14,7 @@ part 'novel_view.g.dart';
 ///
 /// Properties:
 /// * [arcs] 
+/// * [content] 
 /// * [id] 
 /// * [language] 
 /// * [premise] 
@@ -24,6 +26,9 @@ part 'novel_view.g.dart';
 abstract class NovelView implements Built<NovelView, NovelViewBuilder> {
   @BuiltValueField(wireName: r'arcs')
   BuiltList<String> get arcs;
+
+  @BuiltValueField(wireName: r'content')
+  ContentProfile get content;
 
   @BuiltValueField(wireName: r'id')
   String get id;
@@ -74,6 +79,11 @@ class _$NovelViewSerializer implements PrimitiveSerializer<NovelView> {
     yield serializers.serialize(
       object.arcs,
       specifiedType: const FullType(BuiltList, [FullType(String)]),
+    );
+    yield r'content';
+    yield serializers.serialize(
+      object.content,
+      specifiedType: const FullType(ContentProfile),
     );
     yield r'id';
     yield serializers.serialize(
@@ -139,6 +149,13 @@ class _$NovelViewSerializer implements PrimitiveSerializer<NovelView> {
             specifiedType: const FullType(BuiltList, [FullType(String)]),
           ) as BuiltList<String>;
           result.arcs.replace(valueDes);
+          break;
+        case r'content':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ContentProfile),
+          ) as ContentProfile;
+          result.content.replace(valueDes);
           break;
         case r'id':
           final valueDes = serializers.deserialize(

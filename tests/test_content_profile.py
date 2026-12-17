@@ -4,7 +4,6 @@ from pydantic import ValidationError
 from novelist.domain.content import (
     ContentProfile,
     Dialect,
-    DialogueFormat,
     Form,
     Genre,
     Lane,
@@ -36,18 +35,12 @@ def test_the_minimum_age_can_be_raised() -> None:
     assert ContentProfile(min_age=21).min_age == 21
 
 
-@pytest.mark.parametrize(
-    "fields",
-    [
-        {"rating": Rating.EXPLICIT},  # explicit needs the erotica genre
-        {"genre": Genre.EROTICA},  # erotica cannot be general
-        {"lanes": frozenset({Lane.GROUP})},  # lanes need an explicit novel
-        {"genre": Genre.EROTICA, "rating": Rating.MATURE, "lanes": frozenset({Lane.GROUP})},
-    ],
-)
-def test_inconsistent_profiles_are_rejected(fields: dict[str, object]) -> None:
-    with pytest.raises(ValidationError):
-        ContentProfile.model_validate(fields)
+def test_the_rating_alone_decides_whether_a_novel_is_explicit() -> None:
+    # The profile has no cross-field rules the API's schema could not state: safety follows the
+    # rating, so any combination of the other fields is a valid profile.
+    assert ContentProfile(rating=Rating.EXPLICIT).explicit
+    assert not ContentProfile(genre=Genre.EROTICA, rating=Rating.MATURE).explicit
+    assert not ContentProfile(lanes=frozenset({Lane.GROUP})).explicit
 
 
 def test_every_lane_is_off_unless_chosen() -> None:
@@ -58,20 +51,23 @@ def test_every_lane_is_off_unless_chosen() -> None:
     assert chosen.lanes == frozenset(Lane)
 
 
-def test_the_dialect_must_match_the_language() -> None:
-    ContentProfile(dialect=Dialect.EN).check_language("en")
-    ContentProfile(dialect=Dialect.BN_BD).check_language("bn")
-    for dialect, language in [(Dialect.EN, "bn"), (Dialect.BN_KOLKATA, "en")]:
-        with pytest.raises(ValueError, match="dialect"):
-            ContentProfile(dialect=dialect).check_language(language)
-    with pytest.raises(ValueError, match="script"):
-        ContentProfile(dialogue_format=DialogueFormat.SCRIPT).check_language("en")
+def test_a_dialect_of_the_other_language_is_dropped_and_the_rest_kept() -> None:
+    kept = ContentProfile(dialect=Dialect.BN_BD, form=Form.SERIAL, min_age=21)
+    assert kept.fitted_to("bn") is kept
+    fitted = kept.fitted_to("en")
+    assert fitted.dialect is None and fitted.form is Form.SERIAL and fitted.min_age == 21
+    assert ContentProfile(dialect=Dialect.EN).fitted_to("en").dialect is Dialect.EN
+    assert ContentProfile(dialect=Dialect.EN).fitted_to("bn").dialect is None
+    assert ContentProfile().fitted_to("bn") == ContentProfile()
 
 
-def test_a_word_range_must_be_ordered() -> None:
+def test_a_word_range_is_put_in_order_and_bounded() -> None:
     assert WordRange(low=2800, high=3200).high == 3200
-    with pytest.raises(ValidationError):
-        WordRange(low=3200, high=2800)
+    reversed_ = WordRange(low=3200, high=2800)
+    assert (reversed_.low, reversed_.high) == (2800, 3200)
+    for bad in ({"low": 0, "high": 5}, {"low": 1, "high": 100_001}):
+        with pytest.raises(ValidationError):
+            WordRange.model_validate(bad)
 
 
 def test_an_explicit_novel_needs_every_character_to_have_an_age() -> None:
@@ -90,3 +86,18 @@ def test_problems_carry_codes_not_names() -> None:
     problems = age_problems(EXPLICIT, {"Hidden Name": 12}, names=["Other Name"])
     assert problems == ["floor.age_missing", "floor.minor"]
     assert all("Name" not in p for p in problems)
+
+
+def test_a_repeated_lane_is_refused_not_tidied() -> None:
+    assert ContentProfile.model_validate({"lanes": ["group", "swap"]}).lanes == {
+        Lane.GROUP,
+        Lane.SWAP,
+    }
+    with pytest.raises(ValidationError):
+        ContentProfile.model_validate({"lanes": ["group", "group"]})
+
+
+@pytest.mark.parametrize("bad", [[{}], [[]], [1], ["nonsense"], "group"])
+def test_lanes_that_are_not_lanes_are_a_validation_error_never_a_crash(bad: object) -> None:
+    with pytest.raises(ValidationError):
+        ContentProfile.model_validate({"lanes": bad})

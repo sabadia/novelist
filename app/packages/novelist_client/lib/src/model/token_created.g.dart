@@ -8,6 +8,10 @@ part of 'token_created.dart';
 
 class _$TokenCreated extends TokenCreated {
   @override
+  final bool adultContent;
+  @override
+  final DateTime? adultContentAt;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? expiresAt;
@@ -28,7 +32,9 @@ class _$TokenCreated extends TokenCreated {
       (TokenCreatedBuilder()..update(updates))._build();
 
   _$TokenCreated._(
-      {this.createdAt,
+      {required this.adultContent,
+      this.adultContentAt,
+      this.createdAt,
       this.expiresAt,
       required this.grants,
       required this.id,
@@ -48,6 +54,8 @@ class _$TokenCreated extends TokenCreated {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is TokenCreated &&
+        adultContent == other.adultContent &&
+        adultContentAt == other.adultContentAt &&
         createdAt == other.createdAt &&
         expiresAt == other.expiresAt &&
         grants == other.grants &&
@@ -61,6 +69,8 @@ class _$TokenCreated extends TokenCreated {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, adultContent.hashCode);
+    _$hash = $jc(_$hash, adultContentAt.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, expiresAt.hashCode);
     _$hash = $jc(_$hash, grants.hashCode);
@@ -76,6 +86,8 @@ class _$TokenCreated extends TokenCreated {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'TokenCreated')
+          ..add('adultContent', adultContent)
+          ..add('adultContentAt', adultContentAt)
           ..add('createdAt', createdAt)
           ..add('expiresAt', expiresAt)
           ..add('grants', grants)
@@ -91,6 +103,15 @@ class _$TokenCreated extends TokenCreated {
 class TokenCreatedBuilder
     implements Builder<TokenCreated, TokenCreatedBuilder> {
   _$TokenCreated? _$v;
+
+  bool? _adultContent;
+  bool? get adultContent => _$this._adultContent;
+  set adultContent(bool? adultContent) => _$this._adultContent = adultContent;
+
+  DateTime? _adultContentAt;
+  DateTime? get adultContentAt => _$this._adultContentAt;
+  set adultContentAt(DateTime? adultContentAt) =>
+      _$this._adultContentAt = adultContentAt;
 
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
@@ -133,6 +154,8 @@ class TokenCreatedBuilder
   TokenCreatedBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _adultContent = $v.adultContent;
+      _adultContentAt = $v.adultContentAt;
       _createdAt = $v.createdAt;
       _expiresAt = $v.expiresAt;
       _grants = $v.grants.toBuilder();
@@ -164,6 +187,9 @@ class TokenCreatedBuilder
     try {
       _$result = _$v ??
           _$TokenCreated._(
+            adultContent: BuiltValueNullFieldError.checkNotNull(
+                adultContent, r'TokenCreated', 'adultContent'),
+            adultContentAt: adultContentAt,
             createdAt: createdAt,
             expiresAt: expiresAt,
             grants: grants.build(),

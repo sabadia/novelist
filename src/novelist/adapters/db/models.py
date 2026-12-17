@@ -302,6 +302,9 @@ class ApiTokenRow(Base):
     revoked: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_at: Mapped[dt.datetime] = _created()
     expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    adult_content_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )  # when the owner allowed explicit novels
 
     __table_args__ = (CheckConstraint("role in ('owner', 'editor', 'viewer')", name="tokens_role"),)
 
@@ -317,6 +320,7 @@ class PairingCodeRow(Base):
     role: Mapped[str] = mapped_column(Text)
     token_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     grants: Mapped[dict[str, str]] = mapped_column(JSONB, server_default="{}")
+    adult_content: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_by: Mapped[str | None] = mapped_column(
         ID, ForeignKey("api_tokens.id", ondelete="SET NULL"), nullable=True
     )

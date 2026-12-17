@@ -26,10 +26,44 @@ def create(
     language: Annotated[str, typer.Option(help="en or bn.")] = "en",
     premise: Annotated[str, typer.Option(help="What it is about.")] = "",
     style_guide: Annotated[str, typer.Option(help="Voice and style notes.")] = "",
+    genre: Annotated[str, typer.Option(help="literary or erotica.")] = "literary",
+    rating: Annotated[str, typer.Option(help="general, mature or explicit.")] = "general",
+    form: Annotated[str, typer.Option(help="novel, serial or one_shot.")] = "novel",
+    lane: Annotated[
+        list[str] | None,
+        typer.Option(help="A theme the author allows (explicit novels). Repeatable."),
+    ] = None,
+    dialect: Annotated[str | None, typer.Option(help="en, bn_bd or bn_kolkata.")] = None,
+    dialogue_format: Annotated[str, typer.Option(help="quoted or script.")] = "quoted",
+    min_age: Annotated[int, typer.Option(min=18, max=99, help="Youngest allowed age.")] = 18,
+    chapter_words: Annotated[
+        str | None, typer.Option(help="Words per chapter as LOW-HIGH, such as 2800-3200.")
+    ] = None,
     json: Json = False,
 ) -> None:
     """Create an empty novel and print its id."""
-    body = {"title": title, "language": language, "premise": premise, "style_guide": style_guide}
+    content: dict[str, object] = {
+        "genre": genre,
+        "rating": rating,
+        "form": form,
+        "lanes": sorted(set(lane or [])),
+        "dialogue_format": dialogue_format,
+        "min_age": min_age,
+    }
+    if dialect is not None:
+        content["dialect"] = dialect
+    if chapter_words is not None:
+        low, _, high = chapter_words.partition("-")
+        if not (low.isdigit() and high.isdigit()):
+            fail("--chapter-words looks like 2800-3200.", INVALID)
+        content["chapter_words"] = {"low": int(low), "high": int(high)}
+    body = {
+        "title": title,
+        "language": language,
+        "premise": premise,
+        "style_guide": style_guide,
+        "content": content,
+    }
     emit(
         api().request("POST", "/v1/novels", body=body).json(), as_json=json, text=lambda d: d["id"]
     )
@@ -60,19 +94,26 @@ def edit(
     title: Annotated[str | None, typer.Option(help="The novel's title.")] = None,
     premise: Annotated[str | None, typer.Option(help="What the novel is about.")] = None,
     style_guide: Annotated[str | None, typer.Option(help="Voice and style notes.")] = None,
+    lane: Annotated[
+        list[str] | None,
+        typer.Option(help="Replace the allowed themes with these. Repeatable."),
+    ] = None,
     if_match: Annotated[
         str | None, typer.Option(help="The version you read; default: current.")
     ] = None,
     json: Json = False,
 ) -> None:
-    """Change the title or the brief."""
-    body = {
+    """Change the title, the brief or the allowed themes."""
+    body: dict[str, object] = {
         k: v
         for k, v in {"title": title, "premise": premise, "style_guide": style_guide}.items()
         if v is not None
     }
+    if lane is not None:
+        current = api().get(f"/v1/novels/{parse_id(novel_id)}")["content"]
+        body["content"] = {**current, "lanes": sorted(set(lane))}
     if not body:
-        fail("Give at least one of --title, --premise, --style-guide.", INVALID)
+        fail("Give at least one of --title, --premise, --style-guide, --lane.", INVALID)
     emit(
         api().write("PATCH", f"/v1/novels/{parse_id(novel_id)}", body, if_match=if_match),
         as_json=json,

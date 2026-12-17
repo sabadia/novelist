@@ -25,6 +25,7 @@ FEATURES: dict[str, bool] = {
     "admin_config": False,
     "web_app": False,
     "worker_status": True,
+    "adult_content": False,  # on only when the operator turns it on (NOVELIST_ADULT_CONTENT)
 }
 """Optional parts of the server an app may use. A part turns on when its code is in this build."""
 
@@ -71,7 +72,11 @@ async def info(request: Request) -> Info:
         api_version=API_VERSION,
         app=AppCompatibility(min_version=MIN_APP_VERSION, max_version=None),
         languages=["en", "bn"],
-        features={**FEATURES, "web_app": bool(getattr(request.app.state, "serves_app", False))},
+        features={
+            **FEATURES,
+            "web_app": bool(getattr(request.app.state, "serves_app", False)),
+            "adult_content": bool(request.app.state.adult_content()),
+        },
         limits=LIMITS,
         max_job_usd=MAX_JOB_USD,
         max_novel_usd=MAX_NOVEL_USD,

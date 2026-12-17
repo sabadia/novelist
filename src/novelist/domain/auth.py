@@ -64,6 +64,7 @@ class TokenRecord:
     created_at: dt.datetime | None = None
     expires_at: dt.datetime | None = None
     grants: Mapping[str, Role] = field(default_factory=dict)  # novel id to the grant's role
+    adult_content_at: dt.datetime | None = None  # when the owner allowed explicit novels
 
     def usable(self, now: dt.datetime) -> bool:
         return not self.revoked and (self.expires_at is None or self.expires_at > now)
@@ -77,6 +78,10 @@ class Principal:
     name: str
     role: Role
     grants: Mapping[str, Role] = field(default_factory=dict)
+    adult: bool = False  # the owner allowed this token to see and write explicit novels
+    # The explicit novels this caller must not reach: all of them, unless it may see them. A
+    # novel here answers as not found, so its existence stays private.
+    hidden: frozenset[str] = frozenset()
 
     @property
     def is_owner(self) -> bool:
@@ -84,6 +89,8 @@ class Principal:
 
     def role_on(self, novel_id: str) -> Role | None:
         """The role this caller holds on a novel, or ``None`` if it cannot see the novel."""
+        if novel_id in self.hidden:
+            return None
         if self.is_owner:
             return Role.OWNER
         granted = self.grants.get(novel_id)

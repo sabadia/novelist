@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:novelist_client/src/model/content_profile.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,6 +14,7 @@ part 'novel_patch.g.dart';
 ///
 /// Properties:
 /// * [arcs] 
+/// * [content] - Lanes can change at any time. The genre and rating are fixed once the story bible exists, and the minimum age can only go up.
 /// * [premise] 
 /// * [styleGuide] 
 /// * [title] 
@@ -21,6 +23,10 @@ part 'novel_patch.g.dart';
 abstract class NovelPatch implements Built<NovelPatch, NovelPatchBuilder> {
   @BuiltValueField(wireName: r'arcs')
   BuiltList<String>? get arcs;
+
+  /// Lanes can change at any time. The genre and rating are fixed once the story bible exists, and the minimum age can only go up.
+  @BuiltValueField(wireName: r'content')
+  ContentProfile? get content;
 
   @BuiltValueField(wireName: r'premise')
   String? get premise;
@@ -62,6 +68,13 @@ class _$NovelPatchSerializer implements PrimitiveSerializer<NovelPatch> {
       yield serializers.serialize(
         object.arcs,
         specifiedType: const FullType.nullable(BuiltList, [FullType(String)]),
+      );
+    }
+    if (object.content != null) {
+      yield r'content';
+      yield serializers.serialize(
+        object.content,
+        specifiedType: const FullType.nullable(ContentProfile),
       );
     }
     if (object.premise != null) {
@@ -122,6 +135,14 @@ class _$NovelPatchSerializer implements PrimitiveSerializer<NovelPatch> {
           ) as BuiltList<String>?;
           if (valueDes == null) continue;
           result.arcs.replace(valueDes);
+          break;
+        case r'content':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ContentProfile),
+          ) as ContentProfile?;
+          if (valueDes == null) continue;
+          result.content.replace(valueDes);
           break;
         case r'premise':
           final valueDes = serializers.deserialize(

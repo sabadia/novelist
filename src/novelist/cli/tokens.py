@@ -26,6 +26,9 @@ def create(
             min=1, max=3650, help="Days until the token stops working. Default: it does not expire."
         ),
     ] = None,
+    adult_content: Annotated[
+        bool, typer.Option("--adult-content", help="Let the token see and write explicit novels.")
+    ] = False,
     json: Json = False,
 ) -> None:
     """Make a token. The secret is printed once and cannot be shown again."""
@@ -33,7 +36,13 @@ def create(
     for entry in novel or []:
         novel_id, _, grant_role = entry.partition(":")
         grants.append({"novel_id": parse_id(novel_id), "role": grant_role or "editor"})
-    body = {"name": name, "role": role, "grants": grants, "expires_in_days": expires_in_days}
+    body = {
+        "name": name,
+        "role": role,
+        "grants": grants,
+        "expires_in_days": expires_in_days,
+        "adult_content": adult_content,
+    }
     emit(
         api().request("POST", "/v1/tokens", body=body).json(),
         as_json=json,
@@ -55,6 +64,9 @@ def pair(
             min=1, max=3650, help="Days until the token stops working. Default: it does not expire."
         ),
     ] = None,
+    adult_content: Annotated[
+        bool, typer.Option("--adult-content", help="Let the token see and write explicit novels.")
+    ] = False,
     json: Json = False,
 ) -> None:
     """Make a one-time pairing code (ten minutes, works once) for a new token.
@@ -66,7 +78,13 @@ def pair(
     for entry in novel or []:
         novel_id, _, grant_role = entry.partition(":")
         grants.append({"novel_id": parse_id(novel_id), "role": grant_role or "editor"})
-    body = {"name": name, "role": role, "grants": grants, "expires_in_days": expires_in_days}
+    body = {
+        "name": name,
+        "role": role,
+        "grants": grants,
+        "expires_in_days": expires_in_days,
+        "adult_content": adult_content,
+    }
     emit(
         api().request("POST", "/v1/pairing-codes", body=body).json(),
         as_json=json,
@@ -121,3 +139,17 @@ def ungrant(token_id: str, novel_id: str, json: Json = False) -> None:
     """Take a novel away from a token."""
     api().request("DELETE", f"/v1/tokens/{parse_id(token_id)}/grants/{parse_id(novel_id)}")
     emit({"removed": novel_id}, as_json=json, text="removed")
+
+
+@app.command("adult-content")
+@operation("tokens.set_adult_content")
+def adult_content_for(
+    token_id: str,
+    allow: Annotated[
+        bool, typer.Option("--allow/--withdraw", help="Allow explicit novels, or take it back.")
+    ] = True,
+    json: Json = False,
+) -> None:
+    """Let a token see and write explicit novels (or take that back). Owner token."""
+    path = f"/v1/tokens/{parse_id(token_id)}/adult-content"
+    emit(api().request("PUT", path, body={"allowed": allow}).json(), as_json=json)

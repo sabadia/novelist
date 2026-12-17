@@ -39,6 +39,7 @@ class SqlPairing:
                 role=spec.role.value,
                 token_days=spec.expires_in_days,
                 grants={n: r.value for n, r in spec.grants.items()},
+                adult_content=spec.adult_content,
                 created_by=created_by,
                 expires_at=expires_at,
             )
@@ -66,15 +67,17 @@ class SqlPairing:
                     PairingCodeRow.role,
                     PairingCodeRow.token_days,
                     PairingCodeRow.grants,
+                    PairingCodeRow.adult_content,
                 )
             )
         ).first()
         if row is None:
             return None
-        name, role, days, grants = row
+        name, role, days, grants, adult = row
         return PairingSpec(
             name=name,
             role=Role(role),
             expires_in_days=days,
             grants={n: Role(r) for n, r in grants.items()},
+            adult_content=adult,
         )

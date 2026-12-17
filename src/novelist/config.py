@@ -41,6 +41,11 @@ class Settings(BaseSettings):
         description="A text file of real people's names, one per line, that the safety floor "
         "refuses in explicit novels. Lines starting with # are comments.",
     )
+    adult_content: bool = Field(
+        default=False,
+        description="Whether this server lets people create explicit novels. Off by default. "
+        "Even when on, a token needs the owner's consent to see or write one.",
+    )
     genre_packs_dir: Path | None = Field(
         default=None,
         description="A directory of private genre packs (for example `erotica_bn.toml`) whose "
