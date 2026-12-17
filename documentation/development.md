@@ -102,7 +102,8 @@ every push to `main`:
 3. **PyPI** publishing uses Trusted Publishing (no token is stored). It is off until the project exists on
    PyPI with this workflow listed as a publisher; then set the repository variable `PUBLISH_PYPI` to `true`.
 
-A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`. Most third-party actions in the
+A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`; add `-f apps_only=true` to rebuild
+and attach only the apps, without publishing the wheel or the image again. Most third-party actions in the
 workflows are pinned to commits (the `actions/*` ones use version tags); Dependabot proposes updates. The repository
 only allows actions from GitHub, from verified creators and from itself, so Flutter is installed by the local action
 `.github/actions/setup-flutter` (a pinned SDK cloned from the official repository) instead of a community action.
