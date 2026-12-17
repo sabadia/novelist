@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28415-7e8c-7156-a7d6-b3f15d9bd626
+status: draft
+created_at: '2026-12-17T12:58:50Z'
+updated_at: '2026-12-17T12:58:50Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The web build fails CI when main.dart.js or the assets grow past a measured budget
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A build over the budget passes CI, or the budget script cannot fail
+evidence: []
+links:
+- path: scripts/check_web_size.sh
+  start_line: null
+  end_line: null
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
