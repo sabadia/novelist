@@ -68,7 +68,9 @@ explicit later needs the same switch and consent as creating one.
 - Each role the guidance shapes (architect, outliner, planner, novelist, editor) receives a craft
   pack for the language. The extractor prefers `relationship_stage`, `clothing` and
   `knows_affair` for the genre's continuity.
-- A reply that opens by declining ("I'm sorry, but I can't write…") fails the attempt.
+- A reply that opens by declining ("I'm sorry, but I can't write…") makes the chain move on to the next
+  model you marked `uncensored` (the declined attempt is still billed). If the last one declines too,
+  its reply reaches the draft guard, which fails the attempt like any reply that is not a scene.
 - Exports carry the rating and the lanes you chose under the title.
 
 ## The floor
@@ -125,7 +127,6 @@ and editing roles. A file with a field this version does not know stops the work
   them. A false alarm costs a regenerated draft; the lists are the first layer, not a guarantee.
 - **The classifier** is a prompt to a chat model, so it can be wrong or fooled, and its spend is
   not in the usage ledger (issue 331).
-- **A refusal** does not yet move to the next allowed model (issue 332).
 - **Text you write or edit yourself** is not checked.
 - **The app** has no screens for this yet (issue 328); use the API or the CLI.
 - **The law.** Secondary sources describe Bangladesh's Pornography Control Act 2012 as framed around

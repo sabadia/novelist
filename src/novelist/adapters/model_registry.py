@@ -8,12 +8,16 @@ from decimal import Decimal
 from enum import StrEnum
 
 from pydantic import SecretStr
-from pydantic_ai.models import Model
+from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
+from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.models.fallback import FallbackModel
+from pydantic_ai.models.wrapper import WrapperModel
+from pydantic_ai.settings import ModelSettings
 
 from novelist.adapters.endpoint import check_endpoint
 from novelist.agents.telemetry import is_transient
 from novelist.application.routing import NoUncensoredRouteError, Role, Tier, role_tier
+from novelist.domain.drafts import opens_with_refusal
 from novelist.domain.manuscript import Language
 
 
@@ -130,6 +134,50 @@ def build_model(spec: ModelSpec) -> Model:
 
 retryable = is_transient  # the fallback rule: transient failures only
 
+_FINAL = "novelist_final_candidate"
+
+
+def declined(response: ModelResponse) -> bool:
+    """Whether a model answered by declining: its text opens with a refusal, or the prose of its
+    draft does. The last candidate's answer is never declined here, so a chain whose every model
+    declines hands the last refusal to the draft guard like a one-model chain would."""
+    if (response.provider_details or {}).get(_FINAL):
+        return False
+    for part in response.parts:
+        if isinstance(part, TextPart) and opens_with_refusal(part.content):
+            return True
+        if isinstance(part, ToolCallPart):
+            prose = part.args_as_dict().get("prose")
+            if isinstance(prose, str) and opens_with_refusal(prose):
+                return True
+    return False
+
+
+class _FinalCandidate(WrapperModel):
+    """Marks its answers so ``declined`` lets them through: there is no one left to fall back to."""
+
+    async def request(
+        self,
+        messages: list[ModelMessage],
+        model_settings: ModelSettings | None,
+        model_request_parameters: ModelRequestParameters,
+    ) -> ModelResponse:
+        response = await super().request(messages, model_settings, model_request_parameters)
+        response.provider_details = {**(response.provider_details or {}), _FINAL: True}
+        return response
+
+
+def chain_of(models: Sequence[Model], *, uncensored_only: bool = False) -> Model:
+    """One model, or a fallback chain. A chain for an explicit novel also moves on when a model
+    declines to write, since the operator marked several allowed models for that."""
+    first, *rest = models
+    if not rest:
+        return first
+    if not uncensored_only:
+        return FallbackModel(first, *rest, fallback_on=retryable)
+    *middle, last = rest
+    return FallbackModel(first, *middle, _FinalCandidate(last), fallback_on=[retryable, declined])
+
 
 class ModelRegistry:
     """Operator-configured models; a missing tier never silently crosses a provider boundary."""
@@ -188,10 +236,12 @@ class ModelRegistry:
         uncensored_only: bool = False,
     ) -> Model:
         """Build an unmetered chain. Production callers use ``metered_chain`` instead."""
-        first, *rest = (
-            self._factory(spec)
-            for spec in self.candidates(
-                role, language, overrides=overrides, uncensored_only=uncensored_only
-            )
+        return chain_of(
+            [
+                self._factory(spec)
+                for spec in self.candidates(
+                    role, language, overrides=overrides, uncensored_only=uncensored_only
+                )
+            ],
+            uncensored_only=uncensored_only,
         )
-        return FallbackModel(first, *rest, fallback_on=retryable) if rest else first
