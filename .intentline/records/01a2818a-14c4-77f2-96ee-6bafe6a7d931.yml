@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2818a-14c4-77f2-96ee-6bafe6a7d931
+status: draft
+created_at: '2026-12-17T01:07:19Z'
+updated_at: '2026-12-17T01:07:19Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Add an offline-verified harness that writes one adult scene per fixed brief (English one-shot, Bangla serial) with the real novelist agent, pack and draft prompt, and reports only numbers: words, script, draft guard, floor, refusal and estimated cost. The prose goes to a git-ignored directory.'
+constraints: []
+rejected:
+- option: 'Putting generated prose or explicit briefs in reports or the repository: briefs are premises and plans only. Running unverified providers: the harness runs only the model the operator names.'
+  reason: ''
+assumptions: []
+falsifier: A report or summary contains model-written prose, or a run passes its spend cap.
+evidence: []
+links:
+- path: evaluation/adult_eval.py
+  start_line: null
+  end_line: null
+- path: tests/test_adult_eval.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
