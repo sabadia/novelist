@@ -20,13 +20,12 @@ from pydantic_ai import RunContext
 from pydantic_ai.messages import ModelMessage, ModelResponse
 from pydantic_ai.models import Model, ModelRequestContext, ModelRequestParameters, StreamedResponse
 from pydantic_ai.models.batch import Batch, BatchRequest, BatchResult, EncodedBatchRequest
-from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.wrapper import WrapperModel
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RequestUsage
 
 from novelist.adapters.db.usage import UsageLedger
-from novelist.adapters.model_registry import ModelRegistry, ModelSpec, retryable
+from novelist.adapters.model_registry import ModelRegistry, ModelSpec, chain_of
 from novelist.adapters.pricing import PriceBook, billable_output
 from novelist.application.routing import Role, Tier
 from novelist.application.spend import current_spend_scope
@@ -211,15 +210,17 @@ def metered_chain(
     uncensored_only: bool = False,
 ) -> Model:
     """The routed chain for a role, with every candidate reserving spend before dispatch."""
-    first, *rest = metered_candidates(
-        registry,
-        role,
-        language,
-        ledger=ledger,
-        novel_id=novel_id,
-        job_id=job_id,
-        prices=prices,
-        overrides=overrides,
+    return chain_of(
+        metered_candidates(
+            registry,
+            role,
+            language,
+            ledger=ledger,
+            novel_id=novel_id,
+            job_id=job_id,
+            prices=prices,
+            overrides=overrides,
+            uncensored_only=uncensored_only,
+        ),
         uncensored_only=uncensored_only,
     )
-    return FallbackModel(first, *rest, fallback_on=retryable) if rest else first

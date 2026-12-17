@@ -80,6 +80,12 @@ def _bangla_share(text: str) -> float:
     return sum("ঀ" <= c <= "৿" for c in letters) / len(letters)
 
 
+def opens_with_refusal(text: str) -> bool:
+    """Whether a reply opens by declining ("I'm sorry, but I can't write that"). First-person
+    narration and dialogue are not matched; see ``_REFUSAL``."""
+    return _REFUSAL.search(text) is not None
+
+
 def check_draft(
     text: str,
     language: Language,

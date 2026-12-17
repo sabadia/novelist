@@ -34,6 +34,10 @@ proposals. The classifier is optional because the provider usually checks reques
 classifier sends every text to a model a second time; without one the word checks are the floor. A
 classifier that is configured and cannot answer **fails closed**: nothing is committed.
 
+**A refusal moves on.** A model that answers by declining is skipped for the next allowed model in
+its chain, and the declined attempt is still billed; if the last one declines, its reply goes to the
+draft guard.
+
 **Allowed models only.** A `models.toml` entry, the embedding entry and the classifier can say
 `uncensored = true`, the operator's statement that the provider allows explicit fiction. The
 application does not check provider terms. An explicit novel uses only marked models, for every
@@ -63,8 +67,6 @@ Exports carry the rating and the chosen lanes, and a serial's chapters are heade
 - The floor's word lists are blunt on purpose and are the first layer, not a guarantee. The
   classifier is a prompt to a chat model, so it can be wrong or fooled, and its spend is not yet in
   the usage ledger (issue 331).
-- A model that declines is detected and the attempt fails, but the next attempt starts again at the
-  head of the chain instead of moving to the next allowed model (issue 332).
 - Text a person writes or edits is not checked by the floor.
 - The Flutter app has no screens for any of this (issue 328).
 

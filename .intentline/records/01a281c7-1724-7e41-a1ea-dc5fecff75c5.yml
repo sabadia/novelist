@@ -1,0 +1,43 @@
+schema_version: 1
+id: 01a281c7-1724-7e41-a1ea-dc5fecff75c5
+status: draft
+created_at: '2026-12-17T02:13:58Z'
+updated_at: '2026-12-17T02:13:58Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Make an explicit novel's model chain move on to the next allowed model when one answers by declining to write, billing the declined attempt, and hand the last model's refusal to the draft guard instead of raising.
+constraints: []
+rejected:
+- option: 'Failing the whole attempt and restarting at the head of the chain: the operator marks several allowed models so another can write. Raising when every model declines: the draft guard already handles a refusal.'
+  reason: ''
+assumptions: []
+falsifier: A declined reply is accepted as a scene while another allowed model is left untried, or an unmarked model is tried after a decline.
+evidence: []
+links:
+- path: documentation/adr/0012-adult-fiction.md
+  start_line: null
+  end_line: null
+- path: documentation/guides/adult-fiction.md
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/metered_model.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/model_registry.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/drafts.py
+  start_line: null
+  end_line: null
+- path: tests/test_refusal_failover.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
