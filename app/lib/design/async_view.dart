@@ -103,26 +103,29 @@ class ErrorPanel extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ShadAlert.destructive(description: Text(message)),
-              if (app?.requestId != null) ...[
-                const SizedBox(height: 8),
-                SelectableText(
-                  l10n.requestId(app!.requestId!),
-                  style: theme.textTheme.muted,
-                ),
+          // Scrolls rather than overflows when large text leaves little room.
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ShadAlert.destructive(description: Text(message)),
+                if (app?.requestId != null) ...[
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    l10n.requestId(app!.requestId!),
+                    style: theme.textTheme.muted,
+                  ),
+                ],
+                if (onRetry != null) ...[
+                  const SizedBox(height: 12),
+                  ShadButton.outline(
+                    onPressed: onRetry,
+                    child: Text(stale ? l10n.reload : l10n.retry),
+                  ),
+                ],
               ],
-              if (onRetry != null) ...[
-                const SizedBox(height: 12),
-                ShadButton.outline(
-                  onPressed: onRetry,
-                  child: Text(stale ? l10n.reload : l10n.retry),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -175,27 +178,31 @@ class _SkeletonListState extends State<SkeletonList>
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _controller,
-          builder: (context, _) => Padding(
-            padding: EdgeInsets.all(widget.compact ? 0 : 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < widget.rows; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Opacity(
-                      opacity: 0.55 + 0.45 * _controller.value,
-                      child: Container(
-                        height: widget.compact ? 16 : 48,
-                        decoration: BoxDecoration(
-                          color: muted,
-                          borderRadius: BorderRadius.circular(8),
+          builder: (context, _) => SingleChildScrollView(
+            // Bars that do not fit are cut off, never an overflow stripe.
+            physics: const NeverScrollableScrollPhysics(),
+            child: Padding(
+              padding: EdgeInsets.all(widget.compact ? 0 : 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < widget.rows; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Opacity(
+                        opacity: 0.55 + 0.45 * _controller.value,
+                        child: Container(
+                          height: widget.compact ? 16 : 48,
+                          decoration: BoxDecoration(
+                            color: muted,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

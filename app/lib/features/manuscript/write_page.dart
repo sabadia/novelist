@@ -123,20 +123,30 @@ class _ScenePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: ShadButton.outline(
-        trailing: const Icon(LucideIcons.chevronsUpDown, size: 16),
-        onPressed: () async {
-          final chosen = await showShadDialog<String>(
-            context: context,
-            builder: (_) => _SceneList(outline: outline, current: current?.id),
-          );
-          if (chosen != null && context.mounted) {
-            context.go('/novels/$novelId/write?scene=$chosen');
-          }
-        },
-        child: Text(label),
+    return LayoutBuilder(
+      builder: (context, box) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ShadButton.outline(
+          trailing: const Icon(LucideIcons.chevronsUpDown, size: 16),
+          onPressed: () async {
+            final chosen = await showShadDialog<String>(
+              context: context,
+              builder: (_) =>
+                  _SceneList(outline: outline, current: current?.id),
+            );
+            if (chosen != null && context.mounted) {
+              context.go('/novels/$novelId/write?scene=$chosen');
+            }
+          },
+          // A button lays its label out without a limit, so a long chapter title at
+          // large text would run off the side: cap it and cut with an ellipsis.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: (box.maxWidth - 72).clamp(40, 600),
+            ),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        ),
       ),
     );
   }

@@ -59,11 +59,12 @@ FakeServer sweepServer() {
 void main() {
   setUpAll(loadAppFonts);
 
-  // Text at the normal size, in both languages. Larger text (×1.5 and ×2) still
-  // overflows on the bible and write screens: tracked in an issue, not hidden here.
   final configs = <(String, String, double)>[
     ('English', 'english', 1.0),
+    ('English', 'english', 2.0),
     ('Bangla', 'bangla', 1.0),
+    ('Bangla', 'bangla', 1.5),
+    ('Bangla', 'bangla', 2.0),
   ];
 
   for (final (name, locale, scale) in configs) {

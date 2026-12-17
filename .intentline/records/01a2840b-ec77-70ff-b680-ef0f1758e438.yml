@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2840b-ec77-70ff-b680-ef0f1758e438
+status: draft
+created_at: '2026-12-17T12:48:23Z'
+updated_at: '2026-12-17T12:48:23Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every main screen fits a 360 px phone with text at 150 and 200 percent in English and Bangla
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The layout sweep at 150 or 200 percent fails, or an error or loading panel overflows in a small space
+evidence: []
+links:
+- path: app/test/layout_sweep_test.dart
+  start_line: null
+  end_line: null
+- path: app/lib/design/async_view.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
