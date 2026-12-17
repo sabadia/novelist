@@ -262,7 +262,7 @@ if it was redeemed by someone else (`novelist token list` shows when it was made
 
 ## The web app
 
-The published container image carries the Novelist web app (from the release after 1.2.0; 1.2.0 and earlier
+The published container image carries the Novelist web app (from 1.3.0; 1.2.0 and earlier
 images hold the API alone, and `GET /v1/info` says which with `features.web_app`) and the API serves it at `/` (the API stays at `/v1`, its
 reference at `/docs`), so one address and one origin do both and no CORS is needed. Open the server's address
 in a browser, enter the address (the page's own) and a token or pairing code. Any path that is not a file gets

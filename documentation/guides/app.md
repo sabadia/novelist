@@ -9,8 +9,8 @@ themes and the owner's administration area are described here. What has not been
 
 | Where | What you get |
 |---|---|
-| The web app | Open the server's own address in a browser. It is in the published container image from the release after 1.2.0 (see [the web app](operating.md#the-web-app)); `GET /v1/info` shows `features.web_app`. |
-| GitHub release assets | From the release after 1.2.0: `novelist-app-linux-x64-*.tar.gz`, `novelist-app-windows-x64-*.zip`, `novelist-app-macos-*.dmg` (and `.zip`), `novelist-app-android-*.apk`, `novelist-app-ios-unsigned-*.ipa`, `novelist-web.zip`, and a `SHA256SUMS` file. The app files and `SHA256SUMS` carry a build attestation. These are produced by the release workflow, which has not yet run for an app release. |
+| The web app | Open the server's own address in a browser. It is in the published container image from 1.3.0 on (see [the web app](operating.md#the-web-app)); `GET /v1/info` shows `features.web_app`. |
+| GitHub release assets | From 1.3.0 on: `novelist-app-linux-x64-*.tar.gz`, `novelist-app-windows-x64-*.zip`, `novelist-app-macos-*.dmg` (and `.zip`), `novelist-app-android-*.apk`, `novelist-app-ios-unsigned-*.ipa`, `novelist-web.zip`, and a `SHA256SUMS` file. The app files and `SHA256SUMS` carry a build attestation (`gh attestation verify FILE --repo sabadia/novelist`). 1.3.0 is the first release with them. |
 | From source | [Building the app](#building-it-yourself). |
 
 The desktop and iOS release files are **not signed** (there is no developer account yet), so the system warns:
@@ -139,13 +139,17 @@ Android, iOS) and also builds the Android release APK.
 
 Each release builds the web app (into the image and as `novelist-web.zip`) and the app for Linux, Windows, macOS,
 Android and iOS, and attaches them with a checksum file and build provenance; the Android APK is signed with the
-project's own key. This is configured in the release workflow and has not yet run. Signed desktop and store releases are a later step that needs paid
+project's own key (the 1.3.0 APK's signing certificate was compared with the key's fingerprint). Signed desktop and store releases are a later step that needs paid
 developer accounts: macOS Developer ID and notarisation, a Windows code-signing certificate, Apple TestFlight and
 the Play Store. Until then the warnings above apply.
 
 ## What is not verified
 
 The app has been run against a simulated server in tests, not yet against a real server by a person on each
-platform. Not checked: Windows and Linux at run time (CI builds them); a real phone; screen readers (VoiceOver,
-TalkBack, NVDA) and keyboard navigation order; the Bangla wording by a native reader; text enlarged through the
-operating system rather than in a test; scrolling speed on a 300-chapter novel (only lazy building is tested).
+platform. The files attached to 1.3.0 were built, checksummed and attested by the release workflow, but nobody has
+installed them: the web build inside the image was only checked to be served (the page, the fallback for deep links,
+the security headers, 404 for a missing file), not opened in a browser. Not checked: Windows and Linux at run time
+(CI builds them); a real phone; screen readers (VoiceOver, TalkBack, NVDA); the order Tab visits things in (that
+every control can be reached and pressed from the keyboard is tested, the order is Flutter's reading order and
+has not been judged by a person); the Bangla wording by a native reader; text enlarged through the operating
+system rather than in a test; scrolling speed on a 300-chapter novel (only lazy building is tested).
