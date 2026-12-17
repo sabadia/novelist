@@ -111,6 +111,7 @@ class RoleRunner:
         novel_id: str,
         job_id: str,
         stable_prefix: str = "",
+        addendum: str = "",
     ) -> RoleOutput:
         """Call inside a workflow for a durable run. Spend is charged to this novel and job."""
         agent = await self._agent(role, language, job_id)
@@ -119,7 +120,7 @@ class RoleRunner:
             try:
                 result = await agent.run(
                     prompt,
-                    deps=RoleDeps(stable_prefix=stable_prefix),
+                    deps=RoleDeps(stable_prefix=stable_prefix, addendum=addendum),
                     usage_limits=UsageLimits(request_limit=MAX_REQUESTS_PER_RUN),
                 )
             except UnexpectedModelBehavior:
@@ -138,10 +139,17 @@ class RoleRunner:
         novel_id: str,
         job_id: str,
         stable_prefix: str = "",
+        addendum: str = "",
     ) -> OutputT:
         """``run`` with the output narrowed to the schema the caller expects."""
         output = await self.run(
-            role, language, prompt, novel_id=novel_id, job_id=job_id, stable_prefix=stable_prefix
+            role,
+            language,
+            prompt,
+            novel_id=novel_id,
+            job_id=job_id,
+            stable_prefix=stable_prefix,
+            addendum=addendum,
         )
         if not isinstance(output, expected):
             raise TypeError(

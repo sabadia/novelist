@@ -38,6 +38,7 @@ class Script:
     bible_ages: tuple[int, int] | None = None  # the architect states these ages when set
     last_prompts: dict[str, str] = field(default_factory=dict)
     all_prompts: dict[str, list[str]] = field(default_factory=dict)
+    all_instructions: dict[str, list[str]] = field(default_factory=dict)  # the agent's system text
 
     def count(self, role: Role) -> int:
         return self.calls.get(role.value, 0)
@@ -49,6 +50,9 @@ class Script:
         text = _prompt(messages)
         self.last_prompts[role.value] = text
         self.all_prompts.setdefault(role.value, []).append(text)
+        self.all_instructions.setdefault(role.value, []).append(
+            "\n".join(m.instructions or "" for m in messages if isinstance(m, ModelRequest))
+        )
         args: dict[str, Any]
         match role:
             case Role.ARCHITECT:

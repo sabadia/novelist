@@ -39,7 +39,7 @@ from novelist.memory.context import Budget, SceneContextInputs, Summary, build_s
 from novelist.memory.context import Passage as ContextPassage
 from novelist.memory.indexing import embed_pending, passages_for_revision
 from novelist.memory.retrieval import RecallRequest, Retriever
-from novelist.workflows import floor, prompts
+from novelist.workflows import floor, genre, prompts
 from novelist.workflows.claims import canon_events, clean_delta, convert_claims
 from novelist.workflows.services import Services, Steps, embedder_for
 
@@ -423,6 +423,7 @@ async def refine(
             prompts.repair(text, problems, language),
             novel_id=inputs.novel.id,
             job_id=job_id,
+            addendum=genre.addendum(services, inputs.novel, Role.EDITOR),
         )
         repairs += 1
         if not check_draft(revised.prose, language, cfg.draft_limits) and not await floor.inspect(
@@ -450,6 +451,7 @@ async def draft_scene(
         ),
         novel_id=novel_id,
         job_id=job_id,
+        addendum=genre.addendum(services, inputs.novel, Role.PLANNER),
     )
     plan_text = prompts.render_plan(plan)
     ids = on_stage(inputs, f"{inputs.scene.brief}\n{plan_text}")
@@ -490,6 +492,7 @@ async def draft_scene(
             novel_id=novel_id,
             job_id=job_id,
             stable_prefix=context.prefix,
+            addendum=genre.addendum(services, inputs.novel, Role.NOVELIST),
         )
         problems = [p.value for p in check_draft(result.prose, language, cfg.draft_limits)]
         if problems:

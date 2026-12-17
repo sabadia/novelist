@@ -70,7 +70,7 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `context.required_over_budget` | The facts a scene must carry do not fit its context budget |
 | `internal.error` | An unexpected failure |
 
-Four related codes are **not** recorded as a failure:
+Five related codes are **not** recorded as a failure:
 
 | Code | What happens instead |
 |---|---|
@@ -78,3 +78,4 @@ Four related codes are **not** recorded as a failure:
 | `setup.rejected` | You rejected the bible or the outline at an approval gate (or the gate timed out after 24 hours). The job ends `cancelled` |
 | `generate.stopped` | You declined a `scene` or `chapter` gate (or it timed out). The job ends `cancelled`; written scenes stay |
 | `config.models_invalid` | The models file is missing, unreadable or invalid. The **worker** refuses to start and names the problem (never a value); no job is involved |
+| `config.genre_pack_invalid` | A private genre pack in `NOVELIST_GENRE_PACKS_DIR` is not valid TOML or has a field this version does not know. The **worker** refuses to start; the message never repeats the file's text |
