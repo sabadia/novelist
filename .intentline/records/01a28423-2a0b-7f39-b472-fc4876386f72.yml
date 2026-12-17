@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a28423-2a0b-7f39-b472-fc4876386f72
+status: draft
+created_at: '2026-12-17T13:13:46Z'
+updated_at: '2026-12-17T13:13:46Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A release attaches an app for Linux, Windows, macOS, Android (release-signed, verified not debug-signed) and iOS (unsigned) with SHA256SUMS and provenance
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A release has an APK signed with the debug key, a missing checksum file, or an artifact without provenance
+evidence: []
+links:
+- path: .github/workflows/release.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
