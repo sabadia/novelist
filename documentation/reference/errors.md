@@ -41,6 +41,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `rate.limited` | 429 | The caller used its request budget for this minute. Any route except `/healthz` and `/readyz` can answer it. | `retry_after_seconds`; `Retry-After` header |
 | `rate.too_many_failures` | 429 | This address had too many failed sign-ins this minute, so **every** request from it (valid tokens included) is refused until the minute ends. Behind a proxy that does not forward the client address, the address is the proxy's | `retry_after_seconds`; `Retry-After` header |
 | `service.not_ready` | 503 | `/readyz`: the database is unreachable or behind the code | `checks` |
+| `model.no_uncensored_route`, `floor.classifier_unavailable` | 409 | A job for an explicit novel was refused: a tier it needs has no model marked `uncensored`, or no `[classifier]` is configured. The first lists `tiers` | `tiers` |
 | `internal.error` | 500 | An unexpected failure; nothing about the cause is revealed | |
 | `request.refused` | varies | A refusal without a more specific code | |
 
@@ -62,6 +63,7 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `floor.bestiality` | The text has sex with an animal |
 | `floor.real_person` | The text puts a real, identifiable person in a sexual situation |
 | `floor.classifier_unavailable` | An explicit novel needs the safety classifier and `[classifier]` is not configured, or it did not answer. The floor fails closed: nothing is committed |
+| `model.no_uncensored_route` | An explicit novel's job needs a model marked `uncensored` on a tier that has none. The runner never falls back to an unmarked model |
 | `models.tier_unconfigured` | A novel asked for a tier the models file does not have |
 | `embedding.request_failed` | The embedding model failed while recalling earlier passages. (A failure while *indexing* a committed scene is ignored: the scene is kept and recall falls back to text.) |
 | `context.required_over_budget` | The facts a scene must carry do not fit its context budget |

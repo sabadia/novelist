@@ -33,6 +33,7 @@ class SetupParams:
     # The tiers the job was started with. The role runner reads them from the job's stored
     # parameters; they ride here so the parameters unpack without an unknown key.
     role_tiers: dict[str, str] = field(default_factory=dict)
+    adult: bool = False  # the job is for an explicit novel; the runner reads it from the job
 
 
 class SetupRejectedError(Exception):

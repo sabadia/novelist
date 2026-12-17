@@ -186,12 +186,15 @@ def metered_candidates(
     job_id: str | None = None,
     prices: PriceBook | None = None,
     overrides: Mapping[tuple[Role, Language], Tier] | None = None,
+    uncensored_only: bool = False,
 ) -> list[MeteredModel]:
     """Each model of the role's chain, wrapped so it reserves spend before dispatch."""
     book = prices or PriceBook()
     return [
         MeteredModel(registry.build(spec), spec, ledger, novel_id, job_id, role.value, book)
-        for spec in registry.candidates(role, language, overrides=overrides)
+        for spec in registry.candidates(
+            role, language, overrides=overrides, uncensored_only=uncensored_only
+        )
     ]
 
 
@@ -205,6 +208,7 @@ def metered_chain(
     job_id: str | None = None,
     prices: PriceBook | None = None,
     overrides: Mapping[tuple[Role, Language], Tier] | None = None,
+    uncensored_only: bool = False,
 ) -> Model:
     """The routed chain for a role, with every candidate reserving spend before dispatch."""
     first, *rest = metered_candidates(
@@ -216,5 +220,6 @@ def metered_chain(
         job_id=job_id,
         prices=prices,
         overrides=overrides,
+        uncensored_only=uncensored_only,
     )
     return FallbackModel(first, *rest, fallback_on=retryable) if rest else first

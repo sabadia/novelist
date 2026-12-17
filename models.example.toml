@@ -55,6 +55,29 @@ reasoning_in_output = true
 provider = "ollama"
 model = "qwen3:8b"
 
+# Adult fiction. A novel rated explicit is written only by models marked uncensored = true, for every
+# role and for embeddings. Mark an entry only when its provider's terms allow it to read and write
+# explicit fiction; the app does not check the terms, it only refuses to send an explicit novel
+# anywhere the flag is false. A tier with no marked model cannot serve an explicit novel.
+#
+#   [[tiers.premium]]
+#   provider = "openai-compatible"
+#   model = "vendor/permitted-model"
+#   base_url = "https://gateway.example/v1"
+#   api_key_env = "GATEWAY_API_KEY"
+#   price_ref = "openai:gpt-6.2-sol"
+#   uncensored = true
+#
+# An explicit novel also needs the safety classifier, a model that reads each draft and answers one
+# narrow question (see the safety floor in docs/adr/0011). It reads the same text, so it must be
+# marked too. Without this table, an explicit novel is refused.
+#
+#   [classifier]
+#   model = "vendor/permitted-model"
+#   base_url = "https://gateway.example/v1"
+#   api_key_env = "GATEWAY_API_KEY"
+#   uncensored = true
+
 # Hosted embeddings for vector recall. Chosen by Bangla and English recall (ADR 0008); the database
 # column is 1024 wide, so keep dimension at 1024. Omit this table to run without vector recall:
 # entity, full-text and similar-word recall still work. (A local model exists in the code, but the
@@ -64,3 +87,5 @@ model = "gemini/gemini-embedding-001"
 base_url = "https://gateway.example/v1"
 api_key_env = "GATEWAY_API_KEY"
 dimension = 1024
+# uncensored = true  # set it to let an explicit novel use vector recall; without it, such a novel
+#                   # runs on entity, full-text and similar-word recall only

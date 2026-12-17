@@ -43,3 +43,16 @@ def role_tier(
 ) -> Tier:
     """Use the current novel's override, otherwise the conservative defaults (ADR 0007)."""
     return (overrides or {}).get((role, language), _DEFAULTS[role])
+
+
+class NoUncensoredRouteError(ValueError):
+    """An explicit novel needs a model marked uncensored and the tier has none."""
+
+    code = "model.no_uncensored_route"
+
+    def __init__(self, tier: str = "") -> None:
+        super().__init__(f"The {tier} model tier has no model marked uncensored.")
+        self.tier = tier
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (self.tier,))

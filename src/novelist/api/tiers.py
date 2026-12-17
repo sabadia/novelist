@@ -6,9 +6,10 @@ from pathlib import Path
 
 from fastapi import Request
 
-from novelist.adapters.model_config import ModelConfigError, configured_tiers
+from novelist.adapters.model_config import ModelConfigError, adult_route, configured_tiers
 from novelist.api.problems import ApiError
-from novelist.application.routing import Role, Tier
+from novelist.application.routing import Role, Tier, role_tier
+from novelist.domain.manuscript import Language
 
 
 def known_tiers(request: Request) -> dict[Tier, list[tuple[str, str]]] | None:
@@ -35,4 +36,32 @@ def check_tiers(request: Request, wanted: dict[Role, Tier]) -> None:
             "settings.tier_unconfigured",
             "A requested model tier is not configured",
             tiers=missing,
+        )
+
+
+def check_adult_route(request: Request, wanted: dict[Role, Tier], language: Language) -> None:
+    """Refuse a job for an explicit novel that the configured models could not serve: every role
+    needs a model marked uncensored on its tier, and the safety classifier must be configured.
+    With no model file to look at, accept the request: the worker still fails the job."""
+    path = request.app.state.models_file()
+    if path is None:
+        return
+    try:
+        allowed, has_classifier = adult_route(Path(path))
+    except ModelConfigError:
+        return
+    needed = {wanted.get(role) or role_tier(role, language) for role in Role}
+    missing = sorted(t.value for t in needed - allowed)
+    if missing:
+        raise ApiError(
+            409,
+            "model.no_uncensored_route",
+            "An explicit novel needs a model marked uncensored on every tier it uses",
+            tiers=missing,
+        )
+    if not has_classifier:
+        raise ApiError(
+            409,
+            "floor.classifier_unavailable",
+            "An explicit novel needs the safety classifier to be configured",
         )

@@ -40,6 +40,7 @@ class GatewayEmbedder:
         api_key: SecretStr,
         dimension: int = 1024,
         batch_size: int = 64,
+        uncensored: bool = False,
         attempts: int = 3,
         timeout: float = 60.0,
         transport: httpx2.AsyncBaseTransport | None = None,
@@ -51,6 +52,7 @@ class GatewayEmbedder:
         check_endpoint(base_url)
         self.name = f"{model}@{dimension}"
         self.dimension = dimension
+        self.uncensored = uncensored  # the operator allows it to read an explicit novel
         self._model, self._url = model, base_url.rstrip("/") + "/embeddings"
         self._key, self._batch, self._attempts = api_key, batch_size, attempts
         self._client = httpx2.AsyncClient(timeout=timeout, transport=transport)

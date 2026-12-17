@@ -33,7 +33,7 @@ from novelist.api.models import (
 )
 from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.novels import branch_of, ensure_idle, load
-from novelist.api.tiers import check_tiers
+from novelist.api.tiers import check_adult_route, check_tiers
 from novelist.application.routing import Role as AgentRole
 from novelist.application.routing import Tier
 from novelist.domain.auth import Principal, Role, allows
@@ -175,6 +175,10 @@ async def start(
     check_tiers(request, tiers)
     if tiers:  # fixed now, so a replayed workflow picks the same agents however settings change
         params = {**params, "role_tiers": {r.value: t.value for r, t in tiers.items()}}
+    # An explicit novel's models are fixed too: only allowed ones. An export calls no model.
+    if novel.content.explicit and kind is not JobKind.EXPORT:
+        check_adult_route(request, tiers, novel.language)
+        params = {**params, "adult": True}
     job_id = derived_id(caller.token_id, key) if key else new_id()
     existing = await _existing(uow, job_id)
     if existing is None:
