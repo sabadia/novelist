@@ -96,13 +96,14 @@ async def test_a_tier_with_no_allowed_model_refuses_the_job_with_the_tier_names(
     assert r.json()["tiers"] == ["economy"] and recorder.enqueued == []
 
 
-async def test_a_missing_classifier_refuses_the_job(engine, sessions, tmp_path) -> None:
+async def test_a_missing_classifier_does_not_refuse_the_job(engine, sessions, tmp_path) -> None:
     text = models(premium=True, economy=True, classifier=False)
     client, novel, headers, recorder = await api(engine, sessions, tmp_path, text, EXPLICIT)
     async with client:
         r = await client.post(f"/v1/novels/{novel}/jobs/setup", json=SETUP, headers=headers)
-    assert r.status_code == 409 and r.json()["code"] == "floor.classifier_unavailable"
-    assert recorder.enqueued == []
+    assert r.status_code == 202 and recorder.enqueued == [
+        r.json()["id"]
+    ]  # the classifier is optional
 
 
 async def test_a_servable_job_is_queued_and_marked_adult_for_good(

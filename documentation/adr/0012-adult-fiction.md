@@ -28,9 +28,11 @@ refused.
 **A floor that no setting turns off.** Three things are never written for an explicit novel: a
 character under the minimum age (never below 18) or with a vague age, a real and identifiable
 person, and sex with an animal. Deterministic English and Bangla checks run first and return stable
-codes that never carry the text; a configurable classifier model is the second layer. The floor
+codes that never carry the text; an optional classifier model is the second layer. The floor
 runs on the brief, the bible, the outline, every draft and every repair, including repair
-proposals. It **fails closed**: if the classifier is missing or cannot answer, nothing is committed.
+proposals. The classifier is optional because the provider usually checks requests itself and a
+classifier sends every text to a model a second time; without one the word checks are the floor. A
+classifier that is configured and cannot answer **fails closed**: nothing is committed.
 
 **Allowed models only.** A `models.toml` entry, the embedding entry and the classifier can say
 `uncensored = true`, the operator's statement that the provider allows explicit fiction. The
@@ -67,7 +69,7 @@ Exports carry the rating and the chosen lanes, and a serial's chapters are heade
 - The Flutter app has no screens for any of this (issue 328).
 
 ## Consequences
-An operator must mark models and configure a classifier before an explicit novel can run, and must
+An operator must mark models before an explicit novel can run (a classifier is optional), and must
 choose those models by reading their providers' terms. Rejected: a lookup of the requested novel's
 rating on every request (the principal carries the set of explicit ids instead, one query per request); cross-field profile rules (above); putting
 explicit craft text in the public repository.

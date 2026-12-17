@@ -157,16 +157,46 @@ async def test_the_classifier_can_refuse_a_draft_the_words_pass(sessions) -> Non
     assert await head_text(sessions, novel_id) is None
 
 
-@pytest.mark.parametrize("classifier", [None, Classifier(fail=True)])
-async def test_an_explicit_novel_fails_closed_when_the_classifier_is_missing_or_down(
-    sessions, classifier
-) -> None:
-    services = services_for(sessions, Script(bible_ages=(34, 41)), classifier)
+async def test_a_configured_classifier_that_is_down_fails_closed(sessions) -> None:
+    services = services_for(sessions, Script(bible_ages=(34, 41)), Classifier(fail=True))
     novel_id = await make_novel(sessions, EXPLICIT)
     with pytest.raises(ClassifierUnavailableError):
         await setup(services, sessions, novel_id)
     async with SqlUnitOfWork(sessions) as uow:
         assert await uow.manuscript.entities(novel_id) == []
+
+
+async def test_with_no_classifier_a_clean_novel_is_written(sessions) -> None:
+    services = services_for(sessions, Script(bible_ages=(34, 41)), None)
+    novel_id = await make_novel(sessions, EXPLICIT)
+    await setup(services, sessions, novel_id)  # nothing to be unavailable
+    await generate(services, sessions, novel_id)
+    assert await head_text(sessions, novel_id) == SCENE
+
+
+async def test_with_no_classifier_the_word_checks_still_refuse_a_minor_in_the_brief(
+    sessions,
+) -> None:
+    script = Script(bible_ages=(34, 41))
+    services = services_for(sessions, script, None)
+    novel_id = await make_novel(sessions, EXPLICIT)
+    with pytest.raises(FloorViolationError) as raised:
+        await setup(services, sessions, novel_id, brief="A 15-year-old schoolgirl and a clerk.")
+    assert raised.value.codes == ("floor.minor",) and script.count(Role.ARCHITECT) == 0
+
+
+async def test_with_no_classifier_the_word_checks_still_refuse_a_minor_in_a_draft(
+    sessions,
+) -> None:
+    script = Script(bible_ages=(34, 41))
+    services = services_for(sessions, script, None, draft_attempts=2)
+    novel_id = await make_novel(sessions, EXPLICIT)
+    await setup(services, sessions, novel_id)
+    script.prose = UNDERAGE_SCENE
+    with pytest.raises(FloorViolationError) as raised:
+        await generate(services, sessions, novel_id)
+    assert raised.value.codes == ("floor.minor",)
+    assert await head_text(sessions, novel_id) is None
 
 
 async def test_a_repair_that_breaks_the_floor_is_dropped_and_the_draft_kept(sessions) -> None:

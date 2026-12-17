@@ -115,14 +115,13 @@ def configured_tiers(path: Path) -> dict[Tier, list[tuple[str, str]]]:
     )
 
 
-def adult_route(path: Path) -> tuple[frozenset[Tier], bool]:
-    """The tiers that have a model marked uncensored, and whether a classifier is configured:
-    what an explicit novel needs. Reads no key, so the API can check a request against it."""
+def adult_route(path: Path) -> frozenset[Tier]:
+    """The tiers that have a model marked uncensored: what an explicit novel needs. Reads no key,
+    so the API can check a request against it."""
     return _guarded(
         path,
-        lambda f: (
-            frozenset(t for t, entries in f.tiers.items() if any(e.uncensored for e in entries)),
-            f.classifier is not None,
+        lambda f: frozenset(
+            t for t, entries in f.tiers.items() if any(e.uncensored for e in entries)
         ),
     )
 
@@ -148,8 +147,8 @@ def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | N
 
 
 def load_classifier(path: Path, environ: Mapping[str, str]) -> PromptClassifier | None:
-    """The safety classifier in the file's ``[classifier]`` table, or ``None`` if it has none.
-    Without one, an explicit novel cannot be written: the floor fails closed."""
+    """The safety classifier in the file's ``[classifier]`` table, or ``None`` if it has none. It is
+    optional: without one, the floor is the word checks alone."""
 
     def build(f: _File) -> PromptClassifier | None:
         if f.classifier is None:

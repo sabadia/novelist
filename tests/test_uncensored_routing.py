@@ -94,13 +94,15 @@ def test_the_flag_is_read_from_the_file_and_defaults_to_off(tmp_path: Path) -> N
     assert unmarked is not None and unmarked.uncensored is False
 
 
-def test_adult_route_reports_the_allowed_tiers_and_the_classifier(tmp_path: Path) -> None:
-    assert adult_route(write(tmp_path, TOML)) == (frozenset({Tier.PREMIUM}), False)
+def test_adult_route_reports_the_allowed_tiers_whether_or_not_a_classifier_is_set(
+    tmp_path: Path,
+) -> None:
+    assert adult_route(write(tmp_path, TOML)) == frozenset({Tier.PREMIUM})
     classifier = (
         '[classifier]\nmodel = "g"\nbase_url = "https://gateway.example/v1"\n'
         'api_key_env = "K"\nuncensored = true\n'
     )
-    assert adult_route(write(tmp_path, TOML + classifier)) == (frozenset({Tier.PREMIUM}), True)
+    assert adult_route(write(tmp_path, TOML + classifier)) == frozenset({Tier.PREMIUM})
     with pytest.raises(ModelConfigError):
         adult_route(write(tmp_path, "not toml ["))
 

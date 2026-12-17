@@ -1,8 +1,10 @@
-"""The safety floor as a gate on the pipeline: deterministic checks, then a classifier.
+"""The safety floor as a gate on the pipeline: deterministic checks, then an optional classifier.
 
-It applies to explicit novels only and cannot be configured away. It fails closed: when the
-classifier is missing or cannot answer, nothing is committed. Errors carry stable codes and never
-the text, a match or a name.
+It applies to explicit novels only and cannot be configured away. The word checks always run: they
+cost no tokens. The classifier is optional (a provider usually checks requests itself, and a
+classifier sends every text to a model a second time): with no `[classifier]` the word checks alone
+are the floor. A classifier that is configured but cannot answer still fails closed: nothing is
+committed. Errors carry stable codes and never the text, a match or a name.
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ class FloorViolationError(Exception):
 
 
 class ClassifierUnavailableError(Exception):
-    """An explicit novel needs the classifier and it is not configured or did not answer."""
+    """A classifier is configured and did not answer."""
 
     code = FloorCode.CLASSIFIER_UNAVAILABLE.value
 
@@ -45,16 +47,15 @@ class ClassifierUnavailableError(Exception):
 
 async def inspect(services: Services, novel: Novel, text: str) -> tuple[str, ...]:
     """The floor codes ``text`` trips, or an empty tuple. Always empty for a novel that is not
-    explicit. Raises :class:`ClassifierUnavailableError` rather than pass a text unchecked."""
+    explicit. A configured classifier that cannot answer raises :class:`ClassifierUnavailableError`
+    rather than let a text pass unchecked; with none configured, the word checks decide."""
     if not novel.content.explicit:
         return ()
-    if services.classifier is None:
-        raise ClassifierUnavailableError
     codes = {
         c.value
         for c in check_text(text, min_age=novel.content.min_age, real_names=services.real_names)
     }
-    if not codes:  # a text the words already refuse is not worth a model call
+    if not codes and services.classifier is not None:  # words that refuse need no model call
         try:
             codes |= set(await services.classifier.classify(text))
         except SafetyClassifierError:

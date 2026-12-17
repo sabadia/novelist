@@ -98,8 +98,8 @@ reservation is not yet possible from the API.
 
 ## Models for an explicit novel
 
-A novel rated explicit runs only on entries you marked `uncensored = true`, for every role, and needs
-a `[classifier]` table that is marked too. It uses an embedding model only if that is marked; with
+A novel rated explicit runs only on entries you marked `uncensored = true`, for every role. An optional
+`[classifier]` table adds a second safety check and must be marked too. It uses an embedding model only if that is marked; with
 none marked it runs without vector recall. See [Adult fiction](adult-fiction.md).
 
 ## Choosing a different tier for one novel
