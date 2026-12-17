@@ -34,6 +34,18 @@ removes it afterwards. To use your own empty, disposable database instead, set
 tables. With neither available those tests are skipped. A full run takes several minutes: it starts
 real servers and workers.
 
+The app has its own checks (`cd app && flutter analyze && flutter test`) and an end-to-end run against a
+real API and worker:
+
+```sh
+NOVELIST_DATABASE_URL=postgresql+asyncpg://user:password@host:5432/dbname scripts/e2e_app.sh [device]
+```
+
+The database must be an empty throwaway one with pgvector. The script migrates it, starts the API and the
+worker on loopback, makes an owner and a one-time pairing code, and runs `app/integration_test` on the device
+(default `flutter-tester`, Flutter's own windowless test device; CI uses `linux` under a virtual screen). It
+calls no model. Everything it starts is stopped when it ends.
+
 ### Tests that call real models
 
 Three test files skip themselves unless their environment is set; each sends only short synthetic
@@ -55,7 +67,8 @@ text. Keep the variables in your git-ignored `.env` and load it for the run.
 | What changed | decides which jobs run (`scripts/ci_changes.sh`); see below |
 | App (format, analyze, test, web build) | the generated localizations are stale, `dart format` or `flutter analyze` fails, a test fails, or the release web build fails |
 | App client is current | the committed `app/packages/novelist_client` is not what the generator makes from `openapi/openapi.json` |
-| App builds (linux, windows, macos, android, ios) | the app does not compile for that platform (a debug APK; iOS without code signing) |
+| App builds (linux, windows, macos, android, android-release, ios) | the app does not compile for that platform (a debug APK and a release APK; iOS without code signing) |
+| App end to end (real API and worker) | `scripts/e2e_app.sh` fails: the Linux desktop app, on a virtual screen, cannot pair with a real API, make a novel, write and read it back, get an export from the worker, use the owner's pages or sign out. No model is called. It runs when either half changes |
 | Container image and Compose stack | the image does not build, the stack does not become ready, `deploy/smoke.sh` fails, or a backup does not restore (`deploy/test-restore.sh`) |
 | Conventional Commit title (its own workflow) | the pull request title is not one |
 | Build site (the docs workflow, run when docs, scripts, the contract or the code change) | the site does not build in strict mode: a broken link or anchor fails it |
@@ -65,9 +78,9 @@ records that come with commits are ignored):
 
 | A change to | Runs |
 |---|---|
-| only `app/`, `clients/`, `scripts/generate_app_client.sh` or `.github/actions/setup-flutter/` | the three app jobs |
+| only `app/`, `clients/`, `scripts/generate_app_client.sh` or `.github/actions/setup-flutter/` | the four app jobs (including the end-to-end run) |
 | `openapi/`, `.github/workflows/ci.yml`, `scripts/ci_changes.sh`, or files from both of the other rows | everything |
-| anything else (any other file, including new ones) | lint, tests, contract and container |
+| anything else (any other file, including new ones) | lint, tests, contract, container and the end-to-end run |
 
 `CI passed` is the single check required on `main`. It fails unless every job that should have run
 succeeded and every other one was skipped. CodeQL and the documentation site have their own workflows
@@ -129,7 +142,7 @@ planned feature as built.
 src/novelist/        the package (layers: see Architecture)
 tests/               unit tests; tests/integration needs PostgreSQL; tests/support has the scripted worker
 documentation/       the hand-written docs and the decision records
-scripts/             docs build, OpenAPI export and breaking-change check, app client generation
+scripts/             docs build, OpenAPI export and breaking-change check, app client generation, the app's end-to-end run
 openapi/             the committed OpenAPI contract
 clients/dart/        the pinned OpenAPI Generator version for the app's Dart client
 app/                 the Flutter app (and `app/packages/novelist_client`, the generated client)

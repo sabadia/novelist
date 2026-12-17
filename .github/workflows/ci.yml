@@ -136,7 +136,7 @@ jobs:
           flutter gen-l10n
           git diff --exit-code --stat -- lib/l10n/generated
       # The generated localizations are not hand-formatted, so they are left out.
-      - run: dart format --output=none --set-exit-if-changed lib/core lib/design lib/features lib/l10n/l10n.dart lib/app.dart lib/main.dart test
+      - run: dart format --output=none --set-exit-if-changed lib/core lib/design lib/features lib/l10n/l10n.dart lib/app.dart lib/main.dart test integration_test
       - run: flutter analyze
       - run: flutter test --coverage
       - run: flutter build web --release --no-web-resources-cdn
@@ -224,6 +224,43 @@ jobs:
       - run: flutter pub get
       - run: ${{ matrix.command }}
 
+  # The app against a real API and worker on a real database: pair a device, make a novel, write and
+  # read it back, export it, use the owner's pages, sign out. No model is called, so it costs nothing.
+  # It breaks when either half changes, so it runs for both.
+  app-e2e:
+    name: App end to end (real API and worker)
+    needs: changes
+    if: needs.changes.outputs.app == 'true' || needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        # Through Google's pull-through mirror of Docker Hub, which does not rate-limit the runners.
+        image: mirror.gcr.io/pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: novelist-test
+          POSTGRES_DB: novelist_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - uses: ./.github/actions/setup-flutter
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config libsecret-1-dev libjsoncpp-dev xvfb
+      - name: Run the test on Linux desktop, under a virtual screen
+        env:
+          NOVELIST_DATABASE_URL: postgresql+asyncpg://postgres:novelist-test@127.0.0.1:5432/novelist_e2e
+        run: xvfb-run -a scripts/e2e_app.sh linux
+
   container:
     name: Container image and Compose stack
     needs: changes
@@ -255,7 +292,7 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [changes, lint, test, contract, container, app, app-client, app-build]
+    needs: [changes, lint, test, contract, container, app, app-client, app-build, app-e2e]
     runs-on: ubuntu-latest
     steps:
       - env:
@@ -269,6 +306,7 @@ jobs:
           APP_CHECKS: ${{ needs.app.result }}
           APP_CLIENT: ${{ needs.app-client.result }}
           APP_BUILD: ${{ needs.app-build.result }}
+          APP_E2E: ${{ needs.app-e2e.result }}
         run: |
           test "${CHANGES}" = "success"
           # A job must succeed when its half changed, and be skipped when it did not. Anything else
@@ -286,3 +324,7 @@ jobs:
           check app "${APP}" "${APP_CHECKS}"
           check app-client "${APP}" "${APP_CLIENT}"
           check app-build "${APP}" "${APP_BUILD}"
+          # It spans both halves, so it must run when either changed.
+          e2e=false
+          if [ "${BACKEND}" = "true" ] || [ "${APP}" = "true" ]; then e2e=true; fi
+          check app-e2e "${e2e}" "${APP_E2E}"
