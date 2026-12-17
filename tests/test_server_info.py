@@ -95,4 +95,4 @@ async def test_the_features_this_build_has_are_on_and_the_rest_are_off() -> None
     async with client() as http:
         features = (await http.get("/v1/info")).json()["features"]
     assert features["pairing"] is True
-    assert features["worker_status"] is True and features["admin_config"] is False
+    assert features["worker_status"] is True and features["admin_config"] is True

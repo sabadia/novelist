@@ -132,8 +132,8 @@ async def _job_cap(request: Request, job_id: str) -> Decimal | None:
         return await session.scalar(select(JobRow.usd_budget).where(JobRow.id == job_id))
 
 
-def settings_view(request: Request, novel) -> SettingsView:
-    known = known_tiers(request)
+async def settings_view(request: Request, uow: Uow, novel) -> SettingsView:
+    known = await known_tiers(request, uow)
     chosen: dict[Role, Tier] = {}
     for role, tier in novel.role_tiers.items():
         try:
@@ -159,7 +159,7 @@ async def get_settings(
 ) -> SettingsView:
     novel = await load(uow, novel_id)
     response.headers["ETag"] = etag(novel.version)
-    return settings_view(request, novel)
+    return await settings_view(request, uow, novel)
 
 
 @router.put(
@@ -177,7 +177,7 @@ async def put_settings(
     response: Response,
 ) -> SettingsView:
     await load(uow, novel_id)
-    check_tiers(request, body.role_tiers)
+    await check_tiers(request, uow, body.role_tiers)
     novel = await uow.manuscript.set_novel_settings(
         novel_id,
         expected_version=version,
@@ -186,7 +186,7 @@ async def put_settings(
     )
     await uow.commit()
     response.headers["ETag"] = etag(novel.version)
-    return settings_view(request, novel)
+    return await settings_view(request, uow, novel)
 
 
 @router.get(
@@ -194,8 +194,8 @@ async def put_settings(
     summary="The model tiers the server's worker can run (owner token)",
     responses=problem_responses(401, 403),
 )
-async def get_models(_: Owner, request: Request) -> ModelsView:
-    known = known_tiers(request)
+async def get_models(_: Owner, request: Request, uow: Uow) -> ModelsView:
+    known = await known_tiers(request, uow)
     return ModelsView(
         configured=known is not None,
         tiers=[

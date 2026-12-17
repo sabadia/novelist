@@ -57,6 +57,7 @@ def create_app(
         if own_engine:
             app.state.engine = create_engine(settings or get_settings())
             app.state.sessions = session_factory(app.state.engine)
+        await admin_models.apply_saved_limits(app)
         yield
         if own_engine:
             await app.state.engine.dispose()

@@ -172,12 +172,12 @@ async def start(
             )
     novel = await load(uow, novel_id)
     tiers = _requested_tiers(novel.role_tiers)
-    check_tiers(request, tiers)
+    await check_tiers(request, uow, tiers)
     if tiers:  # fixed now, so a replayed workflow picks the same agents however settings change
         params = {**params, "role_tiers": {r.value: t.value for r, t in tiers.items()}}
     # An explicit novel's models are fixed too: only allowed ones. An export calls no model.
     if novel.content.explicit and kind is not JobKind.EXPORT:
-        check_adult_route(request, tiers, novel.language)
+        await check_adult_route(request, uow, tiers, novel.language)
         params = {**params, "adult": True}
     job_id = derived_id(caller.token_id, key) if key else new_id()
     existing = await _existing(uow, job_id)

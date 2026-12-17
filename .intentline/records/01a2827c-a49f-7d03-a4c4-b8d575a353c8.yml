@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2827c-a49f-7d03-a4c4-b8d575a353c8
+status: draft
+created_at: '2026-12-17T05:32:16Z'
+updated_at: '2026-12-17T05:32:16Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A saved model configuration is what the worker runs and what the API checks against, rebuilt between jobs, and a worker with none still starts
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The worker or API ignores a saved configuration, a running job changes models, an unreadable key crashes the worker or is logged, or an empty worker fails with anything but models.tier_unconfigured
+evidence: []
+links:
+- path: src/novelist/adapters/durable/runtime.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/tiers.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

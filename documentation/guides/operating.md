@@ -196,9 +196,20 @@ The system limits (`/v1/admin/system`, `novelist limits`) are the two rate limit
 once and again whenever the API starts. A connection a saved configuration uses cannot be deleted (409
 `provider.in_use`). Every change is audited by field name and moves the configuration version.
 
-**Not built yet:** the worker still runs models from the models file and its environment variables, so a
-saved configuration does not yet change what a job uses; hot reload between jobs and a test request to a
-provider are the next step of the administration API.
+**What the worker and the API use.** A saved configuration replaces the models file for everything: the
+worker's models, the tiers `GET /v1/models` lists and the checks a novel's settings and a job start make
+(including the explicit-novel route). With none saved, the models file is used, as before. Deleting the saved
+configuration returns to the file. The worker reads the configuration version as each job starts, so a change
+applies to the **next job** and never to one that is running; nothing needs a restart. `GET /v1/info` reports
+the version (`config_version`) and whether any tier is configured.
+
+A worker also starts with **neither a saved configuration nor a models file**: a job that needs a model then
+fails with `models.tier_unconfigured` (naming the role and the tier), and works once an owner saves one. If a
+saved configuration cannot be built when it changes (its keys no longer open because the secret key changed,
+or a connection is gone) the worker logs the reason by code, never a value, and **keeps using the last
+configuration that worked**; the same finding shows in the configuration check.
+
+**Not built yet:** a test request to a provider (opt-in, with its cost shown first).
 
 ### Exposing the API
 

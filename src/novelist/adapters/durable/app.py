@@ -72,6 +72,7 @@ class DurableApp:
         self,
         make_services: Callable[[Durability], Services],
         *,
+        current_services: Callable[[], Awaitable[Services]] | None = None,
         database_url: str,
         version: str,
         concurrency: int = 2,
@@ -87,12 +88,16 @@ class DurableApp:
         self._concurrency = concurrency
         self.services = make_services(lambda: DBOSDurability())
         steps, gates = DbosSteps(), DbosGates(approval_timeout_seconds)
-        services = self.services
+        initial = self.services
+
+        async def current() -> Services:
+            """The services a job starts with: the latest saved configuration, when there is one."""
+            return await current_services() if current_services is not None else initial
 
         @DBOS.workflow(name=SETUP_WORKFLOW)
         async def setup_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
             await run_setup_job(
-                services,
+                await current(),
                 steps,
                 gates,
                 job_id=job_id,
@@ -105,7 +110,7 @@ class DurableApp:
         async def generate_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
             chapters = params.get("chapters")
             await run_generate_job(
-                services,
+                await current(),
                 steps,
                 gates,
                 job_id=job_id,
@@ -123,7 +128,7 @@ class DurableApp:
         @DBOS.workflow(name=REVISE_WORKFLOW)
         async def revise_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
             await run_revise_job(
-                services,
+                await current(),
                 steps,
                 gates,
                 job_id=job_id,
@@ -137,7 +142,7 @@ class DurableApp:
         async def repair_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
             scene_ids = params.get("scene_ids")
             await run_repair_job(
-                services,
+                await current(),
                 steps,
                 gates,
                 job_id=job_id,
@@ -150,7 +155,7 @@ class DurableApp:
         @DBOS.workflow(name=EXPORT_WORKFLOW)
         async def export_workflow(job_id: str, novel_id: str, params: dict[str, Any]) -> None:
             await run_export_job(
-                services,
+                await current(),
                 steps,
                 job_id=job_id,
                 novel_id=novel_id,
