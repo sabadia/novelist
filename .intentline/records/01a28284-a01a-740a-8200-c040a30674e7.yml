@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28284-a01a-740a-8200-c040a30674e7
+status: draft
+created_at: '2026-12-17T05:40:59Z'
+updated_at: '2026-12-17T05:40:59Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An owner can add, edit and delete provider connections, set, replace and remove each one's write-only key, see whether the server can keep keys, and read who changed the configuration
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A key is shown or kept after submitting, a non-owner reaches the screens, a connection is deleted without asking, an address the server refuses is sent, or the list stays stale after a change
+evidence: []
+links:
+- path: app/lib/features/admin/providers_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/admin/provider_dialogs.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

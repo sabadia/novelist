@@ -50,6 +50,12 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.errTierUnconfigured;
     case 'llm.budget_exceeded':
       return l10n.errBudgetExceeded;
+    case 'provider.in_use':
+      return l10n.errProviderInUse;
+    case 'provider.name_taken':
+      return l10n.errProviderName;
+    case 'secret_store.not_configured':
+      return l10n.errSecretStore;
   }
   return switch (error.kind) {
     AppErrorKind.unreachable => l10n.errUnreachable,

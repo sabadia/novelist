@@ -1936,6 +1936,115 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
 
   @override
+  String get adminProviders => 'প্রোভাইডার';
+
+  @override
+  String get providersHint =>
+      'প্রোভাইডার সংযোগ হলো মডেল যেখানে ডাকা হয় এবং যে কী দিয়ে সাইন ইন হয়। মডেলগুলো মডেল পাতায় ঠিক করা হয় এবং একটি সংযোগকে নির্দেশ করে।';
+
+  @override
+  String get secretStoreOff =>
+      'এই সার্ভারে কোনো গোপন কী সেট করা নেই (NOVELIST_SECRET_KEY), তাই এটি প্রোভাইডারের কী রাখতে পারে না। সেট করে সার্ভার আবার চালু করুন।';
+
+  @override
+  String secretStoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countটি রাখা কী পড়া যাচ্ছে না: সার্ভারের গোপন কী বদলেছে। আবার দিন।',
+      one: '১টি রাখা কী পড়া যাচ্ছে না: সার্ভারের গোপন কী বদলেছে। আবার দিন।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerNew => 'নতুন প্রোভাইডার';
+
+  @override
+  String get providerEdit => 'সম্পাদনা';
+
+  @override
+  String get providerSave => 'সংরক্ষণ';
+
+  @override
+  String get providerName => 'নাম';
+
+  @override
+  String get providerKind => 'ধরন';
+
+  @override
+  String get providerUrl => 'ঠিকানা';
+
+  @override
+  String get providerUrlHint => 'https://… (শুধু এই কম্পিউটারের জন্য http)';
+
+  @override
+  String get providerUrlInvalid =>
+      'https:// ঠিকানা দিন; http শুধু localhost এর জন্য চলে।';
+
+  @override
+  String get providerUrlNeeded => 'এই ধরনের সংযোগের জন্য একটি ঠিকানা লাগে।';
+
+  @override
+  String get providerKey => 'এপিআই কী';
+
+  @override
+  String get providerKeyHint =>
+      'সার্ভারে সিল করা অবস্থায় থাকে। আর কখনো দেখানো হয় না।';
+
+  @override
+  String get providerKeyStored => 'একটি কী রাখা আছে';
+
+  @override
+  String get providerKeyNone => 'কোনো কী নেই';
+
+  @override
+  String get providerKeyUnreadable => 'রাখা কী পড়া যাচ্ছে না';
+
+  @override
+  String get providerSetKey => 'কী দিন';
+
+  @override
+  String get providerReplaceKey => 'কী বদলান';
+
+  @override
+  String get providerClearKey => 'কী সরান';
+
+  @override
+  String get providerDelete => 'মুছুন';
+
+  @override
+  String providerDeleteConfirm(String name) {
+    return '“$name” মুছবেন? এর রাখা কীও মুছে যাবে।';
+  }
+
+  @override
+  String get providersNone => 'এখনও কোনো প্রোভাইডার নেই।';
+
+  @override
+  String get kindAnthropic => 'Anthropic';
+
+  @override
+  String get kindGemini => 'Google Gemini';
+
+  @override
+  String get kindOpenai => 'OpenAI-সামঞ্জস্যপূর্ণ';
+
+  @override
+  String get kindOllama => 'Ollama (এই নেটওয়ার্ক)';
+
+  @override
+  String get errProviderInUse =>
+      'সংরক্ষিত মডেল কনফিগারেশন এখনও এই সংযোগ ব্যবহার করে। আগে কনফিগারেশন বদলান।';
+
+  @override
+  String get errProviderName => 'এই নামে একটি প্রোভাইডার আছে।';
+
+  @override
+  String get errSecretStore => 'এই সার্ভারে গোপন কী নেই, তাই কী রাখা যায় না।';
+
+  @override
   String get navAdmin => 'প্রশাসন';
 
   @override
@@ -2075,4 +2184,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminTitle => 'প্রশাসন';
+
+  @override
+  String get adminAudit => 'পরিবর্তন';
+
+  @override
+  String get auditHint =>
+      'সার্ভারের কনফিগারেশন কে বদলেছে এবং কোন ঘরগুলো। মান ও কী কখনো রাখা হয় না।';
+
+  @override
+  String get auditNone => 'এখনও কিছু বদলানো হয়নি।';
+
+  @override
+  String auditBy(String name) {
+    return '$name এর দ্বারা';
+  }
 }
