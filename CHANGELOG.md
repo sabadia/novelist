@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.3.0](https://github.com/sabadia/novelist/compare/v1.2.0...v1.3.0) (2026-12-17)
+
+
+### Features
+
+* **workflow:** show open plot threads to the writer ([#374](https://github.com/sabadia/novelist/issues/374)) ([ff9a34b](https://github.com/sabadia/novelist/commit/ff9a34be70134fe5d24090c41949048440465c051f8d13600f70de7b8a363397))
+* **workflows:** log the register counts of a draft rejected as faded ([#366](https://github.com/sabadia/novelist/issues/366)) ([9975a95](https://github.com/sabadia/novelist/commit/9975a95a2905ab281ea9ca83c9f7c624731e4d3a95c48c853362e766d6765e9c))
+
+
+### Bug Fixes
+
+* **app:** every screen fits a phone with text at 150 and 200 percent ([#367](https://github.com/sabadia/novelist/issues/367)) ([555259c](https://github.com/sabadia/novelist/commit/555259c98add7319b4adaec55ca74f958b1138f6919fb5f19b07976bae5ffc7f))
+* **app:** name every icon button and make error colours readable, with guideline tests on every screen ([#369](https://github.com/sabadia/novelist/issues/369)) ([b14f4ac](https://github.com/sabadia/novelist/commit/b14f4accb7b204643c4347942f1861ba5381ee8f3e2ec83d4813c767c2cfd794))
+* **validation:** ask before treating a dead character as on stage ([#375](https://github.com/sabadia/novelist/issues/375)) ([7ec0b7b](https://github.com/sabadia/novelist/commit/7ec0b7b978b98ecbc6004be43386500e903eeae32e4c3acb7c0b4763c6553cc8))
+
+
+### Documentation
+
+* **app:** using, building and releasing the app, fact-checked by an independent reviewer ([#373](https://github.com/sabadia/novelist/issues/373)) ([f817c0f](https://github.com/sabadia/novelist/commit/f817c0f3e42244bc9b2d00fffeaac19b8c8cdc654f8a8eacffdd96d62bdd58fa))
+
 ## [1.2.0](https://github.com/sabadia/novelist/compare/v1.1.0...v1.2.0) (2026-12-17)
 
 
