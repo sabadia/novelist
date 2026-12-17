@@ -14,6 +14,10 @@ The command line prints the title, code, field paths and request id, and turns t
 | `pair.invalid_code` | 401 | The pairing code is unknown, already used or expired (one answer for all, on purpose); it counts as a failed sign-in | |
 | `auth.forbidden` | 403 | The token's role is too low for this | |
 | `secret_store.not_configured` | 409 | A provider key was to be stored but the server has no `NOVELIST_SECRET_KEY` | |
+| `provider.in_use` | 409 | The saved model configuration still uses this connection; delete or change the configuration first | |
+| `config.invalid` | 409 | The model configuration cannot work, so it was not saved (or imported) | `issues`: the findings with severity `error` |
+| `config.exists` | 409 | A model configuration is saved already; send `overwrite` to import over it | |
+| `config.no_models_file` | 409 | An import was asked for but this server has no models file | |
 | `provider.name_taken` | 409 | A provider connection with this name exists (case aside) | |
 | `content.adult_disabled` | 403 | An explicit novel was asked for, and this server's `NOVELIST_ADULT_CONTENT` switch is off | |
 | `content.consent_required` | 403 | An explicit novel was asked for, and the owner has not allowed this token explicit novels (`PUT /v1/tokens/{id}/adult-content`) | |
@@ -82,5 +86,5 @@ Five related codes are **not** recorded as a failure:
 | `llm.budget_exceeded` | A cap refused a call. The job is `paused_for_budget` and waits at the `budget` gate; it has no error code |
 | `setup.rejected` | You rejected the bible or the outline at an approval gate (or the gate timed out after 24 hours). The job ends `cancelled` |
 | `generate.stopped` | You declined a `scene` or `chapter` gate (or it timed out). The job ends `cancelled`; written scenes stay |
-| `config.models_invalid` | The models file is missing, unreadable or invalid. The **worker** refuses to start and names the problem (never a value); no job is involved |
+| `config.models_invalid` | The models file is missing, unreadable or invalid. The **worker** refuses to start and names the problem (never a value); no job is involved. An import from the file answers 409 with it |
 | `config.genre_pack_invalid` | A private genre pack in `NOVELIST_GENRE_PACKS_DIR` is not valid TOML or has a field this version does not know. The **worker** refuses to start; the message never repeats the file's text |

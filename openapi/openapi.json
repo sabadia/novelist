@@ -889,6 +889,43 @@
         "title": "DiffView",
         "type": "object"
       },
+      "EmbeddingEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "dimension": {
+            "default": 1024,
+            "description": "Must be 1024, the width of the vector column.",
+            "maximum": 65536.0,
+            "minimum": 1.0,
+            "title": "Dimension",
+            "type": "integer"
+          },
+          "model": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^ \\x00-\\x1f\\x7f-\\x9f]+$",
+            "title": "Model",
+            "type": "string"
+          },
+          "provider_id": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "uncensored": {
+            "default": false,
+            "description": "Let an explicit novel use vector recall. Without it such a novel runs without recall.",
+            "title": "Uncensored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider_id",
+          "model"
+        ],
+        "title": "EmbeddingEntry",
+        "type": "object"
+      },
       "EntityCreate": {
         "properties": {
           "aliases": {
@@ -1374,6 +1411,59 @@
         "title": "Impact",
         "type": "object"
       },
+      "ImportBody": {
+        "properties": {
+          "overwrite": {
+            "default": false,
+            "description": "Replace a configuration that is already saved.",
+            "title": "Overwrite",
+            "type": "boolean"
+          }
+        },
+        "title": "ImportBody",
+        "type": "object"
+      },
+      "ImportView": {
+        "properties": {
+          "connections_created": {
+            "title": "Connections Created",
+            "type": "integer"
+          },
+          "connections_reused": {
+            "title": "Connections Reused",
+            "type": "integer"
+          },
+          "keys_stored": {
+            "title": "Keys Stored",
+            "type": "integer"
+          },
+          "models": {
+            "$ref": "#/components/schemas/ModelsConfig"
+          },
+          "notes": {
+            "description": "What could not be brought over, by variable name.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "models",
+          "version",
+          "connections_created",
+          "connections_reused",
+          "keys_stored",
+          "notes"
+        ],
+        "title": "ImportView",
+        "type": "object"
+      },
       "Info": {
         "properties": {
           "api_version": {
@@ -1456,6 +1546,41 @@
           "config_version"
         ],
         "title": "Info",
+        "type": "object"
+      },
+      "IssueView": {
+        "properties": {
+          "code": {
+            "description": "A stable code, documented in the error reference.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "path": {
+            "description": "Where in the configuration, e.g. `tiers.premium[0].model`.",
+            "title": "Path",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message"
+        ],
+        "title": "IssueView",
         "type": "object"
       },
       "ItemCreate": {
@@ -1740,6 +1865,197 @@
           "adult_content"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "ModelEntry": {
+        "additionalProperties": false,
+        "description": "One model in a tier's chain. The first is tried first; the rest are the fallbacks.",
+        "properties": {
+          "batch_cost_factor": {
+            "default": "1",
+            "examples": [
+              "1.50"
+            ],
+            "pattern": "^(?:1(?:\\.0{1,6})?|0\\.[0-9]{0,5}[1-9])$",
+            "title": "Batch Cost Factor",
+            "type": "string"
+          },
+          "input_usd_per_mtok": {
+            "anyOf": [
+              {
+                "examples": [
+                  "1.50"
+                ],
+                "pattern": "^(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,6})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Usd Per Mtok"
+          },
+          "model": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^ \\x00-\\x1f\\x7f-\\x9f]+$",
+            "title": "Model",
+            "type": "string"
+          },
+          "output_usd_per_mtok": {
+            "anyOf": [
+              {
+                "examples": [
+                  "1.50"
+                ],
+                "pattern": "^(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,6})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Usd Per Mtok"
+          },
+          "price_ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[^ :\\x00-\\x1f\\x7f-\\x9f]+:[^ \\x00-\\x1f\\x7f-\\x9f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`provider:model` in the price catalogue, for a gateway model whose own name is not in it. Give it, or both rates, or the model cannot be priced.",
+            "title": "Price Ref"
+          },
+          "provider_id": {
+            "description": "The provider connection that serves it.",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "reasoning_in_output": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the provider's output count already includes thinking tokens; null means unknown, and thinking tokens are then added (it can only over-count).",
+            "title": "Reasoning In Output"
+          },
+          "structured_output": {
+            "default": "tool",
+            "description": "`prompted` for a model that ignores tool calls (OpenAI-compatible and Ollama connections only).",
+            "enum": [
+              "tool",
+              "prompted"
+            ],
+            "title": "Structured Output",
+            "type": "string"
+          },
+          "uncensored": {
+            "default": false,
+            "description": "Your statement that the provider allows this model to read and write explicit fiction. An explicit novel runs only on such entries.",
+            "title": "Uncensored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider_id",
+          "model"
+        ],
+        "title": "ModelEntry",
+        "type": "object"
+      },
+      "ModelsConfig": {
+        "additionalProperties": false,
+        "description": "The whole model configuration. It replaces the ``models.toml`` file while one is saved.",
+        "properties": {
+          "classifier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The optional safety classifier: an entry that must be marked uncensored, since it reads the same text as the writer."
+          },
+          "embedding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddingEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tiers": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ModelEntry"
+              },
+              "type": "array"
+            },
+            "description": "The chain of each tier; a tier with no entry is not configured.",
+            "propertyNames": {
+              "enum": [
+                "premium",
+                "standard",
+                "economy",
+                "local"
+              ]
+            },
+            "title": "Tiers",
+            "type": "object"
+          }
+        },
+        "title": "ModelsConfig",
+        "type": "object"
+      },
+      "ModelsConfigView": {
+        "properties": {
+          "models": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelsConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The saved configuration; null when the source is the file or nothing."
+          },
+          "source": {
+            "description": "Where the worker's models come from now: a saved configuration, the models file, or nowhere.",
+            "enum": [
+              "database",
+              "file",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "description": "The saved configuration's version; 0 when there is none.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "version",
+          "models"
+        ],
+        "title": "ModelsConfigView",
         "type": "object"
       },
       "ModelsView": {
@@ -2411,7 +2727,7 @@
             "anyOf": [
               {
                 "maxLength": 2048,
-                "pattern": "^(?:https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?|http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]{1,5})?)(?:/[^\\s?#]*)?$",
+                "pattern": "^(?:https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?|http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]{1,5})?)(?:/[^ ?#\\x00-\\x1f\\x7f-\\x9f]*)?$",
                 "type": "string"
               },
               {
@@ -2473,7 +2789,7 @@
             "anyOf": [
               {
                 "maxLength": 2048,
-                "pattern": "^(?:https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?|http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]{1,5})?)(?:/[^\\s?#]*)?$",
+                "pattern": "^(?:https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?|http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]{1,5})?)(?:/[^ ?#\\x00-\\x1f\\x7f-\\x9f]*)?$",
                 "type": "string"
               },
               {
@@ -3513,6 +3829,57 @@
         "title": "Status",
         "type": "object"
       },
+      "SystemSettings": {
+        "additionalProperties": false,
+        "description": "Limits the API process applies to every caller.",
+        "properties": {
+          "auth_failures_per_minute": {
+            "default": 30,
+            "description": "Failed sign-ins one address may make per minute before it is refused for the rest of the minute; 0 turns it off.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Auth Failures Per Minute",
+            "type": "integer"
+          },
+          "rate_limit_per_minute": {
+            "default": 600,
+            "description": "Requests one caller may make per minute; 0 turns the limit off.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Rate Limit Per Minute",
+            "type": "integer"
+          }
+        },
+        "title": "SystemSettings",
+        "type": "object"
+      },
+      "SystemView": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/SystemSettings"
+          },
+          "source": {
+            "enum": [
+              "database",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "description": "The saved version; 0 while the defaults are in force.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "settings",
+          "version",
+          "source"
+        ],
+        "title": "SystemView",
+        "type": "object"
+      },
       "Tier": {
         "enum": [
           "premium",
@@ -3848,6 +4215,56 @@
         "title": "UsageView",
         "type": "object"
       },
+      "ValidateBody": {
+        "properties": {
+          "models": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelsConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Check this instead of the saved configuration."
+          },
+          "system": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SystemSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Check these limits instead of the saved ones."
+          }
+        },
+        "title": "ValidateBody",
+        "type": "object"
+      },
+      "ValidationView": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/IssueView"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "ok": {
+            "description": "No finding is an error.",
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "issues"
+        ],
+        "title": "ValidationView",
+        "type": "object"
+      },
       "WordRange": {
         "additionalProperties": false,
         "description": "Words per chapter. Given in the wrong order, the two numbers are put right: the schema\ncannot say \"high is at least low\", so the range is made true instead of refused.",
@@ -4118,6 +4535,388 @@
           }
         ],
         "summary": "Who changed the configuration, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/config/validate": {
+      "post": {
+        "description": "Checks what is given, or what is saved. It calls no provider and changes nothing.",
+        "operationId": "admin.validate_config",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ValidateBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check a configuration without saving it",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/models": {
+      "delete": {
+        "operationId": "admin.delete_models_config",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forget the saved configuration and go back to the models file",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "admin.get_models_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsConfigView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The saved model configuration, and where the worker's models come from",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "admin.put_models_config",
+        "parameters": [
+          {
+            "description": "The ETag last read. Missing is answered 428, malformed 400.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "description": "The ETag last read. Missing is answered 428, malformed 400.",
+              "pattern": "^(?:W/)?\"?\\d{1,9}\"?$",
+              "title": "If-Match",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelsConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsConfigView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save the model configuration",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/models/import": {
+      "post": {
+        "description": "Makes a provider connection for each endpoint the file uses, storing the key from the\nenvironment variable the file names, and saves a configuration that points at them.",
+        "operationId": "admin.import_models",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bring the models file into the database",
         "tags": [
           "admin"
         ]
@@ -4773,6 +5572,171 @@
           }
         ],
         "summary": "Whether provider keys can be stored and read",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/system": {
+      "get": {
+        "operationId": "admin.get_system",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The system limits",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "description": "The API applies them at once, and again whenever it starts.",
+        "operationId": "admin.put_system",
+        "parameters": [
+          {
+            "description": "The ETag last read. Missing is answered 428, malformed 400.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "description": "The ETag last read. Missing is answered 428, malformed 400.",
+              "pattern": "^(?:W/)?\"?\\d{1,9}\"?$",
+              "title": "If-Match",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change the system limits",
         "tags": [
           "admin"
         ]

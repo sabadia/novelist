@@ -561,3 +561,14 @@ class ConfigStateRow(Base):
     version: Mapped[int] = mapped_column(BigInteger, server_default="1")
 
     __table_args__ = (CheckConstraint("id = 1", name="config_state_single"),)
+
+
+class ConfigDocumentRow(Base):
+    """A JSON document of the owner's configuration, with a version for If-Match."""
+
+    __tablename__ = "config_documents"
+
+    name: Mapped[str] = mapped_column(Text, primary_key=True)
+    body: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+    updated_at: Mapped[dt.datetime] = _created()

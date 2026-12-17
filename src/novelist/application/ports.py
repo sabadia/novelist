@@ -84,6 +84,10 @@ class ProviderNameTakenError(Exception):
     code = "provider.name_taken"
 
 
+class ProviderInUseError(Exception):
+    code = "provider.in_use"
+
+
 class EntityInUseError(Exception):
     """An entity that canon still refers to cannot be deleted."""
 
@@ -559,6 +563,22 @@ class AuditStore(Protocol):
         ...
 
 
+class ConfigDocuments(Protocol):
+    """Named JSON documents the owner edits (the model configuration, the system settings), each
+    with a version for If-Match."""
+
+    async def get(self, name: str) -> tuple[dict[str, Any], int] | None: ...
+
+    async def put(self, name: str, body: dict[str, Any], *, version: int) -> int:
+        """Save ``body`` if the document is still at ``version`` (0 when there is none yet) and
+        return the new version. Raises :class:`StaleVersionError`."""
+        ...
+
+    async def delete(self, name: str) -> bool:
+        """Whether there was one to delete."""
+        ...
+
+
 class ConfigState(Protocol):
     """A counter that goes up whenever the database configuration changes, so a worker can tell
     that what it loaded is out of date."""
@@ -732,6 +752,9 @@ class UnitOfWork(Protocol):
 
     @property
     def config(self) -> ConfigState: ...
+
+    @property
+    def documents(self) -> ConfigDocuments: ...
 
     async def __aenter__(self) -> Self: ...
 

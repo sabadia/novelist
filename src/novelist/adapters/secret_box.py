@@ -48,6 +48,11 @@ def parse_secret_key(raw: str) -> bytes:
     return key
 
 
+def provider_context(provider_id: str) -> str:
+    """What a provider connection's sealed key is bound to: it opens only for this connection."""
+    return f"provider/{provider_id}"
+
+
 def _aad(context: str) -> bytes:
     return b"novelist/secret/v1/" + context.encode()
 

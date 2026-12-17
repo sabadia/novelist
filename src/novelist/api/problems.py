@@ -22,6 +22,7 @@ from novelist.application.ports import (
     LeaseHeldError,
     LeaseLostError,
     NotFoundError,
+    ProviderInUseError,
     ProviderNameTakenError,
     SecretStoreNotConfiguredError,
     StaleVersionError,
@@ -101,6 +102,7 @@ def respond(
 _DOMAIN: dict[type[Exception], tuple[int, str]] = {
     NotFoundError: (404, "Not found"),
     ProviderNameTakenError: (409, "A connection with this name already exists"),
+    ProviderInUseError: (409, "The model configuration still uses this connection"),
     SecretStoreNotConfiguredError: (409, "The server has no secret key to store keys with"),
     EntityInUseError: (409, "Canon still refers to this entity"),
     JobStateError: (409, "The job is not in a state that allows this"),

@@ -32,6 +32,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Dialect.serializer)
       ..add(DialogueFormat.serializer)
       ..add(DiffView.serializer)
+      ..add(EmbeddingEntry.serializer)
       ..add(EntityCreate.serializer)
       ..add(EntityKind.serializer)
       ..add(EntityPatch.serializer)
@@ -50,7 +51,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Grant.serializer)
       ..add(GrantBody.serializer)
       ..add(Impact.serializer)
+      ..add(ImportBody.serializer)
+      ..add(ImportView.serializer)
       ..add(Info.serializer)
+      ..add(IssueView.serializer)
+      ..add(IssueViewSeverityEnum.serializer)
       ..add(ItemCreate.serializer)
       ..add(ItemView.serializer)
       ..add(ItemViewStateEnum.serializer)
@@ -62,6 +67,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(KeyBody.serializer)
       ..add(Lane.serializer)
       ..add(Me.serializer)
+      ..add(ModelEntry.serializer)
+      ..add(ModelEntryStructuredOutputEnum.serializer)
+      ..add(ModelsConfig.serializer)
+      ..add(ModelsConfigView.serializer)
+      ..add(ModelsConfigViewSource_Enum.serializer)
       ..add(ModelsView.serializer)
       ..add(NovelCreate.serializer)
       ..add(NovelCreateLanguageEnum.serializer)
@@ -112,12 +122,17 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SetupRequest.serializer)
       ..add(StaleSceneView.serializer)
       ..add(Status.serializer)
+      ..add(SystemSettings.serializer)
+      ..add(SystemView.serializer)
+      ..add(SystemViewSource_Enum.serializer)
       ..add(Tier.serializer)
       ..add(TierModels.serializer)
       ..add(TokenCreate.serializer)
       ..add(TokenCreated.serializer)
       ..add(TokenView.serializer)
       ..add(UsageView.serializer)
+      ..add(ValidateBody.serializer)
+      ..add(ValidationView.serializer)
       ..add(WordRange.serializer)
       ..add(WorkerStatus.serializer)
       ..add(WorkerView.serializer)
@@ -164,6 +179,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(Grant)]),
           () => ListBuilder<Grant>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(IssueView)]),
+          () => ListBuilder<IssueView>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ItemView)]),
           () => ListBuilder<ItemView>())
       ..addBuilderFactory(
@@ -187,6 +205,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SceneSummary)]),
           () => ListBuilder<SceneSummary>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
@@ -262,6 +283,12 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(GenerateRequestGatesEnum)]),
           () => ListBuilder<GenerateRequestGatesEnum>())
+      ..addBuilderFactory(
+          const FullType(BuiltMap, const [
+            const FullType(String),
+            const FullType(BuiltList, const [const FullType(ModelEntry)])
+          ]),
+          () => MapBuilder<String, BuiltList<ModelEntry>>())
       ..addBuilderFactory(
           const FullType(BuiltMap, const [
             const FullType(String),
