@@ -1,6 +1,6 @@
 [project]
 site_name = "Novelist"
-site_description = "Open-source AI novelist backend for long, consistent novels in English and Bangla."
+site_description = "Open-source AI novelist for long, consistent novels in English and Bangla: a self-hosted server with a REST API, a command line, and an app for web, desktop and phones."
 site_url = "https://novelist.slog.cloud/"
 repo_url = "https://github.com/sabadia/novelist"
 edit_uri = "edit/main/documentation/"

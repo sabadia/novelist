@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a28565-f191-72ab-ad85-da46d35a1921
+status: draft
+created_at: '2026-12-17T19:06:20Z'
+updated_at: '2026-12-17T19:06:20Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Package metadata, the site description and the module docstring say Novelist has an app, not only a backend
+constraints: []
+rejected: []
+assumptions: []
+falsifier: PyPI or the site still describes Novelist as a backend only
+evidence: []
+links:
+- path: pyproject.toml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
