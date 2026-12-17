@@ -1,0 +1,73 @@
+schema_version: 1
+id: 01a2815f-231e-77ba-876d-ed62163125ec
+status: draft
+created_at: '2026-12-17T00:20:25Z'
+updated_at: '2026-12-17T00:20:25Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Carry an adult novel''s profile through the pipeline: a planned heat level per scene (stored, asked of the outliner, passed to the planner and writer), the chapter word target shared among a chapter''s scenes with matching draft limits, script-style dialogue enforced in drafts, genre predicates for the extractor, and the rating, chosen lanes and Part headings in exports.'
+constraints: []
+rejected:
+- option: 'Encoding heat inside the scene brief text: a column is queryable and survives edits. Checking for a fade at the heat beat by keywords: too fragile across two languages; the pack tells the writer not to fade, and the bake-off will show whether it does.'
+  reason: ''
+assumptions: []
+falsifier: A novel that asks for script dialogue commits a long draft without a speaker line, a literary novel's prompts mention heat, or an exported explicit novel lacks its rating.
+evidence: []
+links:
+- path: src/novelist/adapters/db/migrations/versions/0017_scene_heat.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/models.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+- path: src/novelist/agents/roles.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/content.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/documents.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/drafts.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/manuscript.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/export.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/prompts.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/repair.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/setup.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_content_pipeline.py
+  start_line: null
+  end_line: null
+- path: tests/support/scripted.py
+  start_line: null
+  end_line: null
+- path: tests/test_content_wiring.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

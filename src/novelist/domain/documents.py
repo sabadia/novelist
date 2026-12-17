@@ -50,6 +50,8 @@ class Manuscript(BaseModel):
     title: str
     language: str
     chapters: tuple[ChapterText, ...]
+    notes: tuple[str, ...] = ()  # lines about the content, shown under the title
+    part_label: str | None = None  # "Part": a serial's chapters are headed "Title - Part N"
 
     @property
     def words(self) -> int:
@@ -62,7 +64,9 @@ def paragraphs(text: str) -> list[str]:
     return [p for p in found if p]
 
 
-def chapter_heading(chapter: ChapterText) -> str:
+def chapter_heading(chapter: ChapterText, part_label: str | None = None) -> str:
+    if part_label:
+        return f"{chapter.title} \u2013 {part_label} {chapter.ordinal}".strip(" \u2013")
     return f"{chapter.ordinal}. {chapter.title}".strip() if chapter.title else str(chapter.ordinal)
 
 
@@ -84,8 +88,9 @@ def render(manuscript: Manuscript, fmt: ExportFormat) -> bytes:
 
 def render_markdown(m: Manuscript) -> bytes:
     out = [f"# {m.title}\n"]
+    out.extend(f"\n*{note}*\n" for note in m.notes)
     for chapter in m.chapters:
-        out.append(f"\n## {chapter_heading(chapter)}\n")
+        out.append(f"\n## {chapter_heading(chapter, m.part_label)}\n")
         for i, scene in enumerate(chapter.scenes):
             if i:
                 out.append("\n* * *\n")
@@ -123,17 +128,21 @@ def _page(lang: str, title: str, body: str) -> str:
 
 def render_epub(m: Manuscript, *, modified: str = "2000-01-01T00:00:00Z") -> bytes:
     lang = _BCP47.get(m.language, m.language)
+    notes = "".join(f'<p class="notes"><em>{escape(n)}</em></p>' for n in m.notes)
     title_page = _page(
-        lang, m.title, f'<section epub:type="titlepage"><h1>{escape(m.title)}</h1></section>'
+        lang,
+        m.title,
+        f'<section epub:type="titlepage"><h1>{escape(m.title)}</h1>{notes}</section>',
     )
     chapters = []
     for chapter in m.chapters:
         scenes = ['<hr class="scene-break"/>'.join(_scene_xhtml(s) for s in chapter.scenes)]
-        heading = escape(chapter_heading(chapter))
+        heading = escape(chapter_heading(chapter, m.part_label))
         body = f'<section epub:type="chapter"><h2>{heading}</h2>\n{scenes[0]}\n</section>'
-        chapters.append((chapter, _page(lang, chapter_heading(chapter), body)))
+        chapters.append((chapter, _page(lang, chapter_heading(chapter, m.part_label), body)))
     items = "".join(
-        f'<li><a href="chapter-{c.ordinal}.xhtml">{escape(chapter_heading(c))}</a></li>'
+        f'<li><a href="chapter-{c.ordinal}.xhtml">'
+        f"{escape(chapter_heading(c, m.part_label))}</a></li>"
         for c, _ in chapters
     )
     nav = _page(
@@ -158,6 +167,7 @@ def render_epub(m: Manuscript, *, modified: str = "2000-01-01T00:00:00Z") -> byt
         '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
         f'<dc:identifier id="uid">urn:uuid:{escape(m.novel_id)}</dc:identifier>'
         f"<dc:title>{escape(m.title)}</dc:title><dc:language>{lang}</dc:language>"
+        f"{''.join(f'<dc:subject>{escape(n)}</dc:subject>' for n in m.notes)}"
         f'<meta property="dcterms:modified">{modified}</meta></metadata>'
         f"<manifest>{''.join(manifest)}</manifest><spine>{''.join(spine)}</spine></package>\n"
     )
@@ -239,9 +249,9 @@ def _p(text: str, style: str | None = None) -> str:
 
 def render_docx(m: Manuscript) -> bytes:
     lang = _WORD_LANG.get(m.language, m.language)
-    body = [_p(m.title, "Title")]
+    body = [_p(m.title, "Title"), *(_p(n) for n in m.notes)]
     for chapter in m.chapters:
-        body.append(_p(chapter_heading(chapter), "Heading1"))
+        body.append(_p(chapter_heading(chapter, m.part_label), "Heading1"))
         for i, scene in enumerate(chapter.scenes):
             if i:
                 body.append(_p("* * *", "SceneBreak"))

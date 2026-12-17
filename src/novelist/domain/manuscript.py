@@ -84,6 +84,7 @@ class Scene(_Frozen):
     chapter_id: str
     ordinal: int = Field(ge=0)
     brief: str = ""
+    heat: int | None = Field(default=None, ge=0, le=4)  # how much is shown; see content.HeatLevel
     version: int = 1
 
 

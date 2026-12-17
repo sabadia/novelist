@@ -9,6 +9,7 @@ been deleted yet.
 from __future__ import annotations
 
 from novelist.application.telemetry import span
+from novelist.domain.content import Form, export_notes
 from novelist.domain.documents import (
     ExportFile,
     ExportFormat,
@@ -18,6 +19,7 @@ from novelist.domain.documents import (
     render,
 )
 from novelist.domain.jobs import Lease
+from novelist.domain.manuscript import Novel
 from novelist.workflows.scene import _branch
 from novelist.workflows.services import Services, Steps
 
@@ -46,6 +48,10 @@ async def run_export(
                 export_id=export_id,
             ),
         )
+
+
+def _part_label(novel: Novel) -> str:
+    return "\u09aa\u09b0\u09cd\u09ac" if novel.language == "bn" else "Part"  # পর্ব
 
 
 async def _render_and_store(
@@ -87,6 +93,8 @@ async def _render_and_store(
             title=novel.title,
             language=novel.language,
             chapters=chapters_from(rows),
+            notes=export_notes(novel.content),
+            part_label=_part_label(novel) if novel.content.form is Form.SERIAL else None,
         )
         content = render(manuscript, fmt)
         export = ExportFile(

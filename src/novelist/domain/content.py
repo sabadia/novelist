@@ -112,6 +112,14 @@ class ContentProfile(BaseModel):
             raise ValueError("lanes can be chosen only for an explicit novel")
         return self
 
+    def scene_words(self, scenes_in_chapter: int, default: tuple[int, int]) -> tuple[int, int]:
+        """The words to ask of one scene: the chapter target shared among its scenes, or
+        ``default`` when the novel sets no chapter target."""
+        if self.chapter_words is None:
+            return default
+        share = max(1, scenes_in_chapter)
+        return (max(1, self.chapter_words.low // share), max(1, self.chapter_words.high // share))
+
     def check_language(self, language: str) -> None:
         """Raise ValueError if the dialect belongs to the other language."""
         if self.dialect is not None and (self.dialect is Dialect.EN) != (language == "en"):
@@ -137,3 +145,16 @@ def age_problems(
     if any(age is not None and age < profile.min_age for age in ages.values()):
         problems.append("floor.minor")
     return problems
+
+
+def export_notes(profile: ContentProfile) -> tuple[str, ...]:
+    """The lines an exported manuscript carries about its content: the rating and the lanes the
+    author chose, so a reader can decide before reading. Empty for a novel that is not explicit."""
+    if not profile.explicit:
+        return ()
+    notes = [f"Rating: {profile.rating.value.capitalize()} (adults only)"]
+    if profile.lanes:
+        notes.append(
+            "Content: " + ", ".join(sorted(x.value.replace("_", " ") for x in profile.lanes))
+        )
+    return tuple(notes)

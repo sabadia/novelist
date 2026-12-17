@@ -16,7 +16,6 @@ from novelist.agents.roles import Draft
 from novelist.application.routing import Role
 from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion
-from novelist.domain.drafts import check_draft
 from novelist.domain.ids import new_id
 from novelist.domain.impact import StaleMark
 from novelist.domain.jobs import Lease
@@ -24,7 +23,15 @@ from novelist.domain.projection import entering
 from novelist.domain.repairs import RepairProposal, within_bounds
 from novelist.workflows import genre, prompts
 from novelist.workflows.budget import retrying_when_funded
-from novelist.workflows.scene import SceneInputs, _branch, _check, _render, gather, on_stage
+from novelist.workflows.scene import (
+    SceneInputs,
+    _branch,
+    _check,
+    _render,
+    draft_problems,
+    gather,
+    on_stage,
+)
 from novelist.workflows.services import Gates, Services, Steps
 
 
@@ -146,7 +153,7 @@ async def _propose_one(
             addendum=genre.addendum(services, inputs.novel, Role.EDITOR),
         )
         if (
-            not check_draft(result.prose, inputs.novel.language, cfg.draft_limits)
+            not draft_problems(result.prose, inputs, cfg.draft_limits)
             and within_bounds(text, result.prose)
             and result.prose.strip() != text.strip()
         ):

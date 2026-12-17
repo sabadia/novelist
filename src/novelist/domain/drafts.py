@@ -12,6 +12,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
+from novelist.domain.content import ContentProfile
 from novelist.domain.manuscript import Language
 
 
@@ -21,6 +22,7 @@ class DraftProblem(StrEnum):
     WRONG_SCRIPT = "draft.wrong_script"
     NOTICE = "draft.notice_or_refusal"
     FORMATTING = "draft.not_plain_prose"
+    NO_SCRIPT_DIALOGUE = "draft.no_script_dialogue"
 
 
 class DraftLimits(BaseModel):
@@ -51,6 +53,26 @@ _FORMATTING = re.compile(
 )
 
 
+# A script dialogue line is "name- words": the hyphen touches the name and a space follows it, so
+# a narration line with a spaced dash does not count. A stage direction in one is "name- (".
+_SCRIPT_LINE = re.compile(r"^[^\s\-:][^\n\-]{0,40}[^\s\-]- \S", re.M)
+_STAGE_DIRECTION = re.compile(r"^[^\s\-:][^\n\-]{0,40}[^\s\-]- [(\uff08]", re.M)
+_SCRIPT_MIN_WORDS = 200  # a short text may have no talk
+
+
+def limits_for(profile: ContentProfile, base: DraftLimits, scenes_in_chapter: int) -> DraftLimits:
+    """The word limits for one scene. A novel with a chapter target raises the minimum to 60% of
+    the scene's share of it, so a draft far short of the target is refused, and the maximum to 150%
+    of that share; the base limits are never loosened."""
+    if profile.chapter_words is None:
+        return base
+    low, high = profile.scene_words(scenes_in_chapter, (base.min_words, base.max_words))
+    return DraftLimits(
+        min_words=max(base.min_words, int(low * 0.6)),
+        max_words=max(base.max_words, int(high * 1.5)),
+    )
+
+
 def _bangla_share(text: str) -> float:
     letters = [c for c in text if c.isalpha()]
     if not letters:
@@ -59,7 +81,11 @@ def _bangla_share(text: str) -> float:
 
 
 def check_draft(
-    text: str, language: Language, limits: DraftLimits | None = None
+    text: str,
+    language: Language,
+    limits: DraftLimits | None = None,
+    *,
+    script_dialogue: bool = False,
 ) -> tuple[DraftProblem, ...]:
     limits = limits or DraftLimits()
     found: list[DraftProblem] = []
@@ -73,6 +99,8 @@ def check_draft(
         found.append(DraftProblem.WRONG_SCRIPT)
     if _NOTICE.search(text) or _REFUSAL.search(text):
         found.append(DraftProblem.NOTICE)
-    if _FORMATTING.search(text):
+    if _FORMATTING.search(text) or (script_dialogue and _STAGE_DIRECTION.search(text)):
         found.append(DraftProblem.FORMATTING)
+    if script_dialogue and words >= _SCRIPT_MIN_WORDS and not _SCRIPT_LINE.search(text):
+        found.append(DraftProblem.NO_SCRIPT_DIALOGUE)
     return tuple(found)

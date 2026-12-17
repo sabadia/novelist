@@ -175,7 +175,7 @@ async def persist_outline(services: Services, novel_id: str, outline: Outline) -
                 outline=item.summary,
             )
             await uow.manuscript.add_chapter(chapter)
-            for brief in item.scenes:
+            for position, brief in enumerate(item.scenes):
                 await uow.manuscript.add_scene(
                     Scene(
                         id=new_id(),
@@ -183,6 +183,7 @@ async def persist_outline(services: Services, novel_id: str, outline: Outline) -
                         chapter_id=chapter.id,
                         ordinal=ordinal,
                         brief=brief,
+                        heat=item.scene_heat[position] if item.scene_heat else None,
                     )
                 )
                 ordinal += 1
@@ -278,7 +279,13 @@ async def run_setup(
                 Outline,
                 Role.OUTLINER,
                 novel.language,
-                prompts.outline(novel, novel.language, params.chapters, params.scenes_per_chapter),
+                prompts.outline(
+                    novel,
+                    novel.language,
+                    params.chapters,
+                    params.scenes_per_chapter,
+                    explicit=novel.content.explicit,
+                ),
                 novel_id=novel_id,
                 job_id=job_id,
                 addendum=genre.addendum(services, novel, Role.OUTLINER),
