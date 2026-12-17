@@ -2276,9 +2276,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bannerModels => 'Set up models';
 
   @override
-  String get bannerCheck => 'Check again';
-
-  @override
   String get adminModels => 'Models';
 
   @override

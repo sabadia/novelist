@@ -521,9 +521,12 @@ class _EditorState extends ConsumerState<_Editor> {
             ],
             if (_offeredDraft != null) ...[
               ShadAlert(
-                description: Row(
+                description: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(child: Text(l10n.writeDraftKept)),
+                    Text(l10n.writeDraftKept),
                     ShadButton.outline(
                       size: ShadButtonSize.sm,
                       onPressed: () {
@@ -534,7 +537,6 @@ class _EditorState extends ConsumerState<_Editor> {
                       },
                       child: Text(l10n.writeDraftRestore),
                     ),
-                    const SizedBox(width: 6),
                     ShadButton.ghost(
                       size: ShadButtonSize.sm,
                       onPressed: () {

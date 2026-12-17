@@ -2259,9 +2259,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get bannerModels => 'মডেল ঠিক করুন';
 
   @override
-  String get bannerCheck => 'আবার দেখুন';
-
-  @override
   String get adminModels => 'মডেল';
 
   @override

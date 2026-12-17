@@ -4049,12 +4049,6 @@ abstract class AppLocalizations {
   /// **'Set up models'**
   String get bannerModels;
 
-  /// No description provided for @bannerCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Check again'**
-  String get bannerCheck;
-
   /// No description provided for @adminModels.
   ///
   /// In en, this message translates to:

@@ -1325,7 +1325,6 @@
   "bannerNoModels": "No model is configured, so jobs would fail.",
   "bannerStatus": "Open status",
   "bannerModels": "Set up models",
-  "bannerCheck": "Check again",
   "adminModels": "Models",
   "adminLimits": "Limits",
   "modelsHint": "A tier is a list of models tried in order: the first is used and the rest are fallbacks. Roles use premium and economy by default; a novel can pick others.",
