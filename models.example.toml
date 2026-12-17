@@ -69,9 +69,11 @@ model = "qwen3:8b"
 #   price_ref = "openai:gpt-6.2-sol"
 #   uncensored = true
 #
-# An explicit novel also needs the safety classifier, a model that reads each draft and answers one
-# narrow question (see the adult fiction guide and ADR 0012). It reads the same text, so it must be
-# marked too. Without this table, an explicit novel is refused.
+# A safety classifier is OPTIONAL. The floor's word checks always run and cost no tokens; this table
+# adds a model that reads each text and answers one narrow question (see the adult fiction guide and
+# ADR 0012). It sends every text to a model a second time, so leave it out to save the tokens. If you
+# add it, it reads the same text as the writer, so it must be marked too. A configured classifier that
+# does not answer stops the job.
 #
 #   [classifier]
 #   model = "vendor/permitted-model"

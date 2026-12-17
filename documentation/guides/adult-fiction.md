@@ -9,13 +9,16 @@ before you rely on it.
 1. **Choose models whose provider allows it.** Mark each one `uncensored = true` in your models file
    (see [Models and spend](models.md)). Novelist does not check the provider's terms; the flag is
    your statement that they allow it. Every role an explicit novel uses needs a marked model on its
-   tier, and so does the classifier. An embedding model you do not mark is not an error: the novel
-   then runs without vector recall.
-2. **Configure a classifier.** The `[classifier]` table in the models file names a chat model that
-   reads each draft and answers one question about it. It reads the same text as the writer, so it
-   must also say `uncensored = true`; the models file is refused otherwise. Without it, an explicit
-   novel cannot run. When the API process can read the models file, a job that could not be served
-   is refused with 409 before it starts; otherwise the worker fails it with the same code.
+   tier. An embedding model you do not mark is not an error: the novel then runs without vector
+   recall. When the API process can read the models file, a job that could not be served is refused
+   with 409 before it starts; otherwise the worker fails it with the same code.
+2. **Decide whether to add a classifier. It is optional.** The word checks of the floor always run
+   and cost no tokens. A `[classifier]` table in the models file adds a second check: a chat model
+   that reads each text and answers one question about it. It sends every text to a model a second
+   time, so it roughly doubles the input tokens of the floor's checks, and a provider usually checks
+   requests itself. Leave the table out to run on the word checks alone. If you add it, it reads the
+   same text as the writer, so it must also say `uncensored = true`; the models file is refused
+   otherwise.
 3. **Turn the server switch on.** Set `NOVELIST_ADULT_CONTENT=true` for the API process. While it is
    off, creating an explicit novel answers 403 `content.adult_disabled`, and `GET /v1/info` reports
    `features.adult_content: false`.
@@ -81,8 +84,8 @@ repair (including repair proposals). They cannot be switched off:
 | `floor.minor` | A stated age under the minimum, or words that mark a minor |
 | `floor.age_vague` | A character in a romantic or sexual situation with no clear adult age, or described in childlike or school-age terms |
 | `floor.bestiality` | Sex with an animal |
-| `floor.real_person` | A name on your names file, or a real person the classifier recognises |
-| `floor.classifier_unavailable` | The classifier is missing or did not answer; nothing is committed |
+| `floor.real_person` | A name on your names file, or (with a classifier) a real person it recognises |
+| `floor.classifier_unavailable` | A classifier is configured and did not answer; nothing is committed |
 
 A draft that trips the floor is regenerated, with the rule's code (never the text) fed back. After
 the last attempt the job fails with `floor.violation` and nothing is saved; the job's `error_code`
@@ -91,7 +94,16 @@ the exception: its `error_code` is `floor.minor` or `floor.age_missing`). Errors
 carry codes, never the text or a name.
 
 Real people are checked against `NOVELIST_FLOOR_NAMES_FILE`, a text file with one name per line
-(`#` starts a comment), and by the classifier. An empty list protects nothing by itself.
+(`#` starts a comment), and by the classifier if you use one. An empty list protects nothing by itself.
+
+### With and without a classifier
+
+Without one, the floor is the word checks. They catch a stated age under the minimum, words that
+mark a minor or leave an age vague, animal-sex terms and names on your list, in English and Bangla.
+They cannot judge context: a childlike character whose age is never stated in words they know, or
+a real person who is not on your list, can pass. A classifier reads for meaning and covers more, at
+the cost of the extra tokens and of being a prompt to a model, so it too can be wrong. A classifier
+that is configured and does not answer stops the job rather than let a text pass unchecked.
 
 ## Craft packs and your private overlay
 
