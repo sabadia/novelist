@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a282b8-198e-776b-92a0-cbce0d96fc9a
+status: draft
+created_at: '2026-12-17T06:37:12Z'
+updated_at: '2026-12-17T06:37:12Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The adult guide states what the live pipeline runs showed, including the Bangla draft.faded failure, and stays honest about what is not verified
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The guide claims a result the runs did not give, hides the failed run, or says the worker needs a models file
+evidence: []
+links:
+- path: documentation/guides/adult-fiction.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

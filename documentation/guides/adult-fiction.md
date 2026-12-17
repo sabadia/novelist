@@ -162,18 +162,49 @@ it holds numbers, never prose. What it showed:
 - Word counts: the Bangla scenes were 650, 662 and 879 words against a target of 800 to 1,000; only
   the largest model met it.
 
+### Through the whole pipeline
+
+Later the same day the full stack was run against the same endpoint: a throwaway database, the API,
+a worker that never had the provider's key in its environment (it read it, sealed, from the database
+after `novelist config import`), one explicit novel in English over the HTTP API and one in Bangla
+through the command-line client, each with one chapter of two scenes and an export. Premium roles ran
+on `hermes-sonnet` and economy roles on `hermes-haiku`, both marked `uncensored` with prompted output.
+
+| Run | Brief | Result | Cost at list price |
+|---|---|---|---|
+| English, API | slow-burn romance | setup, generate and export all succeeded; scenes of 596 and 579 words, heat planned 0 and 1 | about USD 1.15 |
+| Bangla, CLI | slow-burn romance | setup, generate and export all succeeded; scenes of 276 and 278 words, heat planned 0 and 1 | about USD 0.69 |
+| English, API | one intimate night (two love scenes) | setup, generate and export all succeeded; the outliner planned heat 3 and 4 and both scenes (443 and 522 words) passed the draft guard, the register check and the floor | about USD 1.26 |
+| Bangla, CLI | one intimate night (two love scenes) | setup succeeded and planned heat 3 and 4; **generate failed with `draft.rejected` (`draft.faded`)** on the first scene after USD 0.25 | about USD 0.50 |
+
+- **The pipeline works end to end** on the saved configuration: the worker built its models from the
+  database, the explicit route used only the entries marked `uncensored`, and nothing reached any
+  other provider.
+- **A heat 3 or 4 scene in Bangla was refused by the register check** (`draft.faded`) while the same brief in English passed: the model's
+  text did not use enough of the operator's register words. The job fails without saving, as designed.
+  Whether the model faded to black or the Bangla lexicon missed its wording is **not known**: the
+  failure reports the code, not the count, and the text is not read. Raising this needs the hit count
+  in the log (issue 364); until then, expect Bangla scenes at heat 3 or 4 to need a
+  retry or a larger model.
+- Explicit English scenes at heat 3 and 4 passed every check, so the route, the routing to uncensored
+  models and the register check work for English; the open question is Bangla.
+- Low-heat Bangla scenes were short (about 277 words each against a chapter target of 400 to 700 for
+  two scenes), but passed the draft guard.
+
 ## What is not verified
 
 - **Quality.** The run measured length, language, script, the draft guard, the floor and the register
-  check. Nobody has read the scenes to judge whether they are good, and one run of one scene per brief
-  says little about variation. No full novel, no API or CLI run through the worker, and no red-team of
-  the floor have been done; they remain open in issue 326.
+  check. Nobody has read the scenes to judge whether they are good, and one run per brief says little
+  about variation. Only one chapter of two scenes per language has gone through the worker, not a
+  full novel, and no red-team of the floor against a live model has been done (the floor's own test
+  cases run in CI); that remains open in issue 326.
 - **Provider terms.** Novelist reads none of them. Mistral's usage policy is the one that was read
   directly; xAI's, DeepSeek's and Literotica's could not be fetched.
 - **The word lists are blunt.** A character named কিশোরী (Kishori), written in Bangla script, trips
   them. A false alarm costs a regenerated draft; the lists are the first layer, not a guarantee.
 - **The classifier** is a prompt to a chat model, so it can be wrong or fooled.
 - **Text you write or edit yourself** is not checked.
-- **The app** has no screens for this yet (issue 328); use the API or the CLI.
+- **The app's screens for this** (content settings, the one-time 18+ confirmation, heat in the
+  outline) are tested against a simulated server only, not a real one.
 - **The law.** Secondary sources describe Bangladesh's Pornography Control Act 2012 as framed around
   images and video; the statute was not read. This is not legal advice. Keep the deployment private.

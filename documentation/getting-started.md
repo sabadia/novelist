@@ -77,7 +77,7 @@ They are two processes that share the database. Use two terminals (or add `&`).
 
 ```sh
 uv run novelist serve      # the API on http://127.0.0.1:8000
-uv run novelist worker     # runs jobs; needs NOVELIST_MODELS_FILE and your provider keys
+uv run novelist worker     # runs jobs with the models saved on the server, or from NOVELIST_MODELS_FILE
 ```
 
 Open <http://127.0.0.1:8000/docs> for the interactive API reference. `GET /readyz` answers `ready`
