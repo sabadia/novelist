@@ -270,7 +270,9 @@ jobs:
               flutter build apk --release
               apk=build/app/outputs/flutter-apk/app-release.apk
               # A release APK must carry the release key, not the debug one.
-              "${ANDROID_HOME}"/build-tools/*/apksigner verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+              # Several build-tools versions are installed; use the newest one.
+              apksigner="$(ls -d "${ANDROID_HOME}"/build-tools/*/apksigner | sort -V | tail -n 1)"
+              "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
               if grep -qi "Android Debug" "$RUNNER_TEMP/certs.txt"; then echo "::error::the APK is signed with the debug key"; exit 1; fi
               cp "$apk" "$out/novelist-app-android-${TAG}.apk"
               rm -f "$RUNNER_TEMP/release.jks"
