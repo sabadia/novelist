@@ -70,3 +70,30 @@ def test_the_shipped_packs_have_no_register_so_the_check_is_off_by_default(
     language: Language,
 ) -> None:
     assert PackLibrary().lexicon(EXPLICIT, language) == ()
+
+
+def test_a_faded_draft_logs_counts_and_never_a_word_or_the_text(caplog) -> None:
+    import logging
+    from types import SimpleNamespace
+    from typing import Any
+
+    from novelist.workflows.scene import draft_problems
+
+    secret_word = "xyzzyquux"  # noqa: S105
+    content = ContentProfile(genre=Genre.EROTICA, rating=Rating.EXPLICIT)
+    inputs: Any = SimpleNamespace(
+        novel=SimpleNamespace(language="en", content=content),
+        scene=SimpleNamespace(heat=4),
+        chapter_scenes=2,
+    )
+    services: Any = SimpleNamespace(
+        packs=SimpleNamespace(lexicon=lambda c, lang: [secret_word, "plugh", "frobnitz"])
+    )
+    text = "Dana waited by the door. " * 120
+    with caplog.at_level(logging.INFO, logger="novelist.workflow"):
+        found = draft_problems(text, inputs, DraftLimits(min_words=10, max_words=5_000), services)
+    assert DraftProblem.FADED in found
+    line = " ".join(r.getMessage() for r in caplog.records)
+    assert "register_hits=0" in line and "needed=3" in line and "lexicon_size=3" in line
+    assert "heat=4" in line and "language=en" in line
+    assert secret_word not in line and "Dana" not in line

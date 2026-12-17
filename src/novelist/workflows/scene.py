@@ -8,6 +8,7 @@ event, and it is refused unless the caller still holds the job's lease.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict
@@ -18,7 +19,14 @@ from novelist.application.routing import Role
 from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion, CanonEvent, Retracted
 from novelist.domain.content import DialogueFormat
-from novelist.domain.drafts import DraftLimits, DraftProblem, check_draft, limits_for
+from novelist.domain.drafts import (
+    REGISTER_HITS,
+    DraftLimits,
+    DraftProblem,
+    check_draft,
+    limits_for,
+    register_hits,
+)
 from novelist.domain.injuries import injury_mentions
 from novelist.domain.jobs import Lease
 from novelist.domain.manuscript import (
@@ -45,6 +53,8 @@ from novelist.workflows.claims import canon_events, clean_delta, convert_claims
 from novelist.workflows.services import Services, Steps, embedder_for
 
 TAIL_WORDS = 600
+
+_log = logging.getLogger("novelist.workflow")
 
 
 class DraftRejectedError(Exception):
@@ -411,13 +421,27 @@ def draft_problems(
         if heat is not None and heat >= HEAT_NEEDING_REGISTER
         else ()
     )
-    return check_draft(
+    problems = check_draft(
         text,
         inputs.novel.language,
         limits_for(content, base, inputs.chapter_scenes),
         script_dialogue=content.dialogue_format is DialogueFormat.SCRIPT,
         register=register,
     )
+    if DraftProblem.FADED in problems:
+        # Numbers only: which words, and the text, stay out of the log. They tell a model that
+        # faded to black (few hits) from a lexicon that missed its wording (a few short of enough).
+        distinct = {r for r in register if r.strip()}
+        _log.info(
+            "draft.faded: language=%s heat=%s register_hits=%d needed=%d lexicon_size=%d words=%d",
+            inputs.novel.language,
+            heat,
+            register_hits(text, register),
+            min(REGISTER_HITS, len(distinct)),
+            len(distinct),
+            len(text.split()),
+        )
+    return problems
 
 
 async def refine(
