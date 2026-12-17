@@ -8,6 +8,11 @@ on:
       - "documentation/**"
       - "scripts/**"
       - "zensical.toml"
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - "SECURITY.md"
+      - "SUPPORT.md"
+      - "CODE_OF_CONDUCT.md"
       - "openapi/**"
       - "src/novelist/**" # the command-line, REST and configuration references are generated from it
       - ".github/workflows/docs.yml"

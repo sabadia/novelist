@@ -1,7 +1,8 @@
 # 0011. The Flutter app: one code base, a shadcn look, bundled fonts
 
-**Status:** accepted. The skeleton, the theme system and the fonts are built; the screens are not (milestones F2 to F7 in the
-issue tracker). Where a statement below was not checked on a platform it says so.
+**Status:** accepted and built. The app shipped with releases 1.2.0 and 1.3.0 for web, Windows, macOS, Linux, Android and iOS; the screens,
+the Admin area, the English and Bangla interface and the accessibility work are in. Where a statement below was not checked on a platform it
+says so, and [the app guide](../guides/app.md#what-is-not-verified) lists what is still unchecked.
 
 ## Context
 Novelist has a REST API and a command line. People who write novels need an app: every feature visible, all configuration reachable
@@ -27,8 +28,9 @@ and Bangla, on every platform they use.
   style, Noto Serif Bengali for reading. All are variable fonts under the SIL Open Font License; the licences are next to them in
   `app/assets/fonts`. Without an explicit fallback a web build downloads fonts from a Google server at run time, which fails offline
   and tells a third party what is being written.
-- **Release:** unsigned builds for every platform, attached to the GitHub release; signed builds are a later step because they need
-  paid certificates and accounts. The web build is served by the API image.
+- **Release:** builds for every platform attached to the GitHub release with checksums and attestations. The desktop and iOS builds are unsigned;
+  signed builds are a later step because they need paid certificates and accounts. The Android APK is signed with the project's own key. The web build
+  is served by the API image.
 
 ## What was checked about Bangla
 - **Shaping works in the Flutter text engine on macOS:** conjuncts (ক্ষ, জ্ঞ, ত্র, শ্রী, ঙ্গ) are drawn as single glyphs in both Noto

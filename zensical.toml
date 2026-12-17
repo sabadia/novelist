@@ -8,16 +8,23 @@ docs_dir = "docs"
 nav = [
   "index.md",
   "getting-started.md",
+  "install.md",
   { "Guides" = [
     "guides/writing-a-novel.md",
     "guides/app.md",
+    "guides/access.md",
+    "guides/command-line.md",
     "guides/api.md",
+    "guides/cookbook.md",
     "guides/models.md",
     "guides/adult-fiction.md",
     "guides/operating.md",
+    "guides/troubleshooting.md",
   ] },
   { "Concepts" = [
     "concepts/how-it-works.md",
+    "concepts/data-model.md",
+    "concepts/glossary.md",
     "architecture.md",
     "threat-model.md",
   ] },
@@ -26,11 +33,22 @@ nav = [
     "reference/api.md",
     "reference/configuration.md",
     "reference/errors.md",
+    "reference/events.md",
+    "reference/limits.md",
+    "reference/roles.md",
+    "reference/files.md",
   ] },
+  "faq.md",
+  "releases.md",
   { "Project" = [
     "quality.md",
     "roadmap.md",
     "development.md",
+    "project/changelog.md",
+    "project/contributing.md",
+    "project/security.md",
+    "project/support.md",
+    "project/code-of-conduct.md",
   ] },
   { "Decisions" = [
     "adr/index.md",
@@ -53,3 +71,10 @@ nav = [
 custom_fences = [
   { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+pymdownx.details = {}
+pymdownx.tabbed.alternate_style = true
+

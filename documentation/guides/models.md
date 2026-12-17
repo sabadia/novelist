@@ -21,6 +21,21 @@ The tiers are `premium`, `standard`, `economy` and `local`. A role whose tier ha
 cannot run, so configure at least `premium` and `economy`. Each role and language has its own agent and
 English or Bangla instructions; the language is the novel's.
 
+## Two ways to say which models: the app or a file
+
+- **In the app (or the API and CLI), saved on the server.** An owner opens **Admin → Providers** to add
+  connections (a kind such as `anthropic`, `openai-compatible`, `gemini` or `ollama`, a base URL and a key that is
+  sealed and write-only) and **Admin → Models** to choose, for each tier, the ordered chain of models, what each
+  costs, the embedding model and the optional classifier. **Check** reports findings before **Save**. The saved
+  configuration applies to the next job and needs no restart. It needs `NOVELIST_SECRET_KEY` on the server to keep
+  keys. The same is `novelist provider ...`, `novelist config ...` and `/v1/admin/*`; the findings and the details
+  are in [Running Novelist](operating.md#model-configuration-in-the-database).
+- **In a file.** `NOVELIST_MODELS_FILE` names a TOML file (below). It is used when nothing is saved on the server.
+  `novelist config import` (or **Import the models file** in the app) copies a file into the database.
+
+While a configuration is saved it replaces the file; resetting it (`novelist config reset`, **Use the models file
+again**) goes back.
+
 ## The models file
 
 `NOVELIST_MODELS_FILE` names a TOML file; start from `models.example.toml`, which documents every
@@ -49,7 +64,10 @@ api_key_env = "ANTHROPIC_API_KEY"
 - **Providers:** `anthropic`, `openai-compatible` (OpenAI and gateways), `gemini`, `ollama`.
 - **Keys are never in the file.** An entry names the environment variable that holds its key
   (`api_key_env`). Loading fails, naming only the variable, if it is unset, for *every* entry in the
-  file, used or not: delete what you do not need. The worker reads the file once, at start.
+  file (and the `[embedding]` table), used or not: delete what you do not need. A file that fails to load does
+  not stop the worker: it logs the problem by code and runs with no models, so jobs that need one fail with
+  `models.tier_unconfigured`. The file is read when the first job starts, and again when the saved
+  configuration changes.
 - **Endpoints must be safe.** A `base_url` must be `https`, or `http` to `localhost`, with no
   credentials, query or fragment in it.
 - **Fallback is for transient failures only** (rate limits, timeouts, 5xx). A model that answers
@@ -92,8 +110,8 @@ further calls.
 | in flight | Reserved for a call of a job that is still working |
 | unresolved | Reserved for a call that never settled although its job ended (a killed worker): it may have been billed, so it still counts against the cap |
 
-The total is the sum the budget check uses. The report also gives words written and the cost per 1,000
-words. Costs are **list-price estimates** from reported tokens, not invoices. Releasing an unresolved
+The total is the sum the budget check uses. The novel's report also gives words written and the cost per 1,000
+words; a job's report gives the three spend states and the breakdown by role. Costs are **list-price estimates** from reported tokens, not invoices. Releasing an unresolved
 reservation is not yet possible from the API.
 
 ## Models for an explicit novel

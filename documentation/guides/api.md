@@ -9,14 +9,15 @@ this API, so anything you can script with `novelist` you can do over HTTP.
 
 ## Authentication and roles
 
-Every operation except `GET /healthz` and `GET /readyz` needs a bearer token:
+Every operation except the health checks, `/docs`, `/openapi.json`, `GET /v1/info` and `POST /v1/pair/redeem`
+needs a bearer token:
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me
 ```
 
 ```json
-{"token_id": "01a26b…", "name": "me", "role": "owner", "grants": {}}
+{"token_id": "01a26b…", "name": "me", "role": "owner", "grants": {}, "adult_content": false}
 ```
 
 A token has a **role**, the most it can do: `viewer` reads, `editor` also writes, `owner` also deletes
@@ -33,7 +34,12 @@ not exist.
 | Write: edit anything, append chapters and scenes, write prose, add threads, start, cancel, resume and steer jobs, read usage and settings | `editor` on the novel |
 | Create a novel | an `editor` or `owner` token (the creator can then reach it) |
 | Delete a novel, change its settings (cap and tiers) | `owner` on the novel |
-| Tokens (`/v1/tokens`), `GET /v1/models` | an `owner` token |
+| Tokens (`/v1/tokens`), pairing codes (`/v1/pairing-codes`), grants, explicit-novel consent, `GET /v1/models`, `GET /v1/admin/worker` | an `owner` token |
+| Server configuration (`/v1/admin/providers`, `/v1/admin/models`, `/v1/admin/system`, `/v1/admin/secret-store`, `/v1/admin/audit`, `/v1/admin/config/validate`) | an `owner` token |
+| `GET /v1/info`, `POST /v1/pair/redeem` | nothing |
+
+The same table with every route is in [Roles and permissions](../reference/roles.md); tokens and pairing are in
+[People, tokens and pairing](access.md).
 
 Tokens look like `nvl_…`. Only a SHA-256 digest is stored. Unknown, revoked and expired tokens all get
 the same `401`.
@@ -98,23 +104,21 @@ only what it missed, a final `end` event carries the status, and a comment every
 proxies from closing it. A job waiting at a gate or paused for budget keeps its stream open; one stream
 lasts at most an hour. The token is checked again on every poll, so revoking it ends the stream.
 
-Events carry counts and identifiers, never prose. Types: `status` (`from`, `to`), `setup.bible`,
+Events carry counts and identifiers, never prose. The full list with their fields is in [Job events](../reference/events.md). Types: `status` (`from`, `to`), `setup.bible`,
 `setup.outline`, `scene.committed` and `scene.edited` (scene number, words, repairs, unresolved,
 claims, dropped claims, advisory), `export.ready` (export id, format, words, bytes), `repair.proposed` (scene number, words, unresolved, proposal id; never the text), `scene.revised` (the same counts, plus how many facts were
 retracted and added, and how many later scenes were marked stale), and `paused_for_budget`.
 
 **What the server is.** `GET /v1/info` needs no token and tells an app, before it signs in, the server's
 version and API version, the oldest app it supports, the novel languages (`en`, `bn`), the optional features
-this build has (`pairing`, `admin_config`, `web_app`, `worker_status`, each `true` or `false`), the size
+this build has (`pairing`, `admin_config`, `web_app`, `worker_status`, `adult_content`, each `true` or `false`), the size
 limits below as numbers, the largest job and novel budgets in USD, whether the worker's model file
 configures any tier (`null` when this server has no model file to look at), and a `config_version` that
 changes when the server's configuration does. It never includes a path, a key or an environment variable
 name. On the command line: `novelist server info`.
 
-**Limits.** Novel title 200 characters; premise, style guide, chapter outline and scene brief 20,000; a
-rule or arc 2,000 (at most 200 of each); an entity's name 200, description 5,000, at most 50 aliases; a
-thread or foreshadowing text 2,000; a token's name 80; prose 200,000; a job brief 20,000. A USD budget is
-at most 10,000 for a job and 1,000,000 for a novel, with up to six decimals, sent as a string.
+**Limits.** Every size the API enforces (title 200 characters, prose 200,000, a rule 2,000 and so on, and the money limits) is in
+[Limits](../reference/limits.md), generated from the code; `GET /v1/info` reports the same numbers.
 
 ## A worked example
 
@@ -168,6 +172,12 @@ job = (
 )
 ```
 
+## More examples
+
+The [Cookbook](cookbook.md) has tested recipes in `curl`, Python and the shell: a whole novel by script, following a job
+with server-sent events and automatic resume, versioned edits, idempotent job starts, co-writing, branches, and a
+reverse proxy that does not break the event stream.
+
 ## Generated clients
 
 `openapi/openapi.json` is the contract. The `dart-dio` client the Flutter app uses is generated from it
@@ -182,8 +192,8 @@ A pull request that changes the API cannot merge if it breaks an existing client
 document with the base branch's and fails on a removed operation or `operationId`, a new required
 parameter or property, a narrower request, a removed or retyped response property, a removed success
 status, or a response enum that gained a value. A deliberate break carries the `breaking-change`
-label. The API version is `info.version` in the served document; the committed contract leaves the
-version out, so a release does not count as an API change. Schemathesis also sends generated valid and
+label. The API version is `v1` (`api_version` in `GET /v1/info`); `info.version` in the served document is the release
+version, and the committed contract pins it to the constant `contract`, so a release does not count as an API change. Schemathesis also sends generated valid and
 invalid requests to a real server in the test suite and fails on any 5xx, undocumented status or
 response outside the document. It skips the event stream (it has no single response to validate) and
 two generic checks that disagree with the HTTP conventions used here (`428` for a missing `If-Match`,

@@ -14,20 +14,26 @@ milestones. This page says where things stand; the issues are the source of trut
 | M4 API and CLI parity | The REST API, bearer tokens and roles, the command line as a client, the OpenAPI contract gates and generated Dart client check |
 | M5 Revision | Editing prose and canon as new revisions with re-extraction, impact analysis and stale marking, repair proposals and approval, branches, gated and co-write generation, Markdown, EPUB and DOCX export |
 | M6 Quality and cost | Evaluations in English and Bangla (continuity traps, impact analysis, an LLM judge against human reviews, a polish-pass measurement) and an economy-tier long run (26 chapters, not the 60 planned); see [Quality and cost](quality.md) |
+| M7 Production 1.0 | A Compose stack, rate limits and scanning, a release workflow, backups with a tested restore, a local deploy script, a Logfire dashboard, the 1.0.0 release |
+| A0 Adult fiction (backend) | The opt-in explicit-fiction mode: a server switch, per-token consent, uncensored model routing, the safety floor and genre packs ([ADR 0012](adr/0012-adult-fiction.md)) |
+| F0 to F7 The app | One Flutter app for web, desktop and phones: the library, outline, editor with revisions, live jobs with approvals and budgets, bible, canon, review, branches, exports, spend; pairing; the owner's Admin area (providers with sealed keys, saved model configuration, limits, audit); English and Bangla; accessibility and layout sweeps; a real-server end-to-end test in CI |
+| A1 Adult fiction (app) | Content settings, heat, the consent flow and the 18+ confirmation in the app |
+| F8 App release | Release builds for every platform with checksums and attestations, a signed Android APK, the web app inside the image, the app guide with an independent fact-check; first shipped in 1.3.0 |
+| Packaging | The package is on PyPI and the image on GHCR with SBOM and provenance, published by the release workflow; releases are cut from a release-please pull request |
 
-## Planned
+## In progress and next
 
-| Milestone | Planned |
+| Area | What is left |
 |---|---|
-| M7 Production 1.0 | Done: a Compose stack, rate limits and scanning, a release workflow, backups with a tested restore, a local deploy script, a Logfire dashboard, the 1.0.0 release |
+| App quality | A screen-reader pass and a person judging the tab order; Bangla wording reviewed by a native reader; measured performance on a 300-chapter novel; the Android 48 px target size (buttons meet WCAG 2.2 AA's 24 px) |
+| Adult fiction | A live red-team of the safety floor against a model, a review page for the generated scenes, tuning the register check against real output (issue #326) |
+| Providers | A test request to a provider (opt-in, with its cost shown first), and a paired comparison of a Gemini tier (needs a paid Google key) |
+| Signed apps | Developer ID and notarisation for macOS, a Windows code-signing certificate, TestFlight and the Play Store: these need paid accounts |
 
 ## Known limits today
 
-- **Releases are cut by hand for now.** The release-please job cannot open its release pull request until
-  the repository setting "Allow GitHub Actions to create and approve pull requests" is on, so 1.0.0 was
-  tagged by hand and `release.yml` was started with its tag. The image is `ghcr.io/sabadia/novelist`; the
-  PyPI job is off until the project and a trusted publisher exist on PyPI. There is no automated deploy to
-  a remote server; `deploy/deploy.sh` deploys on the machine that runs it.
+- **No automated deploy to a remote server.** `deploy/deploy.sh` deploys on the machine that runs it; for a remote host, run it there.
+- **The desktop and iOS apps are unsigned**, so the operating system warns; the iOS app cannot be installed from the App Store or TestFlight yet. See [Downloads](releases.md#opening-an-unsigned-app).
 - **No point-in-time recovery or encrypted backups.** Backups are plain logical dumps; see
   [Running Novelist](guides/operating.md#backups-and-restores).
 - **Stale detection uses facts and names.** `scene revise` marks the later scenes that relied on the old

@@ -76,7 +76,6 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `models.tier_unconfigured` | A novel asked for a tier the models file does not have |
 | `embedding.request_failed` | The embedding model failed while recalling earlier passages. (A failure while *indexing* a committed scene is ignored: the scene is kept and recall falls back to text.) |
 | `context.required_over_budget` | The facts a scene must carry do not fit its context budget |
-| `context.required_over_budget` | The facts a scene must carry do not fit its context budget |
 | `internal.error` | An unexpected failure |
 
 Five related codes are **not** recorded as a failure:
@@ -86,5 +85,5 @@ Five related codes are **not** recorded as a failure:
 | `llm.budget_exceeded` | A cap refused a call. The job is `paused_for_budget` and waits at the `budget` gate; it has no error code |
 | `setup.rejected` | You rejected the bible or the outline at an approval gate (or the gate timed out after 24 hours). The job ends `cancelled` |
 | `generate.stopped` | You declined a `scene` or `chapter` gate (or it timed out). The job ends `cancelled`; written scenes stay |
-| `config.models_invalid` | The models file is missing, unreadable or invalid. The **worker** refuses to start and names the problem (never a value); no job is involved. An import from the file answers 409 with it |
+| `config.models_invalid` | The models file is missing, unreadable or invalid. The **worker** logs the problem by code (never a value) and keeps running with no models, so a job that needs one fails with `models.tier_unconfigured`; no job is involved in the error itself. An import from the file answers 409 with it |
 | `config.genre_pack_invalid` | A private genre pack in `NOVELIST_GENRE_PACKS_DIR` is not valid TOML or has a field this version does not know. The **worker** refuses to start; the message never repeats the file's text |

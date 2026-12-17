@@ -143,6 +143,22 @@ project's own key (the 1.3.0 APK's signing certificate was compared with the key
 developer accounts: macOS Developer ID and notarisation, a Windows code-signing certificate, Apple TestFlight and
 the Play Store. Until then the warnings above apply.
 
+## Keyboard and accessibility
+
+- **Everything is reachable from the keyboard.** Tab and Shift+Tab move between controls; Enter or Space presses
+  the one with focus, which shows a ring. A test visits every screen and fails if a control that answers a tap
+  has no keyboard stop.
+- **Ctrl+K** (Cmd+K on a Mac) opens the command palette: go to the library or Settings, change the theme,
+  switch server, sign out. Arrow keys choose, Enter runs, Escape closes.
+- **Screen readers** hear a name for every button and tab (a test fails for an unnamed one), and the selected
+  state of tabs and rows.
+- **Text size.** The app follows the system's text scale; every screen was laid out and checked at 100% and
+  200% in English and at 100%, 150% and 200% in Bangla, on a 360 px wide phone.
+- **Contrast and targets.** Text and error colours are held to a 4.5:1 contrast in every accent and in light
+  and dark; tap targets are at least 24 by 24 px (WCAG 2.2 AA). Android's own guideline asks for 48 px, which
+  the compact buttons do not meet.
+- **Motion.** The app's own animation is the loading skeleton, which stops when the system asks for reduced motion. Components from the UI library (dialogs, sheets, toasts) have their own short transitions that are not switched off.
+
 ## What is not verified
 
 The app has been run against a simulated server in tests, not yet against a real server by a person on each

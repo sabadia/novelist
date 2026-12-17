@@ -19,3 +19,29 @@ body:
     id: version
     attributes:
       label: Version or commit
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it run?
+      options:
+        - Compose with the published image
+        - Compose built from a checkout
+        - PyPI package
+        - From source
+        - The web app
+        - A desktop app
+        - Android
+        - iOS
+        - Something else
+  - type: input
+    id: request
+    attributes:
+      label: Request id and error code
+      description: The command line and the app show both. They find the request in the logs.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: "`docker compose logs api worker`. They carry identifiers and counts, never prose. Do not paste tokens or keys."
+      render: text
+

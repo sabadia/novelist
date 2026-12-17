@@ -1,8 +1,10 @@
 """Assemble the docs site sources into the git-ignored ``docs/`` directory.
 
-Hand-written pages live in ``documentation/``. Three reference pages are generated from the code, so
+Hand-written pages live in ``documentation/``. Four reference pages are generated from the code, so
 they cannot drift from it: the settings (from ``Settings``), the command line (from the Typer
-application) and the REST operations (from the OpenAPI document). Run this before
+application), the REST operations (from the OpenAPI document) and the size limits (from
+``novelist.api.limits``). The project's own Markdown files (changelog, contributing, security, support)
+are copied into ``project/`` so the site and the repository say one thing. Run this before
 ``zensical build --strict``.
 """
 
@@ -15,6 +17,7 @@ from typing import Any
 
 import typer.main
 
+from novelist.api.limits import LIMITS, MAX_JOB_USD, MAX_NOVEL_USD
 from novelist.cli import app as cli_app
 from novelist.config import Settings
 
@@ -104,6 +107,7 @@ def cli_reference() -> str:
         "| `NOVELIST_API_TOKEN` | A token. Wins over the saved file. |",
         "| `NOVELIST_API_TOKEN_FILE` | A file holding a token. Used when `NOVELIST_API_TOKEN` is not set. |",
         "| `NOVELIST_CONFIG_DIR` | Where the saved credentials live. Default `~/.config/novelist`. |",
+        "| `NOVELIST_BRANCH` | The branch every command reads and changes instead of `main` (the same as `--branch`). |",
         "",
         "## Exit codes",
         "",
@@ -161,7 +165,7 @@ def api_reference() -> str:
         "",
         "Generated from the OpenAPI document (`openapi/openapi.json`). A running server serves the same",
         "document at `/openapi.json` and an interactive reference at `/docs`. Every operation except",
-        "the two health checks needs a bearer token; see [Using the REST API](../guides/api.md) for roles,",
+        "the health checks, `/docs`, `/openapi.json`, `GET /v1/info` and `POST /v1/pair/redeem` needs a bearer token; see [Using the REST API](../guides/api.md) for roles,",
         "conventions and examples.",
         "",
     ]
@@ -183,6 +187,110 @@ def api_reference() -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+_LIMIT_MEANING = {
+    "title": "A novel's title",
+    "premise": "A novel's premise",
+    "style_guide": "A novel's style guide",
+    "chapter_outline": "A chapter's outline",
+    "scene_brief": "A scene's brief",
+    "job_brief": "The brief of a setup job",
+    "rule": "One world rule",
+    "rules_per_novel": "World rules in one novel",
+    "arcs_per_novel": "Arcs in one novel",
+    "entity_name": "An entity's name",
+    "entity_description": "An entity's description",
+    "aliases_per_entity": "Aliases of one entity",
+    "thread_text": "A plot thread's text",
+    "foreshadowing_text": "A foreshadowing item's text",
+    "token_name": "A token's name",
+    "grants_per_token": "Novels one token may be granted",
+    "prose": "One scene's prose",
+    "chapters_per_job": "Chapters one generate job may name",
+    "scenes_per_repair": "Scenes one repair job may cover",
+}
+
+
+def limits_reference() -> str:
+    lines = [
+        "# Limits",
+        "",
+        "Generated from `novelist.api.limits`. These are the sizes the API enforces, as the numbers a server",
+        "reports in `GET /v1/info` (`limits`) so a client can show them before a request fails. Lengths are in",
+        "characters. A request over a limit is answered `422` (`request.invalid`) naming the field, never the",
+        "value.",
+        "",
+        "| Limit | Maximum | What it limits |",
+        "|---|---|---|",
+    ]
+    for name, value in LIMITS.items():
+        lines.append(
+            f"| `{name}` | {value:,} | {_LIMIT_MEANING.get(name, name.replace('_', ' '))} |"
+        )
+    lines += [
+        "",
+        "## Money",
+        "",
+        f"A USD budget is at most **{MAX_JOB_USD:,}** for a job and **{MAX_NOVEL_USD:,}** for a novel, with up",
+        'to six decimals, sent as a string (`"2.50"`). They are also reported by `/v1/info` as',
+        "`max_job_usd` and `max_novel_usd`.",
+        "",
+        "## Other numbers worth knowing",
+        "",
+        "| What | Value |",
+        "|---|---|",
+        "| Chapters setup may outline | 1 to 40 |",
+        "| Scenes per chapter setup may outline | 1 to 12 |",
+        "| Repairs the editor tries on one scene before committing it with its unresolved problems | 2 |",
+        "| How long an approval gate waits | 24 hours |",
+        "| How long an export can be downloaded | 24 hours |",
+        "| How long a pairing code works | 10 minutes, once |",
+        "| Requests per minute per caller (default, settable) | 600 |",
+        "| Failed sign-ins per minute per address (default, settable) | 30 |",
+        "| Page size of a list | 1 to 200, default 50 |",
+        "| Events per poll | up to 500, default 200 |",
+        "| Context budget for one scene's prompt | 12,000 tokens by default |",
+        "| Embedding dimension | 1024 (fixed by the database column) |",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+# Project files that the site shows as pages: (source in the repository, page under project/, title).
+_PROJECT_PAGES = {
+    "CHANGELOG.md": "changelog.md",
+    "CONTRIBUTING.md": "contributing.md",
+    "SECURITY.md": "security.md",
+    "SUPPORT.md": "support.md",
+    "CODE_OF_CONDUCT.md": "code-of-conduct.md",
+}
+# Links in those files that point at repository files, rewritten to the site's own pages.
+_PROJECT_LINKS = {
+    "](SECURITY.md)": "](security.md)",
+    "](CONTRIBUTING.md)": "](contributing.md)",
+    "](SUPPORT.md)": "](support.md)",
+    "](CODE_OF_CONDUCT.md)": "](code-of-conduct.md)",
+    "](CHANGELOG.md)": "](changelog.md)",
+    "](LICENSE)": "](https://github.com/sabadia/novelist/blob/main/LICENSE)",
+    "](README.md)": "](https://github.com/sabadia/novelist#readme)",
+    "https://novelist.slog.cloud/roadmap/": "../roadmap.md",
+    "https://novelist.slog.cloud/development/": "../development.md",
+    "https://novelist.slog.cloud/threat-model/": "../threat-model.md",
+}
+
+
+def project_pages() -> dict[str, str]:
+    pages: dict[str, str] = {}
+    for source, target in _PROJECT_PAGES.items():
+        path = ROOT / source
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for old, new in _PROJECT_LINKS.items():
+            text = text.replace(old, new)
+        pages[target] = text
+    return pages
+
+
 def build() -> None:
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
@@ -192,6 +300,11 @@ def build() -> None:
     (reference / "configuration.md").write_text(configuration_reference(), encoding="utf-8")
     (reference / "cli.md").write_text(cli_reference(), encoding="utf-8")
     (reference / "api.md").write_text(api_reference(), encoding="utf-8")
+    (reference / "limits.md").write_text(limits_reference(), encoding="utf-8")
+    project = OUTPUT / "project"
+    project.mkdir(exist_ok=True)
+    for name, text in project_pages().items():
+        (project / name).write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

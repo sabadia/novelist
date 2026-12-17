@@ -1,13 +1,17 @@
 # Running Novelist
 
 Novelist is built for one owner and a few collaborators on a machine they control. You can run it
-[with Compose](#with-compose) (an image is built from the repository) or run the processes
-[from a clone](#the-processes). No image is published to a registry yet (see the [roadmap](../roadmap.md)).
+[with Compose](#with-compose) from the published image `ghcr.io/sabadia/novelist` (or one built from the
+repository), or run the processes [without containers](#the-processes). [Install](../install.md) compares the
+routes and has a Compose file for the published image; this page is about operating it afterwards: backups,
+upgrades, configuration, exposing the API, monitoring.
 
 ## With Compose
 
-`compose.yaml` runs the database, a one-shot migration, the API and the worker from one image
-(`Dockerfile`). It works with Docker and with Podman.
+The repository's `compose.yaml` runs the database, a one-shot migration, the API and the worker from one image
+(`Dockerfile`), with hardening. It works with Docker and with Podman. It builds the image from your checkout; to
+run the published image instead use the file in [Install](../install.md#published-image-with-compose), or
+`deploy/deploy.sh X.Y.Z`, which pulls `ghcr.io/sabadia/novelist:X.Y.Z` (below).
 
 ```sh
 git clone https://github.com/sabadia/novelist.git && cd novelist
@@ -31,7 +35,7 @@ What the stack does, and what it deliberately does not:
   (`.dockerignore` keeps `.env` and `models.toml` out of the build).
 - The command line outside the container talks to the published API like any other client.
 
-CI builds the image and runs `deploy/smoke.sh` against this stack on every change. The smoke test
+CI builds the image and runs `deploy/smoke.sh` against this stack on every change to the server. The smoke test
 **leaves traces**: an owner token named `smoke-test` and a novel titled "Smoke" (the restore test leaves
 `restore-test` the same way), and `deploy/deploy.sh` runs it on every deploy, so revoke those tokens
 (`novelist admin token revoke`) and delete the novel on a stack you keep.
@@ -63,9 +67,10 @@ deploy/restore.sh backups/novelist-20261213-101500Z.dump
 **What a backup holds.** One PostgreSQL custom-format dump of the whole database, taken by the database
 container's own `pg_dump` so the version always matches: manuscripts and every revision, canon, the story
 bible, branches, jobs and their events, the spend ledger, token **digests** (never the tokens),
-stored exports, and the workflow engine's state. It is a consistent snapshot taken while the stack runs.
-It does **not** hold your provider keys or `models.toml` (they are in `.env` and next to it); keep those
-separately. The script reads the dump back (`pg_restore --list`) before it keeps the file.
+stored exports, the saved model configuration, system limits and audit trail, provider connections with their keys
+**sealed** (they cannot be opened without `NOVELIST_SECRET_KEY`, which is not in the dump), and the workflow engine's
+state. It is a consistent snapshot taken while the stack runs. It does **not** hold keys that live only in `.env`, your
+`models.toml` or `NOVELIST_SECRET_KEY`; keep those separately, and keep the secret key apart from the dump. The script reads the dump back (`pg_restore --list`) before it keeps the file.
 
 **What a backup is not.** There is no point-in-time recovery: you can go back to the moment of a backup,
 not to a moment between two. The dump is **not encrypted**. It holds private manuscripts, so store copies
@@ -126,7 +131,7 @@ log line or audit entry carries it. A response says whether a key is stored, its
 (only for keys of 12 characters or more) and whether it can still be opened.
 
 1. **Give the server a secret key.** Generate 32 random bytes and set `NOVELIST_SECRET_KEY` for the API
-   process, as base64 or 64 hex characters: `openssl rand -base64 32`. Keep it out of version control and
+   and the worker (Compose passes `.env` to both), as base64 or 64 hex characters: `openssl rand -base64 32`. Keep it out of version control and
    out of the database. Without it a connection can be added but a key cannot be stored (409
    `secret_store.not_configured`). A key that is not 32 bytes stops the API from starting, with a message
    that does not repeat it.
@@ -224,41 +229,23 @@ process.
 served by the API itself or is a desktop or phone app. If a browser app is served from another origin (a
 development server, a separate static host), list that origin in `NOVELIST_CORS_ORIGINS`
 (comma-separated, for example `https://app.example,http://localhost:5000`). Only those origins may call the
-API; preflights allow the `Authorization`, `If-Match`, `Idempotency-Key` and `Last-Event-ID` request headers,
-and pages may read `ETag`, `Location`, `Retry-After` and `X-Request-ID`. `*` allows every origin (the API
+API; preflights allow the `Authorization`, `Content-Type`, `If-Match`, `If-None-Match`, `Idempotency-Key` and
+`Last-Event-ID` request headers, and pages may read `ETag`, `Location`, `Retry-After`, `X-Request-ID` and
+`Idempotency-Replayed`. `*` allows every origin (the API
 uses bearer tokens, not cookies); prefer a list.
 
 ## People and tokens
 
-Make the first owner token on the server, then create the rest through the API:
+Make the first owner token on the server, then create the rest through the API, the app or the command line:
 
 ```sh
 novelist admin token create ops --role owner        # direct on the database; prints the token once
-novelist token create "Asha (reviewer)" --role viewer --novel NOVEL_ID:viewer --expires-in-days 90
-novelist token list
-novelist token revoke TOKEN_ID                      # takes effect at once, even for open streams
-novelist token grant TOKEN_ID NOVEL_ID --role editor
 ```
 
-`admin token ...` needs no token and works on the database, so it is also how you recover when none
-works; protect shell access to the server accordingly.
-
-### Pairing codes
-
-A long token is awkward to type on a phone. Instead, make a **pairing code** and give that to the person:
-
-```sh
-novelist token pair "Asha's phone" --role editor --novel NOVEL_ID:editor    # prints e.g. K7M2P-9QXDT
-novelist pair                                  # on the other machine: reads the code, saves the token
-```
-
-The code stands for a token described when you made it (name, role, expiry, grants); nothing exists until it
-is redeemed. It works **once**, within **ten minutes**, and is stored only as a digest. The redeeming call
-(`POST /v1/pair/redeem`) needs no token; a wrong, used or expired code is one and the same `401`
-(`pair.invalid_code`) and counts against the address's failed-sign-in limit, so a code cannot be guessed
-by trying. A code carries about 50 bits and the limit is 30 failures a minute per address, which is
-enough for a ten-minute code but means: do not paste a code where others can read it, and revoke the token
-if it was redeemed by someone else (`novelist token list` shows when it was made).
+`admin token ...` needs no token and works on the database, so it is also how you recover when none works;
+protect shell access to the server accordingly. Roles, grants, expiry, revocation, **pairing codes** for phones
+and consent for explicit novels are in [People, tokens and pairing](access.md); what each role may do is in
+[Roles and permissions](../reference/roles.md).
 
 ## The web app
 
@@ -320,17 +307,6 @@ your `models.toml`, your `.env` and the saved client credentials. See
 
 ## Troubleshooting
 
-| You see | Likely cause |
-|---|---|
-| `novelist ...` exits 3 with "No token" | Run `novelist login`, or set `NOVELIST_API_TOKEN` |
-| Exit 1, "Cannot reach the server" | The API is not running at `NOVELIST_API_URL` (default `http://127.0.0.1:8000`) |
-| `/readyz` answers 503 | The database is unreachable, or `novelist db migrate` has not been run |
-| A job stays `queued` | No worker is running, or it cannot start: check its output for a missing model key or models file |
-| The worker exits naming an environment variable | A model entry's `api_key_env` is not set |
-| A job ends `failed` with `llm.model_unpriced` | The model has no known price: add `price_ref` or rates |
-| A job is `paused_for_budget` | A cap was reached: raise it, then `job resume` |
-| A job is `failed` with `models.tier_unconfigured` | A novel asks for a tier your models file lacks |
-| `409 novel.has_active_jobs` | A novel runs one job at a time; wait, or `job cancel` |
-| `412` or exit 4 on an edit | Someone changed it first; read the current version and retry |
-
-The error codes are listed in [Errors](../reference/errors.md).
+The common symptoms and their fixes (the server will not start, a job stays `queued`, `401`s, a paused or failed
+job, stale edits, exports, the app) are in [Troubleshooting](troubleshooting.md); the error codes are in
+[Errors](../reference/errors.md).

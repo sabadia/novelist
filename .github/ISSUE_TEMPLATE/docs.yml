@@ -1,0 +1,18 @@
+name: Documentation problem
+description: A page is wrong, unclear or missing something
+labels: ["type:docs"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: A link, for example https://novelist.slog.cloud/install/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing?
+      description: What you tried, what the page said, and what actually happened. A correction is welcome.
+    validations:
+      required: true
