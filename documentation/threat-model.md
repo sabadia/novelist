@@ -25,7 +25,7 @@ is built and tested today, and what is not. To report a vulnerability, see
 
 - **Proof that the adult-fiction floor holds against a live model.** Its word lists are blunt on
   purpose and are the first layer; the classifier is a prompt to a chat model and can be wrong or
-  fooled; text a person writes is not checked; and classifier spend is not yet metered. See
+  fooled; and text a person writes is not checked. See
   [Adult fiction](guides/adult-fiction.md#what-is-not-verified).
 
 - **Transport security.** The API speaks plain HTTP. For remote use, run it behind a TLS reverse proxy.

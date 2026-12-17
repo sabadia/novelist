@@ -45,7 +45,7 @@ class ClassifierUnavailableError(Exception):
         return (type(self), ())
 
 
-async def inspect(services: Services, novel: Novel, text: str) -> tuple[str, ...]:
+async def inspect(services: Services, novel: Novel, text: str, job_id: str) -> tuple[str, ...]:
     """The floor codes ``text`` trips, or an empty tuple. Always empty for a novel that is not
     explicit. A configured classifier that cannot answer raises :class:`ClassifierUnavailableError`
     rather than let a text pass unchecked; with none configured, the word checks decide."""
@@ -57,7 +57,7 @@ async def inspect(services: Services, novel: Novel, text: str) -> tuple[str, ...
     }
     if not codes and services.classifier is not None:  # words that refuse need no model call
         try:
-            codes |= set(await services.classifier.classify(text))
+            codes |= set(await services.classifier.classify(text, novel_id=novel.id, job_id=job_id))
         except SafetyClassifierError:
             raise ClassifierUnavailableError from None
     return tuple(c for c in _ORDER if c in codes)
@@ -81,8 +81,8 @@ def outline_text(outline: Outline) -> str:
     )
 
 
-async def require_clean(services: Services, novel: Novel, text: str) -> None:
+async def require_clean(services: Services, novel: Novel, text: str, job_id: str) -> None:
     """Raise :class:`FloorViolationError` if ``text`` trips the floor."""
-    codes = await inspect(services, novel, text)
+    codes = await inspect(services, novel, text, job_id)
     if codes:
         raise FloorViolationError(codes)

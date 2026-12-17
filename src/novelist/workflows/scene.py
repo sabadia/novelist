@@ -442,7 +442,7 @@ async def refine(
         )
         repairs += 1
         if not draft_problems(revised.prose, inputs, cfg.draft_limits) and not await floor.inspect(
-            services, inputs.novel, revised.prose
+            services, inputs.novel, revised.prose, job_id
         ):
             text = revised.prose  # a repair that is not a scene, or breaks the floor, is dropped
 
@@ -514,7 +514,7 @@ async def draft_scene(
         problems = [p.value for p in draft_problems(result.prose, inputs, cfg.draft_limits)]
         if problems:
             continue
-        refused = await floor.inspect(services, inputs.novel, result.prose)
+        refused = await floor.inspect(services, inputs.novel, result.prose, job_id)
         if not refused:
             return result.prose, ids
     if refused:

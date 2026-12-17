@@ -65,8 +65,7 @@ Exports carry the rating and the chosen lanes, and a serial's chapters are heade
   billed, because the gateway's upstream credential for the chosen model had expired (recorded in the
   pull request that added the harness).
 - The floor's word lists are blunt on purpose and are the first layer, not a guarantee. The
-  classifier is a prompt to a chat model, so it can be wrong or fooled, and its spend is not yet in
-  the usage ledger (issue 331).
+  classifier is a prompt to a chat model, so it can be wrong or fooled.
 - Text a person writes or edits is not checked by the floor.
 - The Flutter app has no screens for any of this (issue 328).
 
