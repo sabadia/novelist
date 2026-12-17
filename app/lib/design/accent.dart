@@ -156,9 +156,16 @@ ShadColorScheme readable(ShadColorScheme scheme) {
     scheme.background,
     minTextContrast,
   );
+  // Secondary text sits on the page and on cards and popovers.
+  final muted = ensureContrast(
+    ensureContrast(scheme.mutedForeground, scheme.background, minTextContrast),
+    scheme.card,
+    minTextContrast,
+  );
   return scheme.copyWith(
     destructive: destructive,
     destructiveForeground: bestForeground(destructive),
+    mutedForeground: muted,
   );
 }
 

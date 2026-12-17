@@ -138,7 +138,7 @@ void main() {
     });
   });
 
-  group('error colours read at 4.5:1 in every scheme', () {
+  group('text and error colours read at 4.5:1 in every scheme', () {
     final choices = [
       AccentChoice.monochrome,
       AccentChoice.system,
@@ -157,6 +157,18 @@ void main() {
             contrastRatio(s.destructiveForeground, s.destructive),
             greaterThanOrEqualTo(4.5),
           );
+          for (final ground in [s.background, s.card]) {
+            expect(
+              contrastRatio(s.foreground, ground),
+              greaterThanOrEqualTo(4.5),
+            );
+            expect(
+              contrastRatio(s.mutedForeground, ground),
+              greaterThanOrEqualTo(4.5),
+              reason:
+                  'secondary text on ${ground.toARGB32().toRadixString(16)}',
+            );
+          }
         });
       }
     }
