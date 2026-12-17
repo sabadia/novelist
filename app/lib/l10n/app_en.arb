@@ -1271,5 +1271,92 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminModels": "Models",
+  "adminLimits": "Limits",
+  "modelsHint": "A tier is a list of models tried in order: the first is used and the rest are fallbacks. Roles use premium and economy by default; a novel can pick others.",
+  "modelsSourceDatabase": "Saved on this server. The worker uses it for every job that starts from now on.",
+  "modelsSourceFile": "Read from the server's models file. Saving here takes over from the file.",
+  "modelsSourceNone": "Nothing is configured yet, so no job can run a model.",
+  "modelsSave": "Save",
+  "modelsCheck": "Check",
+  "modelsDiscard": "Discard changes",
+  "modelsUseFile": "Use the models file again",
+  "modelsUseFileConfirm": "Forget the configuration saved on the server and use the models file again?",
+  "modelsImport": "Import the models file",
+  "modelsUnsaved": "Unsaved changes",
+  "modelsSaved": "Saved. Jobs that start from now on use it.",
+  "modelsImported": "Imported: {created} new and {reused} existing connections, {keys} keys stored.",
+  "@modelsImported": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "reused": {
+        "type": "int"
+      },
+      "keys": {
+        "type": "int"
+      }
+    }
+  },
+  "tierEmpty": "No model: this tier is not configured.",
+  "entryProvider": "Connection",
+  "entryModel": "Model",
+  "entryPriceRef": "Price reference",
+  "entryPriceRefHint": "provider:model in the price catalogue",
+  "entryRateIn": "Input, USD per million tokens",
+  "entryRateOut": "Output, USD per million tokens",
+  "entryPriceNote": "Give a price reference, or both rates, unless the catalogue knows the model by this name.",
+  "entryUncensored": "Allowed to write explicit fiction (your statement)",
+  "entryPrompted": "The model ignores tool calls: ask for JSON in the prompt",
+  "entryUp": "Move up",
+  "entryDown": "Move down",
+  "entryRemove": "Remove",
+  "entryAdd": "Add a model",
+  "entryFirst": "Tried first",
+  "entryFallback": "Fallback {n}",
+  "@entryFallback": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errModelName": "A name without spaces, up to 200 characters.",
+  "errPriceRef": "Write it as provider:model, without spaces.",
+  "errRate": "An amount such as 1.5, under 1,000,000, with at most six decimals.",
+  "errBothRates": "Give both rates, or neither.",
+  "errPickConnection": "Pick a connection.",
+  "embeddingTitle": "Embedding model",
+  "embeddingHint": "Used to find passages by meaning. The database column is 1024 wide, so the model must produce exactly 1024 numbers. Without one, novels run without vector recall.",
+  "embeddingUncensored": "Explicit novels may use it for recall",
+  "embeddingAdd": "Add an embedding model",
+  "embeddingRemove": "Remove it",
+  "classifierTitle": "Safety classifier",
+  "classifierHint": "Optional. A model that reads the text before it is kept. It reads what the writer wrote, so it must be allowed to read explicit fiction.",
+  "classifierAdd": "Add a classifier",
+  "findingsTitle": "Findings",
+  "findingsNone": "Nothing to report.",
+  "findingsBlocked": "It cannot be saved until the errors are fixed.",
+  "sevError": "Error",
+  "sevWarning": "Warning",
+  "sevInfo": "Note",
+  "systemHint": "Limits the API applies to every caller. A change applies at once and again whenever the server starts.",
+  "systemRate": "Requests a minute for one caller (0: no limit)",
+  "systemAuth": "Failed sign-ins a minute for one address (0: no limit)",
+  "systemSaved": "Saved. It applies now.",
+  "errLimit": "A whole number from 0 to 1,000,000.",
+  "errConfigInvalid": "The configuration cannot work, so it was not saved. See the findings.",
+  "errConfigExists": "A configuration is saved already.",
+  "errNoModelsFile": "This server has no models file to import.",
+  "errBatch": "A number above 0 and at most 1, such as 0.5.",
+  "errDimension": "A whole number from 1 to 65536.",
+  "entryAdvanced": "More",
+  "entryBatch": "Batch price share (1: the same price)",
+  "entryReasoning": "Does the output count already include thinking?",
+  "reasonUnknown": "Not known (thinking is added)",
+  "reasonYes": "Yes",
+  "reasonNo": "No",
+  "embeddingWidth": "Width (numbers per passage)"
 }

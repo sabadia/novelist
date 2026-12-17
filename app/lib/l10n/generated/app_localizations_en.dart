@@ -2216,4 +2216,225 @@ class AppLocalizationsEn extends AppLocalizations {
   String auditBy(String name) {
     return 'by $name';
   }
+
+  @override
+  String get adminModels => 'Models';
+
+  @override
+  String get adminLimits => 'Limits';
+
+  @override
+  String get modelsHint =>
+      'A tier is a list of models tried in order: the first is used and the rest are fallbacks. Roles use premium and economy by default; a novel can pick others.';
+
+  @override
+  String get modelsSourceDatabase =>
+      'Saved on this server. The worker uses it for every job that starts from now on.';
+
+  @override
+  String get modelsSourceFile =>
+      'Read from the server\'s models file. Saving here takes over from the file.';
+
+  @override
+  String get modelsSourceNone =>
+      'Nothing is configured yet, so no job can run a model.';
+
+  @override
+  String get modelsSave => 'Save';
+
+  @override
+  String get modelsCheck => 'Check';
+
+  @override
+  String get modelsDiscard => 'Discard changes';
+
+  @override
+  String get modelsUseFile => 'Use the models file again';
+
+  @override
+  String get modelsUseFileConfirm =>
+      'Forget the configuration saved on the server and use the models file again?';
+
+  @override
+  String get modelsImport => 'Import the models file';
+
+  @override
+  String get modelsUnsaved => 'Unsaved changes';
+
+  @override
+  String get modelsSaved => 'Saved. Jobs that start from now on use it.';
+
+  @override
+  String modelsImported(int created, int reused, int keys) {
+    return 'Imported: $created new and $reused existing connections, $keys keys stored.';
+  }
+
+  @override
+  String get tierEmpty => 'No model: this tier is not configured.';
+
+  @override
+  String get entryProvider => 'Connection';
+
+  @override
+  String get entryModel => 'Model';
+
+  @override
+  String get entryPriceRef => 'Price reference';
+
+  @override
+  String get entryPriceRefHint => 'provider:model in the price catalogue';
+
+  @override
+  String get entryRateIn => 'Input, USD per million tokens';
+
+  @override
+  String get entryRateOut => 'Output, USD per million tokens';
+
+  @override
+  String get entryPriceNote =>
+      'Give a price reference, or both rates, unless the catalogue knows the model by this name.';
+
+  @override
+  String get entryUncensored =>
+      'Allowed to write explicit fiction (your statement)';
+
+  @override
+  String get entryPrompted =>
+      'The model ignores tool calls: ask for JSON in the prompt';
+
+  @override
+  String get entryUp => 'Move up';
+
+  @override
+  String get entryDown => 'Move down';
+
+  @override
+  String get entryRemove => 'Remove';
+
+  @override
+  String get entryAdd => 'Add a model';
+
+  @override
+  String get entryFirst => 'Tried first';
+
+  @override
+  String entryFallback(int n) {
+    return 'Fallback $n';
+  }
+
+  @override
+  String get errModelName => 'A name without spaces, up to 200 characters.';
+
+  @override
+  String get errPriceRef => 'Write it as provider:model, without spaces.';
+
+  @override
+  String get errRate =>
+      'An amount such as 1.5, under 1,000,000, with at most six decimals.';
+
+  @override
+  String get errBothRates => 'Give both rates, or neither.';
+
+  @override
+  String get errPickConnection => 'Pick a connection.';
+
+  @override
+  String get embeddingTitle => 'Embedding model';
+
+  @override
+  String get embeddingHint =>
+      'Used to find passages by meaning. The database column is 1024 wide, so the model must produce exactly 1024 numbers. Without one, novels run without vector recall.';
+
+  @override
+  String get embeddingUncensored => 'Explicit novels may use it for recall';
+
+  @override
+  String get embeddingAdd => 'Add an embedding model';
+
+  @override
+  String get embeddingRemove => 'Remove it';
+
+  @override
+  String get classifierTitle => 'Safety classifier';
+
+  @override
+  String get classifierHint =>
+      'Optional. A model that reads the text before it is kept. It reads what the writer wrote, so it must be allowed to read explicit fiction.';
+
+  @override
+  String get classifierAdd => 'Add a classifier';
+
+  @override
+  String get findingsTitle => 'Findings';
+
+  @override
+  String get findingsNone => 'Nothing to report.';
+
+  @override
+  String get findingsBlocked =>
+      'It cannot be saved until the errors are fixed.';
+
+  @override
+  String get sevError => 'Error';
+
+  @override
+  String get sevWarning => 'Warning';
+
+  @override
+  String get sevInfo => 'Note';
+
+  @override
+  String get systemHint =>
+      'Limits the API applies to every caller. A change applies at once and again whenever the server starts.';
+
+  @override
+  String get systemRate => 'Requests a minute for one caller (0: no limit)';
+
+  @override
+  String get systemAuth =>
+      'Failed sign-ins a minute for one address (0: no limit)';
+
+  @override
+  String get systemSaved => 'Saved. It applies now.';
+
+  @override
+  String get errLimit => 'A whole number from 0 to 1,000,000.';
+
+  @override
+  String get errConfigInvalid =>
+      'The configuration cannot work, so it was not saved. See the findings.';
+
+  @override
+  String get errConfigExists => 'A configuration is saved already.';
+
+  @override
+  String get errNoModelsFile => 'This server has no models file to import.';
+
+  @override
+  String get errBatch => 'A number above 0 and at most 1, such as 0.5.';
+
+  @override
+  String get errDimension => 'A whole number from 1 to 65536.';
+
+  @override
+  String get entryAdvanced => 'More';
+
+  @override
+  String get entryBatch => 'Batch price share (1: the same price)';
+
+  @override
+  String get entryReasoning =>
+      'Does the output count already include thinking?';
+
+  @override
+  String get reasonUnknown => 'Not known (thinking is added)';
+
+  @override
+  String get reasonYes => 'Yes';
+
+  @override
+  String get reasonNo => 'No';
+
+  @override
+  String get embeddingWidth => 'Width (numbers per passage)';
 }

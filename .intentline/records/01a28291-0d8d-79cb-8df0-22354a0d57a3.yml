@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28291-0d8d-79cb-8df0-22354a0d57a3
+status: draft
+created_at: '2026-12-17T05:54:33Z'
+updated_at: '2026-12-17T05:54:33Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An owner can edit every tier chain, the embedding model and the classifier, see the server's findings, and save only what the server accepts, and set the rate limits
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A badly formed field is sent, a save ignores the version read or the errors found, the explicit-fiction statement shows where the server has no adult feature, or an empty tier or the classifier's allowance is sent wrong
+evidence: []
+links:
+- path: app/lib/features/admin/models_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/admin/models_draft.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

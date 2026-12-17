@@ -53,6 +53,7 @@ dependencies:
   package_info_plus: ^10.2.2
   file_picker: ^13.6.3
   qr_flutter: ^4.1.0
+  built_collection: ^5.1.2
 
 dev_dependencies:
   flutter_test:

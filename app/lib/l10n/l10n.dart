@@ -50,6 +50,12 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.errTierUnconfigured;
     case 'llm.budget_exceeded':
       return l10n.errBudgetExceeded;
+    case 'config.invalid':
+      return l10n.errConfigInvalid;
+    case 'config.exists':
+      return l10n.errConfigExists;
+    case 'config.no_models_file':
+      return l10n.errNoModelsFile;
     case 'provider.in_use':
       return l10n.errProviderInUse;
     case 'provider.name_taken':
