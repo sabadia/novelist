@@ -102,6 +102,16 @@ A novel rated explicit runs only on entries you marked `uncensored = true`, for 
 `[classifier]` table adds a second safety check and must be marked too. It uses an embedding model only if that is marked; with
 none marked it runs without vector recall. See [Adult fiction](adult-fiction.md).
 
+## A model that ignores tool calls
+
+Every role returns structured output (a draft, a plan, a verdict). By default that is a forced tool
+call, which most hosted models support. Some endpoints, and many local or uncensored models, ignore tool
+definitions and answer in plain text, so every role fails with "exceeded maximum output retries". For an
+`openai-compatible` or `ollama` entry, set `structured_output = "prompted"`: Novelist then sends no tools,
+asks for a JSON object, puts the schema in the instructions and reads the reply as JSON. It is less
+reliable than a tool call, since the model is not forced to follow the schema; it only helps where the
+tool call does not work. The default is `"tool"`; other providers refuse the setting.
+
 ## Choosing a different tier for one novel
 
 `novelist novel set NOVEL --tier novelist=economy` makes that role use another tier for this novel

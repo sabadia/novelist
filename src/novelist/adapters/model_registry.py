@@ -66,8 +66,20 @@ class ModelSpec:
     # fiction. The app does not check the provider's terms; it only never sends an explicit novel
     # anywhere this is false.
     uncensored: bool = False
+    # How the model returns structured output (a draft, a plan, a verdict). "tool" asks for a forced
+    # tool call, which most hosted models support. A model or endpoint that ignores tool definitions
+    # answers in text and every role fails, so "prompted" puts the JSON schema in the prompt and
+    # reads the reply as JSON instead. Only for OpenAI-compatible and Ollama models.
+    structured_output: str = "tool"
 
     def __post_init__(self) -> None:
+        if self.structured_output not in ("tool", "prompted"):
+            raise ValueError('structured_output is "tool" or "prompted".')
+        if self.structured_output == "prompted" and self.provider not in (
+            Provider.OPENAI_COMPATIBLE,
+            Provider.OLLAMA,
+        ):
+            raise ValueError("Prompted output is for OpenAI-compatible and Ollama models.")
         if self.price_ref is not None:
             provider, _, model = self.price_ref.partition(":")
             if not provider or not model or any(c.isspace() for c in self.price_ref):
@@ -90,6 +102,16 @@ class ModelSpec:
 def _secret(spec: ModelSpec) -> str | None:
     """The key as the plain string an SDK sends."""
     return spec.api_key.get_secret_value() if spec.api_key else None
+
+
+def _profile(spec: ModelSpec):
+    """The profile that makes a model return its structured output as prompted JSON; ``None`` keeps
+    the library's own choice for the model."""
+    if spec.structured_output != "prompted":
+        return None
+    from pydantic_ai.profiles.openai import OpenAIModelProfile
+
+    return OpenAIModelProfile(default_structured_output_mode="prompted")
 
 
 def build_model(spec: ModelSpec) -> Model:
@@ -119,6 +141,7 @@ def build_model(spec: ModelSpec) -> Model:
                 provider=OpenAICompatibleProvider(
                     "openai-compatible", base_url=spec.base_url or "", api_key=_secret(spec)
                 ),
+                profile=_profile(spec),
             )
         case Provider.OLLAMA:
             from pydantic_ai.models.ollama import OllamaModel
@@ -129,6 +152,7 @@ def build_model(spec: ModelSpec) -> Model:
                 provider=OllamaProvider(
                     base_url=spec.base_url or "http://127.0.0.1:11434/v1", api_key=_secret(spec)
                 ),
+                profile=_profile(spec),
             )
 
 

@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2823e-b485-7788-9588-a7af18f8c8e5
+status: draft
+created_at: '2026-12-17T04:24:37Z'
+updated_at: '2026-12-17T04:24:37Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A model that ignores tool calls can still serve every role, by returning prompted JSON
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A prompted entry still sends tools, or a bad value or a non-OpenAI provider is accepted
+evidence: []
+links:
+- path: src/novelist/adapters/model_registry.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
