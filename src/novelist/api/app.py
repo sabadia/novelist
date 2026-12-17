@@ -76,6 +76,7 @@ def create_app(
         app.state.engine = sessions.kw["bind"]
     app.state.jobs = jobs
     app.state.models_file = lambda: (settings or get_settings()).models_file
+    app.state.adult_content = lambda: (settings or get_settings()).adult_content
     app.state.jobs_factory = lambda: _durable_jobs(app, settings)
     active = settings or get_settings()
     app.add_middleware(

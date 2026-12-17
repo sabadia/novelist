@@ -14,6 +14,7 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:novelist_client/src/date_serializer.dart';
 import 'package:novelist_client/src/model/date.dart';
 
+import 'package:novelist_client/src/model/adult_content_body.dart';
 import 'package:novelist_client/src/model/app_compatibility.dart';
 import 'package:novelist_client/src/model/approval.dart';
 import 'package:novelist_client/src/model/assertion_create.dart';
@@ -32,6 +33,9 @@ import 'package:novelist_client/src/model/chapter_create.dart';
 import 'package:novelist_client/src/model/chapter_patch.dart';
 import 'package:novelist_client/src/model/chapter_view.dart';
 import 'package:novelist_client/src/model/close_body.dart';
+import 'package:novelist_client/src/model/content_profile.dart';
+import 'package:novelist_client/src/model/dialect.dart';
+import 'package:novelist_client/src/model/dialogue_format.dart';
 import 'package:novelist_client/src/model/diff_view.dart';
 import 'package:novelist_client/src/model/entity_create.dart';
 import 'package:novelist_client/src/model/entity_kind.dart';
@@ -43,7 +47,9 @@ import 'package:novelist_client/src/model/evidence_view.dart';
 import 'package:novelist_client/src/model/export_format.dart';
 import 'package:novelist_client/src/model/export_request.dart';
 import 'package:novelist_client/src/model/export_view.dart';
+import 'package:novelist_client/src/model/form.dart';
 import 'package:novelist_client/src/model/generate_request.dart';
+import 'package:novelist_client/src/model/genre.dart';
 import 'package:novelist_client/src/model/grant.dart';
 import 'package:novelist_client/src/model/grant_body.dart';
 import 'package:novelist_client/src/model/impact.dart';
@@ -55,6 +61,7 @@ import 'package:novelist_client/src/model/items_view.dart';
 import 'package:novelist_client/src/model/job_kind.dart';
 import 'package:novelist_client/src/model/job_status.dart';
 import 'package:novelist_client/src/model/job_view.dart';
+import 'package:novelist_client/src/model/lane.dart';
 import 'package:novelist_client/src/model/me.dart';
 import 'package:novelist_client/src/model/models_view.dart';
 import 'package:novelist_client/src/model/novel_create.dart';
@@ -77,6 +84,7 @@ import 'package:novelist_client/src/model/pairing_created.dart';
 import 'package:novelist_client/src/model/pairing_redeem.dart';
 import 'package:novelist_client/src/model/problem.dart';
 import 'package:novelist_client/src/model/prose_write.dart';
+import 'package:novelist_client/src/model/rating.dart';
 import 'package:novelist_client/src/model/reason_kind.dart';
 import 'package:novelist_client/src/model/reason_view.dart';
 import 'package:novelist_client/src/model/repair_detail.dart';
@@ -102,12 +110,14 @@ import 'package:novelist_client/src/model/token_create.dart';
 import 'package:novelist_client/src/model/token_created.dart';
 import 'package:novelist_client/src/model/token_view.dart';
 import 'package:novelist_client/src/model/usage_view.dart';
+import 'package:novelist_client/src/model/word_range.dart';
 import 'package:novelist_client/src/model/worker_status.dart';
 import 'package:novelist_client/src/model/worker_view.dart';
 
 part 'serializers.g.dart';
 
 @SerializersFor([
+  AdultContentBody,
   AppCompatibility,
   Approval,
   AssertionCreate,
@@ -126,6 +136,9 @@ part 'serializers.g.dart';
   ChapterPatch,
   ChapterView,
   CloseBody,
+  ContentProfile,
+  Dialect,
+  DialogueFormat,
   DiffView,
   EntityCreate,
   EntityKind,
@@ -137,7 +150,9 @@ part 'serializers.g.dart';
   ExportFormat,
   ExportRequest,
   ExportView,
+  Form,
   GenerateRequest,
+  Genre,
   Grant,
   GrantBody,
   Impact,
@@ -149,6 +164,7 @@ part 'serializers.g.dart';
   JobKind,
   JobStatus,
   JobView,
+  Lane,
   Me,
   ModelsView,
   NovelCreate,
@@ -171,6 +187,7 @@ part 'serializers.g.dart';
   PairingRedeem,
   Problem,
   ProseWrite,
+  Rating,
   ReasonKind,
   ReasonView,
   RepairDetail,
@@ -196,6 +213,7 @@ part 'serializers.g.dart';
   TokenCreated,
   TokenView,
   UsageView,
+  WordRange,
   WorkerStatus,
   WorkerView,
 ])
@@ -283,6 +301,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ChapterView)]),
         () => ListBuilder<ChapterView>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltSet, [FullType(Lane)]),
+        () => SetBuilder<Lane>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ExportView)]),

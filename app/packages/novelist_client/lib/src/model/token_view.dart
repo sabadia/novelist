@@ -13,6 +13,8 @@ part 'token_view.g.dart';
 /// TokenView
 ///
 /// Properties:
+/// * [adultContent] - The owner allowed this token explicit novels.
+/// * [adultContentAt] - When the owner allowed it; null if they have not.
 /// * [createdAt] 
 /// * [expiresAt] 
 /// * [grants] 
@@ -22,6 +24,14 @@ part 'token_view.g.dart';
 /// * [role] 
 @BuiltValue()
 abstract class TokenView implements Built<TokenView, TokenViewBuilder> {
+  /// The owner allowed this token explicit novels.
+  @BuiltValueField(wireName: r'adult_content')
+  bool get adultContent;
+
+  /// When the owner allowed it; null if they have not.
+  @BuiltValueField(wireName: r'adult_content_at')
+  DateTime? get adultContentAt;
+
   @BuiltValueField(wireName: r'created_at')
   DateTime? get createdAt;
 
@@ -67,6 +77,16 @@ class _$TokenViewSerializer implements PrimitiveSerializer<TokenView> {
     TokenView object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'adult_content';
+    yield serializers.serialize(
+      object.adultContent,
+      specifiedType: const FullType(bool),
+    );
+    yield r'adult_content_at';
+    yield object.adultContentAt == null ? null : serializers.serialize(
+      object.adultContentAt,
+      specifiedType: const FullType.nullable(DateTime),
+    );
     yield r'created_at';
     yield object.createdAt == null ? null : serializers.serialize(
       object.createdAt,
@@ -125,6 +145,21 @@ class _$TokenViewSerializer implements PrimitiveSerializer<TokenView> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'adult_content':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.adultContent = valueDes;
+          break;
+        case r'adult_content_at':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DateTime),
+          ) as DateTime?;
+          if (valueDes == null) continue;
+          result.adultContentAt = valueDes;
+          break;
         case r'created_at':
           final valueDes = serializers.deserialize(
             value,

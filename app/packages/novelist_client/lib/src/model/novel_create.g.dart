@@ -62,6 +62,8 @@ class _$NovelCreateLanguageEnumSerializer
 
 class _$NovelCreate extends NovelCreate {
   @override
+  final ContentProfile? content;
+  @override
   final NovelCreateLanguageEnum language;
   @override
   final String? premise;
@@ -74,7 +76,8 @@ class _$NovelCreate extends NovelCreate {
       (NovelCreateBuilder()..update(updates))._build();
 
   _$NovelCreate._(
-      {required this.language,
+      {this.content,
+      required this.language,
       this.premise,
       this.styleGuide,
       required this.title})
@@ -90,6 +93,7 @@ class _$NovelCreate extends NovelCreate {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is NovelCreate &&
+        content == other.content &&
         language == other.language &&
         premise == other.premise &&
         styleGuide == other.styleGuide &&
@@ -99,6 +103,7 @@ class _$NovelCreate extends NovelCreate {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, content.hashCode);
     _$hash = $jc(_$hash, language.hashCode);
     _$hash = $jc(_$hash, premise.hashCode);
     _$hash = $jc(_$hash, styleGuide.hashCode);
@@ -110,6 +115,7 @@ class _$NovelCreate extends NovelCreate {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'NovelCreate')
+          ..add('content', content)
           ..add('language', language)
           ..add('premise', premise)
           ..add('styleGuide', styleGuide)
@@ -120,6 +126,11 @@ class _$NovelCreate extends NovelCreate {
 
 class NovelCreateBuilder implements Builder<NovelCreate, NovelCreateBuilder> {
   _$NovelCreate? _$v;
+
+  ContentProfileBuilder? _content;
+  ContentProfileBuilder get content =>
+      _$this._content ??= ContentProfileBuilder();
+  set content(ContentProfileBuilder? content) => _$this._content = content;
 
   NovelCreateLanguageEnum? _language;
   NovelCreateLanguageEnum? get language => _$this._language;
@@ -145,6 +156,7 @@ class NovelCreateBuilder implements Builder<NovelCreate, NovelCreateBuilder> {
   NovelCreateBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _content = $v.content?.toBuilder();
       _language = $v.language;
       _premise = $v.premise;
       _styleGuide = $v.styleGuide;
@@ -168,15 +180,29 @@ class NovelCreateBuilder implements Builder<NovelCreate, NovelCreateBuilder> {
   NovelCreate build() => _build();
 
   _$NovelCreate _build() {
-    final _$result = _$v ??
-        _$NovelCreate._(
-          language: BuiltValueNullFieldError.checkNotNull(
-              language, r'NovelCreate', 'language'),
-          premise: premise,
-          styleGuide: styleGuide,
-          title: BuiltValueNullFieldError.checkNotNull(
-              title, r'NovelCreate', 'title'),
-        );
+    _$NovelCreate _$result;
+    try {
+      _$result = _$v ??
+          _$NovelCreate._(
+            content: _content?.build(),
+            language: BuiltValueNullFieldError.checkNotNull(
+                language, r'NovelCreate', 'language'),
+            premise: premise,
+            styleGuide: styleGuide,
+            title: BuiltValueNullFieldError.checkNotNull(
+                title, r'NovelCreate', 'title'),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'content';
+        _content?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'NovelCreate', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

@@ -6,7 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from novelist.domain.content import ContentProfile
 
@@ -41,11 +41,6 @@ class Novel(_Frozen):
     usd_budget: Decimal | None = None  # a cap on everything this novel spends; None is no cap
     role_tiers: dict[str, str] = Field(default_factory=dict)  # role name to the tier it should use
     content: ContentProfile = Field(default_factory=ContentProfile)
-
-    @model_validator(mode="after")
-    def _content_fits_language(self) -> Novel:
-        self.content.check_language(self.language)
-        return self
 
 
 class Branch(_Frozen):

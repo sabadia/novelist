@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 MIN_AGE_FLOOR = 18
 """No profile may set a minimum character age below this."""
@@ -73,20 +73,26 @@ class HeatLevel(StrEnum):
 
 
 class WordRange(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    """Words per chapter. Given in the wrong order, the two numbers are put right: the schema
+    cannot say "high is at least low", so the range is made true instead of refused."""
 
-    low: int = Field(ge=1)
-    high: int = Field(ge=1)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
-    @model_validator(mode="after")
-    def _ordered(self) -> WordRange:
-        if self.high < self.low:
-            raise ValueError("high must not be below low")
-        return self
+    low: int = Field(ge=1, le=100_000)
+    high: int = Field(ge=1, le=100_000)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _ordered(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            low, high = data.get("low"), data.get("high")
+            if isinstance(low, int) and isinstance(high, int) and high < low:
+                return {**data, "low": high, "high": low}
+        return data
 
 
 class ContentProfile(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     genre: Genre = Genre.LITERARY
     rating: Rating = Rating.GENERAL
@@ -97,20 +103,23 @@ class ContentProfile(BaseModel):
     min_age: Annotated[int, Field(ge=MIN_AGE_FLOOR, le=99)] = MIN_AGE_FLOOR
     chapter_words: WordRange | None = None
 
+    @field_validator("lanes", mode="before")
+    @classmethod
+    def _lanes_are_unique(cls, value: Any) -> Any:
+        # A set in the schema ("unique items"): a list with a repeat is refused, not tidied.
+        if isinstance(value, list | tuple):
+            try:
+                repeated = len(set(value)) != len(value)
+            except TypeError:  # an item that is not even hashable: normal validation refuses it
+                return value
+            if repeated:
+                raise ValueError("lanes must be unique")
+        return value
+
     @property
     def explicit(self) -> bool:
         """An explicit novel is routed to permitted models only and passes the safety floor."""
         return self.rating is Rating.EXPLICIT
-
-    @model_validator(mode="after")
-    def _consistent(self) -> ContentProfile:
-        if self.explicit and self.genre is not Genre.EROTICA:
-            raise ValueError("an explicit rating needs the erotica genre")
-        if self.genre is Genre.EROTICA and self.rating is Rating.GENERAL:
-            raise ValueError("the erotica genre needs a mature or explicit rating")
-        if self.lanes and not self.explicit:
-            raise ValueError("lanes can be chosen only for an explicit novel")
-        return self
 
     def scene_words(self, scenes_in_chapter: int, default: tuple[int, int]) -> tuple[int, int]:
         """The words to ask of one scene: the chapter target shared among its scenes, or
@@ -120,12 +129,12 @@ class ContentProfile(BaseModel):
         share = max(1, scenes_in_chapter)
         return (max(1, self.chapter_words.low // share), max(1, self.chapter_words.high // share))
 
-    def check_language(self, language: str) -> None:
-        """Raise ValueError if the dialect belongs to the other language."""
-        if self.dialect is not None and (self.dialect is Dialect.EN) != (language == "en"):
-            raise ValueError("the dialect does not match the novel's language")
-        if self.dialogue_format is DialogueFormat.SCRIPT and language != "bn":
-            raise ValueError("script dialogue is for Bangla novels")
+    def fitted_to(self, language: str) -> ContentProfile:
+        """This profile for a novel in ``language``: a dialect of the other language is dropped,
+        since it is a style hint, not a rule. Every other field is kept."""
+        if self.dialect is None or (self.dialect is Dialect.EN) == (language == "en"):
+            return self
+        return self.model_copy(update={"dialect": None})
 
 
 def age_problems(

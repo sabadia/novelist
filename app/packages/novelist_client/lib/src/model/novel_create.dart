@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:novelist_client/src/model/content_profile.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -12,12 +13,17 @@ part 'novel_create.g.dart';
 /// NovelCreate
 ///
 /// Properties:
+/// * [content] - The genre, rating, form and lanes. An explicit novel needs the server's adult-content switch on and a token the owner allowed explicit novels.
 /// * [language] 
 /// * [premise] 
 /// * [styleGuide] 
 /// * [title] 
 @BuiltValue()
 abstract class NovelCreate implements Built<NovelCreate, NovelCreateBuilder> {
+  /// The genre, rating, form and lanes. An explicit novel needs the server's adult-content switch on and a token the owner allowed explicit novels.
+  @BuiltValueField(wireName: r'content')
+  ContentProfile? get content;
+
   @BuiltValueField(wireName: r'language')
   NovelCreateLanguageEnum get language;
   // enum languageEnum {  en,  bn,  };
@@ -56,6 +62,13 @@ class _$NovelCreateSerializer implements PrimitiveSerializer<NovelCreate> {
     NovelCreate object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.content != null) {
+      yield r'content';
+      yield serializers.serialize(
+        object.content,
+        specifiedType: const FullType(ContentProfile),
+      );
+    }
     yield r'language';
     yield serializers.serialize(
       object.language,
@@ -103,6 +116,14 @@ class _$NovelCreateSerializer implements PrimitiveSerializer<NovelCreate> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'content':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ContentProfile),
+          ) as ContentProfile?;
+          if (valueDes == null) continue;
+          result.content.replace(valueDes);
+          break;
         case r'language':
           final valueDes = serializers.deserialize(
             value,

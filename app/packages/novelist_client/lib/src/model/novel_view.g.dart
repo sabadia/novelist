@@ -63,6 +63,8 @@ class _$NovelView extends NovelView {
   @override
   final BuiltList<String> arcs;
   @override
+  final ContentProfile content;
+  @override
   final String id;
   @override
   final NovelViewLanguageEnum language;
@@ -82,6 +84,7 @@ class _$NovelView extends NovelView {
 
   _$NovelView._(
       {required this.arcs,
+      required this.content,
       required this.id,
       required this.language,
       required this.premise,
@@ -102,6 +105,7 @@ class _$NovelView extends NovelView {
     if (identical(other, this)) return true;
     return other is NovelView &&
         arcs == other.arcs &&
+        content == other.content &&
         id == other.id &&
         language == other.language &&
         premise == other.premise &&
@@ -115,6 +119,7 @@ class _$NovelView extends NovelView {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, arcs.hashCode);
+    _$hash = $jc(_$hash, content.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, language.hashCode);
     _$hash = $jc(_$hash, premise.hashCode);
@@ -130,6 +135,7 @@ class _$NovelView extends NovelView {
   String toString() {
     return (newBuiltValueToStringHelper(r'NovelView')
           ..add('arcs', arcs)
+          ..add('content', content)
           ..add('id', id)
           ..add('language', language)
           ..add('premise', premise)
@@ -147,6 +153,11 @@ class NovelViewBuilder implements Builder<NovelView, NovelViewBuilder> {
   ListBuilder<String>? _arcs;
   ListBuilder<String> get arcs => _$this._arcs ??= ListBuilder<String>();
   set arcs(ListBuilder<String>? arcs) => _$this._arcs = arcs;
+
+  ContentProfileBuilder? _content;
+  ContentProfileBuilder get content =>
+      _$this._content ??= ContentProfileBuilder();
+  set content(ContentProfileBuilder? content) => _$this._content = content;
 
   String? _id;
   String? get id => _$this._id;
@@ -186,6 +197,7 @@ class NovelViewBuilder implements Builder<NovelView, NovelViewBuilder> {
     final $v = _$v;
     if ($v != null) {
       _arcs = $v.arcs.toBuilder();
+      _content = $v.content.toBuilder();
       _id = $v.id;
       _language = $v.language;
       _premise = $v.premise;
@@ -217,6 +229,7 @@ class NovelViewBuilder implements Builder<NovelView, NovelViewBuilder> {
       _$result = _$v ??
           _$NovelView._(
             arcs: arcs.build(),
+            content: content.build(),
             id: BuiltValueNullFieldError.checkNotNull(id, r'NovelView', 'id'),
             language: BuiltValueNullFieldError.checkNotNull(
                 language, r'NovelView', 'language'),
@@ -235,6 +248,8 @@ class NovelViewBuilder implements Builder<NovelView, NovelViewBuilder> {
       try {
         _$failedField = 'arcs';
         arcs.build();
+        _$failedField = 'content';
+        content.build();
 
         _$failedField = 'worldRules';
         worldRules.build();

@@ -113,6 +113,7 @@ async def test_a_valid_token_says_who_it_is(client, sessions) -> None:
         "name": "t",
         "role": "editor",
         "grants": {novel_id: "viewer"},
+        "adult_content": False,
     }
 
 

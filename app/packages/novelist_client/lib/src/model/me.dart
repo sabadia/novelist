@@ -13,12 +13,17 @@ part 'me.g.dart';
 /// Me
 ///
 /// Properties:
+/// * [adultContent] - This token may see and write explicit novels.
 /// * [grants] 
 /// * [name] 
 /// * [role] 
 /// * [tokenId] 
 @BuiltValue()
 abstract class Me implements Built<Me, MeBuilder> {
+  /// This token may see and write explicit novels.
+  @BuiltValueField(wireName: r'adult_content')
+  bool get adultContent;
+
   @BuiltValueField(wireName: r'grants')
   BuiltMap<String, NovelistDomainAuthRole> get grants;
 
@@ -55,6 +60,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     Me object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'adult_content';
+    yield serializers.serialize(
+      object.adultContent,
+      specifiedType: const FullType(bool),
+    );
     yield r'grants';
     yield serializers.serialize(
       object.grants,
@@ -98,6 +108,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'adult_content':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.adultContent = valueDes;
+          break;
         case r'grants':
           final valueDes = serializers.deserialize(
             value,

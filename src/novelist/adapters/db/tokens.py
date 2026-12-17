@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any, cast
 
 from sqlalchemy import CursorResult, delete, select, update
@@ -25,6 +26,7 @@ class SqlTokens:
                 digest=digest,
                 role=record.role.value,
                 expires_at=record.expires_at,
+                adult_content_at=record.adult_content_at,
             )
         )
         await self._s.flush()
@@ -53,6 +55,7 @@ class SqlTokens:
                 created_at=r.created_at,
                 expires_at=r.expires_at,
                 grants=grants[r.id],
+                adult_content_at=r.adult_content_at,
             )
             for r in rows
         ]
@@ -75,6 +78,14 @@ class SqlTokens:
     async def revoke(self, token_id: str) -> None:
         result = await self._s.execute(
             update(ApiTokenRow).where(ApiTokenRow.id == token_id).values(revoked=True)
+        )
+        if cast("CursorResult[Any]", result).rowcount != 1:
+            raise NotFoundError(f"token {token_id} not found")
+
+    async def set_adult_content(self, token_id: str, at: dt.datetime | None) -> None:
+        """Record when the owner allowed this token explicit novels, or ``None`` to take it back."""
+        result = await self._s.execute(
+            update(ApiTokenRow).where(ApiTokenRow.id == token_id).values(adult_content_at=at)
         )
         if cast("CursorResult[Any]", result).rowcount != 1:
             raise NotFoundError(f"token {token_id} not found")

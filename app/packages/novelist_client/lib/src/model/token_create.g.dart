@@ -8,6 +8,8 @@ part of 'token_create.dart';
 
 class _$TokenCreate extends TokenCreate {
   @override
+  final bool? adultContent;
+  @override
   final int? expiresInDays;
   @override
   final BuiltList<Grant>? grants;
@@ -20,7 +22,11 @@ class _$TokenCreate extends TokenCreate {
       (TokenCreateBuilder()..update(updates))._build();
 
   _$TokenCreate._(
-      {this.expiresInDays, this.grants, required this.name, required this.role})
+      {this.adultContent,
+      this.expiresInDays,
+      this.grants,
+      required this.name,
+      required this.role})
       : super._();
   @override
   TokenCreate rebuild(void Function(TokenCreateBuilder) updates) =>
@@ -33,6 +39,7 @@ class _$TokenCreate extends TokenCreate {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is TokenCreate &&
+        adultContent == other.adultContent &&
         expiresInDays == other.expiresInDays &&
         grants == other.grants &&
         name == other.name &&
@@ -42,6 +49,7 @@ class _$TokenCreate extends TokenCreate {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, adultContent.hashCode);
     _$hash = $jc(_$hash, expiresInDays.hashCode);
     _$hash = $jc(_$hash, grants.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
@@ -53,6 +61,7 @@ class _$TokenCreate extends TokenCreate {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'TokenCreate')
+          ..add('adultContent', adultContent)
           ..add('expiresInDays', expiresInDays)
           ..add('grants', grants)
           ..add('name', name)
@@ -63,6 +72,10 @@ class _$TokenCreate extends TokenCreate {
 
 class TokenCreateBuilder implements Builder<TokenCreate, TokenCreateBuilder> {
   _$TokenCreate? _$v;
+
+  bool? _adultContent;
+  bool? get adultContent => _$this._adultContent;
+  set adultContent(bool? adultContent) => _$this._adultContent = adultContent;
 
   int? _expiresInDays;
   int? get expiresInDays => _$this._expiresInDays;
@@ -88,6 +101,7 @@ class TokenCreateBuilder implements Builder<TokenCreate, TokenCreateBuilder> {
   TokenCreateBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _adultContent = $v.adultContent;
       _expiresInDays = $v.expiresInDays;
       _grants = $v.grants?.toBuilder();
       _name = $v.name;
@@ -115,6 +129,7 @@ class TokenCreateBuilder implements Builder<TokenCreate, TokenCreateBuilder> {
     try {
       _$result = _$v ??
           _$TokenCreate._(
+            adultContent: adultContent,
             expiresInDays: expiresInDays,
             grants: _grants?.build(),
             name: BuiltValueNullFieldError.checkNotNull(

@@ -8,6 +8,8 @@ part of 'me.dart';
 
 class _$Me extends Me {
   @override
+  final bool adultContent;
+  @override
   final BuiltMap<String, NovelistDomainAuthRole> grants;
   @override
   final String name;
@@ -20,7 +22,8 @@ class _$Me extends Me {
       (MeBuilder()..update(updates))._build();
 
   _$Me._(
-      {required this.grants,
+      {required this.adultContent,
+      required this.grants,
       required this.name,
       required this.role,
       required this.tokenId})
@@ -36,6 +39,7 @@ class _$Me extends Me {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is Me &&
+        adultContent == other.adultContent &&
         grants == other.grants &&
         name == other.name &&
         role == other.role &&
@@ -45,6 +49,7 @@ class _$Me extends Me {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, adultContent.hashCode);
     _$hash = $jc(_$hash, grants.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
@@ -56,6 +61,7 @@ class _$Me extends Me {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'Me')
+          ..add('adultContent', adultContent)
           ..add('grants', grants)
           ..add('name', name)
           ..add('role', role)
@@ -66,6 +72,10 @@ class _$Me extends Me {
 
 class MeBuilder implements Builder<Me, MeBuilder> {
   _$Me? _$v;
+
+  bool? _adultContent;
+  bool? get adultContent => _$this._adultContent;
+  set adultContent(bool? adultContent) => _$this._adultContent = adultContent;
 
   MapBuilder<String, NovelistDomainAuthRole>? _grants;
   MapBuilder<String, NovelistDomainAuthRole> get grants =>
@@ -92,6 +102,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   MeBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _adultContent = $v.adultContent;
       _grants = $v.grants.toBuilder();
       _name = $v.name;
       _role = $v.role;
@@ -119,6 +130,8 @@ class MeBuilder implements Builder<Me, MeBuilder> {
     try {
       _$result = _$v ??
           _$Me._(
+            adultContent: BuiltValueNullFieldError.checkNotNull(
+                adultContent, r'Me', 'adultContent'),
             grants: grants.build(),
             name: BuiltValueNullFieldError.checkNotNull(name, r'Me', 'name'),
             role: BuiltValueNullFieldError.checkNotNull(role, r'Me', 'role'),

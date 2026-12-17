@@ -14,7 +14,14 @@ from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.api.models import IdPath
 from novelist.api.problems import ApiError
 from novelist.application.ports import JobControl
-from novelist.domain.auth import Principal, Role, allows, digest, looks_like_a_token
+from novelist.domain.auth import (
+    Principal,
+    Role,
+    TokenRecord,
+    allows,
+    digest,
+    looks_like_a_token,
+)
 from novelist.domain.jobs import Job
 
 _BEARER = {"WWW-Authenticate": "Bearer"}
@@ -68,6 +75,14 @@ def get_jobs(request: Request) -> JobControl:
 Jobs = Annotated[JobControl, Depends(get_jobs)]
 
 
+async def principal_for(uow: SqlUnitOfWork, record: TokenRecord) -> Principal:
+    """The caller a token stands for. A token the owner has not allowed explicit novels cannot
+    reach any of them, whatever it was granted."""
+    allowed = record.adult_content_at is not None
+    hidden = frozenset() if allowed else frozenset(await uow.manuscript.explicit_novels())
+    return Principal(record.id, record.name, record.role, record.grants, allowed, hidden)
+
+
 async def get_principal(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_scheme)],
@@ -78,13 +93,16 @@ async def get_principal(
         raise ApiError(401, "auth.missing_token", "Authentication is required", headers=_BEARER)
     token = credentials.credentials
     record = None
+    principal = None
     if looks_like_a_token(token):
         async with SqlUnitOfWork(request.app.state.sessions) as uow:
             record = await uow.tokens.find(digest(token))
-    if record is None or not record.usable(dt.datetime.now(dt.UTC)):
+            if record is not None and record.usable(dt.datetime.now(dt.UTC)):
+                principal = await principal_for(uow, record)
+    if principal is None:
         # One answer for unknown, revoked and expired, so a caller learns nothing about a token.
         raise ApiError(401, "auth.invalid_token", "The token is not valid", headers=_BEARER)
-    return Principal(record.id, record.name, record.role, record.grants)
+    return principal
 
 
 Caller = Annotated[Principal, Depends(get_principal)]

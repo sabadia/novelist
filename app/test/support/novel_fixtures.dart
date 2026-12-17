@@ -15,7 +15,18 @@ Map<String, Object?> novelJson({
   'style_guide': styleGuide,
   'world_rules': <String>[],
   'arcs': <String>[],
+  'content': contentJson(),
   'version': version,
+};
+
+/// An ordinary novel's content profile: literary, general, no lanes.
+Map<String, Object?> contentJson() => {
+  'genre': 'literary',
+  'rating': 'general',
+  'form': 'novel',
+  'lanes': <String>[],
+  'dialogue_format': 'quoted',
+  'min_age': 18,
 };
 
 Map<String, Object?> page(List<Map<String, Object?>> items) => {

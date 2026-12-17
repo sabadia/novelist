@@ -86,11 +86,20 @@ class ManuscriptRepository(Protocol):
 
     async def get_novel(self, novel_id: str) -> Novel | None: ...
 
+    async def explicit_novels(self) -> list[str]:
+        """The ids of the novels rated explicit."""
+        ...
+
     async def list_novels(
-        self, *, after: str | None = None, limit: int = 50, only: Collection[str] | None = None
+        self,
+        *,
+        after: str | None = None,
+        limit: int = 50,
+        only: Collection[str] | None = None,
+        exclude: Collection[str] = (),
     ) -> list[Novel]:
         """Novels in id order, after the given id: a cursor for paging. ``only`` limits the list to
-        those ids (the novels a token may reach)."""
+        those ids (the novels a token may reach); ``exclude`` leaves those ids out."""
         ...
 
     async def update_novel(

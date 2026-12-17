@@ -454,6 +454,11 @@ const featureMap = <String, FeatureEntry>{
     status: FeatureStatus.planned,
     issue: 256,
   ),
+  'tokens.set_adult_content': FeatureEntry(
+    area: 'Tokens and access',
+    status: FeatureStatus.planned,
+    issue: 328,
+  ),
   'tokens.grant_novel': FeatureEntry(
     area: 'Tokens and access',
     status: FeatureStatus.planned,

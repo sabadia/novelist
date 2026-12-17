@@ -1,5 +1,6 @@
 """Job submission for an explicit novel: only when the configured models could serve it."""
 
+import datetime as dt
 from pathlib import Path
 
 import httpx2
@@ -65,7 +66,14 @@ async def api(engine, sessions, tmp_path: Path, text: str | None, content: Conte
     async with SqlUnitOfWork(sessions) as uow:
         await uow.manuscript.create_novel(novel)
         await uow.tokens.create(
-            TokenRecord(id=new_id(), name="t", role=Role.OWNER, grants={}), digest
+            TokenRecord(
+                id=new_id(),
+                name="t",
+                role=Role.OWNER,
+                grants={},
+                adult_content_at=dt.datetime.now(dt.UTC),  # allowed explicit novels
+            ),
+            digest,
         )
         await uow.commit()
     client = httpx2.AsyncClient(transport=transport, base_url="http://test")

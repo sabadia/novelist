@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
 from novelist.api.deps import Caller, Uow, novel_role
@@ -12,6 +12,7 @@ from novelist.api.etags import etag, if_match
 from novelist.api.models import Cursor, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.domain.auth import Principal, Role, allows
+from novelist.domain.content import ContentProfile
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobStatus
 from novelist.domain.manuscript import Branch, Language, Novel
@@ -32,6 +33,11 @@ class NovelCreate(RequestModel):
     language: Literal["en", "bn"]
     premise: str = Field(default="", max_length=20_000)
     style_guide: str = Field(default="", max_length=20_000)
+    content: ContentProfile = Field(
+        default_factory=ContentProfile,
+        description="The genre, rating, form and lanes. An explicit novel needs the server's "
+        "adult-content switch on and a token the owner allowed explicit novels.",
+    )
 
 
 class NovelPatch(RequestModel):
@@ -40,6 +46,11 @@ class NovelPatch(RequestModel):
     style_guide: str | None = Field(default=None, max_length=20_000)
     world_rules: list[Rule] | None = Field(default=None, max_length=200)
     arcs: list[Rule] | None = Field(default=None, max_length=200)
+    content: ContentProfile | None = Field(
+        default=None,
+        description="Lanes can change at any time. The genre and rating are fixed once the story "
+        "bible exists, and the minimum age can only go up.",
+    )
 
 
 class NovelView(BaseModel):
@@ -50,6 +61,7 @@ class NovelView(BaseModel):
     style_guide: str
     world_rules: list[str]
     arcs: list[str]
+    content: ContentProfile
     version: int
 
 
@@ -62,6 +74,7 @@ def view(novel: Novel) -> NovelView:
         style_guide=novel.style_guide,
         world_rules=list(novel.world_rules),
         arcs=list(novel.arcs),
+        content=novel.content,
         version=novel.version,
     )
 
@@ -97,17 +110,36 @@ def writer(caller: Principal) -> Principal:
     return caller
 
 
-@router.post("", status_code=201, summary="Create a novel", responses=_ERRORS)
+def allow_explicit(request: Request, caller: Principal) -> None:
+    """An explicit novel needs the server's switch on and a token the owner allowed it."""
+    if not request.app.state.adult_content():
+        raise ApiError(403, "content.adult_disabled", "This server does not allow explicit novels")
+    if not caller.adult:
+        raise ApiError(
+            403, "content.consent_required", "The owner has not allowed this token explicit novels"
+        )
+
+
+@router.post(
+    "",
+    status_code=201,
+    summary="Create a novel",
+    responses=problem_responses(401, 403, 404, 412, 422, 428),
+)
 async def create_novel(
-    body: NovelCreate, caller: Caller, uow: Uow, response: Response
+    body: NovelCreate, request: Request, caller: Caller, uow: Uow, response: Response
 ) -> NovelView:
     writer(caller)
+    content = body.content.fitted_to(body.language)
+    if content.explicit:
+        allow_explicit(request, caller)
     novel = Novel(
         id=new_id(),
         title=body.title,
         language=body.language,
         premise=body.premise,
         style_guide=body.style_guide,
+        content=content,
     )
     await uow.manuscript.create_novel(novel)
     if not caller.is_owner:  # whoever made it can reach it
@@ -123,7 +155,9 @@ async def list_novels(
     caller: Caller, uow: Uow, cursor: Cursor = None, limit: PageSize = 50
 ) -> Page[NovelView]:
     only = None if caller.is_owner else set(caller.grants)
-    rows = await uow.manuscript.list_novels(after=cursor, limit=limit + 1, only=only)
+    rows = await uow.manuscript.list_novels(
+        after=cursor, limit=limit + 1, only=only, exclude=caller.hidden
+    )
     return page_of([view(n) for n in rows], limit, lambda item: item.id)
 
 
@@ -139,18 +173,44 @@ async def get_novel(
     return view(novel)
 
 
+async def check_content_change(
+    request: Request, caller: Principal, uow, novel: Novel, new: ContentProfile
+) -> None:
+    """Lanes may change at any time. Going explicit needs what creating one needs; the genre and
+    rating are fixed once the story bible exists; the minimum age only goes up."""
+    old = novel.content
+    if new.explicit and not old.explicit:
+        allow_explicit(request, caller)
+    started = bool(
+        await uow.manuscript.entities(novel.id) or await uow.manuscript.chapters(novel.id)
+    )
+    if started and (new.genre, new.rating) != (old.genre, old.rating):
+        raise ApiError(
+            409,
+            "novel.content_locked",
+            "The genre and rating cannot change once the story is set up",
+        )
+    if new.min_age < old.min_age:
+        raise ApiError(409, "novel.content_locked", "The minimum age can only be raised")
+
+
 @router.patch("/{novel_id}", summary="Change a novel's brief or title", responses=_ERRORS)
 async def patch_novel(
     novel_id: IdPath,
     body: NovelPatch,
-    _: Annotated[Principal, Depends(novel_role(Role.EDITOR))],
+    request: Request,
+    caller: Annotated[Principal, Depends(novel_role(Role.EDITOR))],
     uow: Uow,
     version: Annotated[int, Depends(if_match)],
     response: Response,
 ) -> NovelView:
-    novel = await uow.manuscript.update_novel(
-        novel_id, expected_version=version, **body.model_dump(exclude_unset=True)
-    )
+    changes = body.model_dump(exclude_unset=True, exclude={"content"})
+    if body.content is not None:
+        novel = await load(uow, novel_id)
+        content = body.content.fitted_to(novel.language)
+        await check_content_change(request, caller, uow, novel, content)
+        changes["content"] = content
+    novel = await uow.manuscript.update_novel(novel_id, expected_version=version, **changes)
     await uow.commit()
     response.headers["ETag"] = etag(novel.version)
     return view(novel)

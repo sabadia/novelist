@@ -94,9 +94,10 @@ class PackLibrary:
         return self._packs.get((genre, language))
 
     def addendum(self, profile: ContentProfile, language: Language, role: Role) -> str:
-        """What to add to ``role``'s instructions for this novel; empty for a literary novel or a
-        role the guidance does not shape."""
-        pack = self.pack(profile.genre, language)
+        """What to add to ``role``'s instructions for this novel; empty unless the novel is
+        explicit, and for a role the guidance does not shape."""
+        # The craft pack is the explicit novel's; its safety rules are keyed on the rating too.
+        pack = self.pack(Genre.EROTICA, language) if profile.explicit else None
         if pack is None or role not in _SHAPING:
             return ""
         parts = [pack.roles.get(role.value, "")]

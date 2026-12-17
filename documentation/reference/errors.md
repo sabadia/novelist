@@ -13,6 +13,8 @@ The command line prints the title, code, field paths and request id, and turns t
 | `auth.invalid_token` | 401 | The token is unknown, revoked, expired or malformed (one answer for all, on purpose) | |
 | `pair.invalid_code` | 401 | The pairing code is unknown, already used or expired (one answer for all, on purpose); it counts as a failed sign-in | |
 | `auth.forbidden` | 403 | The token's role is too low for this | |
+| `content.adult_disabled` | 403 | An explicit novel was asked for, and this server's `NOVELIST_ADULT_CONTENT` switch is off | |
+| `content.consent_required` | 403 | An explicit novel was asked for, and the owner has not allowed this token explicit novels (`PUT /v1/tokens/{id}/adult-content`) | |
 | `storage.not_found` | 404 | No such object, **or** the novel is not one this token was granted | |
 | `manuscript.no_prose` | 404 | The scene has no prose yet | |
 | `http.not_found`, `http.method_not_allowed` | 404, 405 | An unknown route, or a method it does not allow | |
@@ -27,6 +29,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `manuscript.stale_revision` | 412 | The scene's prose changed since you read it | `current_revision`, `ETag` header |
 | `manuscript.entity_in_use` | 409 | Canon still refers to this entity, so it cannot be deleted | |
 | `novel.has_active_jobs` | 409 | A job is queued, running, waiting or paused on this novel | |
+| `novel.content_locked` | 409 | The genre and rating cannot change once the story bible exists, and the minimum age can only be raised | |
 | `outline.insert_unsupported` | 409 | A scene can only be added to the last chapter | |
 | `export.expired` | 410 | The export is past its expiry; make another | |
 | `branch.name_taken` | 409 | A branch with this name already exists | |

@@ -19,7 +19,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
-from novelist.api.deps import Caller, Jobs, Uow
+from novelist.api.deps import Caller, Jobs, Uow, principal_for
 from novelist.api.models import (
     BranchName,
     Cursor,
@@ -501,7 +501,7 @@ async def current(uow: Uow, caller: Principal) -> Principal:
     record = await uow.tokens.get(caller.token_id)
     if record is None or not record.usable(dt.datetime.now(dt.UTC)):
         raise ApiError(401, "auth.invalid_token", "The token is not valid")
-    return Principal(record.id, record.name, record.role, record.grants)
+    return await principal_for(uow, record)
 
 
 async def can_watch(request: Request, caller: Caller, job_id: IdPath) -> None:

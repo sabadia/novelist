@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 
 from fastapi import APIRouter, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from novelist.api.deps import Caller, Owner, Uow
 from novelist.api.models import Cursor, Id, IdPath, Page, PageSize, RequestModel, page_of
@@ -30,6 +30,11 @@ class TokenCreate(RequestModel):
     role: Role
     expires_in_days: int | None = Field(default=None, ge=1, le=3650)
     grants: list[Grant] = Field(default_factory=list, max_length=200)
+    adult_content: StrictBool = Field(
+        default=False,
+        description="Let this token see and write explicit novels. Without it they are hidden "
+        "from the token, whatever it was granted.",
+    )
 
 
 class TokenView(BaseModel):
@@ -40,6 +45,10 @@ class TokenView(BaseModel):
     created_at: dt.datetime | None
     expires_at: dt.datetime | None
     grants: dict[str, Role]
+    adult_content: bool = Field(description="The owner allowed this token explicit novels.")
+    adult_content_at: dt.datetime | None = Field(
+        description="When the owner allowed it; null if they have not."
+    )
 
 
 class TokenCreated(TokenView):
@@ -66,11 +75,18 @@ class PairingRedeem(RequestModel):
     )
 
 
+class AdultContentBody(RequestModel):
+    allowed: StrictBool = Field(
+        description="Allow explicit novels for this token, or take it back."
+    )
+
+
 class Me(BaseModel):
     token_id: str
     name: str
     role: Role
     grants: dict[str, Role]
+    adult_content: bool = Field(description="This token may see and write explicit novels.")
 
 
 def view(record: TokenRecord) -> TokenView:
@@ -82,6 +98,8 @@ def view(record: TokenRecord) -> TokenView:
         created_at=record.created_at,
         expires_at=record.expires_at,
         grants=dict(record.grants),
+        adult_content=record.adult_content_at is not None,
+        adult_content_at=record.adult_content_at,
     )
 
 
@@ -95,7 +113,11 @@ async def _must_get(uow, token_id: str) -> TokenRecord:
 @router.get("/me", summary="Who the token belongs to", responses=_ERRORS)
 async def me(caller: Caller) -> Me:
     return Me(
-        token_id=caller.token_id, name=caller.name, role=caller.role, grants=dict(caller.grants)
+        token_id=caller.token_id,
+        name=caller.name,
+        role=caller.role,
+        grants=dict(caller.grants),
+        adult_content=caller.adult,
     )
 
 
@@ -123,6 +145,7 @@ async def create_token(
         role=body.role,
         expires_at=expires,
         grants={g.novel_id: g.role for g in body.grants},
+        adult_content_at=dt.datetime.now(dt.UTC) if body.adult_content else None,
     )
     await uow.tokens.create(record, digest)
     await uow.commit()
@@ -150,6 +173,7 @@ async def create_pairing(body: TokenCreate, owner: Owner, uow: Uow) -> PairingCr
         role=body.role,
         expires_in_days=body.expires_in_days,
         grants={g.novel_id: g.role for g in body.grants},
+        adult_content=body.adult_content,
     )
     await uow.pairing.create(digest, spec, created_by=owner.token_id, expires_at=expires, now=now)
     await uow.commit()
@@ -183,7 +207,12 @@ async def redeem_pairing(body: PairingRedeem, uow: Uow, response: Response) -> T
         None if spec.expires_in_days is None else now + dt.timedelta(days=spec.expires_in_days)
     )
     record = TokenRecord(
-        id=new_id(), name=spec.name, role=spec.role, expires_at=expires, grants=grants
+        id=new_id(),
+        name=spec.name,
+        role=spec.role,
+        expires_at=expires,
+        grants=grants,
+        adult_content_at=now if spec.adult_content else None,
     )
     await uow.tokens.create(record, token_digest)
     await uow.commit()
@@ -209,6 +238,22 @@ async def get_token(token_id: IdPath, owner: Owner, uow: Uow) -> TokenView:
     if record is None:
         raise ApiError(404, "storage.not_found", "Not found")
     return view(record)
+
+
+@router.put(
+    "/tokens/{token_id}/adult-content",
+    summary="Allow or take back explicit novels for a token",
+    responses=_ERRORS,
+)
+async def set_adult_content(
+    token_id: IdPath, body: AdultContentBody, owner: Owner, uow: Uow
+) -> TokenView:
+    """Without this a token cannot see or write an explicit novel: they are hidden from it. It is
+    the owner's decision, per token, and can be taken back at any time."""
+    await _must_get(uow, token_id)
+    await uow.tokens.set_adult_content(token_id, dt.datetime.now(dt.UTC) if body.allowed else None)
+    await uow.commit()
+    return view(await _must_get(uow, token_id))
 
 
 @router.delete("/tokens/{token_id}", status_code=204, summary="Revoke a token", responses=_ERRORS)

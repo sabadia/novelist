@@ -108,10 +108,24 @@ class SqlManuscript:
         row = await self._s.get(NovelRow, novel_id)
         return _novel(row) if row else None
 
+    async def explicit_novels(self) -> list[str]:
+        """The ids of the novels rated explicit."""
+        rows = await self._s.execute(
+            select(NovelRow.id).where(NovelRow.content["rating"].astext == "explicit")
+        )
+        return list(rows.scalars())
+
     async def list_novels(
-        self, *, after: str | None = None, limit: int = 50, only: Collection[str] | None = None
+        self,
+        *,
+        after: str | None = None,
+        limit: int = 50,
+        only: Collection[str] | None = None,
+        exclude: Collection[str] = (),
     ) -> list[Novel]:
         query = select(NovelRow).order_by(NovelRow.id).limit(limit)
+        if exclude:
+            query = query.where(NovelRow.id.not_in(list(exclude)))
         if after is not None:
             query = query.where(NovelRow.id > after)
         if only is not None:

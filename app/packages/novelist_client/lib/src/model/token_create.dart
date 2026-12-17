@@ -14,12 +14,17 @@ part 'token_create.g.dart';
 /// TokenCreate
 ///
 /// Properties:
+/// * [adultContent] - Let this token see and write explicit novels. Without it they are hidden from the token, whatever it was granted.
 /// * [expiresInDays] 
 /// * [grants] 
 /// * [name] 
 /// * [role] 
 @BuiltValue()
 abstract class TokenCreate implements Built<TokenCreate, TokenCreateBuilder> {
+  /// Let this token see and write explicit novels. Without it they are hidden from the token, whatever it was granted.
+  @BuiltValueField(wireName: r'adult_content')
+  bool? get adultContent;
+
   @BuiltValueField(wireName: r'expires_in_days')
   int? get expiresInDays;
 
@@ -38,7 +43,8 @@ abstract class TokenCreate implements Built<TokenCreate, TokenCreateBuilder> {
   factory TokenCreate([void updates(TokenCreateBuilder b)]) = _$TokenCreate;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(TokenCreateBuilder b) => b;
+  static void _defaults(TokenCreateBuilder b) => b
+      ..adultContent = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<TokenCreate> get serializer => _$TokenCreateSerializer();
@@ -56,6 +62,13 @@ class _$TokenCreateSerializer implements PrimitiveSerializer<TokenCreate> {
     TokenCreate object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.adultContent != null) {
+      yield r'adult_content';
+      yield serializers.serialize(
+        object.adultContent,
+        specifiedType: const FullType(bool),
+      );
+    }
     if (object.expiresInDays != null) {
       yield r'expires_in_days';
       yield serializers.serialize(
@@ -103,6 +116,14 @@ class _$TokenCreateSerializer implements PrimitiveSerializer<TokenCreate> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'adult_content':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
+          result.adultContent = valueDes;
+          break;
         case r'expires_in_days':
           final valueDes = serializers.deserialize(
             value,
