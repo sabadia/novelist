@@ -17,7 +17,8 @@ from novelist.application.ports import NotFoundError, UnitOfWork
 from novelist.application.routing import Role
 from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion, CanonEvent, Retracted
-from novelist.domain.drafts import check_draft
+from novelist.domain.content import DialogueFormat
+from novelist.domain.drafts import DraftLimits, DraftProblem, check_draft, limits_for
 from novelist.domain.injuries import injury_mentions
 from novelist.domain.jobs import Lease
 from novelist.domain.manuscript import (
@@ -79,6 +80,7 @@ class SceneInputs(_Model):
     previous_tail: str
     head_id: str | None
     head_text: str
+    chapter_scenes: int = 1  # how many scenes the scene's chapter has
 
 
 class Refined(_Model):
@@ -193,6 +195,7 @@ async def gather(
             previous_tail=tail,
             head_id=head.id if head else None,
             head_text=head.text if head else "",
+            chapter_scenes=sum(1 for s in scenes if s.chapter_id == chapter.id),
         )
 
 
@@ -291,6 +294,7 @@ async def _check(
             entities=inputs.entities,
             canon_lines=_canon_lines(inputs, list(inputs.entities)),
             watch=[f"{who}: {part}, {condition}" for who, part, condition in watched],
+            genre_predicates=inputs.novel.content.explicit,
         ),
         novel_id=novel_id,
         job_id=job_id,
@@ -390,6 +394,17 @@ async def _check(
     return converted.assertions, blocking, review, converted.dropped, len(advisory)
 
 
+def draft_problems(text: str, inputs: SceneInputs, base: DraftLimits) -> tuple[DraftProblem, ...]:
+    """The draft guard for this scene: the novel's word range and dialogue format."""
+    content = inputs.novel.content
+    return check_draft(
+        text,
+        inputs.novel.language,
+        limits_for(content, base, inputs.chapter_scenes),
+        script_dialogue=content.dialogue_format is DialogueFormat.SCRIPT,
+    )
+
+
 async def refine(
     services: Services,
     inputs: SceneInputs,
@@ -426,7 +441,7 @@ async def refine(
             addendum=genre.addendum(services, inputs.novel, Role.EDITOR),
         )
         repairs += 1
-        if not check_draft(revised.prose, language, cfg.draft_limits) and not await floor.inspect(
+        if not draft_problems(revised.prose, inputs, cfg.draft_limits) and not await floor.inspect(
             services, inputs.novel, revised.prose
         ):
             text = revised.prose  # a repair that is not a scene, or breaks the floor, is dropped
@@ -448,6 +463,7 @@ async def draft_scene(
             language=language,
             previous_summaries=inputs.summaries,
             previous_tail=inputs.previous_tail,
+            heat=inputs.scene.heat if inputs.novel.content.explicit else None,
         ),
         novel_id=novel_id,
         job_id=job_id,
@@ -485,16 +501,17 @@ async def draft_scene(
                 context.body,
                 plan_text,
                 language,
-                cfg.scene_words,
+                inputs.novel.content.scene_words(inputs.chapter_scenes, cfg.scene_words),
                 refused=refused,
                 min_age=inputs.novel.content.min_age,
+                heat=inputs.scene.heat if inputs.novel.content.explicit else None,
             ),
             novel_id=novel_id,
             job_id=job_id,
             stable_prefix=context.prefix,
             addendum=genre.addendum(services, inputs.novel, Role.NOVELIST),
         )
-        problems = [p.value for p in check_draft(result.prose, language, cfg.draft_limits)]
+        problems = [p.value for p in draft_problems(result.prose, inputs, cfg.draft_limits)]
         if problems:
             continue
         refused = await floor.inspect(services, inputs.novel, result.prose)

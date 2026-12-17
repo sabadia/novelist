@@ -27,7 +27,14 @@ def bible(title: str, language: Language, brief: str) -> str:
     )
 
 
-def outline(novel: Novel, language: Language, chapters: int, scenes_per_chapter: int) -> str:
+def outline(
+    novel: Novel,
+    language: Language,
+    chapters: int,
+    scenes_per_chapter: int,
+    *,
+    explicit: bool = False,
+) -> str:
     rules = "\n".join(f"- {r}" for r in novel.world_rules) or "- none"
     arcs = "\n".join(f"- {a}" for a in novel.arcs) or "- none"
     return (
@@ -35,6 +42,13 @@ def outline(novel: Novel, language: Language, chapters: int, scenes_per_chapter:
         f"World rules:\n{rules}\nArcs:\n{arcs}\n"
         f"Outline exactly {chapters} chapters with exactly {scenes_per_chapter} scenes each. "
         "Give every scene a one-line brief that names who is on stage and where."
+        + (
+            " Also fill scene_heat for every chapter with one heat level from 0 to 4 per scene, in "
+            "order, so that the heat rises across the chapters and the first intimate scene comes "
+            "after the reader knows what each person wants and risks."
+            if explicit
+            else ""
+        )
     )
 
 
@@ -46,6 +60,7 @@ def plan(
     language: Language,
     previous_summaries: Sequence[str],
     previous_tail: str,
+    heat: int | None = None,
 ) -> str:
     earlier = "\n".join(f"- {s}" for s in previous_summaries) or "- nothing yet"
     tail = previous_tail or "(this is the first scene)"
@@ -54,7 +69,14 @@ def plan(
         f"Chapter {chapter.ordinal}: {chapter.title}. {chapter.outline}\n"
         f"Earlier chapters:\n{earlier}\nEnd of the previous scene:\n{tail}\n"
         f"Scene brief: {scene.brief}\n"
-        "Plan this scene: its goal, whose viewpoint it is told from, and ordered beats. Name the "
+        + (
+            f"Planned heat level for this scene: {heat} (see the heat levels). Plan the beat that "
+            "reaches it, what interrupts or delays it, the world outside the room and the closing "
+            "hook.\n"
+            if heat is not None
+            else ""
+        )
+        + "Plan this scene: its goal, whose viewpoint it is told from, and ordered beats. Name the "
         "concrete stake (who loses what if a character acts, or does not), and say what the "
         "viewpoint character knows for certain and what only suspects. If a document, record or "
         "object decides the scene, make one beat show the exact detail that convinces them."
@@ -74,6 +96,7 @@ def draft(
     *,
     refused: Sequence[str] = (),
     min_age: int = 18,
+    heat: int | None = None,
 ) -> str:
     # The codes name a rule, never the text, so feeding them back cannot repeat the offence.
     note = (
@@ -83,6 +106,8 @@ def draft(
         if refused
         else ""
     )
+    if heat is not None:
+        note += f"Write the scene at heat level {heat}, in full; do not fade or skip past it.\n\n"
     return (
         f"Write in {_lang(language)}.\n{context}\n\n{note}Scene plan:\n{plan_text}\n\n"
         f"Write the scene as {words[0]} to {words[1]} words of prose. When a character writes, "
@@ -100,6 +125,7 @@ def extract(
     entities: dict[str, str],
     canon_lines: Sequence[str],
     watch: Sequence[str] = (),
+    genre_predicates: bool = False,
 ) -> str:
     table = "\n".join(f"{i}: {name}" for i, name in entities.items()) or "(none)"
     known = "\n".join(canon_lines) or "(none)"
@@ -122,7 +148,16 @@ def extract(
         "text. Use only entity ids. Prefer these predicates, which the continuity checks use: "
         "located_at (object_entity is a place id), status (object_value such as alive, dead, "
         "missing), injury (object_value like right_hand:lost), possesses and knows. Add another "
-        "snake_case predicate only for a fact that matters later. A scene may begin after time or "
+        "snake_case predicate only for a fact that matters later"
+        + (
+            ", and for this genre also prefer relationship_stage (object_value such as "
+            "strangers, flirting, lovers, secret), clothing (object_value such as blouse:off, "
+            "for what a character wears or has removed) and knows_affair (known_to lists who "
+            "knows)"
+            if genre_predicates
+            else ""
+        )
+        + ". A scene may begin after time or "
         "travel has passed: set arrives on a character shown somewhere other than where canon last "
         "put them. List a disclosure only when a character states a canon fact as known, or acts "
         "on it; asking about it, guessing or suspecting it is not a disclosure, and set "

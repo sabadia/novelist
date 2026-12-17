@@ -36,6 +36,7 @@ class Script:
     editor_prose: str = SCENE + " The tide turned."
     bible_extra_facts: list[dict[str, Any]] = field(default_factory=list)
     bible_ages: tuple[int, int] | None = None  # the architect states these ages when set
+    scene_heat: list[int] | None = None  # the outliner gives each chapter these heat levels
     last_prompts: dict[str, str] = field(default_factory=dict)
     all_prompts: dict[str, list[str]] = field(default_factory=dict)
     all_instructions: dict[str, list[str]] = field(default_factory=dict)  # the agent's system text
@@ -96,6 +97,7 @@ class Script:
                                 "Mara meets the Keeper at the Harbor.",
                                 "Mara studies the ledger.",
                             ],
+                            **({"scene_heat": self.scene_heat} if self.scene_heat else {}),
                         }
                         for i in (1, 2)
                     ]

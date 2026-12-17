@@ -126,9 +126,13 @@ class SceneRow(Base):
     chapter_id: Mapped[str] = mapped_column(ID, ForeignKey("chapters.id", ondelete="CASCADE"))
     ordinal: Mapped[int] = mapped_column(Integer)
     brief: Mapped[str] = mapped_column(Text, server_default="")
+    heat: Mapped[int | None] = mapped_column(Integer, nullable=True)
     version: Mapped[int] = mapped_column(Integer, server_default="1")
 
-    __table_args__ = (UniqueConstraint("novel_id", "ordinal", name="scenes_novel_ordinal"),)
+    __table_args__ = (
+        UniqueConstraint("novel_id", "ordinal", name="scenes_novel_ordinal"),
+        CheckConstraint("heat is null or heat between 0 and 4", name="scenes_heat"),
+    )
 
 
 class SceneRevisionRow(Base):

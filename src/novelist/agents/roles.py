@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic_ai import Agent, RunContext
 from pydantic_ai.capabilities import AbstractCapability, BatchModelRequests, Caching
 from pydantic_ai.models import Model
@@ -61,6 +61,14 @@ class ChapterOutline(RoleOutput):
     title: Text
     summary: Text
     scenes: Annotated[list[Text], Field(min_length=1)]  # one-line brief per scene
+    # How much each scene shows (0 to 4), in order; asked for in an explicit novel.
+    scene_heat: list[Annotated[int, Field(ge=0, le=4)]] | None = None
+
+    @model_validator(mode="after")
+    def _one_heat_per_scene(self) -> "ChapterOutline":
+        if self.scene_heat is not None and len(self.scene_heat) != len(self.scenes):
+            raise ValueError("scene_heat needs one level per scene")
+        return self
 
 
 class Outline(RoleOutput):

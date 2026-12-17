@@ -496,6 +496,7 @@ def _scene(row: SceneRow) -> Scene:
         chapter_id=row.chapter_id,
         ordinal=row.ordinal,
         brief=row.brief,
+        heat=row.heat,
         version=row.version,
     )
 
