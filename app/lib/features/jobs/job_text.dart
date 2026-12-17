@@ -37,6 +37,14 @@ String jobErrorText(AppLocalizations l10n, String code) => switch (code) {
   'llm.model_unpriced' => l10n.jobErrUnpriced,
   'draft.rejected' => l10n.jobErrDraft,
   'models.tier_unconfigured' => l10n.jobErrTier,
+  'model.no_uncensored_route' => l10n.errNoUncensoredRoute,
+  'floor.minor' ||
+  'floor.age_vague' ||
+  'floor.age_missing' => l10n.jobErrFloorAge,
+  'floor.classifier_unavailable' => l10n.jobErrFloorClassifier,
+  'floor.violation' ||
+  'floor.bestiality' ||
+  'floor.real_person' => l10n.jobErrFloor,
   'embedding.request_failed' => l10n.jobErrEmbedding,
   'context.required_over_budget' => l10n.jobErrContext,
   'internal.error' => l10n.jobErrInternal,

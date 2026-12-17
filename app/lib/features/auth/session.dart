@@ -17,6 +17,7 @@ class Identity {
     required this.name,
     required this.role,
     required this.grants,
+    this.adultContent = false,
   });
 
   final String tokenId;
@@ -25,6 +26,9 @@ class Identity {
 
   /// Novel id to the role the token holds on that novel.
   final Map<String, Role> grants;
+
+  /// Whether the server's owner has allowed this token explicit novels.
+  final bool adultContent;
 
   /// Whether this token may act as [needed] on [novelId]: an owner token on
   /// every novel, any other on the novels it was granted, at the lower of its
@@ -170,6 +174,7 @@ class SessionNotifier extends AsyncNotifier<SessionState> {
           for (final entry in me.grants.entries)
             entry.key: Role.fromApi(entry.value),
         },
+        adultContent: me.adultContent,
       );
     } finally {
       api.close();

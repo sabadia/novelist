@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/app_error.dart';
+import 'package:novelist_app/features/adult/adult.dart';
+import 'package:novelist_app/features/adult/adult_widgets.dart';
 import 'package:novelist_app/features/manuscript/manuscript_repository.dart';
 import 'package:novelist_app/features/manuscript/outline_page.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
@@ -150,6 +152,7 @@ class _SceneDialog extends ConsumerStatefulWidget {
 
 class _SceneDialogState extends ConsumerState<_SceneDialog> {
   late final _brief = TextEditingController(text: widget.scene?.brief ?? '');
+  late int? _heat = widget.scene?.heat;
   bool _busy = false;
   AppError? _error;
 
@@ -172,6 +175,7 @@ class _SceneDialogState extends ConsumerState<_SceneDialog> {
           widget.novelId,
           widget.chapterId,
           brief: _brief.text,
+          heat: _heat,
         );
       } else {
         await repo.editScene(
@@ -179,6 +183,8 @@ class _SceneDialogState extends ConsumerState<_SceneDialog> {
           scene.id,
           version: scene.version,
           brief: _brief.text,
+          heat: _heat,
+          clearHeat: _heat == null && scene.heat != null,
         );
       }
       refreshOutline(ref, widget.novelId);
@@ -188,6 +194,14 @@ class _SceneDialogState extends ConsumerState<_SceneDialog> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Heat is offered only for an explicit novel, to a token allowed them.
+  bool get _showHeat {
+    final novel = ref.watch(novelProvider(widget.novelId)).value;
+    return ref.watch(adultAvailableProvider) &&
+        novel != null &&
+        isExplicit(novel);
   }
 
   @override
@@ -214,6 +228,27 @@ class _SceneDialogState extends ConsumerState<_SceneDialog> {
           Text(l10n.sceneBriefLabel, style: theme.textTheme.small),
           const SizedBox(height: 6),
           ShadTextarea(controller: _brief, minHeight: 120, maxHeight: 280),
+          if (_showHeat) ...[
+            const SizedBox(height: 12),
+            Text(l10n.heatLabel, style: theme.textTheme.small),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final level in <int?>[null, 0, 1, 2, 3, 4])
+                  (level == _heat ? ShadButton.new : ShadButton.outline)(
+                    size: ShadButtonSize.sm,
+                    onPressed: () => setState(() => _heat = level),
+                    child: Text(
+                      level == null ? l10n.heatNone : l10n.heatLevel(level),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.heatNote, style: theme.textTheme.muted),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             ShadAlert.destructive(

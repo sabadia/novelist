@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/design/async_view.dart';
+import 'package:novelist_app/features/adult/adult.dart';
+import 'package:novelist_app/features/adult/adult_widgets.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/novels/create_novel_dialog.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
@@ -52,12 +54,24 @@ class NovelsPage extends ConsumerWidget {
                       )
                     : null,
               ),
-              data: (context, items) => ListView.separated(
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) =>
-                    _NovelCard(novel: items[index]),
-              ),
+              data: (context, items) {
+                final hide = ref.watch(adultPrefsProvider).hide;
+                final shown = [
+                  for (final n in items)
+                    if (!(hide && isExplicit(n))) n,
+                ];
+                final hidden = items.length - shown.length;
+                return ListView.separated(
+                  itemCount: shown.length + (hidden > 0 ? 1 : 0),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) => index == shown.length
+                      ? Text(
+                          l10n.adultHidden(hidden),
+                          style: theme.textTheme.muted,
+                        )
+                      : _NovelCard(novel: shown[index]),
+                );
+              },
             ),
           ),
         ],
@@ -90,6 +104,10 @@ class _NovelCard extends StatelessWidget {
                 Expanded(
                   child: Text(novel.title, style: theme.textTheme.large),
                 ),
+                if (isExplicit(novel)) ...[
+                  const AdultBadge(),
+                  const SizedBox(width: 8),
+                ],
                 ShadBadge.secondary(child: Text(language)),
               ],
             ),

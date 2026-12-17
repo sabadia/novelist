@@ -63,6 +63,8 @@ void main() {
       'charCount',
       'tierModels', // placeholders only
       'kindAnthropic', // a product name
+      'heatLevel', // placeholders only
+      'contentSummary', // placeholders only
       'kindGemini', // a product name
     };
     for (final key in messages(bn)) {

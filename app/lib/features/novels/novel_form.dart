@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/app_error.dart';
+import 'package:novelist_app/features/adult/adult.dart';
+import 'package:novelist_app/features/adult/content_draft.dart';
+import 'package:novelist_app/features/adult/content_fields.dart';
 import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
 import 'package:novelist_app/l10n/l10n.dart';
@@ -18,6 +21,7 @@ class NovelForm extends ConsumerStatefulWidget {
     required this.onSubmit,
     this.chooseLanguage = false,
     this.readOnly = false,
+    this.showContent = false,
   });
 
   final NovelDraft initial;
@@ -29,6 +33,9 @@ class NovelForm extends ConsumerStatefulWidget {
   final bool chooseLanguage;
   final bool readOnly;
 
+  /// Offer the content settings (only where explicit fiction is allowed).
+  final bool showContent;
+
   @override
   ConsumerState<NovelForm> createState() => _NovelFormState();
 }
@@ -38,6 +45,7 @@ class _NovelFormState extends ConsumerState<NovelForm> {
   late final _premise = TextEditingController(text: widget.initial.premise);
   late final _style = TextEditingController(text: widget.initial.styleGuide);
   late String _language = widget.initial.language;
+  late ContentDraft _content = widget.initial.content ?? const ContentDraft();
 
   bool _tried = false;
   bool _busy = false;
@@ -57,6 +65,7 @@ class _NovelFormState extends ConsumerState<NovelForm> {
     language: _language,
     premise: _premise.text,
     styleGuide: _style.text,
+    content: widget.showContent ? _content : null,
   );
 
   Future<void> _submit() async {
@@ -67,6 +76,7 @@ class _NovelFormState extends ConsumerState<NovelForm> {
     });
     final limits = ref.read(limitsProvider);
     if (validateNovelDraft(_draft, limits).isNotEmpty) return;
+    if (widget.showContent && _content.faults().isNotEmpty) return;
     setState(() => _busy = true);
     try {
       await widget.onSubmit(_draft);
@@ -191,6 +201,20 @@ class _NovelFormState extends ConsumerState<NovelForm> {
           lines: 6,
         ),
         const SizedBox(height: 16),
+        if (widget.showContent) ...[
+          ContentFields(
+            value: _content,
+            language: _language,
+            showProblems: _tried,
+            readOnly: widget.readOnly,
+            beforeExplicit: () => confirmAdult(context, ref),
+            onChanged: (v) => setState(() {
+              _content = v;
+              _saved = false;
+            }),
+          ),
+          const SizedBox(height: 16),
+        ],
         field(
           label: l10n.novelStyleLabel,
           name: 'style_guide',

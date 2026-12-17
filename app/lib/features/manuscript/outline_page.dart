@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
 import 'package:novelist_app/design/async_view.dart';
+import 'package:novelist_app/features/adult/adult.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/manuscript/manuscript_repository.dart';
 import 'package:novelist_app/features/manuscript/outline_dialogs.dart';
@@ -256,6 +257,15 @@ class _SceneRow extends ConsumerWidget {
                       if (scene.stale == true) ...[
                         const SizedBox(width: 6),
                         ShadBadge.destructive(child: Text(l10n.sceneStale)),
+                      ],
+                      if (scene.heat != null &&
+                          ref.watch(adultAvailableProvider)) ...[
+                        const SizedBox(width: 6),
+                        ShadBadge.outline(
+                          child: Text(
+                            '${l10n.heatLabel} ${l10n.heatLevel(scene.heat!)}',
+                          ),
+                        ),
                       ],
                     ],
                   ),

@@ -16,6 +16,9 @@ import 'package:novelist_app/features/jobs/setup_page.dart';
 import 'package:novelist_app/features/manuscript/outline_page.dart';
 import 'package:novelist_app/features/manuscript/reader_page.dart';
 import 'package:novelist_app/features/manuscript/write_page.dart';
+import 'package:novelist_app/features/adult/adult.dart';
+import 'package:novelist_app/features/adult/adult_widgets.dart';
+import 'package:novelist_app/features/adult/content_draft.dart';
 import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novel_form.dart';
 import 'package:novelist_app/features/novels/novel_overview.dart';
@@ -71,135 +74,168 @@ class _NovelPageState extends ConsumerState<NovelPage> {
         value: novel,
         onRetry: () => ref.invalidate(novelProvider(widget.novelId)),
         isEmpty: (_) => false,
-        data: (context, loaded) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ShadButton.link(
-                padding: EdgeInsets.zero,
-                onPressed: () => context.go('/'),
-                child: Text(l10n.backToNovels),
-              ),
-            ),
-            Row(
-              children: [
-                Expanded(child: Text(loaded.title, style: theme.textTheme.h2)),
-                if (canDelete)
-                  ShadButton.destructive(
-                    size: ShadButtonSize.sm,
-                    onPressed: () => _confirmDelete(context, loaded),
-                    child: Text(l10n.deleteNovel),
-                  ),
-              ],
-            ),
-            if (ref.watch(selectedBranchesProvider)[widget.novelId]
-                case final branch?) ...[
-              const SizedBox(height: 8),
-              ShadAlert(
-                description: Wrap(
-                  spacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(l10n.branchOn(branch)),
-                    ShadButton.outline(
-                      size: ShadButtonSize.sm,
-                      onPressed: () => ref
-                          .read(selectedBranchesProvider.notifier)
-                          .select(widget.novelId, null),
-                      child: Text(l10n.branchBack),
-                    ),
-                  ],
+        data: (context, loaded) {
+          // An explicit novel stays closed until this device has said, once,
+          // that the person is an adult.
+          final gated =
+              isExplicit(loaded) && !ref.watch(adultPrefsProvider).confirmed;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ShadButton.link(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => context.go('/'),
+                  child: Text(l10n.backToNovels),
                 ),
               ),
-            ],
-            const SizedBox(height: 12),
-            _SectionBar(
-              sections: [
-                ('overview', l10n.tabOverview),
-                ('outline', l10n.tabOutline),
-                ('bible', l10n.tabBible),
-                ('canon', l10n.tabCanon),
-                ('read', l10n.tabRead),
-                ('write', l10n.tabWrite),
-                ('jobs', l10n.tabJobs),
-                ('review', l10n.tabReview),
-                ('branches', l10n.tabBranches),
-                ('exports', l10n.tabExports),
-                ('brief', l10n.tabBrief),
-                if (canEdit) ('spend', l10n.tabSpend),
-              ],
-              current: widget.section,
-              onSelect: (id) => context.go('/novels/${widget.novelId}/$id'),
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: switch (widget.section) {
-                'brief' => SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(loaded.title, style: theme.textTheme.h2),
+                  ),
+                  if (isExplicit(loaded)) ...[
+                    const AdultBadge(),
+                    const SizedBox(width: 8),
+                  ],
+                  if (canDelete)
+                    ShadButton.destructive(
+                      size: ShadButtonSize.sm,
+                      onPressed: () => _confirmDelete(context, loaded),
+                      child: Text(l10n.deleteNovel),
+                    ),
+                ],
+              ),
+              if (ref.watch(selectedBranchesProvider)[widget.novelId]
+                  case final branch?) ...[
+                const SizedBox(height: 8),
+                ShadAlert(
+                  description: Wrap(
+                    spacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (!canEdit) ...[
-                        ShadAlert(description: Text(l10n.readOnlyNovel)),
-                        const SizedBox(height: 16),
-                      ],
-                      NovelForm(
-                        key: ValueKey('brief-${loaded.version}'),
-                        initial: NovelDraft(
-                          title: loaded.title,
-                          language: loaded.language.name,
-                          premise: loaded.premise,
-                          styleGuide: loaded.styleGuide,
-                        ),
-                        readOnly: !canEdit,
-                        submitLabel: l10n.saveChanges,
-                        busyLabel: l10n.saving,
-                        onSubmit: (draft) async {
-                          final repo = ref.read(novelsRepositoryProvider)!;
-                          await repo.updateBrief(
-                            widget.novelId,
-                            version: loaded.version,
-                            title: draft.title,
-                            premise: draft.premise,
-                            styleGuide: draft.styleGuide,
-                          );
-                          ref.invalidate(novelProvider(widget.novelId));
-                          ref.invalidate(novelsProvider);
-                        },
+                      Text(l10n.branchOn(branch)),
+                      ShadButton.outline(
+                        size: ShadButtonSize.sm,
+                        onPressed: () => ref
+                            .read(selectedBranchesProvider.notifier)
+                            .select(widget.novelId, null),
+                        child: Text(l10n.branchBack),
                       ),
                     ],
                   ),
                 ),
-                'outline' => OutlinePage(novelId: widget.novelId),
-                'jobs' => JobsSection(
-                  novelId: widget.novelId,
-                  jobId: widget.jobId,
+              ],
+              if (!gated) ...[
+                const SizedBox(height: 12),
+                _SectionBar(
+                  sections: [
+                    ('overview', l10n.tabOverview),
+                    ('outline', l10n.tabOutline),
+                    ('bible', l10n.tabBible),
+                    ('canon', l10n.tabCanon),
+                    ('read', l10n.tabRead),
+                    ('write', l10n.tabWrite),
+                    ('jobs', l10n.tabJobs),
+                    ('review', l10n.tabReview),
+                    ('branches', l10n.tabBranches),
+                    ('exports', l10n.tabExports),
+                    ('brief', l10n.tabBrief),
+                    if (canEdit) ('spend', l10n.tabSpend),
+                  ],
+                  current: widget.section,
+                  onSelect: (id) => context.go('/novels/${widget.novelId}/$id'),
                 ),
-                'setup' => SetupPage(
-                  novelId: widget.novelId,
-                  initialBrief: loaded.premise,
-                ),
-                'generate' => GeneratePage(novelId: widget.novelId),
-                'spend' => SpendPage(novelId: widget.novelId),
-                'bible' => BiblePage(novelId: widget.novelId),
-                'canon' => CanonPage(novelId: widget.novelId),
-                'review' => ReviewPage(novelId: widget.novelId),
-                'branches' => BranchesPage(novelId: widget.novelId),
-                'exports' => ExportsPage(novelId: widget.novelId),
-                'write' => WritePage(
-                  novelId: widget.novelId,
-                  sceneId: widget.sceneId,
-                ),
-                'read' => ReaderPage(
-                  novelId: widget.novelId,
-                  sceneId: widget.sceneId,
-                ),
-                _ => NovelOverview(novelId: widget.novelId),
-              },
-            ),
-          ],
-        ),
+              ],
+              const SizedBox(height: 4),
+              Expanded(
+                child: gated
+                    ? const SingleChildScrollView(child: AdultGate())
+                    : switch (widget.section) {
+                        'brief' => SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (!canEdit) ...[
+                                ShadAlert(
+                                  description: Text(l10n.readOnlyNovel),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+                              NovelForm(
+                                key: ValueKey('brief-${loaded.version}'),
+                                initial: NovelDraft(
+                                  title: loaded.title,
+                                  language: loaded.language.name,
+                                  premise: loaded.premise,
+                                  styleGuide: loaded.styleGuide,
+                                  content: ContentDraft.from(loaded.content),
+                                ),
+                                showContent: ref.watch(adultAvailableProvider),
+                                readOnly: !canEdit,
+                                submitLabel: l10n.saveChanges,
+                                busyLabel: l10n.saving,
+                                onSubmit: (draft) async {
+                                  final repo = ref.read(
+                                    novelsRepositoryProvider,
+                                  )!;
+                                  await repo.updateBrief(
+                                    widget.novelId,
+                                    version: loaded.version,
+                                    title: draft.title,
+                                    premise: draft.premise,
+                                    styleGuide: draft.styleGuide,
+                                    // Sent only when changed: the server locks the
+                                    // genre and rating once a bible exists.
+                                    content:
+                                        draft.content == null ||
+                                            draft.content!.sameAs(
+                                              ContentDraft.from(loaded.content),
+                                            )
+                                        ? null
+                                        : draft.content!.toProfile(
+                                            language: loaded.language.name,
+                                          ),
+                                  );
+                                  ref.invalidate(novelProvider(widget.novelId));
+                                  ref.invalidate(novelsProvider);
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        'outline' => OutlinePage(novelId: widget.novelId),
+                        'jobs' => JobsSection(
+                          novelId: widget.novelId,
+                          jobId: widget.jobId,
+                        ),
+                        'setup' => SetupPage(
+                          novelId: widget.novelId,
+                          initialBrief: loaded.premise,
+                        ),
+                        'generate' => GeneratePage(novelId: widget.novelId),
+                        'spend' => SpendPage(novelId: widget.novelId),
+                        'bible' => BiblePage(novelId: widget.novelId),
+                        'canon' => CanonPage(novelId: widget.novelId),
+                        'review' => ReviewPage(novelId: widget.novelId),
+                        'branches' => BranchesPage(novelId: widget.novelId),
+                        'exports' => ExportsPage(novelId: widget.novelId),
+                        'write' => WritePage(
+                          novelId: widget.novelId,
+                          sceneId: widget.sceneId,
+                        ),
+                        'read' => ReaderPage(
+                          novelId: widget.novelId,
+                          sceneId: widget.sceneId,
+                        ),
+                        _ => NovelOverview(novelId: widget.novelId),
+                      },
+              ),
+            ],
+          );
+        },
       ),
     );
   }
