@@ -4798,6 +4798,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This novel is rated explicit. Confirm that you are 18 or older to open it.'**
   String get adultGateBody;
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or run a command'**
+  String get searchLabel;
+
+  /// No description provided for @readerPrevChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous chapter'**
+  String get readerPrevChapter;
+
+  /// No description provided for @readerNextChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next chapter'**
+  String get readerNextChapter;
+
+  /// No description provided for @readerTextSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller text'**
+  String get readerTextSmaller;
+
+  /// No description provided for @readerTextLarger.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger text'**
+  String get readerTextLarger;
 }
 
 class _AppLocalizationsDelegate

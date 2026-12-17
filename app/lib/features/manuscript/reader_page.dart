@@ -119,14 +119,22 @@ class _Chapter extends ConsumerWidget {
               children: [
                 ShadIconButton.outline(
                   onPressed: index > 0 ? () => onSelect(index - 1) : null,
-                  icon: const Icon(LucideIcons.chevronLeft, size: 16),
+                  icon: Icon(
+                    LucideIcons.chevronLeft,
+                    size: 16,
+                    semanticLabel: context.l10n.readerPrevChapter,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 ShadIconButton.outline(
                   onPressed: index < chapters.length - 1
                       ? () => onSelect(index + 1)
                       : null,
-                  icon: const Icon(LucideIcons.chevronRight, size: 16),
+                  icon: Icon(
+                    LucideIcons.chevronRight,
+                    size: 16,
+                    semanticLabel: context.l10n.readerNextChapter,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -263,7 +271,7 @@ class _ReaderControls extends ConsumerWidget {
           icon: Icon(
             LucideIcons.minus,
             size: 16,
-            semanticLabel: l10n.readFontSize,
+            semanticLabel: l10n.readerTextSmaller,
           ),
         ),
         ShadIconButton.ghost(
@@ -273,7 +281,7 @@ class _ReaderControls extends ConsumerWidget {
           icon: Icon(
             LucideIcons.plus,
             size: 16,
-            semanticLabel: l10n.readFontSize,
+            semanticLabel: l10n.readerTextLarger,
           ),
         ),
         for (final entry in {

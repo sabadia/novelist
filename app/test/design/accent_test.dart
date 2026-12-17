@@ -137,4 +137,40 @@ void main() {
       expect(scheme.primary, seed);
     });
   });
+
+  group('text and error colours read at 4.5:1 in every scheme', () {
+    final choices = [
+      AccentChoice.monochrome,
+      AccentChoice.system,
+      for (final name in presetNames) AccentChoice.preset(name),
+      AccentChoice.custom(const Color(0xFFFF0000)),
+    ];
+    for (final b in Brightness.values) {
+      for (final choice in choices) {
+        test('${b.name} ${choice.kind.name} ${choice.preset ?? ''}', () {
+          final s = schemeFor(b, choice, systemAccent: const Color(0xFFE91E63));
+          expect(
+            contrastRatio(s.destructive, s.background),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            contrastRatio(s.destructiveForeground, s.destructive),
+            greaterThanOrEqualTo(4.5),
+          );
+          for (final ground in [s.background, s.card]) {
+            expect(
+              contrastRatio(s.foreground, ground),
+              greaterThanOrEqualTo(4.5),
+            );
+            expect(
+              contrastRatio(s.mutedForeground, ground),
+              greaterThanOrEqualTo(4.5),
+              reason:
+                  'secondary text on ${ground.toARGB32().toRadixString(16)}',
+            );
+          }
+        });
+      }
+    }
+  });
 }

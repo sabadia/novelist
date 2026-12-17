@@ -2692,4 +2692,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adultGateBody =>
       'This novel is rated explicit. Confirm that you are 18 or older to open it.';
+
+  @override
+  String get searchLabel => 'Search or run a command';
+
+  @override
+  String get readerPrevChapter => 'Previous chapter';
+
+  @override
+  String get readerNextChapter => 'Next chapter';
+
+  @override
+  String get readerTextSmaller => 'Smaller text';
+
+  @override
+  String get readerTextLarger => 'Larger text';
 }

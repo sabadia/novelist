@@ -1496,5 +1496,10 @@
       }
     }
   },
-  "adultGateBody": "This novel is rated explicit. Confirm that you are 18 or older to open it."
+  "adultGateBody": "This novel is rated explicit. Confirm that you are 18 or older to open it.",
+  "searchLabel": "Search or run a command",
+  "readerPrevChapter": "Previous chapter",
+  "readerNextChapter": "Next chapter",
+  "readerTextSmaller": "Smaller text",
+  "readerTextLarger": "Larger text"
 }
