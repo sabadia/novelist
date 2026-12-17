@@ -47,7 +47,8 @@ class _Endpoint(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    def log_message(self, *_args: object) -> None:  # keep the test output quiet
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002  (the base's name)
+        # keep the test output quiet
         pass
 
 
