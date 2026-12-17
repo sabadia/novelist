@@ -1,5 +1,66 @@
 # Changelog
 
+## [1.1.0](https://github.com/sabadia/novelist/compare/v1.0.2...v1.1.0) (2026-12-17)
+
+
+### Features
+
+* **agents:** genre packs with a private overlay ([#335](https://github.com/sabadia/novelist/issues/335)) ([dc1de18](https://github.com/sabadia/novelist/commit/dc1de185705246b7eea3380cb18a6b8248c866336f830359d369179c7022259d))
+* **api:** adult content switch, token consent and CLI parity ([#338](https://github.com/sabadia/novelist/issues/338)) ([6ff2686](https://github.com/sabadia/novelist/commit/6ff268656ac09b3a9ae12c871bdf58f8cbef7ef685353e9d1725f94d4a446019))
+* **api:** CORS setting for browser clients ([#271](https://github.com/sabadia/novelist/issues/271)) ([ea5f2f3](https://github.com/sabadia/novelist/commit/ea5f2f3f1f2ec94c94684aba906e78fcf6d58e73a898dabf4a192c9e8917dead))
+* **api:** GET /v1/info with version, limits, features and model state ([#272](https://github.com/sabadia/novelist/issues/272)) ([6cb26b6](https://github.com/sabadia/novelist/commit/6cb26b66f489fa19711e8032ef7ed0ebf9f8d77959d5447cc632b6ac75bfe1ed))
+* **api:** one-time pairing codes for tokens ([#274](https://github.com/sabadia/novelist/issues/274)) ([23a1e9c](https://github.com/sabadia/novelist/commit/23a1e9c88ec129affeb7ea82c439623d84a16fdfc4a9eb7b5af51b984858bd9f))
+* **api:** say which gate a job is waiting at ([#289](https://github.com/sabadia/novelist/issues/289)) ([830a7fc](https://github.com/sabadia/novelist/commit/830a7fc1f4b4b6454fdbacc60d9ccb4591faa65805b0fd49bb9eedaf4722aad0))
+* **api:** scene heat in the outline, and adult consent for the operator token ([#347](https://github.com/sabadia/novelist/issues/347)) ([34b0000](https://github.com/sabadia/novelist/commit/34b0000ddc2a13797321d3bea9b9bba5ea09bf6daa5e594d2b3ec60c91546f20))
+* **api:** serve the web app from the API image ([#275](https://github.com/sabadia/novelist/issues/275)) ([660807b](https://github.com/sabadia/novelist/commit/660807b8b0062659bb417098ff05cd0a0c4efc321c12e925129a8072c97e5124))
+* **api:** show the scene and words a fact's evidence cites ([#308](https://github.com/sabadia/novelist/issues/308)) ([cc9b6af](https://github.com/sabadia/novelist/commit/cc9b6af5c75d5e65f9021cf5a2ae646a943fc7a74558c36211e3d6a703f27ae5))
+* **api:** worker heartbeat and status endpoint ([#280](https://github.com/sabadia/novelist/issues/280)) ([58a8e50](https://github.com/sabadia/novelist/commit/58a8e5028b9f069b46af063f0a04098f65ea93fae00eedf4a135cbace21625c5))
+* **app:** adaptive shell, command palette, settings, language and the feature map ([#284](https://github.com/sabadia/novelist/issues/284)) ([dff91d9](https://github.com/sabadia/novelist/commit/dff91d97d7decd56ac50dc62bc2113b6fc8767be7a993ca972b4402765042947))
+* **app:** branches ([#318](https://github.com/sabadia/novelist/issues/318)) ([4a631f8](https://github.com/sabadia/novelist/commit/4a631f8500b3d5946f77ade2960c70f5f7e08750fe5a98b9faaf1d8f7f4d271b))
+* **app:** bundled Inter and Noto Bengali fonts, Bangla fallback, ADR 0011 ([#277](https://github.com/sabadia/novelist/issues/277)) ([1e4df45](https://github.com/sabadia/novelist/commit/1e4df45d4b2b779fdc98ba57ff4f6af4ce527f32e9f25fcbaa07b6552985582e))
+* **app:** canon explorer ([#312](https://github.com/sabadia/novelist/issues/312)) ([afa382a](https://github.com/sabadia/novelist/commit/afa382a3518ba84b4f23d306e8384b252a625b46907bd1a4a610e6668adfa092))
+* **app:** design system with shadcn_ui, theme modes and accent ([#276](https://github.com/sabadia/novelist/issues/276)) ([2e10c1e](https://github.com/sabadia/novelist/commit/2e10c1e13ea6ac7b4e1dc1d6fdb2b2a4e6c6a992221e9a63e73b3505728f3cd3))
+* **app:** exports ([#319](https://github.com/sabadia/novelist/issues/319)) ([486e397](https://github.com/sabadia/novelist/commit/486e397979d8d4630807b7bd8f959df9fa48462b026604fd72a7692af91d1519))
+* **app:** Flutter project skeleton, lints and structure ([#270](https://github.com/sabadia/novelist/issues/270)) ([42334b1](https://github.com/sabadia/novelist/commit/42334b16be713d9a713f4693ec2b3e73f598f78290177ff77ee2ddf17ac307ad))
+* **app:** follow job events by authorised SSE with resume and polling fallback ([#278](https://github.com/sabadia/novelist/issues/278)) ([a6a1659](https://github.com/sabadia/novelist/commit/a6a165982837125a012b8496c1bf59ea6e0960c5ff95aaca4249ed1fa360e882))
+* **app:** generate controls: chapters, mode, pauses and limits ([#300](https://github.com/sabadia/novelist/issues/300)) ([ce7cfff](https://github.com/sabadia/novelist/commit/ce7cfff3af8d2e96ed66cec3b222c855e68b35ff7b71e484a2bf1d6148d7ace1))
+* **app:** impact analysis and repair review ([#317](https://github.com/sabadia/novelist/issues/317)) ([4ff4fd6](https://github.com/sabadia/novelist/commit/4ff4fd6fb9a12dceaefa37a2b48379dc6bf1da60ad59657bd74d609d1b0c0a9b))
+* **app:** job history beside the job view ([#304](https://github.com/sabadia/novelist/issues/304)) ([c04217b](https://github.com/sabadia/novelist/commit/c04217b712c1403c7ccfdb6d2345800d3e10dbbb3262f2c9b36c243d3bd1f2e3))
+* **app:** novels: list, create, brief, delete and the dashboard ([#285](https://github.com/sabadia/novelist/issues/285)) ([2bb54ac](https://github.com/sabadia/novelist/commit/2bb54ac71e2c511d7c512090ef75dbd760694951677b61433e3aca2c123b37c1))
+* **app:** outline editing and the reader ([#286](https://github.com/sabadia/novelist/issues/286)) ([1265df7](https://github.com/sabadia/novelist/commit/1265df792c993fcfa2031579d68200304089e7cb6e166ef821fb146517f2bff4))
+* **app:** plot threads and foreshadowing ([#306](https://github.com/sabadia/novelist/issues/306)) ([9c67421](https://github.com/sabadia/novelist/commit/9c674212249670da477340f4a7939d1f3ece4a609775adc533cbed4e61a86fc9))
+* **app:** scene editor, revisions, diff, conflicts and canon update ([#287](https://github.com/sabadia/novelist/issues/287)) ([e8c61b9](https://github.com/sabadia/novelist/commit/e8c61b9231ee9ac42a4d43327ddf3d56f88ff0a6c6062aa968c5c13c6d7ec9da))
+* **app:** servers, sign-in by token or pairing code, and the error system ([#281](https://github.com/sabadia/novelist/issues/281)) ([a4f2cf1](https://github.com/sabadia/novelist/commit/a4f2cf1f6901c6da0efd9f363e564e0dd8a6f6a3d49546841811bb38bcf4da67))
+* **app:** setup flow, live job view and approval gates ([#297](https://github.com/sabadia/novelist/issues/297)) ([8a6d9ea](https://github.com/sabadia/novelist/commit/8a6d9eadd36255986acf92dacaabdc15b9b5c2204e65b1b3b17aa2990232e970))
+* **app:** spending by role, the novel's cap and model tiers ([#303](https://github.com/sabadia/novelist/issues/303)) ([9166198](https://github.com/sabadia/novelist/commit/91661989941b748a7f645aebda07f1d01015ce3e85870ae6d614e6adf0aac39a))
+* **app:** story bible: entries, world rules and arcs ([#305](https://github.com/sabadia/novelist/issues/305)) ([e8a55e9](https://github.com/sabadia/novelist/commit/e8a55e950e2c68fcdf4d76327700677854c683437382b13479bd15c2a1adb8a9))
+* **domain:** content profile on a novel ([#329](https://github.com/sabadia/novelist/issues/329)) ([3dcd5c3](https://github.com/sabadia/novelist/commit/3dcd5c381db5aa137ca5ec80408a5b05e4d7ba1b5221b97eee5b8a51014e2e1a))
+* **llm:** fail over to the next allowed model when one declines ([#345](https://github.com/sabadia/novelist/issues/345)) ([3f88300](https://github.com/sabadia/novelist/commit/3f88300dc5bd83c80d93d3f1bf8a7504492e95eda4685cb1742eb4c5901abbfb))
+* **llm:** meter the safety classifier in the usage ledger ([#346](https://github.com/sabadia/novelist/issues/346)) ([e4e41e9](https://github.com/sabadia/novelist/commit/e4e41e9c054ff609d40154d03a52ac8a10c53031a03ab3bd3d0bece3c5f23587))
+* **llm:** route explicit novels only to uncensored models ([#333](https://github.com/sabadia/novelist/issues/333)) ([e02e860](https://github.com/sabadia/novelist/commit/e02e860b56d2dab10b52028cdcea780cab1846f5b284d8e49f8f844d28a67c94))
+* **workflows:** fail a heat 3+ scene that does not use the register ([#348](https://github.com/sabadia/novelist/issues/348)) ([14e06bc](https://github.com/sabadia/novelist/commit/14e06bcad6a8f996b7ef7da4069892159868eb1d49bb4610446ea32f7d401f8f))
+* **workflows:** hard floor for explicit novels ([#330](https://github.com/sabadia/novelist/issues/330)) ([8695cda](https://github.com/sabadia/novelist/commit/8695cdab51e2844789f8974fce631165f2ffe0625282e00eefb8fb25bdee31c6))
+* **workflows:** make the safety classifier optional ([#344](https://github.com/sabadia/novelist/issues/344)) ([1004fb5](https://github.com/sabadia/novelist/commit/1004fb5ec388efcf338f63fbd3f141af1a343fe4a3656b3af5f57d9e45013c06))
+* **workflows:** wire the content profile into the pipeline ([#337](https://github.com/sabadia/novelist/issues/337)) ([ea796dc](https://github.com/sabadia/novelist/commit/ea796dc599c1621cb663b9030bb29badb0f676348ac2373d4af23e532332debd))
+
+
+### Bug Fixes
+
+* **app:** choose the message for a 409 by its code ([#296](https://github.com/sabadia/novelist/issues/296)) ([7628fd9](https://github.com/sabadia/novelist/commit/7628fd9489b45554fc94c8ab02b6aee777b9948fd1f7e8498aefc6da81c8c8db))
+* **app:** fit the reader header on a phone ([#316](https://github.com/sabadia/novelist/issues/316)) ([95b3b2b](https://github.com/sabadia/novelist/commit/95b3b2bc8bd0307e61b09ca00e11cec46837b14984ef2585a7464a242ee86807))
+* **app:** let release builds use the network and keep the token ([#314](https://github.com/sabadia/novelist/issues/314)) ([1c45657](https://github.com/sabadia/novelist/commit/1c45657c88dd743f16b910671c73023e6fb6bece65403aa800bac2239929c60f))
+* **app:** number chapters and scenes as the server does ([#299](https://github.com/sabadia/novelist/issues/299)) ([527e85a](https://github.com/sabadia/novelist/commit/527e85aecc508a15754ef0a537508e6f24b0f114f0654796976ea7609709e813))
+* **app:** show viewers the overview without the spending ([#302](https://github.com/sabadia/novelist/issues/302)) ([a17ee46](https://github.com/sabadia/novelist/commit/a17ee4662bb805e4f32a6876e86cffc04c347233da0f2cdfbb7d5a11caf7fc3a))
+* **ci:** pull Docker Hub images through a mirror ([#310](https://github.com/sabadia/novelist/issues/310)) ([4d23d6c](https://github.com/sabadia/novelist/commit/4d23d6caad3d0da4bfbba34bcd76faf2e8b728daa87e2d3c748f24dc3cf3be7c))
+* **ci:** retry and cache the OpenAPI generator download ([#283](https://github.com/sabadia/novelist/issues/283)) ([e36438e](https://github.com/sabadia/novelist/commit/e36438efcb477ba7fec80b2c6e0a36613c50aee9dd66edbd694ce2cc67435aaf))
+* **ci:** retry the NDK download and keep the Gradle cache ([#311](https://github.com/sabadia/novelist/issues/311)) ([c8dea79](https://github.com/sabadia/novelist/commit/c8dea7957f9b5685b81e81831cf4926b7db2fb2eff9aeb336aa17805c45f9b67))
+* **workflows:** apply the safety floor to repair proposals ([#336](https://github.com/sabadia/novelist/issues/336)) ([c41ef69](https://github.com/sabadia/novelist/commit/c41ef69492c877edcf01dbe324705d860368f9cb4eeea6b81f20550a62fe1536))
+
+
+### Documentation
+
+* adult fiction guide, ADR 0012 and threat model ([#340](https://github.com/sabadia/novelist/issues/340)) ([efe50fd](https://github.com/sabadia/novelist/commit/efe50fddb021583c60483d63d79dedfc47cf57df4602e3f49c5abaf52d887a46))
+
 ## [1.0.2](https://github.com/sabadia/novelist/compare/v1.0.1...v1.0.2) (2026-12-16)
 
 
