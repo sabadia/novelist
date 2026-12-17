@@ -18,6 +18,20 @@ enum LocaleChoice {
   };
 }
 
+/// Which of the app's languages to use for a device whose languages are [preferred], best first.
+///
+/// Flutter's own rule returns the *first* supported language when none matches, and the app's list
+/// is alphabetical (Bangla, English), so a device set to French, or to no language at all, would get
+/// Bangla. English is the app's default instead.
+Locale resolveLocale(List<Locale>? preferred, Iterable<Locale> supported) {
+  for (final wanted in preferred ?? const <Locale>[]) {
+    for (final have in supported) {
+      if (have.languageCode == wanted.languageCode) return have;
+    }
+  }
+  return const Locale('en');
+}
+
 const _localeKey = 'ui.locale';
 
 LocaleChoice readLocaleChoice(String? saved) =>

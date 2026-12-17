@@ -26,6 +26,7 @@ class NovelistApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
+      localeListResolutionCallback: resolveLocale,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(
         Brightness.light,

@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28495-a0ea-7433-9712-a8a1e3cd7cbf
+status: draft
+created_at: '2026-12-17T15:18:48Z'
+updated_at: '2026-12-17T15:18:48Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A device whose language is neither English nor Bangla, or has none, opens the app in English
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A French or language-less device gets the app in Bangla
+evidence: []
+links:
+- path: app/lib/core/locale.dart
+  start_line: null
+  end_line: null
+- path: app/lib/app.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
