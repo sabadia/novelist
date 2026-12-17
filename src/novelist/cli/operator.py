@@ -40,7 +40,10 @@ def register(app: typer.Typer) -> None:
 
     @app.command()
     def worker() -> None:
-        """Run the worker that executes queued jobs. It needs NOVELIST_MODELS_FILE."""
+        """Run the worker that executes queued jobs.
+
+        It uses the model configuration saved on the server, or NOVELIST_MODELS_FILE if none is.
+        """
         run_worker(get_settings())
 
     @app.command()
