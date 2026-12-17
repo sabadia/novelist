@@ -34,7 +34,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from novelist.domain.canon import Assertion, AssertionKind
-from novelist.domain.projection import entering, entity_state, open_foreshadowing
+from novelist.domain.projection import entering, entity_state, open_foreshadowing, open_threads
 from novelist.memory.tokens import TokenEstimator, estimate_tokens
 
 
@@ -192,6 +192,7 @@ def build_scene_context(
         key=lambda a: (a.valid_from, a.seq, a.id),
     )
     due = open_foreshadowing(inputs.canon, as_of)
+    threads = open_threads(inputs.canon, as_of)
 
     packets = [
         _Packet("plan", "# This scene", (("plan", inputs.plan),), required=True),
@@ -199,7 +200,9 @@ def build_scene_context(
         _Packet(
             "constraints_and_foreshadowing",
             "# Rules to keep and threads to honour",
-            tuple((a.id, line(a)) for a in (*rules, *due)),
+            tuple((a.id, line(a)) for a in (*rules, *due))
+            # The author's plot threads, which the scene may advance or leave alone.
+            + tuple((a.id, f"- Open plot thread: {a.object}") for a in threads),
         ),
         _Packet(
             "recalled_passages",

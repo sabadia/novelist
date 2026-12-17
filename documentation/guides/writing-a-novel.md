@@ -23,9 +23,10 @@ The **story bible** is:
 | Threads | Plot threads you want opened and later resolved | `novelist thread ...` |
 | Foreshadowing | Things planted that must pay off | `novelist foreshadow ...` |
 
-Threads and foreshadowing are stored as canon written by the author. **Open foreshadowing is shown to
-the writer** of each scene until you resolve it. **Plot threads are stored and searchable but do not yet
-influence generation or validation**; treat them as your own notes for now. **Canon** is everything the
+Threads and foreshadowing are stored as canon written by the author. **Open foreshadowing and open
+plot threads are shown to the writer** of each scene, from the scene after the one they open at until you
+resolve them; the writer may advance a thread or leave it alone. **The validators do not check against threads**:
+a thread is what you intend, not something the story has established. **Canon** is everything the
 story has established; search it with `novelist canon search`.
 
 ## 1. Set up from a brief
