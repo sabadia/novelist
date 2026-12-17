@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/app_error.dart';
+import 'package:novelist_app/design/pressable.dart';
 import 'package:novelist_app/design/async_view.dart';
 import 'package:novelist_app/features/adult/adult.dart';
 import 'package:novelist_app/features/auth/session.dart';
@@ -126,8 +127,7 @@ class _ChapterCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          Pressable(
             onTap: onToggle,
             child: Row(
               children: [

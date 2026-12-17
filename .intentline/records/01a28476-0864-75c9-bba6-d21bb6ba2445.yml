@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28476-0864-75c9-bba6-d21bb6ba2445
+status: draft
+created_at: '2026-12-17T14:44:17Z'
+updated_at: '2026-12-17T14:44:17Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every tappable control in the app can be reached with Tab and pressed with Enter or Space, and shows a focus ring
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A control answers a tap but Tab skips it, or Enter and Space do nothing on it
+evidence: []
+links:
+- path: app/lib/design/pressable.dart
+  start_line: null
+  end_line: null
+- path: app/test/keyboard_test.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

@@ -11,6 +11,7 @@ import 'package:novelist_app/features/shell/config_banner.dart';
 import 'package:novelist_app/features/shell/commands.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:novelist_app/design/pressable.dart';
 
 /// Below this width the navigation moves to the bottom of the screen.
 const wideBreakpoint = 840.0;
@@ -252,35 +253,31 @@ class _BarItem extends StatelessWidget {
     final color = selected
         ? theme.colorScheme.secondaryForeground
         : theme.colorScheme.mutedForeground;
-    return Semantics(
-      button: true,
+    return Pressable(
       selected: selected,
       label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          decoration: BoxDecoration(
-            color: selected ? theme.colorScheme.secondary : null,
-            borderRadius: theme.radius,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: theme.textTheme.small.copyWith(color: color),
-                ),
+      excludeChildSemantics: true,
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        decoration: BoxDecoration(
+          color: selected ? theme.colorScheme.secondary : null,
+          borderRadius: theme.radius,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: theme.textTheme.small.copyWith(color: color),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

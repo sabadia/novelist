@@ -8,6 +8,7 @@ import 'package:novelist_app/features/jobs/job_text.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:novelist_client/novelist_client.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:novelist_app/design/pressable.dart';
 
 /// The jobs of a novel read so far, newest first.
 class JobHistory {
@@ -131,58 +132,55 @@ class JobHistoryList extends ConsumerWidget {
         final job = history.jobs[index];
         final created = job.createdAt;
         final current = job.id == selected;
-        return Semantics(
-          button: true,
+        return Pressable(
           selected: current,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onSelect(job.id),
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: current ? theme.colorScheme.secondary : null,
-                border: Border.all(color: theme.colorScheme.border),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        jobKindText(l10n, job.kind),
-                        style: theme.textTheme.small,
-                      ),
-                      job.status == JobStatus.failed
-                          ? ShadBadge.destructive(
-                              child: Text(jobStatusText(l10n, job.status)),
-                            )
-                          : ShadBadge.outline(
-                              child: Text(jobStatusText(l10n, job.status)),
-                            ),
-                    ],
+          radius: BorderRadius.circular(8),
+          onTap: () => onSelect(job.id),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: current ? theme.colorScheme.secondary : null,
+              border: Border.all(color: theme.colorScheme.border),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      jobKindText(l10n, job.kind),
+                      style: theme.textTheme.small,
+                    ),
+                    job.status == JobStatus.failed
+                        ? ShadBadge.destructive(
+                            child: Text(jobStatusText(l10n, job.status)),
+                          )
+                        : ShadBadge.outline(
+                            child: Text(jobStatusText(l10n, job.status)),
+                          ),
+                  ],
+                ),
+                if (created != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.jobsStartedAt(formatDateTime(created, locale)),
+                    style: theme.textTheme.muted,
                   ),
-                  if (created != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.jobsStartedAt(formatDateTime(created, locale)),
-                      style: theme.textTheme.muted,
-                    ),
-                  ],
-                  if (job.status == JobStatus.failed &&
-                      job.errorCode != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      jobErrorText(l10n, job.errorCode!),
-                      style: theme.textTheme.muted,
-                    ),
-                  ],
                 ],
-              ),
+                if (job.status == JobStatus.failed &&
+                    job.errorCode != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    jobErrorText(l10n, job.errorCode!),
+                    style: theme.textTheme.muted,
+                  ),
+                ],
+              ],
             ),
           ),
         );
