@@ -106,25 +106,35 @@ Versions follow [Semantic Versioning](https://semver.org/) and commit titles dri
 ([Conventional Commits](https://www.conventionalcommits.org/)). `.github/workflows/release.yml` runs on
 every push to `main`:
 
-1. **release-please** keeps one pull request titled `chore(main): release novelist X.Y.Z` up to date with
-   the version bump and changelog. Merging it creates the tag and the GitHub release.
-2. The same workflow then **builds the wheel** (and installs it in a clean environment to run
-   `novelist version`), **attaches it to the release**, and **publishes the image**
-   `ghcr.io/sabadia/novelist` for `linux/amd64` and `linux/arm64` with an SBOM and build provenance
-   (tags `X.Y.Z`, `X.Y` and `latest`).
-3. **PyPI** publishing uses Trusted Publishing (no token is stored). It is off until the project exists on
-   PyPI with this workflow listed as a publisher; then set the repository variable `PUBLISH_PYPI` to `true`.
+1. **release-please** keeps one pull request titled `chore(main): release X.Y.Z` up to date with the version bump
+   and changelog (it also bumps `app/pubspec.yaml`). Merging it creates the tag and the GitHub release. A
+   small job keeps `uv.lock` in step with the release pull request.
+2. The same workflow then builds, from the tag:
+    - the **wheel** and sdist (the wheel is installed in a clean environment to run `novelist version`), attached
+      to the release, and published to **PyPI** with Trusted Publishing (no token is stored; the job runs when
+      the repository variable `PUBLISH_PYPI` is `true`);
+    - the **web app** (`flutter build web`, held to a size budget by `scripts/check_web_size.sh`), attached as
+      `novelist-web.zip` and passed to the image build as a build context;
+    - the **image** `ghcr.io/sabadia/novelist` for `linux/amd64` and `linux/arm64` with an SBOM and build
+      provenance (tags `X.Y.Z`, `X.Y` and `latest`);
+    - the **apps**: Linux (`.tar.gz`), Windows (`.zip`), macOS (`.dmg` and `.zip`), iOS (an unsigned `.ipa`) and
+      Android (an `.apk` signed with the key in the repository secrets `ANDROID_KEYSTORE_BASE64`,
+      `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`; the job fails if `apksigner`
+      shows the debug key), attached with a `SHA256SUMS` file and build attestations.
 
 A failed publish is re-run with `gh workflow run release.yml -f tag=vX.Y.Z`; add `-f apps_only=true` to rebuild
-and attach only the apps, without publishing the wheel or the image again. Most third-party actions in the
-workflows are pinned to commits (the `actions/*` ones use version tags); Dependabot proposes updates. The repository
+and attach only the apps, without publishing the wheel or the image again. Most actions in the
+workflows are pinned to commits (`checkout`, `cache` and the Pages actions use version tags); Dependabot proposes updates. The repository
 only allows actions from GitHub, from verified creators and from itself, so Flutter is installed by the local action
 `.github/actions/setup-flutter` (a pinned SDK cloned from the official repository) instead of a community action.
+What a release contains and how to verify it: [Downloads and releases](releases.md).
 
 ## Working on these docs
 
-Hand-written pages are in `documentation/`. Three reference pages are generated from the code by
-`scripts/build_docs.py` (settings, command line, REST operations) and must not be edited by hand.
+Hand-written pages are in `documentation/`. Four reference pages are generated from the code by
+`scripts/build_docs.py` (settings, command line, REST operations, limits) and must not be edited by hand; the same script
+copies the repository's changelog, contributing, security, support and code-of-conduct files into the site under
+`project/`, so the site and the repository say one thing.
 
 ```sh
 uv run python scripts/build_docs.py     # writes the git-ignored docs/
@@ -141,11 +151,19 @@ planned feature as built.
 ```text
 src/novelist/        the package (layers: see Architecture)
 tests/               unit tests; tests/integration needs PostgreSQL; tests/support has the scripted worker
-documentation/       the hand-written docs and the decision records
-scripts/             docs build, OpenAPI export and breaking-change check, app client generation, the app's end-to-end run
+documentation/       the hand-written docs and the decision records (this site's sources)
+scripts/             docs build, OpenAPI export and breaking-change check, app client generation,
+                     the web size budget, the app's end-to-end run
 openapi/             the committed OpenAPI contract
 clients/dart/        the pinned OpenAPI Generator version for the app's Dart client
-app/                 the Flutter app (and `app/packages/novelist_client`, the generated client)
-.github/workflows/   CI, docs publishing, release, CodeQL and the PR-title check
+app/                 the Flutter app, its tests, integration_test/ (the real-server run) and
+                     app/packages/novelist_client (the generated client)
+deploy/              deploy, backup, restore and smoke-test scripts; the Logfire dashboard
+evaluation/          the harness that compares ways of writing a scene and prepares blinded human review
+compose.yaml         the container stack (database, migrate, API, worker)
+Dockerfile           the image: API, worker and operator commands, and the web app when given
 models.example.toml  a documented model configuration to copy
+.github/workflows/   CI, docs publishing, release, CodeQL and the PR-title check
 ```
+
+Each of these folders has its own `README.md`.

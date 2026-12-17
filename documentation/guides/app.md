@@ -5,6 +5,21 @@ API itself), and has builds for Linux, Windows, macOS, Android and iOS. The scre
 themes and the owner's administration area are described here. What has not been checked is listed at the
 [end](#what-is-not-verified).
 
+## A first look
+
+![A novel's overview in the light theme](../assets/screens/overview-light.png)
+
+The overview: progress, counts, spend and a button to write the next scenes. On a wide window the navigation is a
+side bar; on a phone it is a bar at the bottom.
+
+![The library in the dark theme](../assets/screens/library-dark.png)
+![The outline in the light theme](../assets/screens/outline-light.png)
+![The owner's Admin status page](../assets/screens/admin-status-dark.png)
+![A novel's overview on a phone, in the dark theme](../assets/screens/phone-overview-dark.png)
+
+*These images are rendered by the app's own tests from synthetic data, to show the look; they are not a recording
+of a real server. Light and dark follow the system unless you choose.*
+
 ## Getting it
 
 | Where | What you get |
@@ -142,6 +157,22 @@ Android and iOS, and attaches them with a checksum file and build provenance; th
 project's own key (the 1.3.0 APK's signing certificate was compared with the key's fingerprint). Signed desktop and store releases are a later step that needs paid
 developer accounts: macOS Developer ID and notarisation, a Windows code-signing certificate, Apple TestFlight and
 the Play Store. Until then the warnings above apply.
+
+## Keyboard and accessibility
+
+- **Everything is reachable from the keyboard.** Tab and Shift+Tab move between controls; Enter or Space presses
+  the one with focus, which shows a ring. A test visits the library, Settings, every novel tab and every Admin page (not the sign-in screen or the
+  dialogs) and fails if a control that answers a tap has no keyboard stop.
+- **Ctrl+K** (Cmd+K on a Mac) opens the command palette: go to the library or Settings, change the theme,
+  switch server, sign out. Arrow keys choose, Enter runs, Escape closes.
+- **Screen readers** hear a name for every button and tab (a test fails for an unnamed one), and the selected
+  state of tabs and rows.
+- **Text size.** The app follows the system's text scale; every screen was laid out and checked at 100% and
+  200% in English and at 100%, 150% and 200% in Bangla, on a 360 px wide phone.
+- **Contrast and targets.** Text and error colours are held to a 4.5:1 contrast in every accent and in light
+  and dark; tap targets are at least 24 by 24 px (WCAG 2.2 AA). Android's own guideline asks for 48 px, which
+  the compact buttons do not meet.
+- **Motion.** The app's own animation is the loading skeleton, which stops when the system asks for reduced motion. Components from the UI library (dialogs, sheets, toasts) have their own short transitions that are not switched off.
 
 ## What is not verified
 

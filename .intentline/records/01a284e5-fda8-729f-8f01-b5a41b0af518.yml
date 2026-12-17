@@ -1,0 +1,32 @@
+schema_version: 1
+id: 01a284e5-fda8-729f-8f01-b5a41b0af518
+status: draft
+created_at: '2026-12-17T16:46:34Z'
+updated_at: '2026-12-17T16:46:34Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The documentation set (site, README, every project Markdown file) is complete, current and true of the code, with tested examples
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A page states something the code does not do, a command in an example does not exist, or an area of the product has no page
+evidence: []
+links:
+- path: README.md
+  start_line: null
+  end_line: null
+- path: documentation/index.md
+  start_line: null
+  end_line: null
+- path: documentation/install.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

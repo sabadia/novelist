@@ -1,0 +1,21 @@
+name: Question
+description: You could not find the answer in the documentation
+labels: ["type:docs"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at the [FAQ](https://novelist.slog.cloud/faq/) and
+        [Troubleshooting](https://novelist.slog.cloud/guides/troubleshooting/) first.
+        Never paste a token, a key or manuscript text.
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you want to do, and where are you stuck?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`novelist version`, or Settings, About in the app"

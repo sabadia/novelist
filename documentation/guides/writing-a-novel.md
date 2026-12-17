@@ -5,6 +5,23 @@ This guide covers the everyday commands. Everything here is also a REST operatio
 the HTTP side. All examples assume you have followed [Getting started](../getting-started.md): the API
 and the worker are running and `novelist login` has been done.
 
+## Where this is in the app
+
+Everything below can be done in [the app](app.md) too. The tabs of a novel map onto the commands like this:
+
+| App tab | What it does | Commands |
+|---|---|---|
+| Overview | Progress, spend, what is running, **Set up this novel** / **Write scenes** | `novel show`, `novel setup`, `novel generate` |
+| Outline | Chapters and scenes; add and edit them | `novel outline`, `chapter ...`, `scene ...` |
+| Bible | Characters, places, items, groups, rules, arcs, threads, foreshadowing | `entity`, `rules`, `arcs`, `thread`, `foreshadow` |
+| Canon | Search facts, state, close or retract one | `canon ...` |
+| Read, Write | The prose, the editor with revision history | `text ...`, `revision ...`, `scene revise` |
+| Jobs | Live progress, approvals, budget, cancel, resume | `job ...` |
+| Review | Stale scenes and repair proposals | `impact ...`, `repair ...` |
+| Branches | Fork and switch | `branch ...`, `--branch` |
+| Exports | Make and download Markdown, EPUB or DOCX | `export ...`, `novel export` |
+| Brief, Spend and models | The novel's brief and content settings; its cap and tiers | `novel edit`, `novel set`, `novel settings`, `novel usage` |
+
 ## How a novel is organised
 
 A **novel** has a language (`en` or `bn`), a premise and style notes, a **story bible**, and a manuscript.

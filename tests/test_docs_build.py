@@ -56,7 +56,22 @@ def test_the_generated_reference_covers_every_operation_and_command() -> None:
 
 def test_the_pages_the_site_lists_exist() -> None:
     nav = (ROOT / "zensical.toml").read_text(encoding="utf-8")
-    generated = {"reference/cli.md", "reference/api.md", "reference/configuration.md"}
+    generated = {
+        "reference/cli.md",
+        "reference/api.md",
+        "reference/configuration.md",
+        "reference/limits.md",
+        *(
+            f"project/{name}"
+            for name in (
+                "changelog.md",
+                "contributing.md",
+                "security.md",
+                "support.md",
+                "code-of-conduct.md",
+            )
+        ),
+    }
     for page in re.findall(r'"([\w/.-]+\.md)"', nav):
         assert page in generated or (ROOT / "documentation" / page).exists(), page
 
