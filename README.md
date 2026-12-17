@@ -244,8 +244,8 @@ the command-line, REST, configuration and limits references are generated from t
 
 ## Status
 
-Novelist is in the **1.x** series. The `/v1` REST contract and the command line are **stable** (CI blocks
-breaking changes), and the pipeline, revision tools, exports, container stack, backups, web app and the desktop
+Novelist is in the **1.x** series. The `/v1` REST contract is **stable** (CI blocks breaking changes) and the command
+line is meant to stay stable too. The pipeline, revision tools, exports, container stack, backups, web app and the desktop
 and phone apps are built and tested. That is a statement about the interface and the engineering, **not about
 output quality**: the pipeline has written complete three-chapter novels in English and Bangla and one
 26-chapter economy-tier run with real models. What has been measured about quality, and what has not, is on

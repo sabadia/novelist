@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28501-f802-7282-a69a-730b7f9df2cc
+status: draft
+created_at: '2026-12-17T17:17:08Z'
+updated_at: '2026-12-17T17:17:08Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The home page and README say only what CI enforces about stability
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A page says CI blocks breaking changes to the command line
+evidence: []
+links:
+- path: README.md
+  start_line: null
+  end_line: null
+- path: documentation/index.md
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
