@@ -94,7 +94,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({});
+    // The test reads English, whatever language the machine is set to.
+    SharedPreferences.setMockInitialValues({'ui.locale': 'english'});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
       overrides: [
