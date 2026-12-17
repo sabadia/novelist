@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The release signing key: ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
+// ANDROID_KEY_PASSWORD in the environment (CI), or a git-ignored android/key.properties with
+// storeFile, storePassword, keyAlias and keyPassword. With neither, a release build is signed with
+// the debug key, so `flutter run --release` works; such a build is not for distribution.
+val releaseKey = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun releaseKeyValue(env: String, property: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: releaseKey.getProperty(property)
 
 android {
     namespace = "cloud.slog.novelist_app"
@@ -29,11 +43,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        val storeFile = releaseKeyValue("ANDROID_KEYSTORE_FILE", "storeFile")
+        if (storeFile != null) {
+            create("release") {
+                this.storeFile = file(storeFile)
+                storePassword = releaseKeyValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = releaseKeyValue("ANDROID_KEY_ALIAS", "keyAlias")
+                keyPassword = releaseKeyValue("ANDROID_KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

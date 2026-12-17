@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2841c-381e-7218-81ed-6ccf725c7778
+status: draft
+created_at: '2026-12-17T13:06:11Z'
+updated_at: '2026-12-17T13:06:11Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The Android release APK is built in every app CI run and is signed with the release key when the key is supplied, the debug key otherwise
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A release build is not exercised in CI, a key value is committed or logged, or a build with no key fails
+evidence: []
+links:
+- path: app/android/app/build.gradle.kts
+  start_line: null
+  end_line: null
+- path: .github/workflows/ci.yml
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

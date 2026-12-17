@@ -184,6 +184,9 @@ jobs:
           - { target: windows, os: windows-latest, command: "flutter build windows --release" }
           - { target: macos, os: macos-latest, command: "flutter build macos --release" }
           - { target: android, os: ubuntu-latest, command: "flutter build apk --debug" }
+          # The release build is what is published, and it differs from the debug one (shrinking,
+          # signing), so it is built here too; with no key it is signed with the debug key.
+          - { target: android-release, os: ubuntu-latest, command: "flutter build apk --release" }
           - { target: ios, os: macos-latest, command: "flutter build ios --release --no-codesign" }
     defaults:
       run:
@@ -194,7 +197,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config libsecret-1-dev libjsoncpp-dev
-      - if: matrix.target == 'android'
+      - if: startsWith(matrix.target, 'android')
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -203,7 +206,7 @@ jobs:
           cache: gradle
       # Gradle would fetch the NDK itself, once, and fail the build if that download arrives broken.
       # The version is the one this Flutter release asks for; if it moves, Gradle fetches the new one.
-      - if: matrix.target == 'android'
+      - if: startsWith(matrix.target, 'android')
         name: Fetch the NDK, trying again if the download is broken
         run: |
           ndk=28.2.13676358
