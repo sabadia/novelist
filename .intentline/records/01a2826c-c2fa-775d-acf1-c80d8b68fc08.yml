@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2826c-c2fa-775d-acf1-c80d8b68fc08
+status: draft
+created_at: '2026-12-17T05:14:55Z'
+updated_at: '2026-12-17T05:14:55Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The owner can save, check and import the model configuration, with provider connections and system limits, and a configuration that cannot work is refused
+constraints: []
+rejected: []
+assumptions: []
+falsifier: An unusable configuration is saved, a used connection is deleted, a non-owner reaches any of it, or a key or URL appears in a finding
+evidence: []
+links:
+- path: src/novelist/api/routers/admin_models.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/config_check.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

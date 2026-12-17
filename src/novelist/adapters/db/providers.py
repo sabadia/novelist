@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from novelist.adapters.db.models import AdminAuditRow, ConfigStateRow, ProviderConnectionRow
+from novelist.adapters.db.models import (
+    AdminAuditRow,
+    ConfigDocumentRow,
+    ConfigStateRow,
+    ProviderConnectionRow,
+)
 from novelist.application.ports import (
     NotFoundError,
     ProviderNameTakenError,
@@ -201,3 +207,47 @@ class SqlConfigState:
             set_={"version": ConfigStateRow.version + 1},
         ).returning(ConfigStateRow.version)
         return (await self._s.execute(statement)).scalar_one()
+
+
+class SqlConfigDocuments:
+    def __init__(self, session: AsyncSession) -> None:
+        self._s = session
+
+    async def get(self, name: str) -> tuple[dict[str, Any], int] | None:
+        row = await self._s.get(ConfigDocumentRow, name)
+        return (row.body, row.version) if row is not None else None
+
+    async def put(self, name: str, body: dict[str, Any], *, version: int) -> int:
+        if version == 0:
+            statement = pg_insert(ConfigDocumentRow).values(name=name, body=body, version=1)
+            statement = statement.on_conflict_do_nothing(index_elements=[ConfigDocumentRow.name])
+            inserted = (
+                await self._s.execute(statement.returning(ConfigDocumentRow.version))
+            ).scalar_one_or_none()
+            if inserted is not None:
+                return inserted
+        else:
+            updated = (
+                await self._s.execute(
+                    update(ConfigDocumentRow)
+                    .where(ConfigDocumentRow.name == name, ConfigDocumentRow.version == version)
+                    .values(body=body, version=ConfigDocumentRow.version + 1, updated_at=func.now())
+                    .returning(ConfigDocumentRow.version)
+                )
+            ).scalar_one_or_none()
+            if updated is not None:
+                return updated
+        current = await self._s.scalar(
+            select(ConfigDocumentRow.version).where(ConfigDocumentRow.name == name)
+        )
+        raise StaleVersionError(current or 0)
+
+    async def delete(self, name: str) -> bool:
+        gone = (
+            await self._s.execute(
+                delete(ConfigDocumentRow)
+                .where(ConfigDocumentRow.name == name)
+                .returning(ConfigDocumentRow.name)
+            )
+        ).first()
+        return gone is not None

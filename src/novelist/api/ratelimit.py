@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from dataclasses import dataclass
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -55,17 +56,27 @@ def _caller(scope: Scope) -> tuple[str, str]:
     return "a:" + address, address
 
 
+@dataclass
+class RateLimits:
+    """The two limits, in one object the middleware and the settings route share, so a change the
+    owner saves applies to the next request."""
+
+    per_minute: int
+    failures_per_minute: int
+
+
 class RateLimitMiddleware:
     def __init__(
         self,
         app: ASGIApp,
         *,
-        per_minute: int,
-        failures_per_minute: int,
+        per_minute: int = 0,
+        failures_per_minute: int = 0,
+        limits: RateLimits | None = None,
         clock=time.monotonic,
     ) -> None:
         self.app = app
-        self.per_minute, self.failures_per_minute = per_minute, failures_per_minute
+        self.limits = limits or RateLimits(per_minute, failures_per_minute)
         self._requests, self._failures = _Counter(clock), _Counter(clock)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -73,22 +84,22 @@ class RateLimitMiddleware:
             await self.app(scope, receive, send)
             return
         caller, address = _caller(scope)
-        if self.failures_per_minute:
+        if self.limits.failures_per_minute:
             failed, left = self._failures.peek(address)
-            if failed >= self.failures_per_minute:
+            if failed >= self.limits.failures_per_minute:
                 await self._refuse(
                     scope, send, left, "rate.too_many_failures", "Too many failed sign-ins"
                 )
                 return
-        if self.per_minute:
+        if self.limits.per_minute:
             used, left = self._requests.hit(caller)
-            if used > self.per_minute:
+            if used > self.limits.per_minute:
                 await self._refuse(scope, send, left, "rate.limited", "Too many requests")
                 return
 
         async def watch(message: Message) -> None:
             failed_sign_in = message["type"] == "http.response.start" and message["status"] == 401
-            if failed_sign_in and self.failures_per_minute:
+            if failed_sign_in and self.limits.failures_per_minute:
                 self._failures.hit(address)
             await send(message)
 

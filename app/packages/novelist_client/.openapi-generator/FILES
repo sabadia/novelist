@@ -51,6 +51,7 @@ lib/src/model/date.dart
 lib/src/model/dialect.dart
 lib/src/model/dialogue_format.dart
 lib/src/model/diff_view.dart
+lib/src/model/embedding_entry.dart
 lib/src/model/entity_create.dart
 lib/src/model/entity_kind.dart
 lib/src/model/entity_patch.dart
@@ -67,7 +68,10 @@ lib/src/model/genre.dart
 lib/src/model/grant.dart
 lib/src/model/grant_body.dart
 lib/src/model/impact.dart
+lib/src/model/import_body.dart
+lib/src/model/import_view.dart
 lib/src/model/info.dart
+lib/src/model/issue_view.dart
 lib/src/model/item_create.dart
 lib/src/model/item_view.dart
 lib/src/model/items.dart
@@ -78,6 +82,9 @@ lib/src/model/job_view.dart
 lib/src/model/key_body.dart
 lib/src/model/lane.dart
 lib/src/model/me.dart
+lib/src/model/model_entry.dart
+lib/src/model/models_config.dart
+lib/src/model/models_config_view.dart
 lib/src/model/models_view.dart
 lib/src/model/novel_create.dart
 lib/src/model/novel_patch.dart
@@ -126,12 +133,16 @@ lib/src/model/settings_view.dart
 lib/src/model/setup_request.dart
 lib/src/model/stale_scene_view.dart
 lib/src/model/status.dart
+lib/src/model/system_settings.dart
+lib/src/model/system_view.dart
 lib/src/model/tier.dart
 lib/src/model/tier_models.dart
 lib/src/model/token_create.dart
 lib/src/model/token_created.dart
 lib/src/model/token_view.dart
 lib/src/model/usage_view.dart
+lib/src/model/validate_body.dart
+lib/src/model/validation_view.dart
 lib/src/model/word_range.dart
 lib/src/model/worker_status.dart
 lib/src/model/worker_view.dart

@@ -14,6 +14,7 @@ from novelist.cli import (
     bible,
     branch,
     canon,
+    config,
     export,
     impact,
     job,
@@ -52,6 +53,8 @@ app.add_typer(impact.app, name="impact")
 app.add_typer(repair.app, name="repair")
 app.add_typer(tokens.app, name="token")
 app.add_typer(provider.app, name="provider")
+app.add_typer(config.app, name="config")
+app.add_typer(config.limits, name="limits")
 app.command("secret-store")(provider.secret_store)
 app.command("audit")(provider.audit)
 system.register(app)

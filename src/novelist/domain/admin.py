@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass, field
+from typing import Literal
+
+Severity = Literal["error", "warning", "info"]
 
 # A short key would be shown whole by its last four characters, so such keys show none.
 _SHORTEST_KEY_WITH_HINT = 12
@@ -50,3 +53,14 @@ class AuditEntry:
     target_kind: str
     target_id: str | None
     fields: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ConfigIssue:
+    """One finding of the configuration check. An ``error`` means the configuration cannot work;
+    a ``warning`` is worth a look; ``info`` only says what will happen."""
+
+    code: str
+    severity: Severity
+    path: str  # where in the configuration, e.g. "tiers.premium[0].provider_id"
+    message: str

@@ -14,10 +14,11 @@ from novelist import __version__
 from novelist.adapters.db.engine import create_engine, session_factory
 from novelist.adapters.secret_box import AesGcmSecretBox
 from novelist.api import docs, problems, webapp
-from novelist.api.ratelimit import RateLimitMiddleware
+from novelist.api.ratelimit import RateLimitMiddleware, RateLimits
 from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
     admin,
+    admin_models,
     bible,
     branches,
     canon,
@@ -82,11 +83,10 @@ def create_app(
     app.state.adult_content = lambda: (settings or get_settings()).adult_content
     app.state.jobs_factory = lambda: _durable_jobs(app, settings)
     active = settings or get_settings()
-    app.add_middleware(
-        RateLimitMiddleware,
-        per_minute=active.rate_limit_per_minute,
-        failures_per_minute=active.auth_failures_per_minute,
+    app.state.rate_limits = RateLimits(
+        active.rate_limit_per_minute, active.auth_failures_per_minute
     )
+    app.add_middleware(RateLimitMiddleware, limits=app.state.rate_limits)
     app.add_middleware(RequestIdMiddleware)  # the limiter's refusals carry the id
     origins = cors_origin_list(active)
     if origins:  # outermost, so every refusal below it (401, 429, 5xx) is readable by the page
@@ -116,6 +116,7 @@ def create_app(
     app.include_router(server.router)
     app.include_router(tokens.router)
     app.include_router(admin.router)
+    app.include_router(admin_models.router)
     app.include_router(novels.router)
     app.include_router(bible.router)
     app.include_router(story.router)

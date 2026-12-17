@@ -149,9 +149,56 @@ file, answered with 422 `request.invalid` (naming the field, never echoing the v
 the connections show `key_readable: false` and `novelist secret-store` counts them. Enter each key again.
 There is no automatic re-sealing under a new secret key. Back up the secret key separately from the database.
 
-**Not built yet:** the worker still runs models from the models file and its environment variables. Stored
-connections are managed and audited but not yet used to call a model; model chains, hot reload and a test
-request come with the rest of the administration API.
+### Model configuration in the database
+
+The model configuration (which connection and model serves each tier, what it costs, the embedding model
+and the optional classifier) can be saved with an owner token through `/v1/admin/models`, or
+`novelist config`. It has the shape of the models file, with each entry naming a provider connection
+instead of an environment variable. While one is saved it replaces the file; `novelist config reset` goes
+back to the file.
+
+```sh
+novelist config import            # one connection per endpoint in the file, keys from the variables it names
+novelist config show              # where the models come from now, and the saved configuration
+novelist config check             # findings for what is saved; add --file F.json to check another
+novelist config set --file models.json
+novelist limits set --requests-per-minute 300
+```
+
+`config import` reads the file the **API** process is configured with (`NOVELIST_MODELS_FILE`) and the
+environment variables that API process holds; it stores each key sealed, and reports by variable name any it
+could not. A configuration with an `error` finding is refused with 409 `config.invalid` and the findings,
+so a worker is never given one that cannot work. `POST /v1/admin/config/validate` (`novelist config check`)
+reports the same findings without saving, and calls no provider.
+
+| Finding | Severity | Meaning |
+|---|---|---|
+| `provider.unknown` | error | An entry names a connection that does not exist |
+| `provider.no_key` | error | The connection has no stored key (a local `ollama` connection needs none) |
+| `provider.key_unreadable` | error | The stored key cannot be opened because the secret key changed: enter it again |
+| `provider.url_missing` | error | An OpenAI-compatible connection (or the embedding's) has no base URL |
+| `provider.url_unexpected` | error | A Gemini connection has a base URL; use an OpenAI-compatible one for a gateway |
+| `model.unpriced` | error | The price catalogue does not know the model and the entry has neither a price reference nor both rates, so its requests would be refused |
+| `model.name_invalid` | error | A model name or price reference contains white space |
+| `model.rates_incomplete` | error | Only one of the input and output rates is given |
+| `model.structured_output_unsupported` | error | `prompted` output on a connection that is not OpenAI-compatible or Ollama |
+| `tier.unconfigured` | error | A tier some role uses by default (`premium`, `economy`) has no model |
+| `classifier.not_uncensored` | error | The classifier reads the writer's text, so it must be marked uncensored |
+| `embedding.dimension` | error | The vector column is 1024 wide; the embedding model must produce exactly that |
+| `embedding.provider_unsupported` | error | Embeddings are served by an OpenAI-compatible connection |
+| `chain.duplicate_model` | warning | A model is listed twice in one chain |
+| `chain.no_fallback` | warning | A chain of several models whose entries are all on one connection |
+| `adult.no_uncensored_route` | warning | Explicit novels are enabled but no model on a tier is marked uncensored |
+| `system.rate_limit_low` | warning | A limit under 30 requests a minute can lock the owner out |
+| `embedding.absent` | info | No embedding model: novels run without vector recall |
+
+The system limits (`/v1/admin/system`, `novelist limits`) are the two rate limits; a saved change applies at
+once and again whenever the API starts. A connection a saved configuration uses cannot be deleted (409
+`provider.in_use`). Every change is audited by field name and moves the configuration version.
+
+**Not built yet:** the worker still runs models from the models file and its environment variables, so a
+saved configuration does not yet change what a job uses; hot reload between jobs and a test request to a
+provider are the next step of the administration API.
 
 ### Exposing the API
 

@@ -31,6 +31,41 @@ class FeatureEntry {
 }
 
 const featureMap = <String, FeatureEntry>{
+  'admin.get_models_config': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.put_models_config': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.delete_models_config': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.validate_config': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.import_models': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.get_system': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.put_system': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
   'admin.list_providers': FeatureEntry(
     area: 'Administration',
     status: FeatureStatus.planned,

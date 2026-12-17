@@ -75,6 +75,17 @@ def _rates_cost(spec: ModelSpec, input_tokens: int, output_tokens: int) -> Decim
 
 
 class PriceBook:
+    def can_price(self, spec: ModelSpec) -> bool:
+        """Whether a request to this model can be metered: it has declared rates, is a local model,
+        or the catalogue knows it. Anything else is refused rather than sent unmetered."""
+        if _rates_cost(spec, 1, 1) is not None:
+            return True
+        try:
+            _catalogue(spec, Usage(input_tokens=1, output_tokens=1))
+        except UnpricedModelError:
+            return False
+        return True
+
     def ceiling(
         self,
         spec: ModelSpec,

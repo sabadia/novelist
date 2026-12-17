@@ -172,6 +172,11 @@ def valid_data_is_not_called_malformed(ctx, response, case) -> None:
 def test_no_request_the_schema_allows_breaks_the_api(case, served) -> None:
     if "events/stream" in case.path:
         pytest.skip("a server-sent event stream has no single response to validate")
+    if case.method == "PUT" and case.path == "/v1/admin/system":
+        # A valid request changes the server's own rate limits, and a generated one is often low
+        # enough to lock every later request of this run out (429). Its contract, versioning and
+        # refusals are tested in test_api_admin_models.py.
+        pytest.skip("a valid call changes the limits the rest of this run is held to")
     # A conditional write sent without If-Match is answered 428 Precondition Required, as RFC 6585
     # says. The generic "missing header" check expects 400 or 422, so it is left out here; the 428
     # is asserted in test_api_bible.py and test_api_manuscript.py.

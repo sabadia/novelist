@@ -12,18 +12,21 @@ from enum import StrEnum
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
-from pydantic import BaseModel, Field, SecretStr, StringConstraints
+from pydantic import BaseModel, Field, SecretStr, StringConstraints, ValidationError
 
+from novelist.adapters.secret_box import provider_context
 from novelist.api.deps import Owner, Uow
 from novelist.api.etags import etag, if_match
 from novelist.api.models import Cursor, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
 from novelist.application.ports import (
     NotFoundError,
+    ProviderInUseError,
     SecretBox,
     SecretUnreadableError,
 )
 from novelist.domain.admin import ProviderRecord, last_four
+from novelist.domain.modelconfig import ModelsConfig, provider_ids
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
 
@@ -51,7 +54,7 @@ BaseUrl = Annotated[
     str,
     StringConstraints(
         max_length=2048,
-        pattern=rf"^(?:https://{_HOST}|http://{_LOCAL})(?:/[^\s?#]*)?$",
+        pattern=rf"^(?:https://{_HOST}|http://{_LOCAL})(?:/[^ ?#\x00-\x1f\x7f-\x9f]*)?$",
     ),
 ]
 ApiKey = Annotated[
@@ -137,7 +140,7 @@ def _view(record: ProviderRecord, box: SecretBox) -> ProviderView:
     readable: bool | None = None
     if record.key_blob is not None:
         try:
-            box.open(record.key_blob, _context(record.id))
+            box.open(record.key_blob, provider_context(record.id))
             readable = True
         except SecretUnreadableError:
             readable = False
@@ -155,14 +158,9 @@ def _view(record: ProviderRecord, box: SecretBox) -> ProviderView:
     )
 
 
-def _context(provider_id: str) -> str:
-    """What a sealed key is bound to: it opens only for this connection."""
-    return f"provider/{provider_id}"
-
-
 def _seal(box: SecretBox, provider_id: str, key: SecretStr) -> tuple[bytes, str | None]:
     secret = key.get_secret_value()
-    return box.seal(secret, _context(provider_id)), last_four(secret)
+    return box.seal(secret, provider_context(provider_id)), last_four(secret)
 
 
 async def _changed(uow: Uow, caller: Owner, action: str, target: str, fields: list[str]) -> None:
@@ -272,6 +270,14 @@ async def patch_provider(
 )
 async def delete_provider(provider_id: IdPath, caller: Owner, uow: Uow) -> Response:
     await _get(uow, provider_id)
+    saved = await uow.documents.get("models")
+    if saved is not None:
+        try:
+            used = provider_ids(ModelsConfig.model_validate(saved[0]))
+        except ValidationError:
+            used = set()
+        if provider_id.lower() in used:
+            raise ProviderInUseError("The saved model configuration uses this connection.")
     await uow.providers.delete(provider_id)
     await _changed(uow, caller, "provider.delete", provider_id, [])
     await uow.commit()
@@ -327,7 +333,7 @@ async def secret_store_status(_: Owner, uow: Uow, box: Box) -> SecretStoreView:
     unreadable = 0
     for record in stored:
         try:
-            box.open(record.key_blob or b"", _context(record.id))
+            box.open(record.key_blob or b"", provider_context(record.id))
         except SecretUnreadableError:
             unreadable += 1
     return SecretStoreView(

@@ -99,6 +99,15 @@ def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
     )
 
 
+ModelsFile = _File
+"""The parsed models file, for tools that read what it configures (the import into the database)."""
+
+
+def read_models_file(path: Path) -> ModelsFile:
+    """The models file as written, with the same refusals as when the worker reads it."""
+    return _guarded(path, lambda f: f)
+
+
 def load_registry(path: Path, environ: Mapping[str, str]) -> ModelRegistry:
     """Fail with a message that names the problem but never echoes a value from the file."""
     return _guarded(
