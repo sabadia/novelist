@@ -12,6 +12,8 @@ class _$SceneSummary extends SceneSummary {
   @override
   final String chapterId;
   @override
+  final int? heat;
+  @override
   final String id;
   @override
   final int ordinal;
@@ -28,6 +30,7 @@ class _$SceneSummary extends SceneSummary {
   _$SceneSummary._(
       {required this.brief,
       required this.chapterId,
+      this.heat,
       required this.id,
       required this.ordinal,
       this.revisionId,
@@ -47,6 +50,7 @@ class _$SceneSummary extends SceneSummary {
     return other is SceneSummary &&
         brief == other.brief &&
         chapterId == other.chapterId &&
+        heat == other.heat &&
         id == other.id &&
         ordinal == other.ordinal &&
         revisionId == other.revisionId &&
@@ -59,6 +63,7 @@ class _$SceneSummary extends SceneSummary {
     var _$hash = 0;
     _$hash = $jc(_$hash, brief.hashCode);
     _$hash = $jc(_$hash, chapterId.hashCode);
+    _$hash = $jc(_$hash, heat.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, ordinal.hashCode);
     _$hash = $jc(_$hash, revisionId.hashCode);
@@ -73,6 +78,7 @@ class _$SceneSummary extends SceneSummary {
     return (newBuiltValueToStringHelper(r'SceneSummary')
           ..add('brief', brief)
           ..add('chapterId', chapterId)
+          ..add('heat', heat)
           ..add('id', id)
           ..add('ordinal', ordinal)
           ..add('revisionId', revisionId)
@@ -93,6 +99,10 @@ class SceneSummaryBuilder
   String? _chapterId;
   String? get chapterId => _$this._chapterId;
   set chapterId(String? chapterId) => _$this._chapterId = chapterId;
+
+  int? _heat;
+  int? get heat => _$this._heat;
+  set heat(int? heat) => _$this._heat = heat;
 
   String? _id;
   String? get id => _$this._id;
@@ -123,6 +133,7 @@ class SceneSummaryBuilder
     if ($v != null) {
       _brief = $v.brief;
       _chapterId = $v.chapterId;
+      _heat = $v.heat;
       _id = $v.id;
       _ordinal = $v.ordinal;
       _revisionId = $v.revisionId;
@@ -153,6 +164,7 @@ class SceneSummaryBuilder
               brief, r'SceneSummary', 'brief'),
           chapterId: BuiltValueNullFieldError.checkNotNull(
               chapterId, r'SceneSummary', 'chapterId'),
+          heat: heat,
           id: BuiltValueNullFieldError.checkNotNull(id, r'SceneSummary', 'id'),
           ordinal: BuiltValueNullFieldError.checkNotNull(
               ordinal, r'SceneSummary', 'ordinal'),

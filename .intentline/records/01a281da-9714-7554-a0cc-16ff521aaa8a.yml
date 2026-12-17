@@ -1,0 +1,79 @@
+schema_version: 1
+id: 01a281da-9714-7554-a0cc-16ff521aaa8a
+status: draft
+created_at: '2026-12-17T02:35:16Z'
+updated_at: '2026-12-17T02:35:16Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Show a scene's planned heat in the outline and let an editor set it (API and CLI), and let the operator make the first owner token with adult-content consent so it needs no self-grant.
+constraints: []
+rejected:
+- option: 'A separate heat endpoint: the scene already has a brief endpoint. A sentinel-free update: an unsent heat must stay as it is, and null must clear it, so the repository takes an explicit UNSET marker.'
+  reason: ''
+assumptions: []
+falsifier: A brief-only edit changes a scene's heat, or a token made with --adult-content cannot see an explicit novel.
+evidence: []
+links:
+- path: app/packages/novelist_client/lib/src/api/manuscript_api.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_create.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_create.g.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_patch.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_patch.g.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_summary.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_summary.g.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_view.dart
+  start_line: null
+  end_line: null
+- path: app/packages/novelist_client/lib/src/model/scene_view.g.dart
+  start_line: null
+  end_line: null
+- path: documentation/guides/adult-fiction.md
+  start_line: null
+  end_line: null
+- path: openapi/openapi.json
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/repositories.py
+  start_line: null
+  end_line: null
+- path: src/novelist/api/routers/manuscript.py
+  start_line: null
+  end_line: null
+- path: src/novelist/application/ports.py
+  start_line: null
+  end_line: null
+- path: src/novelist/cli/manuscript.py
+  start_line: null
+  end_line: null
+- path: src/novelist/cli/operator.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_api_scene_heat.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_api_serve.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

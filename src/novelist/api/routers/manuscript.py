@@ -51,12 +51,21 @@ class ChapterPatch(RequestModel):
     outline: str | None = Field(default=None, max_length=20_000)
 
 
+Heat = Annotated[int, Field(ge=0, le=4)]
+_HEAT = (
+    "How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for "
+    "none planned. An explicit novel's writer is told it."
+)
+
+
 class SceneCreate(RequestModel):
     brief: str = Field(default="", max_length=20_000)
+    heat: Heat | None = Field(default=None, description=_HEAT)
 
 
 class ScenePatch(RequestModel):
     brief: str | None = Field(default=None, max_length=20_000)
+    heat: Heat | None = Field(default=None, description=_HEAT + " Send null to clear it.")
 
 
 class SceneSummary(BaseModel):
@@ -64,6 +73,7 @@ class SceneSummary(BaseModel):
     chapter_id: str
     ordinal: int
     brief: str
+    heat: int | None = Field(description=_HEAT)
     version: int
     revision_id: str | None = Field(description="Head revision of the prose; null before any.")
     stale: bool = Field(
@@ -153,6 +163,7 @@ def scene_summary(scene: Scene, head: str | None, *, stale: bool = False) -> Sce
         chapter_id=scene.chapter_id,
         ordinal=scene.ordinal,
         brief=scene.brief,
+        heat=scene.heat,
         version=scene.version,
         revision_id=head,
     )
@@ -307,6 +318,7 @@ async def create_scene(
         chapter_id=chapter_id,
         ordinal=(scenes[-1].ordinal + 1) if scenes else 1,
         brief=body.brief,
+        heat=body.heat,
     )
     await uow.manuscript.add_scene(scene)
     await uow.commit()
@@ -336,7 +348,7 @@ async def get_scene(
     )
 
 
-@router.patch("/scenes/{scene_id}", summary="Change a scene's brief", responses=_ERRORS)
+@router.patch("/scenes/{scene_id}", summary="Change a scene's brief or heat", responses=_ERRORS)
 async def patch_scene(
     novel_id: IdPath,
     scene_id: IdPath,

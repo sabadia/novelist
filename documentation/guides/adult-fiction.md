@@ -27,10 +27,12 @@ before you rely on it.
 4. **Allow each token.** Consent is per token and is yours to give. A token you have not allowed gets
    404 for every explicit novel and every job on one, so they stay hidden from it even if you
    granted it access. Asking such a token to create an explicit novel, or to change a novel to
-   explicit, answers 403 `content.consent_required`. A token made with `novelist admin token create`
-   has no consent, and that command cannot grant it: use the owner token once, on itself:
+   explicit, answers 403 `content.consent_required`. Make the first owner token
+   with consent by adding `--adult-content` to `novelist admin token create`, or give any token
+   consent afterwards with the owner token:
 
 ```sh
+novelist admin token create "ops" --role owner --adult-content   # the first owner token, with consent
 novelist token list
 novelist token adult-content TOKEN_ID --allow       # TOKEN_ID may be the owner token's own id
 novelist token adult-content TOKEN_ID --withdraw    # takes it back at once
@@ -69,7 +71,9 @@ explicit later needs the same switch and consent as creating one.
 - The **architect** must state every character's age, and the bible is refused if one is missing or
   below the minimum (`floor.age_missing`, `floor.minor`). Ages are stored as canon facts.
 - The **outliner** gives each scene a heat level from 0 to 4; the planner and the writer are told
-  it. Level 3 is explicit on the page and 4 is the peak of the story.
+  it. Level 3 is explicit on the page and 4 is the peak of the story. Each scene's level is `heat`
+  in the outline; an editor can change it (`PATCH /v1/novels/{id}/scenes/{scene}` with `{"heat": 3}`,
+  or `null` to clear it; `novelist scene edit ... --heat 3` or `--clear-heat`).
 - Each role the guidance shapes (architect, outliner, planner, novelist, editor) receives a craft
   pack for the language. The extractor prefers `relationship_stage`, `clothing` and
   `knows_affair` for the genre's continuity.

@@ -34,6 +34,16 @@ from novelist.domain.pairing import PairingSpec
 from novelist.domain.repairs import RepairProposal, RepairStatus
 
 
+class Unset:
+    """The marker for "not given", for a field whose value may be ``None`` on purpose."""
+
+    def __repr__(self) -> str:
+        return "UNSET"
+
+
+UNSET = Unset()
+
+
 class StaleRevisionError(Exception):
     """A new revision was based on a scene head that has since moved."""
 
@@ -192,8 +202,15 @@ class ManuscriptRepository(Protocol):
     async def get_scene(self, scene_id: str) -> Scene | None: ...
 
     async def update_scene(
-        self, scene_id: str, *, expected_version: int, brief: str | None = None
-    ) -> Scene: ...
+        self,
+        scene_id: str,
+        *,
+        expected_version: int,
+        brief: str | None = None,
+        heat: int | Unset | None = UNSET,
+    ) -> Scene:
+        """Change the given fields. ``heat`` is changed only when given; ``None`` clears it."""
+        ...
 
     async def scenes(self, novel_id: str) -> list[Scene]:
         """Every scene of the novel in manuscript order."""

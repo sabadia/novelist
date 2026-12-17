@@ -90,6 +90,10 @@ def register(app: typer.Typer) -> None:
                 help="Days until the token stops working. Default: it does not expire.",
             ),
         ] = None,
+        adult_content: Annotated[
+            bool,
+            typer.Option("--adult-content", help="Let the token see and write explicit novels."),
+        ] = False,
         as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
     ) -> None:
         """Make a token and print it once. Only its digest is kept, so it cannot be shown again."""
@@ -105,6 +109,7 @@ def register(app: typer.Typer) -> None:
                 if expires_in_days is None
                 else dt.datetime.now(dt.UTC) + dt.timedelta(days=expires_in_days),
                 grants=grants,
+                adult_content_at=dt.datetime.now(dt.UTC) if adult_content else None,
             )
             engine = create_engine(get_settings())
             try:

@@ -9,11 +9,13 @@ part of 'scene_create.dart';
 class _$SceneCreate extends SceneCreate {
   @override
   final String? brief;
+  @override
+  final int? heat;
 
   factory _$SceneCreate([void Function(SceneCreateBuilder)? updates]) =>
       (SceneCreateBuilder()..update(updates))._build();
 
-  _$SceneCreate._({this.brief}) : super._();
+  _$SceneCreate._({this.brief, this.heat}) : super._();
   @override
   SceneCreate rebuild(void Function(SceneCreateBuilder) updates) =>
       (toBuilder()..update(updates)).build();
@@ -24,20 +26,23 @@ class _$SceneCreate extends SceneCreate {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is SceneCreate && brief == other.brief;
+    return other is SceneCreate && brief == other.brief && heat == other.heat;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, brief.hashCode);
+    _$hash = $jc(_$hash, heat.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'SceneCreate')..add('brief', brief))
+    return (newBuiltValueToStringHelper(r'SceneCreate')
+          ..add('brief', brief)
+          ..add('heat', heat))
         .toString();
   }
 }
@@ -49,6 +54,10 @@ class SceneCreateBuilder implements Builder<SceneCreate, SceneCreateBuilder> {
   String? get brief => _$this._brief;
   set brief(String? brief) => _$this._brief = brief;
 
+  int? _heat;
+  int? get heat => _$this._heat;
+  set heat(int? heat) => _$this._heat = heat;
+
   SceneCreateBuilder() {
     SceneCreate._defaults(this);
   }
@@ -57,6 +66,7 @@ class SceneCreateBuilder implements Builder<SceneCreate, SceneCreateBuilder> {
     final $v = _$v;
     if ($v != null) {
       _brief = $v.brief;
+      _heat = $v.heat;
       _$v = null;
     }
     return this;
@@ -79,6 +89,7 @@ class SceneCreateBuilder implements Builder<SceneCreate, SceneCreateBuilder> {
     final _$result = _$v ??
         _$SceneCreate._(
           brief: brief,
+          heat: heat,
         );
     replace(_$result);
     return _$result;
