@@ -75,10 +75,12 @@ model = "qwen3:8b"
 # add it, it reads the same text as the writer, so it must be marked too. A configured classifier that
 # does not answer stops the job.
 #
-#   [classifier]
+#   [classifier]            # the same fields as a tier entry; it is metered and priced like one
+#   provider = "openai-compatible"
 #   model = "vendor/permitted-model"
 #   base_url = "https://gateway.example/v1"
 #   api_key_env = "GATEWAY_API_KEY"
+#   price_ref = "openai:gpt-6.2-sol"
 #   uncensored = true
 
 # Hosted embeddings for vector recall. Chosen by Bangla and English recall (ADR 0008); the database

@@ -342,9 +342,10 @@ class SafetyClassifierError(RuntimeError):
 class SafetyClassifier(Protocol):
     """Second layer of the safety floor: a model that reads a text and names the floor codes it
     trips (``floor.minor``, ``floor.age_vague``, ``floor.bestiality``, ``floor.real_person``).
-    It raises :class:`SafetyClassifierError` when it cannot answer, and never returns the text."""
+    It is charged to the novel and job it is given, raises :class:`SafetyClassifierError` when it
+    cannot answer, and never returns the text."""
 
-    async def classify(self, text: str) -> tuple[str, ...]: ...
+    async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]: ...
 
 
 class Embedder(Protocol):

@@ -1,0 +1,67 @@
+schema_version: 1
+id: 01a281d1-26b0-77c4-9e38-d74c7a1bf703
+status: draft
+created_at: '2026-12-17T02:24:57Z'
+updated_at: '2026-12-17T02:24:57Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Charge the optional safety classifier''s spend to the novel and job it checks: it becomes an ordinary metered model (same fields as a tier entry, priced and reserved in the usage ledger under the role classifier), a budget refusal pauses a setup job like any other model call, and the check carries the job id.'
+constraints: []
+rejected:
+- option: 'Leaving its own HTTP client: its tokens never reached the ledger or the budget caps. Treating a budget refusal as a classifier failure: the job should pause, not fail.'
+  reason: ''
+assumptions: []
+falsifier: A classifier call is not reserved in the ledger for its novel and job, or a refused budget fails the job instead of pausing it.
+evidence: []
+links:
+- path: documentation/adr/0012-adult-fiction.md
+  start_line: null
+  end_line: null
+- path: documentation/guides/adult-fiction.md
+  start_line: null
+  end_line: null
+- path: documentation/threat-model.md
+  start_line: null
+  end_line: null
+- path: models.example.toml
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/durable/runtime.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/model_config.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/safety.py
+  start_line: null
+  end_line: null
+- path: src/novelist/application/ports.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/floor.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/repair.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/setup.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_floor_pipeline.py
+  start_line: null
+  end_line: null
+- path: tests/test_safety_classifier.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

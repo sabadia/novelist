@@ -52,18 +52,19 @@ def services_for(
         raise RuntimeError("Set NOVELIST_MODELS_FILE to a models file (see models.example.toml).")
     path = Path(settings.models_file)
     registry = load_registry(path, environ)
+    ledger = UsageLedger(sessions)
     return Services(
         uow=lambda: SqlUnitOfWork(sessions),
         runner=build_role_runner(
             registry,
-            UsageLedger(sessions),
+            ledger,
             durability=durability,
             tiers_for=job_role_tiers(sessions),
             adult_for=job_is_adult(sessions),
         ),
         embedder=load_embedder(path, environ),
         config=PipelineConfig(),
-        classifier=load_classifier(path, environ),
+        classifier=load_classifier(path, environ, ledger),
         real_names=real_names(settings),
         packs=PackLibrary(settings.genre_packs_dir),
     )

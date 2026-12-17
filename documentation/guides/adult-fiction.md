@@ -18,7 +18,9 @@ before you rely on it.
    time, so it roughly doubles the input tokens of the floor's checks, and a provider usually checks
    requests itself. Leave the table out to run on the word checks alone. If you add it, it reads the
    same text as the writer, so it must also say `uncensored = true`; the models file is refused
-   otherwise.
+   otherwise. It is an ordinary metered model, with the same fields as a tier entry (a price, a base
+   URL, a key variable): its spend is charged to the novel and job it checks, under the role
+   `classifier`, so it counts against their budgets and appears in the spend report.
 3. **Turn the server switch on.** Set `NOVELIST_ADULT_CONTENT=true` for the API process. While it is
    off, creating an explicit novel answers 403 `content.adult_disabled`, and `GET /v1/info` reports
    `features.adult_content: false`.
@@ -137,8 +139,7 @@ and editing roles. A file with a field this version does not know stops the work
   directly; xAI's, DeepSeek's and Literotica's could not be fetched.
 - **The word lists are blunt.** A character named কিশোরী (Kishori), written in Bangla script, trips
   them. A false alarm costs a regenerated draft; the lists are the first layer, not a guarantee.
-- **The classifier** is a prompt to a chat model, so it can be wrong or fooled, and its spend is
-  not in the usage ledger (issue 331).
+- **The classifier** is a prompt to a chat model, so it can be wrong or fooled.
 - **Text you write or edit yourself** is not checked.
 - **The app** has no screens for this yet (issue 328); use the API or the CLI.
 - **The law.** Secondary sources describe Bangladesh's Pornography Control Act 2012 as framed around

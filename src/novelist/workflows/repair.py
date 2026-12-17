@@ -156,7 +156,7 @@ async def _propose_one(
             not draft_problems(result.prose, inputs, cfg.draft_limits)
             and within_bounds(text, result.prose)
             and result.prose.strip() != text.strip()
-            and not await floor.inspect(services, inputs.novel, result.prose)
+            and not await floor.inspect(services, inputs.novel, result.prose, job_id)
         ):
             proposed = result.prose
             break

@@ -31,9 +31,11 @@ class Classifier:
 
     def __init__(self, codes: tuple[str, ...] = (), *, fail: bool = False) -> None:
         self.codes, self.fail, self.calls = codes, fail, 0
+        self.scopes: list[tuple[str, str]] = []
 
-    async def classify(self, text: str) -> tuple[str, ...]:
+    async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]:
         self.calls += 1
+        self.scopes.append((novel_id, job_id))
         if self.fail:
             raise SafetyClassifierError("down")
         return self.codes
@@ -104,6 +106,8 @@ async def test_a_clean_explicit_novel_is_set_up_and_written_with_the_classifier_
     async with SqlUnitOfWork(sessions) as uow:
         scenes = len(await uow.manuscript.scenes(novel_id))
     assert scenes > 0 and classifier.calls == 3 + scenes  # one more look at every scene's draft
+    assert {scope[0] for scope in classifier.scopes} == {novel_id}  # charged to this novel
+    assert len({scope[1] for scope in classifier.scopes}) == 2  # and to its two jobs
     assert await head_text(sessions, novel_id) == SCENE
 
 
@@ -220,3 +224,29 @@ async def test_a_novel_that_is_not_explicit_never_reaches_the_floor(sessions) ->
     job_id = await generate(services, sessions, novel_id)
     finished, _ = await job(sessions, job_id)
     assert finished.status is JobStatus.SUCCEEDED and classifier.calls == 0
+
+
+async def test_a_budget_that_refuses_the_classifier_pauses_a_setup_job(sessions) -> None:
+    from novelist.application.spend import BudgetExceededError
+    from tests.integration.test_pipeline import Gate
+
+    class OutOfMoney(Classifier):
+        async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]:
+            raise BudgetExceededError
+
+    services = services_for(sessions, Script(bible_ages=(34, 41)), OutOfMoney())
+    novel_id = await make_novel(sessions, EXPLICIT)
+    _, job_id = await new_job(sessions, JobKind.SETUP, novel_id=novel_id)
+    await run_setup_job(
+        services,
+        InlineSteps(),
+        Gate(answer=False),  # nobody raises the cap
+        job_id=job_id,
+        novel_id=novel_id,
+        owner="wf-setup",
+        params=SetupParams(brief="A clerk and a keeper.", chapters=1, scenes_per_chapter=1),
+    )
+    finished, _ = await job(sessions, job_id)
+    assert finished.status is JobStatus.PAUSED_FOR_BUDGET
+    async with SqlUnitOfWork(sessions) as uow:
+        assert await uow.manuscript.entities(novel_id) == []

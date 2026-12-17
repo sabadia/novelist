@@ -8,8 +8,17 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError, model_validator
 
+from novelist.adapters.db.usage import UsageLedger
 from novelist.adapters.embeddings.gateway import GatewayEmbedder
-from novelist.adapters.model_registry import ModelRates, ModelRegistry, ModelSpec, Provider
+from novelist.adapters.metered_model import MeteredModel
+from novelist.adapters.model_registry import (
+    ModelRates,
+    ModelRegistry,
+    ModelSpec,
+    Provider,
+    build_model,
+)
+from novelist.adapters.pricing import PriceBook
 from novelist.adapters.safety import PromptClassifier
 from novelist.application.routing import Tier
 
@@ -43,16 +52,11 @@ class _Embedding(BaseModel):
     uncensored: bool = False
 
 
-class _Classifier(BaseModel):
-    """The safety floor's second layer. It reads the same text as the writer, so it must be a
-    model the operator allows to read explicit fiction; the flag makes that a stated choice."""
+class _Classifier(_Entry):
+    """The optional safety classifier: the fields of any model entry (provider, model, base URL,
+    key variable, price). It reads the same text as the writer, so it must be marked allowed."""
 
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
-
-    model: str
-    base_url: str
-    api_key_env: str
-    uncensored: bool = False
+    provider: Provider = Provider.OPENAI_COMPATIBLE
 
     @model_validator(mode="after")
     def _must_be_allowed_to_read_explicit_text(self) -> Self:
@@ -146,19 +150,21 @@ def load_embedder(path: Path, environ: Mapping[str, str]) -> GatewayEmbedder | N
     return _guarded(path, build)
 
 
-def load_classifier(path: Path, environ: Mapping[str, str]) -> PromptClassifier | None:
+def load_classifier(
+    path: Path, environ: Mapping[str, str], ledger: UsageLedger
+) -> PromptClassifier | None:
     """The safety classifier in the file's ``[classifier]`` table, or ``None`` if it has none. It is
-    optional: without one, the floor is the word checks alone."""
+    optional: without one, the floor is the word checks alone. It is metered like every model, so
+    its spend is charged to the novel and job it checks."""
 
     def build(f: _File) -> PromptClassifier | None:
         if f.classifier is None:
             return None
-        key = environ.get(f.classifier.api_key_env)
-        if not key:
-            raise ModelConfigError(f"Environment variable {f.classifier.api_key_env} is not set.")
-        return PromptClassifier(
-            f.classifier.model, base_url=f.classifier.base_url, api_key=SecretStr(key)
+        spec = _spec(f.classifier, environ)
+        metered = MeteredModel(
+            build_model(spec), spec, ledger, None, None, "classifier", PriceBook()
         )
+        return PromptClassifier(metered)
 
     return _guarded(path, build)
 
