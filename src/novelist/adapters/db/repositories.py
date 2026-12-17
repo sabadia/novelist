@@ -47,10 +47,12 @@ from novelist.adapters.db.tokens import SqlTokens
 from novelist.adapters.db.vector import to_literal
 from novelist.adapters.db.workers import SqlWorkers
 from novelist.application.ports import (
+    UNSET,
     EntityInUseError,
     NotFoundError,
     StaleRevisionError,
     StaleVersionError,
+    Unset,
 )
 from novelist.domain.canon import (
     Asserted,
@@ -358,9 +360,16 @@ class SqlManuscript:
         return _scene(row) if row else None
 
     async def update_scene(
-        self, scene_id: str, *, expected_version: int, brief: str | None = None
+        self,
+        scene_id: str,
+        *,
+        expected_version: int,
+        brief: str | None = None,
+        heat: int | Unset | None = UNSET,
     ) -> Scene:
-        values = {} if brief is None else {"brief": brief}
+        values: dict[str, Any] = {} if brief is None else {"brief": brief}
+        if not isinstance(heat, Unset):
+            values["heat"] = heat
         return _scene(await self._edit(SceneRow, scene_id, expected_version, values, "scene"))
 
     async def add_revision(self, revision: SceneRevision) -> None:

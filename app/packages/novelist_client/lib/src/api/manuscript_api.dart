@@ -985,7 +985,7 @@ class ManuscriptApi {
     );
   }
 
-  /// Change a scene&#39;s brief
+  /// Change a scene&#39;s brief or heat
   /// 
   ///
   /// Parameters:

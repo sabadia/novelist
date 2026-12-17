@@ -13,6 +13,7 @@ part 'scene_summary.g.dart';
 /// Properties:
 /// * [brief] 
 /// * [chapterId] 
+/// * [heat] - How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.
 /// * [id] 
 /// * [ordinal] 
 /// * [revisionId] - Head revision of the prose; null before any.
@@ -25,6 +26,10 @@ abstract class SceneSummary implements Built<SceneSummary, SceneSummaryBuilder> 
 
   @BuiltValueField(wireName: r'chapter_id')
   String get chapterId;
+
+  /// How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.
+  @BuiltValueField(wireName: r'heat')
+  int? get heat;
 
   @BuiltValueField(wireName: r'id')
   String get id;
@@ -76,6 +81,11 @@ class _$SceneSummarySerializer implements PrimitiveSerializer<SceneSummary> {
     yield serializers.serialize(
       object.chapterId,
       specifiedType: const FullType(String),
+    );
+    yield r'heat';
+    yield object.heat == null ? null : serializers.serialize(
+      object.heat,
+      specifiedType: const FullType.nullable(int),
     );
     yield r'id';
     yield serializers.serialize(
@@ -140,6 +150,14 @@ class _$SceneSummarySerializer implements PrimitiveSerializer<SceneSummary> {
             specifiedType: const FullType(String),
           ) as String;
           result.chapterId = valueDes;
+          break;
+        case r'heat':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.heat = valueDes;
           break;
         case r'id':
           final valueDes = serializers.deserialize(

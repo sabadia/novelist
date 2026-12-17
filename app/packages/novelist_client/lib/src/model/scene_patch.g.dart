@@ -9,11 +9,13 @@ part of 'scene_patch.dart';
 class _$ScenePatch extends ScenePatch {
   @override
   final String? brief;
+  @override
+  final int? heat;
 
   factory _$ScenePatch([void Function(ScenePatchBuilder)? updates]) =>
       (ScenePatchBuilder()..update(updates))._build();
 
-  _$ScenePatch._({this.brief}) : super._();
+  _$ScenePatch._({this.brief, this.heat}) : super._();
   @override
   ScenePatch rebuild(void Function(ScenePatchBuilder) updates) =>
       (toBuilder()..update(updates)).build();
@@ -24,20 +26,23 @@ class _$ScenePatch extends ScenePatch {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is ScenePatch && brief == other.brief;
+    return other is ScenePatch && brief == other.brief && heat == other.heat;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, brief.hashCode);
+    _$hash = $jc(_$hash, heat.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'ScenePatch')..add('brief', brief))
+    return (newBuiltValueToStringHelper(r'ScenePatch')
+          ..add('brief', brief)
+          ..add('heat', heat))
         .toString();
   }
 }
@@ -49,6 +54,10 @@ class ScenePatchBuilder implements Builder<ScenePatch, ScenePatchBuilder> {
   String? get brief => _$this._brief;
   set brief(String? brief) => _$this._brief = brief;
 
+  int? _heat;
+  int? get heat => _$this._heat;
+  set heat(int? heat) => _$this._heat = heat;
+
   ScenePatchBuilder() {
     ScenePatch._defaults(this);
   }
@@ -57,6 +66,7 @@ class ScenePatchBuilder implements Builder<ScenePatch, ScenePatchBuilder> {
     final $v = _$v;
     if ($v != null) {
       _brief = $v.brief;
+      _heat = $v.heat;
       _$v = null;
     }
     return this;
@@ -79,6 +89,7 @@ class ScenePatchBuilder implements Builder<ScenePatch, ScenePatchBuilder> {
     final _$result = _$v ??
         _$ScenePatch._(
           brief: brief,
+          heat: heat,
         );
     replace(_$result);
     return _$result;

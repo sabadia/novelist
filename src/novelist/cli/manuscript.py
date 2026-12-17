@@ -69,12 +69,15 @@ def add_scene(
     novel_id: str,
     chapter_id: str,
     brief: Annotated[str, typer.Option(help="What happens in it.")] = "",
+    heat: Annotated[
+        int | None, typer.Option(min=0, max=4, help="How much it shows, 0 (none) to 4 (the peak).")
+    ] = None,
     json: Json = False,
 ) -> None:
     """Add a scene at the end of the last chapter and print its id."""
     path = f"{base(novel_id)}/chapters/{parse_id(chapter_id)}/scenes"
     emit(
-        api().request("POST", path, body={"brief": brief}).json(),
+        api().request("POST", path, body={"brief": brief, "heat": heat}).json(),
         as_json=json,
         text=lambda d: d["id"],
     )
@@ -92,13 +95,30 @@ def show_scene(novel_id: str, scene_id: str, json: Json = False) -> None:
 def edit_scene(
     novel_id: str,
     scene_id: str,
-    brief: Annotated[str, typer.Option(help="What happens in it.")],
+    brief: Annotated[str | None, typer.Option(help="What happens in it.")] = None,
+    heat: Annotated[
+        int | None, typer.Option(min=0, max=4, help="How much it shows, 0 (none) to 4 (the peak).")
+    ] = None,
+    clear_heat: Annotated[
+        bool, typer.Option("--clear-heat", help="Remove the planned heat.")
+    ] = False,
     if_match: IfMatch = None,
     json: Json = False,
 ) -> None:
-    """Change a scene's brief."""
+    """Change a scene's brief or its planned heat."""
+    body: dict[str, object] = {}
+    if brief is not None:
+        body["brief"] = brief
+    if heat is not None and clear_heat:
+        fail("Give --heat or --clear-heat, not both.", INVALID)
+    if heat is not None:
+        body["heat"] = heat
+    if clear_heat:
+        body["heat"] = None
+    if not body:
+        fail("Give at least one of --brief, --heat, --clear-heat.", INVALID)
     path = f"{base(novel_id)}/scenes/{parse_id(scene_id)}"
-    emit(api().write("PATCH", path, {"brief": brief}, if_match=if_match), as_json=json)
+    emit(api().write("PATCH", path, body, if_match=if_match), as_json=json)
 
 
 @text.command("show")

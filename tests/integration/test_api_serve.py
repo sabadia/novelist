@@ -64,7 +64,16 @@ async def test_the_operator_makes_a_token_and_the_served_api_accepts_then_refuse
             assert code == 0, out
             editor = json.loads(out)
             me = await http.get("/v1/me", headers={"Authorization": f"Bearer {owner}"})
-            assert me.json()["role"] == "owner"
+            assert me.json()["role"] == "owner" and me.json()["adult_content"] is False
+            code, out = await novelist(
+                env, "admin", "token", "create", "adult", "--role", "owner", "--adult-content",
+                "--json",
+            )  # fmt: skip
+            assert code == 0, out
+            allowed = await http.get(
+                "/v1/me", headers={"Authorization": f"Bearer {json.loads(out)['token']}"}
+            )
+            assert allowed.json()["adult_content"] is True  # no self-grant needed
             other = await http.get("/v1/me", headers={"Authorization": f"Bearer {editor['token']}"})
             assert other.json()["grants"] == {novel_id: "viewer"}
 

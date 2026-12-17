@@ -12,10 +12,15 @@ part 'scene_create.g.dart';
 ///
 /// Properties:
 /// * [brief] 
+/// * [heat] - How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.
 @BuiltValue()
 abstract class SceneCreate implements Built<SceneCreate, SceneCreateBuilder> {
   @BuiltValueField(wireName: r'brief')
   String? get brief;
+
+  /// How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.
+  @BuiltValueField(wireName: r'heat')
+  int? get heat;
 
   SceneCreate._();
 
@@ -48,6 +53,13 @@ class _$SceneCreateSerializer implements PrimitiveSerializer<SceneCreate> {
         specifiedType: const FullType(String),
       );
     }
+    if (object.heat != null) {
+      yield r'heat';
+      yield serializers.serialize(
+        object.heat,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
   }
 
   @override
@@ -78,6 +90,14 @@ class _$SceneCreateSerializer implements PrimitiveSerializer<SceneCreate> {
           ) as String?;
           if (valueDes == null) continue;
           result.brief = valueDes;
+          break;
+        case r'heat':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.heat = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -2785,6 +2785,20 @@
             "maxLength": 20000,
             "title": "Brief",
             "type": "string"
+          },
+          "heat": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.",
+            "title": "Heat"
           }
         },
         "title": "SceneCreate",
@@ -2803,6 +2817,20 @@
               }
             ],
             "title": "Brief"
+          },
+          "heat": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it. Send null to clear it.",
+            "title": "Heat"
           }
         },
         "title": "ScenePatch",
@@ -2817,6 +2845,18 @@
           "chapter_id": {
             "title": "Chapter Id",
             "type": "string"
+          },
+          "heat": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.",
+            "title": "Heat"
           },
           "id": {
             "title": "Id",
@@ -2854,6 +2894,7 @@
           "chapter_id",
           "ordinal",
           "brief",
+          "heat",
           "version",
           "revision_id"
         ],
@@ -2879,6 +2920,18 @@
           "chapter_id": {
             "title": "Chapter Id",
             "type": "string"
+          },
+          "heat": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much of the scene the page shows, from 0 (none) to 4 (the peak of the story); null for none planned. An explicit novel's writer is told it.",
+            "title": "Heat"
           },
           "id": {
             "title": "Id",
@@ -2920,6 +2973,7 @@
           "chapter_id",
           "ordinal",
           "brief",
+          "heat",
           "version",
           "revision_id",
           "words",
@@ -10241,7 +10295,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Change a scene's brief",
+        "summary": "Change a scene's brief or heat",
         "tags": [
           "manuscript"
         ]
