@@ -394,14 +394,29 @@ async def _check(
     return converted.assertions, blocking, review, converted.dropped, len(advisory)
 
 
-def draft_problems(text: str, inputs: SceneInputs, base: DraftLimits) -> tuple[DraftProblem, ...]:
-    """The draft guard for this scene: the novel's word range and dialogue format."""
+HEAT_NEEDING_REGISTER = 3
+"""A scene planned at this heat or more must use the operator's register words, if there are any."""
+
+
+def draft_problems(
+    text: str, inputs: SceneInputs, base: DraftLimits, services: Services
+) -> tuple[DraftProblem, ...]:
+    """The draft guard for this scene: the novel's word range and dialogue format, and, for a scene
+    planned at heat 3 or more in an explicit novel, the register words of the operator's pack (a
+    scene that fades out instead of being written does not use them)."""
     content = inputs.novel.content
+    heat = inputs.scene.heat
+    register = (
+        services.packs.lexicon(content, inputs.novel.language)
+        if heat is not None and heat >= HEAT_NEEDING_REGISTER
+        else ()
+    )
     return check_draft(
         text,
         inputs.novel.language,
         limits_for(content, base, inputs.chapter_scenes),
         script_dialogue=content.dialogue_format is DialogueFormat.SCRIPT,
+        register=register,
     )
 
 
@@ -441,9 +456,9 @@ async def refine(
             addendum=genre.addendum(services, inputs.novel, Role.EDITOR),
         )
         repairs += 1
-        if not draft_problems(revised.prose, inputs, cfg.draft_limits) and not await floor.inspect(
-            services, inputs.novel, revised.prose, job_id
-        ):
+        if not draft_problems(
+            revised.prose, inputs, cfg.draft_limits, services
+        ) and not await floor.inspect(services, inputs.novel, revised.prose, job_id):
             text = revised.prose  # a repair that is not a scene, or breaks the floor, is dropped
 
 
@@ -511,7 +526,9 @@ async def draft_scene(
             stable_prefix=context.prefix,
             addendum=genre.addendum(services, inputs.novel, Role.NOVELIST),
         )
-        problems = [p.value for p in draft_problems(result.prose, inputs, cfg.draft_limits)]
+        problems = [
+            p.value for p in draft_problems(result.prose, inputs, cfg.draft_limits, services)
+        ]
         if problems:
             continue
         refused = await floor.inspect(services, inputs.novel, result.prose, job_id)

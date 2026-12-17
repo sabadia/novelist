@@ -153,7 +153,7 @@ async def _propose_one(
             addendum=genre.addendum(services, inputs.novel, Role.EDITOR),
         )
         if (
-            not draft_problems(result.prose, inputs, cfg.draft_limits)
+            not draft_problems(result.prose, inputs, cfg.draft_limits, services)
             and within_bounds(text, result.prose)
             and result.prose.strip() != text.strip()
             and not await floor.inspect(services, inputs.novel, result.prose, job_id)

@@ -130,7 +130,13 @@ novelist = "Extra notes for the drafting role."
 ```
 
 Text in your files is added after the shipped text. `lexicon` and `samples` reach only the drafting
-and editing roles. A file with a field this version does not know stops the worker with
+and editing roles.
+
+`lexicon` is also a **register check**. A scene planned at heat 3 or 4 in an explicit novel must use
+at least three different entries of your lexicon (all of them, if you list fewer than three); a
+draft that uses fewer is a scene that faded out instead of being written, and the attempt fails
+(`draft.faded`) and is regenerated. Entries match as lower-case stems, so a stem catches its
+inflections. With an empty lexicon, which is what ships, the check is off. A file with a field this version does not know stops the worker with
 `config.genre_pack_invalid`. **Keep that directory out of version control**: `/genre-packs/` and
 `*.private.toml` are already git-ignored.
 

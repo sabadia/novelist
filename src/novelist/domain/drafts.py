@@ -8,6 +8,7 @@ checks run on every draft and every revision. They report stable codes and never
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -23,6 +24,7 @@ class DraftProblem(StrEnum):
     NOTICE = "draft.notice_or_refusal"
     FORMATTING = "draft.not_plain_prose"
     NO_SCRIPT_DIALOGUE = "draft.no_script_dialogue"
+    FADED = "draft.faded"
 
 
 class DraftLimits(BaseModel):
@@ -86,12 +88,24 @@ def opens_with_refusal(text: str) -> bool:
     return _REFUSAL.search(text) is not None
 
 
+REGISTER_HITS = 3
+"""How many of the operator's register words a scene at heat 3 or more must use (fewer if the list
+is shorter)."""
+
+
+def register_hits(text: str, register: Sequence[str]) -> int:
+    """How many distinct entries of ``register`` the text contains, matched as lower-case stems."""
+    folded = text.casefold()
+    return sum(1 for entry in set(register) if entry.strip() and entry.strip().casefold() in folded)
+
+
 def check_draft(
     text: str,
     language: Language,
     limits: DraftLimits | None = None,
     *,
     script_dialogue: bool = False,
+    register: Sequence[str] = (),
 ) -> tuple[DraftProblem, ...]:
     limits = limits or DraftLimits()
     found: list[DraftProblem] = []
@@ -109,4 +123,7 @@ def check_draft(
         found.append(DraftProblem.FORMATTING)
     if script_dialogue and words >= _SCRIPT_MIN_WORDS and not _SCRIPT_LINE.search(text):
         found.append(DraftProblem.NO_SCRIPT_DIALOGUE)
+    wanted = [r for r in set(register) if r.strip()]
+    if wanted and register_hits(text, wanted) < min(REGISTER_HITS, len(wanted)):
+        found.append(DraftProblem.FADED)
     return tuple(found)
