@@ -1146,5 +1146,74 @@
   },
   "exportSaveFailed": "The file could not be saved.",
   "exportsGo": "Go to exports",
-  "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time."
+  "tokenNotSaved": "Your token could not be saved on this device, so you will need to sign in again next time.",
+  "navAdmin": "Admin",
+  "adminAccess": "Access",
+  "adminOwnerOnly": "Administration needs an owner token.",
+  "accessHint": "Tokens decide who can use this server and which novels they reach. A token's secret is shown once, when it is made.",
+  "tokenNew": "New token",
+  "tokenPair": "Pair a device",
+  "tokenName": "Name",
+  "tokenNameHint": "What it is for, for example “phone”",
+  "tokenRole": "Role",
+  "tokenExpiry": "Stops working after this many days (empty: never)",
+  "tokenExpiryInvalid": "A whole number of days from 1 to 3650.",
+  "tokenNameRequired": "Give it a name.",
+  "tokenAdultOption": "May see and write explicit novels",
+  "tokenRevoked": "Revoked",
+  "tokenThis": "This device",
+  "tokenExpires": "Expires {when}",
+  "@tokenExpires": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenNoExpiry": "Does not expire",
+  "tokenReaches": "{count, plural, =0{Reaches no novel} =1{Reaches 1 novel} other{Reaches {count} novels}}",
+  "@tokenReaches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tokenReachesAll": "Reaches every novel",
+  "tokenRevoke": "Revoke",
+  "tokenRevokeConfirm": "Revoke “{name}”? It stops working at once and cannot be turned back on.",
+  "@tokenRevokeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenSecretTitle": "Copy the token now",
+  "tokenSecretHint": "This is the only time it is shown. Keep it somewhere safe: anyone who has it has this access.",
+  "tokenCopy": "Copy",
+  "tokenCopied": "Copied",
+  "pairTitle": "Pair a device",
+  "pairHint": "A code that works once, within ten minutes. On the other device, sign in with a pairing code.",
+  "pairCode": "Pairing code",
+  "pairQr": "The link for a QR code: the server and the code",
+  "pairExpires": "Works once, until {when}.",
+  "@pairExpires": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "grantsTitle": "Access to novels",
+  "grantsOpen": "Novels",
+  "grantsNone": "None: this token reaches no novel.",
+  "grantsAll": "An owner token reaches every novel.",
+  "grantAdd": "Add",
+  "grantRemove": "Remove",
+  "grantNovel": "Novel",
+  "tokenAdultAllowed": "Explicit novels allowed",
+  "tokenAdultNot": "Explicit novels not allowed",
+  "tokensNone": "No tokens.",
+  "adminTitle": "Administration"
 }

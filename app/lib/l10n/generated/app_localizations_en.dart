@@ -1950,4 +1950,145 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tokenNotSaved =>
       'Your token could not be saved on this device, so you will need to sign in again next time.';
+
+  @override
+  String get navAdmin => 'Admin';
+
+  @override
+  String get adminAccess => 'Access';
+
+  @override
+  String get adminOwnerOnly => 'Administration needs an owner token.';
+
+  @override
+  String get accessHint =>
+      'Tokens decide who can use this server and which novels they reach. A token\'s secret is shown once, when it is made.';
+
+  @override
+  String get tokenNew => 'New token';
+
+  @override
+  String get tokenPair => 'Pair a device';
+
+  @override
+  String get tokenName => 'Name';
+
+  @override
+  String get tokenNameHint => 'What it is for, for example “phone”';
+
+  @override
+  String get tokenRole => 'Role';
+
+  @override
+  String get tokenExpiry => 'Stops working after this many days (empty: never)';
+
+  @override
+  String get tokenExpiryInvalid => 'A whole number of days from 1 to 3650.';
+
+  @override
+  String get tokenNameRequired => 'Give it a name.';
+
+  @override
+  String get tokenAdultOption => 'May see and write explicit novels';
+
+  @override
+  String get tokenRevoked => 'Revoked';
+
+  @override
+  String get tokenThis => 'This device';
+
+  @override
+  String tokenExpires(String when) {
+    return 'Expires $when';
+  }
+
+  @override
+  String get tokenNoExpiry => 'Does not expire';
+
+  @override
+  String tokenReaches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reaches $count novels',
+      one: 'Reaches 1 novel',
+      zero: 'Reaches no novel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tokenReachesAll => 'Reaches every novel';
+
+  @override
+  String get tokenRevoke => 'Revoke';
+
+  @override
+  String tokenRevokeConfirm(String name) {
+    return 'Revoke “$name”? It stops working at once and cannot be turned back on.';
+  }
+
+  @override
+  String get tokenSecretTitle => 'Copy the token now';
+
+  @override
+  String get tokenSecretHint =>
+      'This is the only time it is shown. Keep it somewhere safe: anyone who has it has this access.';
+
+  @override
+  String get tokenCopy => 'Copy';
+
+  @override
+  String get tokenCopied => 'Copied';
+
+  @override
+  String get pairTitle => 'Pair a device';
+
+  @override
+  String get pairHint =>
+      'A code that works once, within ten minutes. On the other device, sign in with a pairing code.';
+
+  @override
+  String get pairCode => 'Pairing code';
+
+  @override
+  String get pairQr => 'The link for a QR code: the server and the code';
+
+  @override
+  String pairExpires(String when) {
+    return 'Works once, until $when.';
+  }
+
+  @override
+  String get grantsTitle => 'Access to novels';
+
+  @override
+  String get grantsOpen => 'Novels';
+
+  @override
+  String get grantsNone => 'None: this token reaches no novel.';
+
+  @override
+  String get grantsAll => 'An owner token reaches every novel.';
+
+  @override
+  String get grantAdd => 'Add';
+
+  @override
+  String get grantRemove => 'Remove';
+
+  @override
+  String get grantNovel => 'Novel';
+
+  @override
+  String get tokenAdultAllowed => 'Explicit novels allowed';
+
+  @override
+  String get tokenAdultNot => 'Explicit novels not allowed';
+
+  @override
+  String get tokensNone => 'No tokens.';
+
+  @override
+  String get adminTitle => 'Administration';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:novelist_app/features/admin/admin_page.dart';
 import 'package:novelist_app/features/auth/connect_page.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/features/novels/novel_page.dart';
@@ -47,6 +48,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               sceneId: state.uri.queryParameters['scene'],
               jobId: state.uri.queryParameters['job'],
             ),
+          ),
+          GoRoute(
+            path: '/admin',
+            redirect: (context, state) => '/admin/access',
+          ),
+          GoRoute(
+            path: '/admin/:section',
+            builder: (context, state) =>
+                AdminPage(section: state.pathParameters['section']!),
           ),
           GoRoute(
             path: '/settings',

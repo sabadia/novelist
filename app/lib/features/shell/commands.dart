@@ -51,6 +51,12 @@ final destinations = <Destination>[
     label: (l10n) => l10n.navNovels,
   ),
   Destination(
+    path: '/admin',
+    icon: LucideIcons.shield,
+    label: (l10n) => l10n.navAdmin,
+    minRole: Role.owner,
+  ),
+  Destination(
     path: '/settings',
     icon: LucideIcons.settings,
     label: (l10n) => l10n.navSettings,
