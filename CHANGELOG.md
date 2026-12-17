@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.1](https://github.com/sabadia/novelist/compare/v1.3.0...v1.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **app:** open in English when the device's language is not one the app has ([#383](https://github.com/sabadia/novelist/issues/383)) ([044c607](https://github.com/sabadia/novelist/commit/044c6075e3331ba369d968c94e7dbee2c32c10949b13682b60fba8fe0d72f550))
+* **app:** reach and press every control from the keyboard ([#379](https://github.com/sabadia/novelist/issues/379)) ([34bf731](https://github.com/sabadia/novelist/commit/34bf7313c50eac9463d53acb0a062911aafdd825546226355ae546ccf07dc8cc))
+* **ci:** the Android job of a release no longer fails on SIGPIPE, and the apps can be rebuilt alone ([#376](https://github.com/sabadia/novelist/issues/376)) ([b6f5812](https://github.com/sabadia/novelist/commit/b6f5812fcb172bbfa894b33c9fe0e2cc55c35b38cf5f1a04bb51cf1b0492440b))
+* **ci:** verify the APK signature with the newest apksigner only ([#378](https://github.com/sabadia/novelist/issues/378)) ([ddfdf91](https://github.com/sabadia/novelist/commit/ddfdf91948332dc34c73d55d717f70fc595286b0ec56792e2c62687693c9751b))
+
+
+### Documentation
+
+* a complete, current documentation set, fact-checked by two independent reviewers ([#385](https://github.com/sabadia/novelist/issues/385)) ([979457b](https://github.com/sabadia/novelist/commit/979457bd1e17612be26f44f2ee1f9ae89a1583e4e5e253b2c6a40a22fd8ae546))
+* **app:** say what 1.3.0 shipped and what is still unchecked ([#380](https://github.com/sabadia/novelist/issues/380)) ([6f8cb02](https://github.com/sabadia/novelist/commit/6f8cb023be7254944f7371f6b4a9c60bdf08cfbf93ed8d7f963c092bddc8e19a))
+* say that CI guards the REST contract, not the command line ([#386](https://github.com/sabadia/novelist/issues/386)) ([88e73e9](https://github.com/sabadia/novelist/commit/88e73e9b17bdd6baf486007c3b6dacf394b838008a8f61371f32c8e4166a6360))
+
 ## [1.3.0](https://github.com/sabadia/novelist/compare/v1.2.0...v1.3.0) (2026-12-17)
 
 
