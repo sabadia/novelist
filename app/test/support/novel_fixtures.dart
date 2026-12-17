@@ -7,6 +7,7 @@ Map<String, Object?> novelJson({
   String premise = 'A keeper, a ferry and a curfew.',
   String styleGuide = 'Close third person, past tense.',
   int version = 3,
+  Map<String, Object?>? content,
 }) => {
   'id': id,
   'title': title,
@@ -15,7 +16,7 @@ Map<String, Object?> novelJson({
   'style_guide': styleGuide,
   'world_rules': <String>[],
   'arcs': <String>[],
-  'content': contentJson(),
+  'content': content ?? contentJson(),
   'version': version,
 };
 
@@ -38,6 +39,7 @@ Map<String, Object?> sceneJson(
   int ordinal, {
   bool written = true,
   bool stale = false,
+  int? heat,
 }) => {
   'id': '22222222-2222-4222-8222-22222222222$ordinal',
   'chapter_id': '33333333-3333-4333-8333-333333333331',
@@ -45,6 +47,7 @@ Map<String, Object?> sceneJson(
   'brief': 'brief $ordinal',
   'revision_id': written ? '44444444-4444-4444-8444-44444444444$ordinal' : null,
   'stale': stale,
+  'heat': heat,
   'version': 1,
 };
 
@@ -52,9 +55,11 @@ Map<String, Object?> outlineJson({
   int written = 3,
   int unwritten = 1,
   int stale = 1,
+  int? heat,
 }) {
   final scenes = <Map<String, Object?>>[
-    for (var i = 0; i < written; i++) sceneJson(i, stale: i < stale),
+    for (var i = 0; i < written; i++)
+      sceneJson(i, stale: i < stale, heat: heat),
     for (var i = 0; i < unwritten; i++) sceneJson(written + i, written: false),
   ];
   return {
@@ -210,3 +215,16 @@ const jobId = '55555555-5555-4555-8555-555555555555';
 
 Map<String, Object?> jobUsageJson({String total = '0.120000'}) =>
     usageJson(total: total, words: 0)..['usd_per_thousand_words'] = null;
+
+/// An explicit novel's content profile.
+Map<String, Object?> explicitContentJson({
+  List<String> lanes = const ['household'],
+  int minAge = 21,
+}) => {
+  'genre': 'erotica',
+  'rating': 'explicit',
+  'form': 'serial',
+  'lanes': lanes,
+  'dialogue_format': 'quoted',
+  'min_age': minAge,
+};

@@ -83,12 +83,13 @@ class FakeServer implements HttpClientAdapter {
     String role = 'owner',
     String name = 'Ada',
     Map<String, String> grants = const {},
+    bool adultContent = false,
   }) => {
     'token_id': 'tok-1',
     'name': name,
     'role': role,
     'grants': grants,
-    'adult_content': false,
+    'adult_content': adultContent,
   };
 
   @override

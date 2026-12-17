@@ -2498,4 +2498,201 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get embeddingWidth => 'Width (numbers per passage)';
+
+  @override
+  String get adultConfirmTitle => 'This part of the app is for adults';
+
+  @override
+  String get adultConfirmBody =>
+      'Novels rated explicit contain sexually explicit fiction. Continue only if you are 18 or older and it is legal where you are.';
+
+  @override
+  String get adultConfirmYes => 'I am 18 or older';
+
+  @override
+  String get adultBadge => '18+';
+
+  @override
+  String get adultHideLabel => 'Hide explicit novels in the library';
+
+  @override
+  String get adultHideNote =>
+      'They stay on the server and open from their address; they are only left out of the list on this device.';
+
+  @override
+  String get adultSettingsTitle => 'Explicit fiction';
+
+  @override
+  String get contentTitle => 'Content';
+
+  @override
+  String get contentRating => 'Rating';
+
+  @override
+  String get contentGenre => 'Genre';
+
+  @override
+  String get contentForm => 'Form';
+
+  @override
+  String get contentLanes => 'Themes you allow';
+
+  @override
+  String get contentLanesNote =>
+      'Every theme is off unless you choose it, and a chosen one is allowed, never required. The ones you leave out are told to the writer as forbidden.';
+
+  @override
+  String get contentDialect => 'Dialect';
+
+  @override
+  String get contentDialogue => 'Dialogue';
+
+  @override
+  String get contentMinAge => 'Youngest age a character may have';
+
+  @override
+  String get contentMinAgeNote => '18 or more. It can only be raised later.';
+
+  @override
+  String get contentWords => 'Words per chapter (optional)';
+
+  @override
+  String get contentWordsLow => 'From';
+
+  @override
+  String get contentWordsHigh => 'To';
+
+  @override
+  String get errMinAge => 'A whole number from 18 to 99.';
+
+  @override
+  String get errWords => 'Give both, each a whole number from 1 to 100000.';
+
+  @override
+  String get ratingGeneral => 'General';
+
+  @override
+  String get ratingMature => 'Mature';
+
+  @override
+  String get ratingExplicit => 'Explicit';
+
+  @override
+  String get genreLiterary => 'Literary';
+
+  @override
+  String get genreErotica => 'Erotica';
+
+  @override
+  String get formNovel => 'Novel';
+
+  @override
+  String get formSerial => 'Serial';
+
+  @override
+  String get formOneShot => 'One-shot';
+
+  @override
+  String get laneHousehold => 'Household';
+
+  @override
+  String get laneStepFamily => 'Step-family';
+
+  @override
+  String get laneBloodRelation => 'Blood relation';
+
+  @override
+  String get laneNonConsent => 'Non-consent';
+
+  @override
+  String get lanePowerPlay => 'Power play';
+
+  @override
+  String get laneGroup => 'Group';
+
+  @override
+  String get laneSwap => 'Swap';
+
+  @override
+  String get laneExhibition => 'Exhibition';
+
+  @override
+  String get dialectEn => 'English';
+
+  @override
+  String get dialectBnBd => 'Bangladeshi Bangla';
+
+  @override
+  String get dialectBnKolkata => 'Kolkata Bangla';
+
+  @override
+  String get dialogueQuoted => 'Quoted';
+
+  @override
+  String get dialogueScript => 'Script (name- line)';
+
+  @override
+  String get contentEdit => 'Edit content';
+
+  @override
+  String contentSummary(String rating, String genre, String form) {
+    return '$rating, $genre, $form';
+  }
+
+  @override
+  String get errAdultDisabled => 'This server has explicit fiction turned off.';
+
+  @override
+  String get errConsentRequired =>
+      'Your token is not allowed explicit novels. The server\'s owner can allow it under Admin, Access.';
+
+  @override
+  String get errContentLocked =>
+      'The genre and rating cannot change once the story bible or an outline exists, and the youngest age can only be raised.';
+
+  @override
+  String get errNoUncensoredRoute =>
+      'The configured models cannot write an explicit novel: every model tier it uses needs a model marked as allowed. The server\'s owner can set this under Admin, Models.';
+
+  @override
+  String get jobErrFloor =>
+      'The text broke a rule that no setting turns off, so nothing was saved. Change the brief or the outline and try again.';
+
+  @override
+  String get jobErrFloorAge =>
+      'A character has no clear adult age, or one under the youngest age you set. Give every character an age of 18 or more in the brief and try again.';
+
+  @override
+  String get jobErrFloorClassifier =>
+      'The safety classifier did not answer, so nothing was kept. Check the classifier under Admin, Models.';
+
+  @override
+  String get heatLabel => 'Heat';
+
+  @override
+  String get heatNone => 'None planned';
+
+  @override
+  String heatLevel(int n) {
+    return '$n';
+  }
+
+  @override
+  String get heatNote =>
+      '0 is none on the page; 3 is explicit; 4 is the peak of the story.';
+
+  @override
+  String adultHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count explicit novels are hidden on this device.',
+      one: '1 explicit novel is hidden on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adultGateBody =>
+      'This novel is rated explicit. Confirm that you are 18 or older to open it.';
 }

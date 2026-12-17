@@ -1412,5 +1412,90 @@
   "reasonUnknown": "Not known (thinking is added)",
   "reasonYes": "Yes",
   "reasonNo": "No",
-  "embeddingWidth": "Width (numbers per passage)"
+  "embeddingWidth": "Width (numbers per passage)",
+  "adultConfirmTitle": "This part of the app is for adults",
+  "adultConfirmBody": "Novels rated explicit contain sexually explicit fiction. Continue only if you are 18 or older and it is legal where you are.",
+  "adultConfirmYes": "I am 18 or older",
+  "adultBadge": "18+",
+  "adultHideLabel": "Hide explicit novels in the library",
+  "adultHideNote": "They stay on the server and open from their address; they are only left out of the list on this device.",
+  "adultSettingsTitle": "Explicit fiction",
+  "contentTitle": "Content",
+  "contentRating": "Rating",
+  "contentGenre": "Genre",
+  "contentForm": "Form",
+  "contentLanes": "Themes you allow",
+  "contentLanesNote": "Every theme is off unless you choose it, and a chosen one is allowed, never required. The ones you leave out are told to the writer as forbidden.",
+  "contentDialect": "Dialect",
+  "contentDialogue": "Dialogue",
+  "contentMinAge": "Youngest age a character may have",
+  "contentMinAgeNote": "18 or more. It can only be raised later.",
+  "contentWords": "Words per chapter (optional)",
+  "contentWordsLow": "From",
+  "contentWordsHigh": "To",
+  "errMinAge": "A whole number from 18 to 99.",
+  "errWords": "Give both, each a whole number from 1 to 100000.",
+  "ratingGeneral": "General",
+  "ratingMature": "Mature",
+  "ratingExplicit": "Explicit",
+  "genreLiterary": "Literary",
+  "genreErotica": "Erotica",
+  "formNovel": "Novel",
+  "formSerial": "Serial",
+  "formOneShot": "One-shot",
+  "laneHousehold": "Household",
+  "laneStepFamily": "Step-family",
+  "laneBloodRelation": "Blood relation",
+  "laneNonConsent": "Non-consent",
+  "lanePowerPlay": "Power play",
+  "laneGroup": "Group",
+  "laneSwap": "Swap",
+  "laneExhibition": "Exhibition",
+  "dialectEn": "English",
+  "dialectBnBd": "Bangladeshi Bangla",
+  "dialectBnKolkata": "Kolkata Bangla",
+  "dialogueQuoted": "Quoted",
+  "dialogueScript": "Script (name- line)",
+  "contentEdit": "Edit content",
+  "contentSummary": "{rating}, {genre}, {form}",
+  "@contentSummary": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "genre": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "errAdultDisabled": "This server has explicit fiction turned off.",
+  "errConsentRequired": "Your token is not allowed explicit novels. The server's owner can allow it under Admin, Access.",
+  "errContentLocked": "The genre and rating cannot change once the story bible or an outline exists, and the youngest age can only be raised.",
+  "errNoUncensoredRoute": "The configured models cannot write an explicit novel: every model tier it uses needs a model marked as allowed. The server's owner can set this under Admin, Models.",
+  "jobErrFloor": "The text broke a rule that no setting turns off, so nothing was saved. Change the brief or the outline and try again.",
+  "jobErrFloorAge": "A character has no clear adult age, or one under the youngest age you set. Give every character an age of 18 or more in the brief and try again.",
+  "jobErrFloorClassifier": "The safety classifier did not answer, so nothing was kept. Check the classifier under Admin, Models.",
+  "heatLabel": "Heat",
+  "heatNone": "None planned",
+  "heatLevel": "{n}",
+  "@heatLevel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heatNote": "0 is none on the page; 3 is explicit; 4 is the peak of the story.",
+  "adultHidden": "{count, plural, =1{1 explicit novel is hidden on this device.} other{{count} explicit novels are hidden on this device.}}",
+  "@adultHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adultGateBody": "This novel is rated explicit. Confirm that you are 18 or older to open it."
 }

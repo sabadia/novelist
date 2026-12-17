@@ -4456,6 +4456,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Width (numbers per passage)'**
   String get embeddingWidth;
+
+  /// No description provided for @adultConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This part of the app is for adults'**
+  String get adultConfirmTitle;
+
+  /// No description provided for @adultConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Novels rated explicit contain sexually explicit fiction. Continue only if you are 18 or older and it is legal where you are.'**
+  String get adultConfirmBody;
+
+  /// No description provided for @adultConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 18 or older'**
+  String get adultConfirmYes;
+
+  /// No description provided for @adultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'18+'**
+  String get adultBadge;
+
+  /// No description provided for @adultHideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide explicit novels in the library'**
+  String get adultHideLabel;
+
+  /// No description provided for @adultHideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay on the server and open from their address; they are only left out of the list on this device.'**
+  String get adultHideNote;
+
+  /// No description provided for @adultSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit fiction'**
+  String get adultSettingsTitle;
+
+  /// No description provided for @contentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get contentTitle;
+
+  /// No description provided for @contentRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get contentRating;
+
+  /// No description provided for @contentGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get contentGenre;
+
+  /// No description provided for @contentForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get contentForm;
+
+  /// No description provided for @contentLanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes you allow'**
+  String get contentLanes;
+
+  /// No description provided for @contentLanesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every theme is off unless you choose it, and a chosen one is allowed, never required. The ones you leave out are told to the writer as forbidden.'**
+  String get contentLanesNote;
+
+  /// No description provided for @contentDialect.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialect'**
+  String get contentDialect;
+
+  /// No description provided for @contentDialogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialogue'**
+  String get contentDialogue;
+
+  /// No description provided for @contentMinAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Youngest age a character may have'**
+  String get contentMinAge;
+
+  /// No description provided for @contentMinAgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'18 or more. It can only be raised later.'**
+  String get contentMinAgeNote;
+
+  /// No description provided for @contentWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words per chapter (optional)'**
+  String get contentWords;
+
+  /// No description provided for @contentWordsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get contentWordsLow;
+
+  /// No description provided for @contentWordsHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get contentWordsHigh;
+
+  /// No description provided for @errMinAge.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number from 18 to 99.'**
+  String get errMinAge;
+
+  /// No description provided for @errWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Give both, each a whole number from 1 to 100000.'**
+  String get errWords;
+
+  /// No description provided for @ratingGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get ratingGeneral;
+
+  /// No description provided for @ratingMature.
+  ///
+  /// In en, this message translates to:
+  /// **'Mature'**
+  String get ratingMature;
+
+  /// No description provided for @ratingExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit'**
+  String get ratingExplicit;
+
+  /// No description provided for @genreLiterary.
+  ///
+  /// In en, this message translates to:
+  /// **'Literary'**
+  String get genreLiterary;
+
+  /// No description provided for @genreErotica.
+  ///
+  /// In en, this message translates to:
+  /// **'Erotica'**
+  String get genreErotica;
+
+  /// No description provided for @formNovel.
+  ///
+  /// In en, this message translates to:
+  /// **'Novel'**
+  String get formNovel;
+
+  /// No description provided for @formSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial'**
+  String get formSerial;
+
+  /// No description provided for @formOneShot.
+  ///
+  /// In en, this message translates to:
+  /// **'One-shot'**
+  String get formOneShot;
+
+  /// No description provided for @laneHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Household'**
+  String get laneHousehold;
+
+  /// No description provided for @laneStepFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Step-family'**
+  String get laneStepFamily;
+
+  /// No description provided for @laneBloodRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood relation'**
+  String get laneBloodRelation;
+
+  /// No description provided for @laneNonConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-consent'**
+  String get laneNonConsent;
+
+  /// No description provided for @lanePowerPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Power play'**
+  String get lanePowerPlay;
+
+  /// No description provided for @laneGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get laneGroup;
+
+  /// No description provided for @laneSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get laneSwap;
+
+  /// No description provided for @laneExhibition.
+  ///
+  /// In en, this message translates to:
+  /// **'Exhibition'**
+  String get laneExhibition;
+
+  /// No description provided for @dialectEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get dialectEn;
+
+  /// No description provided for @dialectBnBd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangladeshi Bangla'**
+  String get dialectBnBd;
+
+  /// No description provided for @dialectBnKolkata.
+  ///
+  /// In en, this message translates to:
+  /// **'Kolkata Bangla'**
+  String get dialectBnKolkata;
+
+  /// No description provided for @dialogueQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted'**
+  String get dialogueQuoted;
+
+  /// No description provided for @dialogueScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script (name- line)'**
+  String get dialogueScript;
+
+  /// No description provided for @contentEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit content'**
+  String get contentEdit;
+
+  /// No description provided for @contentSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating}, {genre}, {form}'**
+  String contentSummary(String rating, String genre, String form);
+
+  /// No description provided for @errAdultDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has explicit fiction turned off.'**
+  String get errAdultDisabled;
+
+  /// No description provided for @errConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your token is not allowed explicit novels. The server\'s owner can allow it under Admin, Access.'**
+  String get errConsentRequired;
+
+  /// No description provided for @errContentLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The genre and rating cannot change once the story bible or an outline exists, and the youngest age can only be raised.'**
+  String get errContentLocked;
+
+  /// No description provided for @errNoUncensoredRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'The configured models cannot write an explicit novel: every model tier it uses needs a model marked as allowed. The server\'s owner can set this under Admin, Models.'**
+  String get errNoUncensoredRoute;
+
+  /// No description provided for @jobErrFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'The text broke a rule that no setting turns off, so nothing was saved. Change the brief or the outline and try again.'**
+  String get jobErrFloor;
+
+  /// No description provided for @jobErrFloorAge.
+  ///
+  /// In en, this message translates to:
+  /// **'A character has no clear adult age, or one under the youngest age you set. Give every character an age of 18 or more in the brief and try again.'**
+  String get jobErrFloorAge;
+
+  /// No description provided for @jobErrFloorClassifier.
+  ///
+  /// In en, this message translates to:
+  /// **'The safety classifier did not answer, so nothing was kept. Check the classifier under Admin, Models.'**
+  String get jobErrFloorClassifier;
+
+  /// No description provided for @heatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat'**
+  String get heatLabel;
+
+  /// No description provided for @heatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None planned'**
+  String get heatNone;
+
+  /// No description provided for @heatLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}'**
+  String heatLevel(int n);
+
+  /// No description provided for @heatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'0 is none on the page; 3 is explicit; 4 is the peak of the story.'**
+  String get heatNote;
+
+  /// No description provided for @adultHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 explicit novel is hidden on this device.} other{{count} explicit novels are hidden on this device.}}'**
+  String adultHidden(int count);
+
+  /// No description provided for @adultGateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This novel is rated explicit. Confirm that you are 18 or older to open it.'**
+  String get adultGateBody;
 }
 
 class _AppLocalizationsDelegate

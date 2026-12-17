@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show Options;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/core/branch.dart';
@@ -66,29 +67,58 @@ class ManuscriptRepository {
     String novelId,
     String chapterId, {
     required String brief,
+    int? heat,
   }) async {
     final response = await guard(
       () => _m.manuscriptCreateScene(
         novelId: novelId,
         chapterId: chapterId,
-        sceneCreate: SceneCreate((b) => b..brief = brief),
+        sceneCreate: SceneCreate(
+          (b) => b
+            ..brief = brief
+            ..heat = heat,
+        ),
       ),
     );
     return response.data!;
   }
 
+  /// Changes a scene's brief and, when [heat] or [clearHeat] is given, its
+  /// heat (0 to 4). The generated client leaves out a null field, but the
+  /// server clears the heat only on an explicit `null`, so that one case is
+  /// sent through the client's own HTTP connection.
   Future<SceneSummary> editScene(
     String novelId,
     String sceneId, {
     required int version,
     required String brief,
+    int? heat,
+    bool clearHeat = false,
   }) async {
+    if (clearHeat) {
+      final response = await guard(
+        () => _api.dio.patch<Object?>(
+          '/v1/novels/$novelId/scenes/$sceneId',
+          data: {'brief': brief, 'heat': null},
+          queryParameters: {'branch': ?_branches[novelId]},
+          options: Options(headers: {'If-Match': '"$version"'}),
+        ),
+      );
+      return _api.client.serializers.deserializeWith(
+        SceneSummary.serializer,
+        response.data,
+      )!;
+    }
     final response = await guard(
       () => _m.manuscriptPatchScene(
         novelId: novelId,
         sceneId: sceneId,
         ifMatch: '"$version"',
-        scenePatch: ScenePatch((b) => b..brief = brief),
+        scenePatch: ScenePatch(
+          (b) => b
+            ..brief = brief
+            ..heat = heat,
+        ),
         branch: _branches[novelId],
       ),
     );

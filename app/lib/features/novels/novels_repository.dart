@@ -44,6 +44,7 @@ class NovelsRepository {
     required String language,
     required String premise,
     required String styleGuide,
+    ContentProfile? content,
   }) async {
     final response = await guard(
       () => _api.client.getNovelsApi().novelsCreateNovel(
@@ -54,7 +55,8 @@ class NovelsRepository {
                 ? NovelCreateLanguageEnum.bn
                 : NovelCreateLanguageEnum.en
             ..premise = premise
-            ..styleGuide = styleGuide,
+            ..styleGuide = styleGuide
+            ..content = content?.toBuilder(),
         ),
       ),
     );
@@ -69,6 +71,7 @@ class NovelsRepository {
     String? title,
     String? premise,
     String? styleGuide,
+    ContentProfile? content,
   }) async {
     final response = await guard(
       () => _api.client.getNovelsApi().novelsPatchNovel(
@@ -78,7 +81,8 @@ class NovelsRepository {
           (b) => b
             ..title = title
             ..premise = premise
-            ..styleGuide = styleGuide,
+            ..styleGuide = styleGuide
+            ..content = content?.toBuilder(),
         ),
       ),
     );

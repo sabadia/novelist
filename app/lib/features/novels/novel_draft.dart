@@ -1,3 +1,4 @@
+import 'package:novelist_app/features/adult/content_draft.dart';
 import 'package:novelist_app/features/novels/limits.dart';
 
 /// What the novel form holds.
@@ -7,6 +8,7 @@ class NovelDraft {
     this.language = 'en',
     this.premise = '',
     this.styleGuide = '',
+    this.content,
   });
 
   final String title;
@@ -15,6 +17,9 @@ class NovelDraft {
   final String language;
   final String premise;
   final String styleGuide;
+
+  /// The content settings; null where the form does not offer them.
+  final ContentDraft? content;
 }
 
 /// Why a field cannot be sent.

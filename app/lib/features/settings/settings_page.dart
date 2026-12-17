@@ -5,6 +5,7 @@ import 'package:novelist_app/core/locale.dart';
 import 'package:novelist_app/core/preferences.dart';
 import 'package:novelist_app/design/accent.dart';
 import 'package:novelist_app/design/theme_settings.dart';
+import 'package:novelist_app/features/adult/adult.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -31,6 +32,12 @@ class SettingsPage extends ConsumerWidget {
               const SizedBox(height: 24),
               _Section(title: l10n.appearanceTitle, child: const _Appearance()),
               _Section(title: l10n.languageTitle, child: const _Language()),
+              if (ref.watch(adultAvailableProvider) ||
+                  ref.watch(adultPrefsProvider).hide)
+                _Section(
+                  title: l10n.adultSettingsTitle,
+                  child: const _AdultSettings(),
+                ),
               _Section(title: l10n.serversTitle, child: const _Servers()),
               _Section(title: l10n.aboutTitle, child: const _About()),
             ],
@@ -390,6 +397,29 @@ class _About extends ConsumerWidget {
     return Text(
       l10n.appVersionLine(ref.watch(appVersionProvider)),
       style: theme.textTheme.muted,
+    );
+  }
+}
+
+class _AdultSettings extends ConsumerWidget {
+  const _AdultSettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = ShadTheme.of(context);
+    final hide = ref.watch(adultPrefsProvider).hide;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ShadSwitch(
+          value: hide,
+          onChanged: (v) => ref.read(adultPrefsProvider.notifier).setHide(v),
+          label: Text(l10n.adultHideLabel),
+        ),
+        const SizedBox(height: 4),
+        Text(l10n.adultHideNote, style: theme.textTheme.muted),
+      ],
     );
   }
 }

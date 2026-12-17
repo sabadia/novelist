@@ -50,6 +50,14 @@ String errorText(AppLocalizations l10n, AppError error) {
       return l10n.errTierUnconfigured;
     case 'llm.budget_exceeded':
       return l10n.errBudgetExceeded;
+    case 'content.adult_disabled':
+      return l10n.errAdultDisabled;
+    case 'content.consent_required':
+      return l10n.errConsentRequired;
+    case 'novel.content_locked':
+      return l10n.errContentLocked;
+    case 'model.no_uncensored_route':
+      return l10n.errNoUncensoredRoute;
     case 'config.invalid':
       return l10n.errConfigInvalid;
     case 'config.exists':

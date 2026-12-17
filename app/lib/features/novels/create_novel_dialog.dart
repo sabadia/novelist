@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:novelist_app/features/adult/adult.dart';
 import 'package:novelist_app/features/novels/novel_draft.dart';
 import 'package:novelist_app/features/novels/novel_form.dart';
 import 'package:novelist_app/features/novels/novels_repository.dart';
@@ -33,6 +34,7 @@ class _CreateNovelDialog extends ConsumerWidget {
       child: NovelForm(
         initial: const NovelDraft(),
         chooseLanguage: true,
+        showContent: ref.watch(adultAvailableProvider),
         submitLabel: l10n.createNovel,
         busyLabel: l10n.creating,
         onSubmit: (draft) async {
@@ -42,6 +44,7 @@ class _CreateNovelDialog extends ConsumerWidget {
             language: draft.language,
             premise: draft.premise,
             styleGuide: draft.styleGuide,
+            content: draft.content?.toProfile(language: draft.language),
           );
           ref.invalidate(novelsProvider);
           if (context.mounted) {

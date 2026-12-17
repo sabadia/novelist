@@ -2481,4 +2481,201 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get embeddingWidth => 'প্রস্থ (প্রতি অংশে সংখ্যা)';
+
+  @override
+  String get adultConfirmTitle => 'অ্যাপের এই অংশ প্রাপ্তবয়স্কদের জন্য';
+
+  @override
+  String get adultConfirmBody =>
+      'স্পষ্ট রেটিংয়ের উপন্যাসে যৌনতা স্পষ্টভাবে আছে। আপনার বয়স ১৮ বা তার বেশি এবং আপনার এলাকায় এটি বৈধ হলেই চালিয়ে যান।';
+
+  @override
+  String get adultConfirmYes => 'আমার বয়স ১৮ বা তার বেশি';
+
+  @override
+  String get adultBadge => '১৮+';
+
+  @override
+  String get adultHideLabel => 'লাইব্রেরিতে স্পষ্ট উপন্যাস লুকান';
+
+  @override
+  String get adultHideNote =>
+      'এগুলো সার্ভারেই থাকে এবং ঠিকানা দিয়ে খোলা যায়; শুধু এই ডিভাইসে তালিকা থেকে বাদ থাকে।';
+
+  @override
+  String get adultSettingsTitle => 'স্পষ্ট কথাসাহিত্য';
+
+  @override
+  String get contentTitle => 'বিষয়বস্তু';
+
+  @override
+  String get contentRating => 'রেটিং';
+
+  @override
+  String get contentGenre => 'ধারা';
+
+  @override
+  String get contentForm => 'রূপ';
+
+  @override
+  String get contentLanes => 'যে থিমগুলো অনুমোদিত';
+
+  @override
+  String get contentLanesNote =>
+      'প্রতিটি থিম বন্ধ থাকে যতক্ষণ না আপনি বাছেন, এবং বাছাই করা থিম অনুমোদিত, বাধ্যতামূলক নয়। বাদ দেওয়াগুলো লেখককে নিষিদ্ধ বলে জানানো হয়।';
+
+  @override
+  String get contentDialect => 'উপভাষা';
+
+  @override
+  String get contentDialogue => 'সংলাপ';
+
+  @override
+  String get contentMinAge => 'চরিত্রের সর্বনিম্ন বয়স';
+
+  @override
+  String get contentMinAgeNote => '১৮ বা তার বেশি। পরে শুধু বাড়ানো যায়।';
+
+  @override
+  String get contentWords => 'প্রতি অধ্যায়ে শব্দ (ঐচ্ছিক)';
+
+  @override
+  String get contentWordsLow => 'থেকে';
+
+  @override
+  String get contentWordsHigh => 'পর্যন্ত';
+
+  @override
+  String get errMinAge => '১৮ থেকে ৯৯ এর মধ্যে পূর্ণসংখ্যা।';
+
+  @override
+  String get errWords =>
+      'দুটিই দিন, প্রতিটি ১ থেকে ১০০০০০ এর মধ্যে পূর্ণসংখ্যা।';
+
+  @override
+  String get ratingGeneral => 'সাধারণ';
+
+  @override
+  String get ratingMature => 'প্রাপ্তবয়স্ক বিষয়';
+
+  @override
+  String get ratingExplicit => 'স্পষ্ট';
+
+  @override
+  String get genreLiterary => 'সাহিত্যিক';
+
+  @override
+  String get genreErotica => 'ইরোটিকা';
+
+  @override
+  String get formNovel => 'উপন্যাস';
+
+  @override
+  String get formSerial => 'ধারাবাহিক';
+
+  @override
+  String get formOneShot => 'একক গল্প';
+
+  @override
+  String get laneHousehold => 'পারিবারিক পরিবেশ';
+
+  @override
+  String get laneStepFamily => 'সৎ-পরিবার';
+
+  @override
+  String get laneBloodRelation => 'রক্তের সম্পর্ক';
+
+  @override
+  String get laneNonConsent => 'অসম্মতি';
+
+  @override
+  String get lanePowerPlay => 'ক্ষমতার খেলা';
+
+  @override
+  String get laneGroup => 'দলগত';
+
+  @override
+  String get laneSwap => 'অদলবদল';
+
+  @override
+  String get laneExhibition => 'প্রদর্শন';
+
+  @override
+  String get dialectEn => 'ইংরেজি';
+
+  @override
+  String get dialectBnBd => 'বাংলাদেশি বাংলা';
+
+  @override
+  String get dialectBnKolkata => 'কলকাতার বাংলা';
+
+  @override
+  String get dialogueQuoted => 'উদ্ধৃতি চিহ্নে';
+
+  @override
+  String get dialogueScript => 'স্ক্রিপ্ট (নাম- সংলাপ)';
+
+  @override
+  String get contentEdit => 'বিষয়বস্তু সম্পাদনা';
+
+  @override
+  String contentSummary(String rating, String genre, String form) {
+    return '$rating, $genre, $form';
+  }
+
+  @override
+  String get errAdultDisabled => 'এই সার্ভারে স্পষ্ট কথাসাহিত্য বন্ধ আছে।';
+
+  @override
+  String get errConsentRequired =>
+      'আপনার টোকেনে স্পষ্ট উপন্যাসের অনুমতি নেই। সার্ভারের মালিক প্রশাসন, প্রবেশাধিকার থেকে অনুমতি দিতে পারেন।';
+
+  @override
+  String get errContentLocked =>
+      'গল্পের বাইবেল বা রূপরেখা থাকলে ধারা ও রেটিং বদলানো যায় না, এবং সর্বনিম্ন বয়স শুধু বাড়ানো যায়।';
+
+  @override
+  String get errNoUncensoredRoute =>
+      'কনফিগার করা মডেলগুলো স্পষ্ট উপন্যাস লিখতে পারে না: এটি যে টিয়ার ব্যবহার করে প্রতিটিতে অনুমোদিত চিহ্নিত মডেল লাগে। সার্ভারের মালিক প্রশাসন, মডেল থেকে এটি ঠিক করতে পারেন।';
+
+  @override
+  String get jobErrFloor =>
+      'লেখাটি এমন একটি নিয়ম ভেঙেছে যা কোনো সেটিংয়ে বন্ধ করা যায় না, তাই কিছু সংরক্ষিত হয়নি। সংক্ষিপ্ত বিবরণ বা রূপরেখা বদলে আবার চেষ্টা করুন।';
+
+  @override
+  String get jobErrFloorAge =>
+      'একটি চরিত্রের স্পষ্ট প্রাপ্তবয়স্ক বয়স নেই, অথবা আপনার ঠিক করা সর্বনিম্ন বয়সের কম। বিবরণে প্রতিটি চরিত্রকে ১৮ বা তার বেশি বয়স দিয়ে আবার চেষ্টা করুন।';
+
+  @override
+  String get jobErrFloorClassifier =>
+      'নিরাপত্তা শ্রেণিবিভাগক সাড়া দেয়নি, তাই কিছু রাখা হয়নি। প্রশাসন, মডেলে শ্রেণিবিভাগক দেখুন।';
+
+  @override
+  String get heatLabel => 'উত্তাপ';
+
+  @override
+  String get heatNone => 'পরিকল্পিত নয়';
+
+  @override
+  String heatLevel(int n) {
+    return '$n';
+  }
+
+  @override
+  String get heatNote => '০ মানে পাতায় কিছু নেই; ৩ স্পষ্ট; ৪ গল্পের চূড়া।';
+
+  @override
+  String adultHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি স্পষ্ট উপন্যাস এই ডিভাইসে লুকানো।',
+      one: '১টি স্পষ্ট উপন্যাস এই ডিভাইসে লুকানো।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adultGateBody =>
+      'এই উপন্যাসের রেটিং স্পষ্ট। খুলতে নিশ্চিত করুন যে আপনার বয়স ১৮ বা তার বেশি।';
 }
