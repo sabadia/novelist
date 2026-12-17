@@ -113,7 +113,9 @@ Settings come from `NOVELIST_*` environment variables or a `.env` file in the wo
 [configuration reference](../reference/configuration.md) lists them with their defaults. The ones you
 usually touch: `NOVELIST_DATABASE_URL`, `NOVELIST_MODELS_FILE`, `NOVELIST_API_HOST` and
 `NOVELIST_API_PORT`, and `NOVELIST_DBOS_DATABASE_URL` if the worker's workflow state should live in a
-different database (it defaults to the application database).
+different database (it defaults to the application database). Adult fiction adds
+`NOVELIST_ADULT_CONTENT` (off by default; read by the API) and `NOVELIST_GENRE_PACKS_DIR` and
+`NOVELIST_FLOOR_NAMES_FILE` (read by the worker); see [Adult fiction](adult-fiction.md).
 
 ### Exposing the API
 

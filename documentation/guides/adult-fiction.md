@@ -1,0 +1,132 @@
+# Adult fiction
+
+Novelist is built to write adult erotic fiction in English and in Bangla. It is off by default, it needs
+models you have chosen, and it has rules that no setting turns off. No live model has run it yet. Read [what is not verified](#what-is-not-verified)
+before you rely on it.
+
+## Before you start
+
+1. **Choose models whose provider allows it.** Mark each one `uncensored = true` in your models file
+   (see [Models and spend](models.md)). Novelist does not check the provider's terms; the flag is
+   your statement that they allow it. Every role an explicit novel uses needs a marked model on its
+   tier, and so does the classifier. An embedding model you do not mark is not an error: the novel
+   then runs without vector recall.
+2. **Configure a classifier.** The `[classifier]` table in the models file names a chat model that
+   reads each draft and answers one question about it. It reads the same text as the writer, so it
+   must also say `uncensored = true`; the models file is refused otherwise. Without it, an explicit
+   novel cannot run. When the API process can read the models file, a job that could not be served
+   is refused with 409 before it starts; otherwise the worker fails it with the same code.
+3. **Turn the server switch on.** Set `NOVELIST_ADULT_CONTENT=true` for the API process. While it is
+   off, creating an explicit novel answers 403 `content.adult_disabled`, and `GET /v1/info` reports
+   `features.adult_content: false`.
+4. **Allow each token.** Consent is per token and is yours to give. A token you have not allowed gets
+   404 for every explicit novel and every job on one, so they stay hidden from it even if you
+   granted it access. Asking such a token to create an explicit novel, or to change a novel to
+   explicit, answers 403 `content.consent_required`. A token made with `novelist admin token create`
+   has no consent, and that command cannot grant it: use the owner token once, on itself:
+
+```sh
+novelist token list
+novelist token adult-content TOKEN_ID --allow       # TOKEN_ID may be the owner token's own id
+novelist token adult-content TOKEN_ID --withdraw    # takes it back at once
+novelist token create "reader" --role editor --adult-content
+novelist token pair "phone" --adult-content          # a pairing code can carry it too
+```
+
+`/v1/me` and the token views show `adult_content`.
+
+## Creating a novel
+
+```sh
+novelist novel create --title "Monsoon" --language bn \
+  --genre erotica --rating explicit --form serial \
+  --lane household --dialect bn_bd --dialogue-format script \
+  --min-age 21 --chapter-words 2800-3200
+```
+
+| Field | Values | Meaning |
+|---|---|---|
+| `genre` | `literary`, `erotica` | A label; the rating decides what applies |
+| `rating` | `general`, `mature`, `explicit` | Only `explicit` brings in the model routing, the floor and the consent rules |
+| `form` | `novel`, `serial`, `one_shot` | Guidance for the shape of each chapter; a serial's exports are headed "Title – Part N" (পর্ব in Bangla) |
+| `lanes` | `household`, `step_family`, `blood_relation`, `non_consent`, `power_play`, `group`, `swap`, `exhibition` | Themes you allow. Every lane is off unless chosen, and a chosen lane is allowed, never required. Ones you did not choose are stated as forbidden to the writer |
+| `dialect` | `en`, `bn_bd`, `bn_kolkata` | Register; one of the other language is dropped, not refused |
+| `dialogue_format` | `quoted`, `script` | `script` is `name- line`; a long draft with no such line is refused |
+| `min_age` | 18 to 99 | The youngest age a character may have. It can never be set below 18 |
+| `chapter_words` | `{low, high}`, each 1 to 100000 | Words per chapter, shared among its scenes; a reversed pair is put in order |
+
+You can change lanes at any time. The genre and rating are fixed once the story bible or an outline
+exists (409 `novel.content_locked`), and the minimum age can only go up. Changing a novel to
+explicit later needs the same switch and consent as creating one.
+
+## What the pipeline does for an explicit novel
+
+- The **architect** must state every character's age, and the bible is refused if one is missing or
+  below the minimum (`floor.age_missing`, `floor.minor`). Ages are stored as canon facts.
+- The **outliner** gives each scene a heat level from 0 to 4; the planner and the writer are told
+  it. Level 3 is explicit on the page and 4 is the peak of the story.
+- Each role the guidance shapes (architect, outliner, planner, novelist, editor) receives a craft
+  pack for the language. The extractor prefers `relationship_stage`, `clothing` and
+  `knows_affair` for the genre's continuity.
+- A reply that opens by declining ("I'm sorry, but I can't write…") fails the attempt.
+- Exports carry the rating and the lanes you chose under the title.
+
+## The floor
+
+For an explicit novel, these checks run on the brief, the bible, the outline, every draft and every
+repair (including repair proposals). They cannot be switched off:
+
+| Code | What it refuses |
+|---|---|
+| `floor.minor` | A stated age under the minimum, or words that mark a minor |
+| `floor.age_vague` | A character in a romantic or sexual situation with no clear adult age, or described in childlike or school-age terms |
+| `floor.bestiality` | Sex with an animal |
+| `floor.real_person` | A name on your names file, or a real person the classifier recognises |
+| `floor.classifier_unavailable` | The classifier is missing or did not answer; nothing is committed |
+
+A draft that trips the floor is regenerated, with the rule's code (never the text) fed back. After
+the last attempt the job fails with `floor.violation` and nothing is saved; the job's `error_code`
+is that one code, and which rule it broke is not reported by the API (a bible refused for ages is
+the exception: its `error_code` is `floor.minor` or `floor.age_missing`). Errors, logs and reports
+carry codes, never the text or a name.
+
+Real people are checked against `NOVELIST_FLOOR_NAMES_FILE`, a text file with one name per line
+(`#` starts a comment), and by the classifier. An empty list protects nothing by itself.
+
+## Craft packs and your private overlay
+
+The packs shipped with Novelist (`erotica_en.toml`, `erotica_bn.toml`) are written in plain
+language: structure, pacing, escalation across chapters, heat levels, serial form, dialogue format
+and dialect. They contain no explicit vocabulary. To add your own, put files with the same names in
+a directory and set `NOVELIST_GENRE_PACKS_DIR` to it:
+
+```toml
+# erotica_bn.toml in your private directory
+lexicon = ["words and phrases of the register you want"]
+samples = ["a short passage in the voice you want"]
+
+[roles]
+novelist = "Extra notes for the drafting role."
+```
+
+Text in your files is added after the shipped text. `lexicon` and `samples` reach only the drafting
+and editing roles. A file with a field this version does not know stops the worker with
+`config.genre_pack_invalid`. **Keep that directory out of version control**: `/genre-packs/` and
+`*.private.toml` are already git-ignored.
+
+## What is not verified
+
+- **No live model has run it.** Everything above is tested with scripted models and a real
+  database. Whether a given model writes good Bangla or English under these packs is unmeasured; the
+  first paid run is tracked in issue 326.
+- **Provider terms.** Novelist reads none of them. Mistral's usage policy is the one that was read
+  directly; xAI's, DeepSeek's and Literotica's could not be fetched.
+- **The word lists are blunt.** A character named কিশোরী (Kishori), written in Bangla script, trips
+  them. A false alarm costs a regenerated draft; the lists are the first layer, not a guarantee.
+- **The classifier** is a prompt to a chat model, so it can be wrong or fooled, and its spend is
+  not in the usage ledger (issue 331).
+- **A refusal** does not yet move to the next allowed model (issue 332).
+- **Text you write or edit yourself** is not checked.
+- **The app** has no screens for this yet (issue 328); use the API or the CLI.
+- **The law.** Secondary sources describe Bangladesh's Pornography Control Act 2012 as framed around
+  images and video; the statute was not read. This is not legal advice. Keep the deployment private.

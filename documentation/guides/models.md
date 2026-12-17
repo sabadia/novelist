@@ -96,6 +96,12 @@ The total is the sum the budget check uses. The report also gives words written 
 words. Costs are **list-price estimates** from reported tokens, not invoices. Releasing an unresolved
 reservation is not yet possible from the API.
 
+## Models for an explicit novel
+
+A novel rated explicit runs only on entries you marked `uncensored = true`, for every role, and needs
+a `[classifier]` table that is marked too. It uses an embedding model only if that is marked; with
+none marked it runs without vector recall. See [Adult fiction](adult-fiction.md).
+
 ## Choosing a different tier for one novel
 
 `novelist novel set NOVEL --tier novelist=economy` makes that role use another tier for this novel
