@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28435-9ae5-7c39-9987-fe7a2aa8ae98
+status: draft
+created_at: '2026-12-17T13:33:55Z'
+updated_at: '2026-12-17T13:33:55Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An open plot thread the author added is shown to the writer of each later scene until it is resolved, and the validators are unchanged
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A thread is missing from a later scene's context, shows after it is resolved, or a model's or a character's plan is shown as a thread
+evidence: []
+links:
+- path: src/novelist/memory/context.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/projection.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

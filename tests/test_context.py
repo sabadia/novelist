@@ -222,3 +222,73 @@ def test_the_budget_holds_exactly_for_any_estimator_including_the_joins() -> Non
         except ContextBudgetError:
             continue
         assert len(built.text) <= tokens
+
+
+def thread(
+    id_: str,
+    text: str,
+    *,
+    start: int = 0,
+    end: int | None = None,
+    origin: str = "author",
+):
+    """A plot thread the author added: a plan about the novel itself, as the API stores it."""
+    return fact(
+        id_,
+        "novel",
+        "thread",
+        text,
+        start=start,
+        valid_to=end,
+        kind=AssertionKind.PLAN,
+        origin=origin,
+    )
+
+
+def with_threads(*items: Assertion) -> tuple[Assertion, ...]:
+    return tuple(canon()) + tuple(fold([Asserted(assertion=a) for a in items]).values())
+
+
+def test_an_open_plot_thread_is_shown_to_the_writer() -> None:
+    body = build_scene_context(
+        inputs(canon=with_threads(thread("t1", "Who rang the bell at dawn?"))), BIG
+    ).body
+    assert "- Open plot thread: Who rang the bell at dawn?" in body
+
+
+def test_a_thread_is_shown_after_the_scene_that_opens_it_until_the_scene_that_resolves_it() -> None:
+    held = with_threads(thread("t1", "The missing ledger", start=20, end=90))
+
+    def shown(ordinal: int) -> bool:
+        return (
+            "The missing ledger"
+            in build_scene_context(inputs(canon=held, ordinal=ordinal), BIG).body
+        )
+
+    # State is as a scene begins (as in the injury test above): opened at 20, so scene 21 is first.
+    assert [shown(n) for n in (20, 21, 90, 91)] == [False, True, True, False]
+
+
+def test_only_the_authors_threads_are_shown_not_a_model_s_plans() -> None:
+    model = thread("t2", "A plan the model invented", origin="extracted")
+    body = build_scene_context(inputs(canon=with_threads(model)), BIG).body
+    assert "A plan the model invented" not in body
+
+
+def test_threads_do_not_change_the_cached_prefix() -> None:
+    plain = build_scene_context(inputs(), BIG)
+    threaded = build_scene_context(inputs(canon=with_threads(thread("t1", "x thread"))), BIG)
+    assert plain.prefix == threaded.prefix
+
+
+def test_a_character_s_plan_is_not_a_plot_thread() -> None:
+    plan = fact(
+        "p1",
+        "pell",
+        "intends",
+        "to ring the bell at dusk",
+        kind=AssertionKind.PLAN,
+        origin="author",
+    )
+    body = build_scene_context(inputs(canon=with_threads(plan), on_stage=("mara",)), BIG).body
+    assert "Open plot thread" not in body

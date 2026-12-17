@@ -20,7 +20,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict
 
-from novelist.domain.canon import Assertion, AssertionKind, AssertionStatus
+from novelist.domain.canon import Assertion, AssertionKind, AssertionStatus, Origin
 
 
 class Cardinality(StrEnum):
@@ -261,4 +261,26 @@ def open_foreshadowing(
         a
         for a in sorted(_assertions(canon), key=_order)
         if a.kind is AssertionKind.FORESHADOW and a.holds_at(as_of) and a.visible_to(viewer)
+    )
+
+
+THREAD_PREDICATE = "thread"
+"""The predicate of a plot thread the author added (``POST /v1/novels/{id}/threads``)."""
+
+
+def open_threads(
+    canon: Mapping[str, Assertion] | Iterable[Assertion],
+    as_of: int,
+    *,
+    viewer: str | None = None,
+) -> tuple[Assertion, ...]:
+    """Plot threads the author added that are not yet resolved as of a scene."""
+    return tuple(
+        a
+        for a in sorted(_assertions(canon), key=_order)
+        if a.kind is AssertionKind.PLAN
+        and a.predicate == THREAD_PREDICATE
+        and a.origin is Origin.AUTHOR
+        and a.holds_at(as_of)
+        and a.visible_to(viewer)
     )

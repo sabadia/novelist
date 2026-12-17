@@ -45,8 +45,9 @@ milestones. This page says where things stand; the issues are the source of trut
 - **Two kinds of reservation cannot be released through the API**: a spend reservation left by a killed
   worker stays counted against the cap (reported as *unresolved*), and a job cannot be paused on request
   (only by a budget or an approval gate).
-- **Plot threads do not yet influence generation.** They are stored and searchable, but only
-  foreshadowing is shown to the writer ([#181](https://github.com/sabadia/novelist/issues/181)).
+- **Plot threads reach the writer but not the validators.** An open thread is shown to the writer of each
+  scene; the continuity validators do not check against threads, because a thread is intent, not a fact the
+  story has established, and checking it would raise false alarms.
 - **Branches cannot be merged or deleted.** A fork shares revisions with its parent, and revisions are
   append-only, so deleting a branch would need a garbage-collection step that is not built. Regeneration on
   a branch is a new job; it is not a DBOS `fork_workflow` of an earlier run, because a job's lease and
