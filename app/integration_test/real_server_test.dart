@@ -79,6 +79,26 @@ Future<void> typeInto(WidgetTester tester, int field, String text) async {
   await tester.pump();
 }
 
+/// Types into the scene's prose field and checks the field took it. The first
+/// text field on the page is the prose field; a real window's text input needs
+/// the field focused first, so it is tapped, and what it holds is read back.
+Future<void> typeProse(WidgetTester tester, String text) async {
+  final field = find.byType(EditableText).first;
+  for (var attempt = 1; attempt <= 5; attempt++) {
+    await tester.tap(field);
+    await settle(tester);
+    await tester.enterText(field, text);
+    await settle(tester);
+    final held = tester.widget<EditableText>(field).controller.text;
+    if (held == text) return;
+    // ignore: avoid_print
+    print(
+      'E2E typing attempt $attempt: the field holds "$held", wanted "$text"',
+    );
+  }
+  fail('The prose field never took the typed text. On screen: ${onScreen()}');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // On a real device the app's own fonts are already there; on Flutter's test device
@@ -151,18 +171,16 @@ void main() {
     await settle(tester);
     await tapText(tester, 'Scene 1', last: true);
     await until(tester, find.byType(EditableText));
-    await tester.enterText(
-      find.byType(EditableText).first,
+    await typeProse(
+      tester,
       'The ferry came in at dusk. Mara counted the ropes.',
     );
-    await tester.pump();
     await tapText(tester, 'Save revision');
     await until(tester, find.textContaining('Saved as a new revision'));
-    await tester.enterText(
-      find.byType(EditableText).first,
+    await typeProse(
+      tester,
       'The ferry came in at dusk. Mara counted the ropes twice.',
     );
-    await tester.pump();
     await tapText(tester, 'Save revision');
     await until(tester, find.textContaining('Saved as a new revision'));
 
