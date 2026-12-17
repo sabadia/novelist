@@ -1934,4 +1934,145 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get tokenNotSaved =>
       'এই ডিভাইসে আপনার টোকেন সংরক্ষণ করা যায়নি, তাই পরের বার আবার সাইন ইন করতে হবে।';
+
+  @override
+  String get navAdmin => 'প্রশাসন';
+
+  @override
+  String get adminAccess => 'প্রবেশাধিকার';
+
+  @override
+  String get adminOwnerOnly => 'প্রশাসনের জন্য মালিকের টোকেন লাগে।';
+
+  @override
+  String get accessHint =>
+      'টোকেন ঠিক করে কে এই সার্ভার ব্যবহার করতে পারবে এবং কোন উপন্যাসে পৌঁছাতে পারবে। টোকেনের গোপন মান বানানোর সময় শুধু একবার দেখানো হয়।';
+
+  @override
+  String get tokenNew => 'নতুন টোকেন';
+
+  @override
+  String get tokenPair => 'ডিভাইস যুক্ত করুন';
+
+  @override
+  String get tokenName => 'নাম';
+
+  @override
+  String get tokenNameHint => 'এটি কীসের জন্য, যেমন “ফোন”';
+
+  @override
+  String get tokenRole => 'ভূমিকা';
+
+  @override
+  String get tokenExpiry => 'এত দিন পর কাজ করা বন্ধ হবে (খালি: কখনো না)';
+
+  @override
+  String get tokenExpiryInvalid => '১ থেকে ৩৬৫০ এর মধ্যে পূর্ণসংখ্যার দিন।';
+
+  @override
+  String get tokenNameRequired => 'একটি নাম দিন।';
+
+  @override
+  String get tokenAdultOption => 'স্পষ্ট যৌন উপন্যাস দেখতে ও লিখতে পারবে';
+
+  @override
+  String get tokenRevoked => 'বাতিল';
+
+  @override
+  String get tokenThis => 'এই ডিভাইস';
+
+  @override
+  String tokenExpires(String when) {
+    return 'মেয়াদ $when';
+  }
+
+  @override
+  String get tokenNoExpiry => 'মেয়াদ শেষ হয় না';
+
+  @override
+  String tokenReaches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি উপন্যাসে পৌঁছায়',
+      one: '১টি উপন্যাসে পৌঁছায়',
+      zero: 'কোনো উপন্যাসে পৌঁছায় না',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tokenReachesAll => 'সব উপন্যাসে পৌঁছায়';
+
+  @override
+  String get tokenRevoke => 'বাতিল করুন';
+
+  @override
+  String tokenRevokeConfirm(String name) {
+    return '“$name” বাতিল করবেন? এটি সঙ্গে সঙ্গে কাজ করা বন্ধ করবে এবং আর চালু করা যাবে না।';
+  }
+
+  @override
+  String get tokenSecretTitle => 'এখনই টোকেনটি কপি করুন';
+
+  @override
+  String get tokenSecretHint =>
+      'এটি শুধু এই একবারই দেখানো হয়। নিরাপদ জায়গায় রাখুন: যার কাছে এটি থাকবে তার এই প্রবেশাধিকার থাকবে।';
+
+  @override
+  String get tokenCopy => 'কপি';
+
+  @override
+  String get tokenCopied => 'কপি হয়েছে';
+
+  @override
+  String get pairTitle => 'ডিভাইস যুক্ত করুন';
+
+  @override
+  String get pairHint =>
+      'একটি কোড যা একবারই কাজ করে, দশ মিনিটের মধ্যে। অন্য ডিভাইসে পেয়ারিং কোড দিয়ে সাইন ইন করুন।';
+
+  @override
+  String get pairCode => 'পেয়ারিং কোড';
+
+  @override
+  String get pairQr => 'কিউআর কোডের লিংক: সার্ভার ও কোড';
+
+  @override
+  String pairExpires(String when) {
+    return 'একবার কাজ করে, $when পর্যন্ত।';
+  }
+
+  @override
+  String get grantsTitle => 'উপন্যাসে প্রবেশাধিকার';
+
+  @override
+  String get grantsOpen => 'উপন্যাস';
+
+  @override
+  String get grantsNone => 'কিছু নেই: এই টোকেন কোনো উপন্যাসে পৌঁছায় না।';
+
+  @override
+  String get grantsAll => 'মালিকের টোকেন সব উপন্যাসে পৌঁছায়।';
+
+  @override
+  String get grantAdd => 'যোগ করুন';
+
+  @override
+  String get grantRemove => 'সরান';
+
+  @override
+  String get grantNovel => 'উপন্যাস';
+
+  @override
+  String get tokenAdultAllowed => 'স্পষ্ট যৌন উপন্যাস অনুমোদিত';
+
+  @override
+  String get tokenAdultNot => 'স্পষ্ট যৌন উপন্যাস অনুমোদিত নয়';
+
+  @override
+  String get tokensNone => 'কোনো টোকেন নেই।';
+
+  @override
+  String get adminTitle => 'প্রশাসন';
 }

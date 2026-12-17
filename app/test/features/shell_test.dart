@@ -289,9 +289,13 @@ void main() {
     });
   });
 
-  test('destinations are visible to every role for now', () {
+  test('only administration is limited to an owner', () {
     for (final d in destinations) {
-      expect(d.minRole, Role.viewer);
+      expect(
+        d.minRole,
+        d.path == '/admin' ? Role.owner : Role.viewer,
+        reason: d.path,
+      );
     }
   });
 }

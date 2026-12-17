@@ -3496,6 +3496,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your token could not be saved on this device, so you will need to sign in again next time.'**
   String get tokenNotSaved;
+
+  /// No description provided for @navAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get navAdmin;
+
+  /// No description provided for @adminAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get adminAccess;
+
+  /// No description provided for @adminOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration needs an owner token.'**
+  String get adminOwnerOnly;
+
+  /// No description provided for @accessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens decide who can use this server and which novels they reach. A token\'s secret is shown once, when it is made.'**
+  String get accessHint;
+
+  /// No description provided for @tokenNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New token'**
+  String get tokenNew;
+
+  /// No description provided for @tokenPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a device'**
+  String get tokenPair;
+
+  /// No description provided for @tokenName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tokenName;
+
+  /// No description provided for @tokenNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is for, for example “phone”'**
+  String get tokenNameHint;
+
+  /// No description provided for @tokenRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get tokenRole;
+
+  /// No description provided for @tokenExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops working after this many days (empty: never)'**
+  String get tokenExpiry;
+
+  /// No description provided for @tokenExpiryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number of days from 1 to 3650.'**
+  String get tokenExpiryInvalid;
+
+  /// No description provided for @tokenNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name.'**
+  String get tokenNameRequired;
+
+  /// No description provided for @tokenAdultOption.
+  ///
+  /// In en, this message translates to:
+  /// **'May see and write explicit novels'**
+  String get tokenAdultOption;
+
+  /// No description provided for @tokenRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get tokenRevoked;
+
+  /// No description provided for @tokenThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get tokenThis;
+
+  /// No description provided for @tokenExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {when}'**
+  String tokenExpires(String when);
+
+  /// No description provided for @tokenNoExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not expire'**
+  String get tokenNoExpiry;
+
+  /// No description provided for @tokenReaches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Reaches no novel} =1{Reaches 1 novel} other{Reaches {count} novels}}'**
+  String tokenReaches(int count);
+
+  /// No description provided for @tokenReachesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaches every novel'**
+  String get tokenReachesAll;
+
+  /// No description provided for @tokenRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get tokenRevoke;
+
+  /// No description provided for @tokenRevokeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke “{name}”? It stops working at once and cannot be turned back on.'**
+  String tokenRevokeConfirm(String name);
+
+  /// No description provided for @tokenSecretTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the token now'**
+  String get tokenSecretTitle;
+
+  /// No description provided for @tokenSecretHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the only time it is shown. Keep it somewhere safe: anyone who has it has this access.'**
+  String get tokenSecretHint;
+
+  /// No description provided for @tokenCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get tokenCopy;
+
+  /// No description provided for @tokenCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get tokenCopied;
+
+  /// No description provided for @pairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a device'**
+  String get pairTitle;
+
+  /// No description provided for @pairHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A code that works once, within ten minutes. On the other device, sign in with a pairing code.'**
+  String get pairHint;
+
+  /// No description provided for @pairCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get pairCode;
+
+  /// No description provided for @pairQr.
+  ///
+  /// In en, this message translates to:
+  /// **'The link for a QR code: the server and the code'**
+  String get pairQr;
+
+  /// No description provided for @pairExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Works once, until {when}.'**
+  String pairExpires(String when);
+
+  /// No description provided for @grantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to novels'**
+  String get grantsTitle;
+
+  /// No description provided for @grantsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Novels'**
+  String get grantsOpen;
+
+  /// No description provided for @grantsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None: this token reaches no novel.'**
+  String get grantsNone;
+
+  /// No description provided for @grantsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'An owner token reaches every novel.'**
+  String get grantsAll;
+
+  /// No description provided for @grantAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get grantAdd;
+
+  /// No description provided for @grantRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get grantRemove;
+
+  /// No description provided for @grantNovel.
+  ///
+  /// In en, this message translates to:
+  /// **'Novel'**
+  String get grantNovel;
+
+  /// No description provided for @tokenAdultAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit novels allowed'**
+  String get tokenAdultAllowed;
+
+  /// No description provided for @tokenAdultNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit novels not allowed'**
+  String get tokenAdultNot;
+
+  /// No description provided for @tokensNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tokens.'**
+  String get tokensNone;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get adminTitle;
 }
 
 class _AppLocalizationsDelegate

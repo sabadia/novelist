@@ -200,10 +200,11 @@ class _BottomBar extends StatelessWidget {
         children: [
           for (var i = 0; i < destinations.length; i++)
             Expanded(
-              child: (i == selected ? ShadButton.secondary : ShadButton.ghost)(
-                onPressed: () => context.go(destinations[i].path),
-                leading: Icon(destinations[i].icon, size: 16),
-                child: Text(destinations[i].label(l10n)),
+              child: _BarItem(
+                icon: destinations[i].icon,
+                label: destinations[i].label(l10n),
+                selected: i == selected,
+                onTap: () => context.go(destinations[i].path),
               ),
             ),
           ShadIconButton.ghost(
@@ -220,3 +221,59 @@ class _BottomBar extends StatelessWidget {
 bool isApplePlatform() =>
     defaultTargetPlatform == TargetPlatform.macOS ||
     defaultTargetPlatform == TargetPlatform.iOS;
+
+/// One place in the phone's bottom bar: the icon above its name. The name scales down
+/// instead of overflowing, whatever its length or language.
+class _BarItem extends StatelessWidget {
+  const _BarItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ShadTheme.of(context);
+    final color = selected
+        ? theme.colorScheme.secondaryForeground
+        : theme.colorScheme.mutedForeground;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          decoration: BoxDecoration(
+            color: selected ? theme.colorScheme.secondary : null,
+            borderRadius: theme.radius,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: theme.textTheme.small.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

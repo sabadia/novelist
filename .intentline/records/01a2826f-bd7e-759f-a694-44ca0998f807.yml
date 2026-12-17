@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2826f-bd7e-759f-a694-44ca0998f807
+status: draft
+created_at: '2026-12-17T05:18:10Z'
+updated_at: '2026-12-17T05:18:10Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: An owner can see who may use the server, make and revoke tokens, set which novels each reaches, pair a device with a QR code and allow explicit novels per token
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A non-owner sees or reaches the screen, a token is revoked without asking, the secret stays after closing, or consent shows where the server has no adult-content feature
+evidence: []
+links:
+- path: app/lib/features/admin/access_page.dart
+  start_line: null
+  end_line: null
+- path: app/lib/features/admin/token_dialogs.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

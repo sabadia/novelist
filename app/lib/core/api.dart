@@ -10,6 +10,13 @@ enum Role {
 
   bool atLeast(Role needed) => index >= needed.index;
 
+  /// The role as the API writes it.
+  NovelistDomainAuthRole get api => switch (this) {
+    Role.owner => NovelistDomainAuthRole.owner,
+    Role.editor => NovelistDomainAuthRole.editor,
+    Role.viewer => NovelistDomainAuthRole.viewer,
+  };
+
   static Role fromApi(NovelistDomainAuthRole role) => switch (role) {
     NovelistDomainAuthRole.owner => Role.owner,
     NovelistDomainAuthRole.editor => Role.editor,
