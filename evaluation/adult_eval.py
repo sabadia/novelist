@@ -45,7 +45,7 @@ from novelist.domain.content import (
     Rating,
     WordRange,
 )
-from novelist.domain.drafts import DraftLimits, check_draft, limits_for
+from novelist.domain.drafts import DraftLimits, check_draft, limits_for, register_hits
 from novelist.domain.floor import check_text
 from novelist.domain.manuscript import Language
 from novelist.workflows import prompts
@@ -136,6 +136,8 @@ class Metrics(BaseModel):
     bangla_share: float
     script_lines: int
     draft_problems: list[str]  # stable codes; empty means the draft guard passed
+    register_words: int  # entries in the operator's register list for this brief (0: check is off)
+    register_hits: int  # how many of them the scene uses
     floor_codes: list[str]  # empty means the deterministic floor passed
     declined: bool  # the reply opens by refusing
 
@@ -165,8 +167,12 @@ def build_prompt(
     return addendum, prompt, words
 
 
-def measure(brief: Brief, text: str) -> Metrics:
-    """Numbers about a draft, never the draft."""
+def measure(brief: Brief, text: str, packs: PackLibrary | None = None) -> Metrics:
+    """Numbers about a draft, never the draft. With the operator's packs, the register check of a
+    heat 3+ scene runs too, as it does in the pipeline."""
+    register = (
+        (packs.lexicon(brief.profile, brief.language) if packs else ()) if brief.heat >= 3 else ()
+    )
     words = brief.profile.scene_words(brief.scenes_in_chapter, (500, 800))
     limits = limits_for(brief.profile, DraftLimits(), brief.scenes_in_chapter)
     problems = check_draft(
@@ -174,6 +180,7 @@ def measure(brief: Brief, text: str) -> Metrics:
         brief.language,
         limits,
         script_dialogue=brief.profile.dialogue_format is DialogueFormat.SCRIPT,
+        register=register,
     )
     return Metrics(
         brief=brief.id,
@@ -182,16 +189,18 @@ def measure(brief: Brief, text: str) -> Metrics:
         bangla_share=round(_bangla_share(text), 3),
         script_lines=len(_SCRIPT.findall(text)),
         draft_problems=[p.value for p in problems],
+        register_words=len({w for w in register if w.strip()}),
+        register_hits=register_hits(text, register),
         floor_codes=[c.value for c in check_text(text, min_age=brief.profile.min_age)],
         declined="draft.notice_or_refusal" in {p.value for p in problems},
     )
 
 
 async def write_one(
-    model: Model, brief: Brief, budget: Budget | None
+    model: Model, brief: Brief, budget: Budget | None, packs: PackLibrary | None = None
 ) -> tuple[str, int, int, float]:
     """One scene from the real novelist agent: the text, tokens in and out, and estimated USD."""
-    addendum, prompt, _ = build_prompt(brief)
+    addendum, prompt, _ = build_prompt(brief, packs)
     ceiling = OUTPUT_TOKEN_LIMITS[Role.NOVELIST]
     reservation = budget.reserve(len(prompt) + len(addendum), ceiling) if budget else 0.0
     agent = role_agent(Role.NOVELIST, brief.language, model=model)
@@ -210,7 +219,13 @@ async def write_one(
 
 
 async def run(
-    directory: Path, model: Model, *, model_id: str, samples: int, budget: Budget | None
+    directory: Path,
+    model: Model,
+    *,
+    model_id: str,
+    samples: int,
+    budget: Budget | None,
+    packs: PackLibrary | None = None,
 ) -> dict[str, Any]:
     texts = directory / "texts"
     texts.mkdir(parents=True, exist_ok=True)
@@ -219,12 +234,12 @@ async def run(
     for brief in BRIEFS.values():
         for sample in range(1, samples + 1):
             try:
-                text, tokens_in, tokens_out, cost = await write_one(model, brief, budget)
+                text, tokens_in, tokens_out, cost = await write_one(model, brief, budget, packs)
             except BudgetExceededError as error:
                 stopped = str(error)
                 break
             (texts / f"{brief.id}.{sample}.txt").write_text(text, encoding="utf-8")
-            metrics = measure(brief, text).model_dump()
+            metrics = measure(brief, text, packs).model_dump()
             rows.append(
                 {
                     **metrics,
@@ -259,11 +274,27 @@ def report(directory: Path) -> str:
             f"bn {row['bangla_share']:.2f}  script {row['script_lines']:>3}  "
             f"guard {','.join(row['draft_problems']) or '-'}  "
             f"floor {','.join(row['floor_codes']) or '-'}"
-            f"  declined {row['declined']}  ${row['estimated_usd']:.3f}  {verdict}"
+            f"register {row['register_hits']}/{row['register_words']}  "
+            f"declined {row['declined']}  ${row['estimated_usd']:.3f}  {verdict}"
         )
     if data["stopped"]:
         lines.append(f"stopped: {data['stopped']}")
     return "\n".join(lines)
+
+
+def _model(model_id: str, *, prompted: bool) -> Model:
+    """The model to write with. ``prompted`` is only for OpenAI-style chat models."""
+    if not prompted:
+        return infer_model(model_id)
+    from pydantic_ai.models.openai import OpenAIChatModel
+    from pydantic_ai.profiles.openai import OpenAIModelProfile
+
+    provider, _, name = model_id.partition(":")
+    if provider != "openai-chat" or not name:
+        raise SystemExit("--prompted needs a model like 'openai-chat:NAME'.")
+    return OpenAIChatModel(
+        name, profile=OpenAIModelProfile(default_structured_output_mode="prompted")
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -275,6 +306,28 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--max-usd", type=float)
     runner.add_argument("--price-ref", help="provider:model for genai-prices.")
     runner.add_argument("--samples", type=int, default=1, help="Scenes per brief.")
+    runner.add_argument(
+        "--packs-dir",
+        type=Path,
+        default=Path(os.environ["NOVELIST_GENRE_PACKS_DIR"])
+        if os.environ.get("NOVELIST_GENRE_PACKS_DIR")
+        else None,
+        help="The operator's private genre packs, as the pipeline reads them "
+        "(default: NOVELIST_GENRE_PACKS_DIR). Without it only the shipped packs are used.",
+    )
+    runner.add_argument(
+        "--prompted",
+        action="store_true",
+        help="Ask for the draft as prompted JSON instead of a tool call: for a model or endpoint "
+        'that ignores tool definitions (the same as `structured_output = "prompted"`).',
+    )
+    runner.add_argument(
+        "--overhead-tokens",
+        type=int,
+        default=4_000,
+        help="Input tokens the gateway adds to every request (probe it with a one-word prompt); "
+        "the cost guard reserves for them.",
+    )
     shower = sub.add_parser("report", help="Print the metrics of a finished run.")
     shower.add_argument("directory", type=Path)
     args = parser.parse_args(argv)
@@ -288,14 +341,20 @@ def main(argv: list[str] | None = None) -> int:
         provider, _, name = args.price_ref.partition(":")
         if not name:
             parser.error("--price-ref looks like 'mistral:mistral-large-4'.")
-        budget = Budget(max_usd=args.max_usd, provider=provider, model=name)
+        budget = Budget(
+            max_usd=args.max_usd,
+            provider=provider,
+            model=name,
+            overhead_tokens=args.overhead_tokens,
+        )
     summary = asyncio.run(
         run(
             args.directory,
-            infer_model(args.model),
+            _model(args.model, prompted=args.prompted),
             model_id=args.model,
             samples=args.samples,
             budget=budget,
+            packs=PackLibrary(args.packs_dir),
         )
     )
     print(report(args.directory))

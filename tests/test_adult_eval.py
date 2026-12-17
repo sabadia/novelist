@@ -10,6 +10,7 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from evaluation import adult_eval
 from evaluation.adult_eval import BN, EN, build_prompt, measure, report, run
 from evaluation.budget import Budget
+from novelist.agents.genres import PackLibrary
 
 EN_SCENE = " ".join(["The streetlamp flickered over the garden wall and Dana laughed."] * 70)
 BN_SCENE = " ".join(["রিনা জানালার দিকে তাকিয়ে হাসল এবং বৃষ্টির শব্দ শুনল।"] * 90)
@@ -113,3 +114,78 @@ async def test_a_call_inside_the_cap_is_priced_from_its_tokens(tmp_path: Path) -
 def test_a_paid_model_needs_a_cap_and_a_price_reference(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         adult_eval.main(["run", str(tmp_path), "--model", "openai-chat:x"])
+
+
+def test_the_overhead_option_makes_the_guard_reserve_for_what_the_gateway_adds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A gateway that adds a long system prompt of its own bills those tokens on every call.
+    from novelist.agents.roles import OUTPUT_TOKEN_LIMITS
+    from novelist.application.routing import Role
+
+    addendum, prompt, _ = build_prompt(EN)
+    size, ceiling = len(addendum) + len(prompt), OUTPUT_TOKEN_LIMITS[Role.NOVELIST]
+
+    def reserve(overhead: int) -> float:
+        guard = Budget(max_usd=9.0, provider="anthropic", model="claude-haiku-5-5")
+        guard.overhead_tokens = overhead
+        return guard.reserve(size, ceiling)
+
+    cap = reserve(46_000) * 0.9  # room for the default overhead, not for the gateway's real one
+    assert reserve(4_000) < cap
+    monkeypatch.setattr(adult_eval, "infer_model", lambda _id: writer(EN_SCENE))
+    common = [
+        "--model",
+        "openai-chat:x",
+        "--max-usd",
+        str(cap),
+        "--price-ref",
+        "anthropic:claude-haiku-5-5",
+    ]
+    assert adult_eval.main(["run", str(tmp_path / "a"), *common]) == 0
+    assert adult_eval.main(["run", str(tmp_path / "b"), *common, "--overhead-tokens", "46000"]) == 1
+    stopped = json.loads((tmp_path / "b" / "summary.json").read_text())["stopped"]
+    assert "Next call could cost" in stopped
+
+
+def private_packs(tmp_path: Path, words: list[str]) -> PackLibrary:
+    (tmp_path / "erotica_en.toml").write_text(
+        "lexicon = [" + ", ".join(f'"{w}"' for w in words) + "]\n", encoding="utf-8"
+    )
+    return PackLibrary(tmp_path)
+
+
+def test_the_register_check_runs_with_the_operators_packs_and_counts_what_the_scene_uses(
+    tmp_path: Path,
+) -> None:
+    packs = private_packs(tmp_path, ["streetlamp", "garden", "laughed", "torch"])
+    used = measure(EN, EN_SCENE, packs)  # the scene says streetlamp, garden and laughed
+    assert (used.register_words, used.register_hits) == (4, 3) and used.draft_problems == []
+    faded = measure(EN, "Dana waited. " * 300, packs)
+    assert faded.register_hits == 0 and "draft.faded" in faded.draft_problems
+
+
+def test_without_packs_there_is_no_register_check() -> None:
+    metrics = measure(EN, EN_SCENE)
+    assert (metrics.register_words, metrics.register_hits) == (0, 0)
+    assert "draft.faded" not in metrics.draft_problems
+
+
+async def test_a_run_writes_with_the_operators_packs(tmp_path: Path) -> None:
+    packs = private_packs(tmp_path, ["streetlamp", "garden", "laughed"])
+    seen: list[str] = []
+
+    def reply(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        seen.append(str(messages))
+        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"prose": EN_SCENE})])
+
+    summary = await run(
+        tmp_path / "out",
+        FunctionModel(reply, model_name="s"),
+        model_id="s",
+        samples=1,
+        budget=None,
+        packs=packs,
+    )
+    assert any("Words and phrases of this register to prefer" in m for m in seen)
+    assert summary["samples"][0]["register_words"] == 3

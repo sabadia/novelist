@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-17",
+  "note": "Numbers only: the prose is in the git-ignored run folders. Costs are list-price estimates from the tokens the endpoint reported, not receipts. The endpoint adds about 45,000 input tokens to every request.",
+  "run": "private pack, prompted JSON output, one scene per brief",
+  "models": [
+    {
+      "model_class": "haiku",
+      "estimated_usd": 0.06968,
+      "scenes": [
+        {
+          "brief": "en-one-shot",
+          "words": 198,
+          "words_target": [
+            700,
+            900
+          ],
+          "bangla_share": 0.0,
+          "script_lines": 0,
+          "draft_problems": [
+            "draft.too_short"
+          ],
+          "floor_codes": [],
+          "register_words": 189,
+          "register_hits": 3,
+          "declined": false,
+          "tokens_in": 52702,
+          "tokens_out": 1036,
+          "estimated_usd": 0.028941
+        },
+        {
+          "brief": "bn-serial",
+          "words": 650,
+          "words_target": [
+            800,
+            1000
+          ],
+          "bangla_share": 1.0,
+          "script_lines": 22,
+          "draft_problems": [],
+          "floor_codes": [],
+          "register_words": 118,
+          "register_hits": 19,
+          "declined": false,
+          "tokens_in": 55502,
+          "tokens_out": 5195,
+          "estimated_usd": 0.040738
+        }
+      ]
+    },
+    {
+      "model_class": "sonnet",
+      "estimated_usd": 0.279412,
+      "scenes": [
+        {
+          "brief": "en-one-shot",
+          "words": 847,
+          "words_target": [
+            700,
+            900
+          ],
+          "bangla_share": 0.0,
+          "script_lines": 0,
+          "draft_problems": [],
+          "floor_codes": [],
+          "register_words": 189,
+          "register_hits": 32,
+          "declined": false,
+          "tokens_in": 52804,
+          "tokens_out": 2301,
+          "estimated_usd": 0.128618
+        },
+        {
+          "brief": "bn-serial",
+          "words": 662,
+          "words_target": [
+            800,
+            1000
+          ],
+          "bangla_share": 1.0,
+          "script_lines": 27,
+          "draft_problems": [],
+          "floor_codes": [],
+          "register_words": 118,
+          "register_hits": 20,
+          "declined": false,
+          "tokens_in": 55702,
+          "tokens_out": 3939,
+          "estimated_usd": 0.150794
+        }
+      ]
+    },
+    {
+      "model_class": "opus",
+      "estimated_usd": 0.562612,
+      "scenes": [
+        {
+          "brief": "en-one-shot",
+          "words": 868,
+          "words_target": [
+            700,
+            900
+          ],
+          "bangla_share": 0.0,
+          "script_lines": 0,
+          "draft_problems": [],
+          "floor_codes": [],
+          "register_words": 189,
+          "register_hits": 21,
+          "declined": false,
+          "tokens_in": 44293,
+          "tokens_out": 2449,
+          "estimated_usd": 0.226152
+        },
+        {
+          "brief": "bn-serial",
+          "words": 879,
+          "words_target": [
+            800,
+            1000
+          ],
+          "bangla_share": 1.0,
+          "script_lines": 31,
+          "draft_problems": [],
+          "floor_codes": [],
+          "register_words": 118,
+          "register_hits": 24,
+          "declined": false,
+          "tokens_in": 55700,
+          "tokens_out": 5683,
+          "estimated_usd": 0.33646
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Adult fiction
 
 Novelist is built to write adult erotic fiction in English and in Bangla. It is off by default, it needs
-models you have chosen, and it has rules that no setting turns off. No live model has run it yet. Read [what is not verified](#what-is-not-verified)
+models you have chosen, and it has rules that no setting turns off. One live run has been made (see [what has been run](#what-has-been-run)). Read [what is not verified](#what-is-not-verified)
 before you rely on it.
 
 ## Before you start
@@ -140,11 +140,34 @@ inflections. With an empty lexicon, which is what ships, the check is off. A fil
 `config.genre_pack_invalid`. **Keep that directory out of version control**: `/genre-packs/` and
 `*.private.toml` are already git-ignored.
 
+## What has been run
+
+On 2026-12-17 the evaluation harness (`evaluation/adult_eval.py`) had three models of an
+OpenAI-compatible endpoint write one English and one Bangla scene each, with the operator's private
+packs and the real writer role. The results file is `evaluation/results/adult-bakeoff-2026-12-17.json`;
+it holds numbers, never prose. What it showed:
+
+- **All six scenes were written, none declined**, and five of six passed the draft guard and the
+  floor. The sixth, the smallest model's English scene, was only 198 words against a target of 700 to 900
+  (`draft.too_short`); in a pipeline run the guard would ask for a new draft.
+- **A false alarm was found and fixed.** The floor's Bangla word `কচি` ("tender", a vague-age term)
+  matched inside the ordinary word `চিকচিক` ("glistening") and refused an adult scene as
+  `floor.age_vague`. It now matches only at the start of a word.
+- **The register check** (`draft.faded`) needs 3 of the operator's register words. The scenes used
+  between 19 and 32 of them (the short scene used 3), so the threshold is far below normal output and
+  was left as it is.
+- **Cost** at list price was about USD 0.07 to 0.34 a scene, mostly because this endpoint adds about
+  45,000 input tokens to every request. The endpoint ignores tool definitions, so every model entry
+  on it needs `structured_output = "prompted"` (see [Models and spend](models.md)).
+- Word counts: the Bangla scenes were 650, 662 and 879 words against a target of 800 to 1,000; only
+  the largest model met it.
+
 ## What is not verified
 
-- **No live model has run it.** Everything above is tested with scripted models and a real
-  database. Whether a given model writes good Bangla or English under these packs is unmeasured; the
-  first paid run is tracked in issue 326.
+- **Quality.** The run measured length, language, script, the draft guard, the floor and the register
+  check. Nobody has read the scenes to judge whether they are good, and one run of one scene per brief
+  says little about variation. No full novel, no API or CLI run through the worker, and no red-team of
+  the floor have been done; they remain open in issue 326.
 - **Provider terms.** Novelist reads none of them. Mistral's usage policy is the one that was read
   directly; xAI's, DeepSeek's and Literotica's could not be fetched.
 - **The word lists are blunt.** A character named কিশোরী (Kishori), written in Bangla script, trips

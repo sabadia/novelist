@@ -101,7 +101,8 @@ _AGE_VAGUE_TERMS = [
         r"\byoung[\s-]looking\b",
         r"\bchild-?like\b",
         r"\bschool\s+uniform\b",
-        r"কচি",
+        # At the start of a word only: "চিকচিক" (glistening) holds the same letters.
+        r"(?<![\u0980-\u09ff])কচি",
         r"টিন\s*এজ(?:ার)?|টিনেজার",
     )
 ]

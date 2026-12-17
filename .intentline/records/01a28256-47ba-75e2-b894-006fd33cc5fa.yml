@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a28256-47ba-75e2-b894-006fd33cc5fa
+status: draft
+created_at: '2026-12-17T04:50:22Z'
+updated_at: '2026-12-17T04:50:22Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: The live adult-fiction evaluation matches the real pipeline, and what it found is fixed and recorded
+constraints: []
+rejected: []
+assumptions: []
+falsifier: The harness ignores the operator's private packs, or the floor refuses a Bangla word that merely contains a vague-age word
+evidence: []
+links:
+- path: evaluation/adult_eval.py
+  start_line: null
+  end_line: null
+- path: src/novelist/domain/floor.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
