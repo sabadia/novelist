@@ -15,6 +15,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AssertionPage.serializer)
       ..add(AssertionStatus.serializer)
       ..add(AssertionView.serializer)
+      ..add(AuditView.serializer)
       ..add(Author.serializer)
       ..add(BranchCreate.serializer)
       ..add(BranchList.serializer)
@@ -58,6 +59,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(JobKind.serializer)
       ..add(JobStatus.serializer)
       ..add(JobView.serializer)
+      ..add(KeyBody.serializer)
       ..add(Lane.serializer)
       ..add(Me.serializer)
       ..add(ModelsView.serializer)
@@ -71,6 +73,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(NovelistDomainAuthRole.serializer)
       ..add(Origin.serializer)
       ..add(Outline.serializer)
+      ..add(PageAuditView.serializer)
       ..add(PageEntityView.serializer)
       ..add(PageExportView.serializer)
       ..add(PageItemView.serializer)
@@ -83,6 +86,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(PairingRedeem.serializer)
       ..add(Problem.serializer)
       ..add(ProseWrite.serializer)
+      ..add(ProviderCreate.serializer)
+      ..add(ProviderKind.serializer)
+      ..add(ProviderList.serializer)
+      ..add(ProviderPatch.serializer)
+      ..add(ProviderView.serializer)
       ..add(Rating.serializer)
       ..add(ReasonKind.serializer)
       ..add(ReasonView.serializer)
@@ -99,6 +107,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ScenePatch.serializer)
       ..add(SceneSummary.serializer)
       ..add(SceneView.serializer)
+      ..add(SecretStoreView.serializer)
       ..add(SettingsView.serializer)
       ..add(SetupRequest.serializer)
       ..add(StaleSceneView.serializer)
@@ -115,6 +124,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(AssertionView)]),
           () => ListBuilder<AssertionView>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AuditView)]),
+          () => ListBuilder<AuditView>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(BranchView)]),
           () => ListBuilder<BranchView>())
@@ -161,6 +173,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(NovelView)]),
           () => ListBuilder<NovelView>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ProviderView)]),
+          () => ListBuilder<ProviderView>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(RepairView)]),
           () => ListBuilder<RepairView>())
       ..addBuilderFactory(
@@ -172,6 +187,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SceneSummary)]),
           () => ListBuilder<SceneSummary>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())

@@ -22,6 +22,7 @@ import 'package:novelist_client/src/model/assertion_kind.dart';
 import 'package:novelist_client/src/model/assertion_page.dart';
 import 'package:novelist_client/src/model/assertion_status.dart';
 import 'package:novelist_client/src/model/assertion_view.dart';
+import 'package:novelist_client/src/model/audit_view.dart';
 import 'package:novelist_client/src/model/author.dart';
 import 'package:novelist_client/src/model/branch_create.dart';
 import 'package:novelist_client/src/model/branch_list.dart';
@@ -61,6 +62,7 @@ import 'package:novelist_client/src/model/items_view.dart';
 import 'package:novelist_client/src/model/job_kind.dart';
 import 'package:novelist_client/src/model/job_status.dart';
 import 'package:novelist_client/src/model/job_view.dart';
+import 'package:novelist_client/src/model/key_body.dart';
 import 'package:novelist_client/src/model/lane.dart';
 import 'package:novelist_client/src/model/me.dart';
 import 'package:novelist_client/src/model/models_view.dart';
@@ -72,6 +74,7 @@ import 'package:novelist_client/src/model/novelist_application_routing_role.dart
 import 'package:novelist_client/src/model/novelist_domain_auth_role.dart';
 import 'package:novelist_client/src/model/origin.dart';
 import 'package:novelist_client/src/model/outline.dart';
+import 'package:novelist_client/src/model/page_audit_view.dart';
 import 'package:novelist_client/src/model/page_entity_view.dart';
 import 'package:novelist_client/src/model/page_export_view.dart';
 import 'package:novelist_client/src/model/page_item_view.dart';
@@ -84,6 +87,11 @@ import 'package:novelist_client/src/model/pairing_created.dart';
 import 'package:novelist_client/src/model/pairing_redeem.dart';
 import 'package:novelist_client/src/model/problem.dart';
 import 'package:novelist_client/src/model/prose_write.dart';
+import 'package:novelist_client/src/model/provider_create.dart';
+import 'package:novelist_client/src/model/provider_kind.dart';
+import 'package:novelist_client/src/model/provider_list.dart';
+import 'package:novelist_client/src/model/provider_patch.dart';
+import 'package:novelist_client/src/model/provider_view.dart';
 import 'package:novelist_client/src/model/rating.dart';
 import 'package:novelist_client/src/model/reason_kind.dart';
 import 'package:novelist_client/src/model/reason_view.dart';
@@ -100,6 +108,7 @@ import 'package:novelist_client/src/model/scene_create.dart';
 import 'package:novelist_client/src/model/scene_patch.dart';
 import 'package:novelist_client/src/model/scene_summary.dart';
 import 'package:novelist_client/src/model/scene_view.dart';
+import 'package:novelist_client/src/model/secret_store_view.dart';
 import 'package:novelist_client/src/model/settings_view.dart';
 import 'package:novelist_client/src/model/setup_request.dart';
 import 'package:novelist_client/src/model/stale_scene_view.dart';
@@ -125,6 +134,7 @@ part 'serializers.g.dart';
   AssertionPage,
   AssertionStatus,
   AssertionView,
+  AuditView,
   Author,
   BranchCreate,
   BranchList,
@@ -164,6 +174,7 @@ part 'serializers.g.dart';
   JobKind,
   JobStatus,
   JobView,
+  KeyBody,
   Lane,
   Me,
   ModelsView,
@@ -175,6 +186,7 @@ part 'serializers.g.dart';
   NovelistDomainAuthRole,
   Origin,
   Outline,
+  PageAuditView,
   PageEntityView,
   PageExportView,
   PageItemView,
@@ -187,6 +199,11 @@ part 'serializers.g.dart';
   PairingRedeem,
   Problem,
   ProseWrite,
+  ProviderCreate,
+  ProviderKind,
+  ProviderList,
+  ProviderPatch,
+  ProviderView,
   Rating,
   ReasonKind,
   ReasonView,
@@ -203,6 +220,7 @@ part 'serializers.g.dart';
   ScenePatch,
   SceneSummary,
   SceneView,
+  SecretStoreView,
   SettingsView,
   SetupRequest,
   StaleSceneView,
@@ -287,6 +305,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<ReasonView>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ProviderView)]),
+        () => ListBuilder<ProviderView>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltMap, [FullType(String), FullType(Tier)]),
         () => MapBuilder<String, Tier>(),
       )
@@ -301,6 +323,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ChapterView)]),
         () => ListBuilder<ChapterView>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AuditView)]),
+        () => ListBuilder<AuditView>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltSet, [FullType(Lane)]),

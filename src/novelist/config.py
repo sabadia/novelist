@@ -51,6 +51,13 @@ class Settings(BaseSettings):
         description="A directory of private genre packs (for example `erotica_bn.toml`) whose "
         "text is added after the packs shipped with the app. Keep it out of version control.",
     )
+    secret_key: SecretStr | None = Field(
+        default=None,
+        description="The key that seals provider API keys kept in the database: 32 random bytes as "
+        "base64 or 64 hex characters (`openssl rand -base64 32`). Without it no key can be stored "
+        "through the admin API. Keep it out of the database and out of version control; if it is "
+        "lost or changed the stored keys cannot be read and must be entered again.",
+    )
     docs_js_url: str = Field(
         default="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0",
         description="The script that draws the API reference at /docs: a pinned version from "

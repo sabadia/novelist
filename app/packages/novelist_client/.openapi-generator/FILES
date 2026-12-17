@@ -4,6 +4,7 @@ README.md
 analysis_options.yaml
 lib/novelist_client.dart
 lib/src/api.dart
+lib/src/api/admin_api.dart
 lib/src/api/bible_api.dart
 lib/src/api/branches_api.dart
 lib/src/api/canon_api.dart
@@ -33,6 +34,7 @@ lib/src/model/assertion_kind.dart
 lib/src/model/assertion_page.dart
 lib/src/model/assertion_status.dart
 lib/src/model/assertion_view.dart
+lib/src/model/audit_view.dart
 lib/src/model/author.dart
 lib/src/model/branch_create.dart
 lib/src/model/branch_list.dart
@@ -73,6 +75,7 @@ lib/src/model/items_view.dart
 lib/src/model/job_kind.dart
 lib/src/model/job_status.dart
 lib/src/model/job_view.dart
+lib/src/model/key_body.dart
 lib/src/model/lane.dart
 lib/src/model/me.dart
 lib/src/model/models_view.dart
@@ -84,6 +87,7 @@ lib/src/model/novelist_application_routing_role.dart
 lib/src/model/novelist_domain_auth_role.dart
 lib/src/model/origin.dart
 lib/src/model/outline.dart
+lib/src/model/page_audit_view.dart
 lib/src/model/page_entity_view.dart
 lib/src/model/page_export_view.dart
 lib/src/model/page_item_view.dart
@@ -96,6 +100,11 @@ lib/src/model/pairing_created.dart
 lib/src/model/pairing_redeem.dart
 lib/src/model/problem.dart
 lib/src/model/prose_write.dart
+lib/src/model/provider_create.dart
+lib/src/model/provider_kind.dart
+lib/src/model/provider_list.dart
+lib/src/model/provider_patch.dart
+lib/src/model/provider_view.dart
 lib/src/model/rating.dart
 lib/src/model/reason_kind.dart
 lib/src/model/reason_view.dart
@@ -112,6 +121,7 @@ lib/src/model/scene_create.dart
 lib/src/model/scene_patch.dart
 lib/src/model/scene_summary.dart
 lib/src/model/scene_view.dart
+lib/src/model/secret_store_view.dart
 lib/src/model/settings_view.dart
 lib/src/model/setup_request.dart
 lib/src/model/stale_scene_view.dart

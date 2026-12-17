@@ -31,6 +31,51 @@ class FeatureEntry {
 }
 
 const featureMap = <String, FeatureEntry>{
+  'admin.list_providers': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.create_provider': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.get_provider': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.patch_provider': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.delete_provider': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.set_provider_key': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.clear_provider_key': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.secret_store_status': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
+  'admin.list_audit': FeatureEntry(
+    area: 'Administration',
+    status: FeatureStatus.planned,
+    issue: 255,
+  ),
   'server.worker_status': FeatureEntry(
     area: 'Worker status',
     status: FeatureStatus.built,

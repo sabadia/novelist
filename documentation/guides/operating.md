@@ -117,6 +117,42 @@ different database (it defaults to the application database). Adult fiction adds
 `NOVELIST_ADULT_CONTENT` (off by default; read by the API) and `NOVELIST_GENRE_PACKS_DIR` and
 `NOVELIST_FLOOR_NAMES_FILE` (read by the worker); see [Adult fiction](adult-fiction.md).
 
+### Provider keys in the database
+
+A provider connection (a name, a kind such as `anthropic` or `openai-compatible`, a base URL and a key) can
+be kept in the database and managed with an owner token, through `/v1/admin/providers` or `novelist
+provider`. The key is **write-only**: it is sealed with AES-256-GCM before it is stored and no response,
+log line or audit entry carries it. A response says whether a key is stored, its last four characters
+(only for keys of 12 characters or more) and whether it can still be opened.
+
+1. **Give the server a secret key.** Generate 32 random bytes and set `NOVELIST_SECRET_KEY` for the API
+   process, as base64 or 64 hex characters: `openssl rand -base64 32`. Keep it out of version control and
+   out of the database. Without it a connection can be added but a key cannot be stored (409
+   `secret_store.not_configured`). A key that is not 32 bytes stops the API from starting, with a message
+   that does not repeat it.
+2. **Add the connection and its key.** The key goes in an environment variable or standard input, never in an
+   argument:
+
+```sh
+export PROVIDER_KEY=...   # your provider's key
+novelist provider add main --provider openai-compatible --base-url https://gateway.example/v1 --from-env PROVIDER_KEY
+novelist provider list
+printf '%s' "$NEW_KEY" | novelist provider set-key CONNECTION_ID --stdin
+novelist secret-store        # configured, how many keys are stored, how many cannot be opened
+novelist audit               # who changed what, by field name only
+```
+
+A base URL must be HTTPS, or HTTP to `localhost`, with no credentials or query: the same rule as the models
+file, answered with 422 `request.invalid` (naming the field, never echoing the value) otherwise. A sealed key is bound to its connection, so a copy moved to another row does not open.
+
+**If the secret key is lost or changed**, the stored keys can no longer be opened. The server keeps running;
+the connections show `key_readable: false` and `novelist secret-store` counts them. Enter each key again.
+There is no automatic re-sealing under a new secret key. Back up the secret key separately from the database.
+
+**Not built yet:** the worker still runs models from the models file and its environment variables. Stored
+connections are managed and audited but not yet used to call a model; model chains, hot reload and a test
+request come with the rest of the administration API.
+
 ### Exposing the API
 
 The API binds to **loopback** (`127.0.0.1`) unless you pass `--host` or set `NOVELIST_API_HOST`.
