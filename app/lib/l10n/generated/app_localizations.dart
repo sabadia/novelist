@@ -3952,6 +3952,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'by {name}'**
   String auditBy(String name);
+
+  /// No description provided for @adminModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get adminModels;
+
+  /// No description provided for @adminLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get adminLimits;
+
+  /// No description provided for @modelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A tier is a list of models tried in order: the first is used and the rest are fallbacks. Roles use premium and economy by default; a novel can pick others.'**
+  String get modelsHint;
+
+  /// No description provided for @modelsSourceDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this server. The worker uses it for every job that starts from now on.'**
+  String get modelsSourceDatabase;
+
+  /// No description provided for @modelsSourceFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the server\'s models file. Saving here takes over from the file.'**
+  String get modelsSourceFile;
+
+  /// No description provided for @modelsSourceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is configured yet, so no job can run a model.'**
+  String get modelsSourceNone;
+
+  /// No description provided for @modelsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get modelsSave;
+
+  /// No description provided for @modelsCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get modelsCheck;
+
+  /// No description provided for @modelsDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get modelsDiscard;
+
+  /// No description provided for @modelsUseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the models file again'**
+  String get modelsUseFile;
+
+  /// No description provided for @modelsUseFileConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget the configuration saved on the server and use the models file again?'**
+  String get modelsUseFileConfirm;
+
+  /// No description provided for @modelsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the models file'**
+  String get modelsImport;
+
+  /// No description provided for @modelsUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get modelsUnsaved;
+
+  /// No description provided for @modelsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Jobs that start from now on use it.'**
+  String get modelsSaved;
+
+  /// No description provided for @modelsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {created} new and {reused} existing connections, {keys} keys stored.'**
+  String modelsImported(int created, int reused, int keys);
+
+  /// No description provided for @tierEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No model: this tier is not configured.'**
+  String get tierEmpty;
+
+  /// No description provided for @entryProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get entryProvider;
+
+  /// No description provided for @entryModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get entryModel;
+
+  /// No description provided for @entryPriceRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Price reference'**
+  String get entryPriceRef;
+
+  /// No description provided for @entryPriceRefHint.
+  ///
+  /// In en, this message translates to:
+  /// **'provider:model in the price catalogue'**
+  String get entryPriceRefHint;
+
+  /// No description provided for @entryRateIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Input, USD per million tokens'**
+  String get entryRateIn;
+
+  /// No description provided for @entryRateOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Output, USD per million tokens'**
+  String get entryRateOut;
+
+  /// No description provided for @entryPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a price reference, or both rates, unless the catalogue knows the model by this name.'**
+  String get entryPriceNote;
+
+  /// No description provided for @entryUncensored.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed to write explicit fiction (your statement)'**
+  String get entryUncensored;
+
+  /// No description provided for @entryPrompted.
+  ///
+  /// In en, this message translates to:
+  /// **'The model ignores tool calls: ask for JSON in the prompt'**
+  String get entryPrompted;
+
+  /// No description provided for @entryUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get entryUp;
+
+  /// No description provided for @entryDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get entryDown;
+
+  /// No description provided for @entryRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get entryRemove;
+
+  /// No description provided for @entryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a model'**
+  String get entryAdd;
+
+  /// No description provided for @entryFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Tried first'**
+  String get entryFirst;
+
+  /// No description provided for @entryFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback {n}'**
+  String entryFallback(int n);
+
+  /// No description provided for @errModelName.
+  ///
+  /// In en, this message translates to:
+  /// **'A name without spaces, up to 200 characters.'**
+  String get errModelName;
+
+  /// No description provided for @errPriceRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it as provider:model, without spaces.'**
+  String get errPriceRef;
+
+  /// No description provided for @errRate.
+  ///
+  /// In en, this message translates to:
+  /// **'An amount such as 1.5, under 1,000,000, with at most six decimals.'**
+  String get errRate;
+
+  /// No description provided for @errBothRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Give both rates, or neither.'**
+  String get errBothRates;
+
+  /// No description provided for @errPickConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a connection.'**
+  String get errPickConnection;
+
+  /// No description provided for @embeddingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedding model'**
+  String get embeddingTitle;
+
+  /// No description provided for @embeddingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to find passages by meaning. The database column is 1024 wide, so the model must produce exactly 1024 numbers. Without one, novels run without vector recall.'**
+  String get embeddingHint;
+
+  /// No description provided for @embeddingUncensored.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit novels may use it for recall'**
+  String get embeddingUncensored;
+
+  /// No description provided for @embeddingAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an embedding model'**
+  String get embeddingAdd;
+
+  /// No description provided for @embeddingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove it'**
+  String get embeddingRemove;
+
+  /// No description provided for @classifierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety classifier'**
+  String get classifierTitle;
+
+  /// No description provided for @classifierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. A model that reads the text before it is kept. It reads what the writer wrote, so it must be allowed to read explicit fiction.'**
+  String get classifierHint;
+
+  /// No description provided for @classifierAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a classifier'**
+  String get classifierAdd;
+
+  /// No description provided for @findingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Findings'**
+  String get findingsTitle;
+
+  /// No description provided for @findingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to report.'**
+  String get findingsNone;
+
+  /// No description provided for @findingsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be saved until the errors are fixed.'**
+  String get findingsBlocked;
+
+  /// No description provided for @sevError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get sevError;
+
+  /// No description provided for @sevWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get sevWarning;
+
+  /// No description provided for @sevInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get sevInfo;
+
+  /// No description provided for @systemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits the API applies to every caller. A change applies at once and again whenever the server starts.'**
+  String get systemHint;
+
+  /// No description provided for @systemRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests a minute for one caller (0: no limit)'**
+  String get systemRate;
+
+  /// No description provided for @systemAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed sign-ins a minute for one address (0: no limit)'**
+  String get systemAuth;
+
+  /// No description provided for @systemSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It applies now.'**
+  String get systemSaved;
+
+  /// No description provided for @errLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number from 0 to 1,000,000.'**
+  String get errLimit;
+
+  /// No description provided for @errConfigInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The configuration cannot work, so it was not saved. See the findings.'**
+  String get errConfigInvalid;
+
+  /// No description provided for @errConfigExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A configuration is saved already.'**
+  String get errConfigExists;
+
+  /// No description provided for @errNoModelsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no models file to import.'**
+  String get errNoModelsFile;
+
+  /// No description provided for @errBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'A number above 0 and at most 1, such as 0.5.'**
+  String get errBatch;
+
+  /// No description provided for @errDimension.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number from 1 to 65536.'**
+  String get errDimension;
+
+  /// No description provided for @entryAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get entryAdvanced;
+
+  /// No description provided for @entryBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch price share (1: the same price)'**
+  String get entryBatch;
+
+  /// No description provided for @entryReasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the output count already include thinking?'**
+  String get entryReasoning;
+
+  /// No description provided for @reasonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known (thinking is added)'**
+  String get reasonUnknown;
+
+  /// No description provided for @reasonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get reasonYes;
+
+  /// No description provided for @reasonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get reasonNo;
+
+  /// No description provided for @embeddingWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width (numbers per passage)'**
+  String get embeddingWidth;
 }
 
 class _AppLocalizationsDelegate

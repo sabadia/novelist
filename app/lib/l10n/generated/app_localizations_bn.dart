@@ -2199,4 +2199,225 @@ class AppLocalizationsBn extends AppLocalizations {
   String auditBy(String name) {
     return '$name এর দ্বারা';
   }
+
+  @override
+  String get adminModels => 'মডেল';
+
+  @override
+  String get adminLimits => 'সীমা';
+
+  @override
+  String get modelsHint =>
+      'একটি টিয়ার হলো ক্রমানুসারে চেষ্টা করা মডেলের তালিকা: প্রথমটি ব্যবহার হয়, বাকিগুলো বিকল্প। ভূমিকাগুলো ডিফল্টভাবে premium ও economy ব্যবহার করে; উপন্যাস অন্যগুলোও বেছে নিতে পারে।';
+
+  @override
+  String get modelsSourceDatabase =>
+      'এই সার্ভারে সংরক্ষিত। এখন থেকে শুরু হওয়া প্রতিটি কাজে ওয়ার্কার এটি ব্যবহার করে।';
+
+  @override
+  String get modelsSourceFile =>
+      'সার্ভারের মডেল ফাইল থেকে পড়া। এখানে সংরক্ষণ করলে ফাইলের জায়গা নেয়।';
+
+  @override
+  String get modelsSourceNone =>
+      'এখনও কিছু ঠিক করা নেই, তাই কোনো কাজ মডেল চালাতে পারবে না।';
+
+  @override
+  String get modelsSave => 'সংরক্ষণ';
+
+  @override
+  String get modelsCheck => 'যাচাই';
+
+  @override
+  String get modelsDiscard => 'পরিবর্তন বাতিল';
+
+  @override
+  String get modelsUseFile => 'মডেল ফাইল আবার ব্যবহার করুন';
+
+  @override
+  String get modelsUseFileConfirm =>
+      'সার্ভারে সংরক্ষিত কনফিগারেশন ভুলে গিয়ে আবার মডেল ফাইল ব্যবহার করবেন?';
+
+  @override
+  String get modelsImport => 'মডেল ফাইল আমদানি করুন';
+
+  @override
+  String get modelsUnsaved => 'অসংরক্ষিত পরিবর্তন';
+
+  @override
+  String get modelsSaved =>
+      'সংরক্ষিত। এখন থেকে শুরু হওয়া কাজ এটি ব্যবহার করবে।';
+
+  @override
+  String modelsImported(int created, int reused, int keys) {
+    return 'আমদানি হয়েছে: $createdটি নতুন ও $reusedটি বিদ্যমান সংযোগ, $keysটি কী রাখা হয়েছে।';
+  }
+
+  @override
+  String get tierEmpty => 'কোনো মডেল নেই: এই টিয়ার ঠিক করা নেই।';
+
+  @override
+  String get entryProvider => 'সংযোগ';
+
+  @override
+  String get entryModel => 'মডেল';
+
+  @override
+  String get entryPriceRef => 'মূল্য সূত্র';
+
+  @override
+  String get entryPriceRefHint => 'মূল্য তালিকার provider:model';
+
+  @override
+  String get entryRateIn => 'ইনপুট, প্রতি মিলিয়ন টোকেনে ডলার';
+
+  @override
+  String get entryRateOut => 'আউটপুট, প্রতি মিলিয়ন টোকেনে ডলার';
+
+  @override
+  String get entryPriceNote =>
+      'মূল্য তালিকা এই নামে মডেলটি না চিনলে একটি মূল্য সূত্র বা দুটি হারই দিন।';
+
+  @override
+  String get entryUncensored =>
+      'স্পষ্ট যৌন কথাসাহিত্য লিখতে অনুমোদিত (আপনার ঘোষণা)';
+
+  @override
+  String get entryPrompted => 'মডেল টুল কল উপেক্ষা করে: প্রম্পটে JSON চান';
+
+  @override
+  String get entryUp => 'উপরে সরান';
+
+  @override
+  String get entryDown => 'নিচে সরান';
+
+  @override
+  String get entryRemove => 'সরান';
+
+  @override
+  String get entryAdd => 'মডেল যোগ করুন';
+
+  @override
+  String get entryFirst => 'প্রথমে চেষ্টা';
+
+  @override
+  String entryFallback(int n) {
+    return 'বিকল্প $n';
+  }
+
+  @override
+  String get errModelName => 'স্পেস ছাড়া নাম, সর্বোচ্চ ২০০ অক্ষর।';
+
+  @override
+  String get errPriceRef => 'স্পেস ছাড়া provider:model আকারে লিখুন।';
+
+  @override
+  String get errRate =>
+      '১.৫ এর মতো একটি পরিমাণ, ১০,০০,০০০ এর কম, সর্বোচ্চ ছয় দশমিক ঘর।';
+
+  @override
+  String get errBothRates => 'দুটি হারই দিন, অথবা কোনোটিই নয়।';
+
+  @override
+  String get errPickConnection => 'একটি সংযোগ বাছুন।';
+
+  @override
+  String get embeddingTitle => 'এমবেডিং মডেল';
+
+  @override
+  String get embeddingHint =>
+      'অর্থ দিয়ে অংশ খুঁজতে ব্যবহৃত। ডেটাবেস কলাম ১০২৪ চওড়া, তাই মডেলকে ঠিক ১০২৪টি সংখ্যা দিতে হবে। না থাকলে উপন্যাস ভেক্টর স্মরণ ছাড়া চলে।';
+
+  @override
+  String get embeddingUncensored =>
+      'স্পষ্ট উপন্যাস স্মরণের জন্য এটি ব্যবহার করতে পারে';
+
+  @override
+  String get embeddingAdd => 'এমবেডিং মডেল যোগ করুন';
+
+  @override
+  String get embeddingRemove => 'সরান';
+
+  @override
+  String get classifierTitle => 'নিরাপত্তা শ্রেণিবিভাগক';
+
+  @override
+  String get classifierHint =>
+      'ঐচ্ছিক। লেখা রাখার আগে সেটি পড়ে এমন একটি মডেল। লেখক যা লেখে এটিও তা পড়ে, তাই স্পষ্ট কথাসাহিত্য পড়ার অনুমতি থাকতে হবে।';
+
+  @override
+  String get classifierAdd => 'শ্রেণিবিভাগক যোগ করুন';
+
+  @override
+  String get findingsTitle => 'পর্যবেক্ষণ';
+
+  @override
+  String get findingsNone => 'জানানোর মতো কিছু নেই।';
+
+  @override
+  String get findingsBlocked => 'ত্রুটি না সারানো পর্যন্ত সংরক্ষণ করা যাবে না।';
+
+  @override
+  String get sevError => 'ত্রুটি';
+
+  @override
+  String get sevWarning => 'সতর্কতা';
+
+  @override
+  String get sevInfo => 'টীকা';
+
+  @override
+  String get systemHint =>
+      'API প্রতিটি ব্যবহারকারীর ওপর যে সীমা বসায়। পরিবর্তন সঙ্গে সঙ্গে প্রযোজ্য হয় এবং সার্ভার চালু হলেও আবার প্রযোজ্য হয়।';
+
+  @override
+  String get systemRate =>
+      'একজন ব্যবহারকারীর প্রতি মিনিটে অনুরোধ (০: সীমা নেই)';
+
+  @override
+  String get systemAuth =>
+      'একটি ঠিকানার প্রতি মিনিটে ব্যর্থ সাইন-ইন (০: সীমা নেই)';
+
+  @override
+  String get systemSaved => 'সংরক্ষিত। এখনই প্রযোজ্য।';
+
+  @override
+  String get errLimit => '০ থেকে ১০,০০,০০০ এর মধ্যে পূর্ণসংখ্যা।';
+
+  @override
+  String get errConfigInvalid =>
+      'কনফিগারেশন কাজ করবে না, তাই সংরক্ষিত হয়নি। পর্যবেক্ষণ দেখুন।';
+
+  @override
+  String get errConfigExists => 'একটি কনফিগারেশন ইতিমধ্যে সংরক্ষিত।';
+
+  @override
+  String get errNoModelsFile => 'এই সার্ভারে আমদানি করার মতো মডেল ফাইল নেই।';
+
+  @override
+  String get errBatch => '০ এর বেশি এবং সর্বোচ্চ ১ এমন একটি সংখ্যা, যেমন ০.৫।';
+
+  @override
+  String get errDimension => '১ থেকে ৬৫৫৩৬ এর মধ্যে পূর্ণসংখ্যা।';
+
+  @override
+  String get entryAdvanced => 'আরও';
+
+  @override
+  String get entryBatch => 'ব্যাচ মূল্যের অংশ (১: একই মূল্য)';
+
+  @override
+  String get entryReasoning => 'আউটপুট গণনায় কি চিন্তা ইতিমধ্যে ধরা আছে?';
+
+  @override
+  String get reasonUnknown => 'জানা নেই (চিন্তা যোগ করা হয়)';
+
+  @override
+  String get reasonYes => 'হ্যাঁ';
+
+  @override
+  String get reasonNo => 'না';
+
+  @override
+  String get embeddingWidth => 'প্রস্থ (প্রতি অংশে সংখ্যা)';
 }

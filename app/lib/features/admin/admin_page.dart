@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:novelist_app/core/api.dart';
 import 'package:novelist_app/features/admin/access_page.dart';
 import 'package:novelist_app/features/admin/audit_page.dart';
+import 'package:novelist_app/features/admin/limits_page.dart';
+import 'package:novelist_app/features/admin/models_page.dart';
 import 'package:novelist_app/features/admin/providers_page.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/l10n/l10n.dart';
@@ -25,6 +27,8 @@ class AdminPage extends ConsumerWidget {
     final sections = <(String, String)>[
       ('access', l10n.adminAccess),
       ('providers', l10n.adminProviders),
+      ('models', l10n.adminModels),
+      ('limits', l10n.adminLimits),
       ('audit', l10n.adminAudit),
     ];
     return Padding(
@@ -59,6 +63,8 @@ class AdminPage extends ConsumerWidget {
             Expanded(
               child: switch (section) {
                 'providers' => const ProvidersPage(),
+                'models' => const ModelsPage(),
+                'limits' => const LimitsPage(),
                 'audit' => const AuditPage(),
                 _ => const AccessPage(),
               },
