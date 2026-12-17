@@ -7,6 +7,7 @@ import 'package:novelist_app/features/admin/audit_page.dart';
 import 'package:novelist_app/features/admin/limits_page.dart';
 import 'package:novelist_app/features/admin/models_page.dart';
 import 'package:novelist_app/features/admin/providers_page.dart';
+import 'package:novelist_app/features/admin/status_page.dart';
 import 'package:novelist_app/features/auth/session.dart';
 import 'package:novelist_app/l10n/l10n.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -25,6 +26,7 @@ class AdminPage extends ConsumerWidget {
     final session = ref.watch(sessionProvider).value;
     final isOwner = session is SignedIn && session.identity.role == Role.owner;
     final sections = <(String, String)>[
+      ('status', l10n.adminStatus),
       ('access', l10n.adminAccess),
       ('providers', l10n.adminProviders),
       ('models', l10n.adminModels),
@@ -62,6 +64,7 @@ class AdminPage extends ConsumerWidget {
             ),
             Expanded(
               child: switch (section) {
+                'status' => const StatusPage(),
                 'providers' => const ProvidersPage(),
                 'models' => const ModelsPage(),
                 'limits' => const LimitsPage(),

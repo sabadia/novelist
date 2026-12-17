@@ -113,6 +113,8 @@ Future<void> openAccess(
   );
   await tester.tap(find.text('Admin').first);
   await tester.pumpAndSettle();
+  await tester.tap(find.text('Access'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> tapText(WidgetTester tester, String label) async {

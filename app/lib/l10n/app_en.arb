@@ -1272,6 +1272,60 @@
       }
     }
   },
+  "adminStatus": "Status",
+  "statusHint": "Whether the worker that runs jobs is there, how many jobs wait, and whether any model is set up.",
+  "statusRefresh": "Refresh",
+  "statusWorkers": "Workers",
+  "statusNoWorkers": "No worker has reported in the last {seconds} seconds, so a started job waits.",
+  "@statusNoWorkers": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "statusWorkerLine": "{id}: version {version}, last seen {when}",
+  "@statusWorkerLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "statusQueue": "{queued} waiting, {running} running",
+  "@statusQueue": {
+    "placeholders": {
+      "queued": {
+        "type": "int"
+      },
+      "running": {
+        "type": "int"
+      }
+    }
+  },
+  "statusModels": "Model setup",
+  "statusModelsOk": "At least one tier is configured.",
+  "statusModelsNone": "No tier is configured, so a job would fail.",
+  "statusModelsUnknown": "This server cannot say.",
+  "statusConfigVersion": "Configuration version {version}",
+  "@statusConfigVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "bannerNoWorker": "No worker is running, so jobs you start will wait.",
+  "bannerNoModels": "No model is configured, so jobs would fail.",
+  "bannerStatus": "Open status",
+  "bannerModels": "Set up models",
+  "bannerCheck": "Check again",
   "adminModels": "Models",
   "adminLimits": "Limits",
   "modelsHint": "A tier is a list of models tried in order: the first is used and the rest are fallbacks. Roles use premium and economy by default; a novel can pick others.",

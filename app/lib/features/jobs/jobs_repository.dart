@@ -197,9 +197,11 @@ final jobsRepositoryProvider = Provider<JobsRepository?>((ref) {
   );
 });
 
-/// Whether a worker is there to run jobs. Only an owner may ask; for anyone
-/// else, and when the server cannot say, this is null.
-final workerAliveProvider = FutureProvider.autoDispose<bool?>((ref) async {
+/// The workers, and how many jobs wait. Only an owner may ask; for anyone else,
+/// and when the server cannot say, this is null.
+final workerStatusProvider = FutureProvider.autoDispose<WorkerStatus?>((
+  ref,
+) async {
   final api = ref.watch(apiProvider);
   final session = ref.watch(sessionProvider).value;
   if (api == null || session is! SignedIn) return null;
@@ -208,8 +210,13 @@ final workerAliveProvider = FutureProvider.autoDispose<bool?>((ref) async {
     final response = await guard(
       () => api.client.getServerApi().serverWorkerStatus(),
     );
-    return response.data?.alive;
+    return response.data;
   } on Object {
     return null;
   }
 });
+
+/// Whether a worker is there to run jobs: null when the server cannot say.
+final workerAliveProvider = Provider.autoDispose<AsyncValue<bool?>>(
+  (ref) => ref.watch(workerStatusProvider).whenData((s) => s?.alive),
+);
