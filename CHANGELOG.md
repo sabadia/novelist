@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.2.0](https://github.com/sabadia/novelist/compare/v1.1.0...v1.2.0) (2026-12-17)
+
+
+### Features
+
+* **api:** provider connections with sealed, write-only keys and an audit trail ([#351](https://github.com/sabadia/novelist/issues/351)) ([a1c60a2](https://github.com/sabadia/novelist/commit/a1c60a25c0691ee14de47d89ee78f5142f1a489c81ce70fe63cc450c082d7865))
+* **api:** save, check and import the model configuration and the system limits ([#355](https://github.com/sabadia/novelist/issues/355)) ([d489cea](https://github.com/sabadia/novelist/commit/d489cea3cfd1fe79a9eee7c7456b31bb8c6da6b586a04a821bc690b607b24452))
+* **app:** administration: model tiers, embedding, classifier and limits ([#358](https://github.com/sabadia/novelist/issues/358)) ([262c24d](https://github.com/sabadia/novelist/commit/262c24d9a310b4a0adaa502b04d3a7a600d19daec6134414ad186029779f51e2))
+* **app:** administration: provider connections, keys and the change log ([#356](https://github.com/sabadia/novelist/issues/356)) ([19ab042](https://github.com/sabadia/novelist/commit/19ab042933c7c0057c402edcfecd72b532243fe36fdb9e34f7a3d170029e94a5))
+* **app:** administration: tokens, grants, pairing and consent ([#354](https://github.com/sabadia/novelist/issues/354)) ([78b9586](https://github.com/sabadia/novelist/commit/78b9586264c252280be68513760a8deac494ca445a945f5eb22299e7b1a24bb6))
+* **app:** administration: worker and configuration status, with a banner for the owner ([#360](https://github.com/sabadia/novelist/issues/360)) ([136d416](https://github.com/sabadia/novelist/commit/136d416d0b40612726fff82475058d848e5f3d5a57d3d411b5ef9f350cf55f4a))
+* **app:** explicit fiction: content settings, 18+ confirmation, heat and plain refusals ([#361](https://github.com/sabadia/novelist/issues/361)) ([050cc09](https://github.com/sabadia/novelist/commit/050cc09a419829063b2d3eb07fe68c6b6b55ad90d694b67d5800d9a9c130574c))
+* **llm:** a model without tool calling returns prompted JSON ([#350](https://github.com/sabadia/novelist/issues/350)) ([2a37ca9](https://github.com/sabadia/novelist/commit/2a37ca9cde6b35ab11052db95e4c10bed36c33dcdaf98aad80f54a649bed894d))
+* **worker:** run the saved model configuration, rebuilt between jobs ([#357](https://github.com/sabadia/novelist/issues/357)) ([cf94ca5](https://github.com/sabadia/novelist/commit/cf94ca579298f870f3af146dc37b23ba2521aa11fffa2938f1bfc66e7925c998))
+
+
+### Bug Fixes
+
+* **app:** the owner banner is one line, long titles and notes no longer squeeze a phone ([#363](https://github.com/sabadia/novelist/issues/363)) ([3e932c7](https://github.com/sabadia/novelist/commit/3e932c7a2c126123f3de6f3e310ed5d2b6dab5f894ec4eef46a2a1efa58e9c26))
+
+
+### Documentation
+
+* **adult:** what the live pipeline runs showed, and a worker that no longer needs a models file ([#365](https://github.com/sabadia/novelist/issues/365)) ([4d41305](https://github.com/sabadia/novelist/commit/4d413053c15cb9794c35141232944281abc56a47963676d2ed1e36b72d32eedb))
+
 ## [1.1.0](https://github.com/sabadia/novelist/compare/v1.0.2...v1.1.0) (2026-12-17)
 
 
