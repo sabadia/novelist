@@ -9,10 +9,12 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from novelist import __version__
+from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.model_config import ModelConfigError, configured_tiers
 from novelist.api.deps import Owner, Uow
 from novelist.api.limits import LIMITS, MAX_JOB_USD, MAX_NOVEL_USD
 from novelist.api.problems import problem_responses
+from novelist.api.tiers import configured
 
 router = APIRouter(tags=["server"])
 
@@ -22,7 +24,7 @@ MIN_APP_VERSION = "1.0.0"
 
 FEATURES: dict[str, bool] = {
     "pairing": True,
-    "admin_config": False,
+    "admin_config": True,
     "web_app": False,
     "worker_status": True,
     "adult_content": False,  # on only when the operator turns it on (NOVELIST_ADULT_CONTENT)
@@ -54,7 +56,21 @@ class Info(BaseModel):
     config_version: int = Field(description="Changes when the server's configuration does.")
 
 
-def models_configured(request: Request) -> bool | None:
+async def configuration_state(request: Request) -> tuple[bool | None, int]:
+    """Whether any tier is configured (``None`` when there is nothing to look at) and the
+    configuration's version. If the database cannot be asked, the file alone answers."""
+    try:
+        async with SqlUnitOfWork(request.app.state.sessions) as uow:
+            version = await uow.config.version()
+            summary = await configured(request, uow)
+    except Exception:
+        return _from_file(request), 0
+    if summary is None:
+        return None, version
+    return (bool(summary.tiers) if summary.readable else False), version
+
+
+def _from_file(request: Request) -> bool | None:
     path = request.app.state.models_file()
     if path is None:
         return None
@@ -66,6 +82,7 @@ def models_configured(request: Request) -> bool | None:
 
 @router.get("/v1/info", summary="What this server is and can do")
 async def info(request: Request) -> Info:
+    models_ready, config_version = await configuration_state(request)
     return Info(
         name="Novelist",
         version=__version__,
@@ -80,8 +97,8 @@ async def info(request: Request) -> Info:
         limits=LIMITS,
         max_job_usd=MAX_JOB_USD,
         max_novel_usd=MAX_NOVEL_USD,
-        models_configured=models_configured(request),
-        config_version=0,
+        models_configured=models_ready,
+        config_version=config_version,
     )
 
 

@@ -156,3 +156,17 @@ class RoleRunner:
                 f"{role.value} returned {type(output).__name__}, not {expected.__name__}"
             )
         return output
+
+
+class UnconfiguredRunner(RoleRunner):
+    """The runner of a worker that has no model configuration yet. It builds no agent, and a job
+    that needs one fails with ``models.tier_unconfigured``, naming the role and its tier, until an
+    owner saves a configuration. Nothing is sent anywhere."""
+
+    def __init__(self) -> None:  # no agent is built: there is no model to build one on
+        pass
+
+    async def _agent(
+        self, role: Role, language: Language, job_id: str
+    ) -> Agent[RoleDeps | None, RoleOutput]:
+        raise RoleTierUnavailableError(role.value, role_tier(role, language).value)

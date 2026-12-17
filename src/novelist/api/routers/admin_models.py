@@ -8,15 +8,17 @@ one that cannot work.
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from pydantic import BaseModel, Field, StrictBool, ValidationError
 
 from novelist.adapters.config_check import check_models, check_system, has_errors
 from novelist.adapters.config_import import import_models_file
+from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.model_config import ModelConfigError
 from novelist.api.deps import Owner, Uow
 from novelist.api.etags import etag, if_match
@@ -25,6 +27,8 @@ from novelist.api.problems import ApiError, problem_responses
 from novelist.api.routers.admin import Box
 from novelist.domain.admin import ConfigIssue
 from novelist.domain.modelconfig import ModelsConfig, SystemSettings
+
+_log = logging.getLogger("novelist.api")
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
 MODELS = "models"
@@ -303,3 +307,20 @@ async def put_system(
     )
     response.headers["ETag"] = etag(new)
     return SystemView(settings=body, version=new, source="database")
+
+
+async def apply_saved_limits(app: FastAPI) -> None:
+    """Put the saved system limits in force, as the API starts. With none saved, or no database to
+    ask, the environment's values stay."""
+    try:
+        async with SqlUnitOfWork(app.state.sessions) as uow:
+            found = await uow.documents.get(SYSTEM)
+        if found is None:
+            return
+        saved = SystemSettings.model_validate(found[0])
+    except Exception:
+        _log.warning("the saved system limits could not be read; the defaults stay", exc_info=False)
+        return
+    limits = app.state.rate_limits
+    limits.per_minute = saved.rate_limit_per_minute
+    limits.failures_per_minute = saved.auth_failures_per_minute
