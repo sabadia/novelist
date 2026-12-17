@@ -1,4 +1,4 @@
-"""Novelist: an open-source AI novelist backend."""
+"""Novelist: an open-source AI novelist: the server, the worker and the command line."""
 
 from importlib.metadata import PackageNotFoundError, version
 
