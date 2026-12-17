@@ -72,9 +72,6 @@ Future<void> openStatus(WidgetTester tester, FakeServer server) async {
   await tester.pumpAndSettle();
 }
 
-int workerReads(FakeServer s) =>
-    s.requests.where((r) => r.path == '/v1/admin/worker').length;
-
 void main() {
   setUpAll(loadAppFonts);
 
@@ -172,7 +169,8 @@ void main() {
     );
     expect(find.textContaining('jobs you start will wait'), findsNothing);
     expect(find.textContaining('jobs would fail'), findsNothing);
-    expect(find.text('Check again'), findsNothing, reason: 'no banner at all');
+    expect(find.text('Open status'), findsNothing, reason: 'no banner at all');
+    expect(find.text('Set up models'), findsNothing);
   });
 
   testWidgets('someone who is not an owner is told nothing they cannot fix', (
@@ -194,21 +192,6 @@ void main() {
     expect(find.textContaining('jobs would fail'), findsNothing);
   });
 
-  testWidgets('"Check again" asks the server again', (tester) async {
-    final server = statusServer(alive: false);
-    await pumpApp(
-      tester,
-      server: server,
-      prefs: signedIn,
-      tokens: const {'p1': 'nvl_good'},
-      size: const Size(1400, 2000),
-    );
-    final before = workerReads(server);
-    await tester.tap(find.widgetWithText(ShadButton, 'Check again'));
-    await tester.pumpAndSettle();
-    expect(workerReads(server), greaterThan(before));
-  });
-
   testWidgets('the banner fits a phone', (tester) async {
     await pumpApp(
       tester,
@@ -217,7 +200,8 @@ void main() {
       tokens: const {'p1': 'nvl_good'},
       size: const Size(360, 780),
     );
+    // With both problems the line names the worker; the status page lists the rest.
     expect(find.text('Open status'), findsOneWidget);
-    expect(find.text('Set up models'), findsOneWidget);
+    expect(find.text('Set up models'), findsNothing);
   });
 }

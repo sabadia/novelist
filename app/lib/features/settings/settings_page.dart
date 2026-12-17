@@ -354,30 +354,30 @@ class _Servers extends ConsumerWidget {
         for (final profile in profiles)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(profile.name, style: theme.textTheme.small),
-                      Text(profile.url, style: theme.textTheme.muted),
-                    ],
-                  ),
-                ),
-                if (profile.id == current)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ShadBadge(child: Text(l10n.serverInUse)),
-                  ),
-                ShadButton.ghost(
-                  size: ShadButtonSize.sm,
-                  onPressed: () async {
-                    await ref
-                        .read(sessionProvider.notifier)
-                        .forgetServer(profile.id);
-                  },
-                  child: Text(l10n.forgetServer),
+                Text(profile.name, style: theme.textTheme.small),
+                Text(profile.url, style: theme.textTheme.muted),
+                const SizedBox(height: 4),
+                // A Wrap, so big text moves the button down instead of off the side.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (profile.id == current)
+                      ShadBadge(child: Text(l10n.serverInUse)),
+                    ShadButton.ghost(
+                      size: ShadButtonSize.sm,
+                      onPressed: () async {
+                        await ref
+                            .read(sessionProvider.notifier)
+                            .forgetServer(profile.id);
+                      },
+                      child: Text(l10n.forgetServer),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -93,7 +93,12 @@ class _NovelPageState extends ConsumerState<NovelPage> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(loaded.title, style: theme.textTheme.h2),
+                    child: Text(
+                      loaded.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.h2,
+                    ),
                   ),
                   if (isExplicit(loaded)) ...[
                     const AdultBadge(),

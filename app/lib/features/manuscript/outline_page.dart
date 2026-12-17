@@ -42,23 +42,16 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.outlineNoReorder,
-                  style: theme.textTheme.muted,
-                ),
+          if (canEdit)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ShadButton(
+                size: ShadButtonSize.sm,
+                onPressed: () =>
+                    showChapterDialog(context, novelId: widget.novelId),
+                child: Text(l10n.addChapter),
               ),
-              if (canEdit)
-                ShadButton(
-                  size: ShadButtonSize.sm,
-                  onPressed: () =>
-                      showChapterDialog(context, novelId: widget.novelId),
-                  child: Text(l10n.addChapter),
-                ),
-            ],
-          ),
+            ),
           const SizedBox(height: 12),
           Expanded(
             child: AsyncView<Outline>(
@@ -69,9 +62,18 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
               data: (context, data) {
                 final chapters = data.chapters;
                 return ListView.separated(
-                  itemCount: chapters.length,
+                  // The first line is the note about adding at the end; it
+                  // scrolls away with the list, so big text never squeezes it.
+                  itemCount: chapters.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
+                  itemBuilder: (context, position) {
+                    if (position == 0) {
+                      return Text(
+                        l10n.outlineNoReorder,
+                        style: theme.textTheme.muted,
+                      );
+                    }
+                    final index = position - 1;
                     final chapter = chapters[index];
                     return _ChapterCard(
                       novelId: widget.novelId,
