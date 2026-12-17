@@ -29,7 +29,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `manuscript.stale_revision` | 412 | The scene's prose changed since you read it | `current_revision`, `ETag` header |
 | `manuscript.entity_in_use` | 409 | Canon still refers to this entity, so it cannot be deleted | |
 | `novel.has_active_jobs` | 409 | A job is queued, running, waiting or paused on this novel | |
-| `novel.content_locked` | 409 | The genre and rating cannot change once the story bible exists, and the minimum age can only be raised | |
+| `novel.content_locked` | 409 | The genre and rating cannot change once the story bible or an outline exists, and the minimum age can only be raised | |
 | `outline.insert_unsupported` | 409 | A scene can only be added to the last chapter | |
 | `export.expired` | 410 | The export is past its expiry; make another | |
 | `branch.name_taken` | 409 | A branch with this name already exists | |
@@ -44,7 +44,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `rate.limited` | 429 | The caller used its request budget for this minute. Any route except `/healthz` and `/readyz` can answer it. | `retry_after_seconds`; `Retry-After` header |
 | `rate.too_many_failures` | 429 | This address had too many failed sign-ins this minute, so **every** request from it (valid tokens included) is refused until the minute ends. Behind a proxy that does not forward the client address, the address is the proxy's | `retry_after_seconds`; `Retry-After` header |
 | `service.not_ready` | 503 | `/readyz`: the database is unreachable or behind the code | `checks` |
-| `model.no_uncensored_route`, `floor.classifier_unavailable` | 409 | A job for an explicit novel was refused: a tier it needs has no model marked `uncensored`, or no `[classifier]` is configured. The first lists `tiers` | `tiers` |
+| `model.no_uncensored_route`, `floor.classifier_unavailable` | 409 | A job for an explicit novel was refused: a tier it needs has no model marked `uncensored`, or no `[classifier]` is configured. The first lists `tiers`. The API checks this only when it can read the models file; otherwise the worker fails the job later with the same code | `tiers` |
 | `internal.error` | 500 | An unexpected failure; nothing about the cause is revealed | |
 | `request.refused` | varies | A refusal without a more specific code | |
 
@@ -59,10 +59,10 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `llm.request_failed` | A model request failed and no fallback in the tier could answer |
 | `llm.model_unpriced` | A model has no known price, so its spend cannot be limited |
 | `draft.rejected` | A draft failed the draft guard on every attempt; nothing was saved |
-| `floor.violation` | A brief, bible, outline or draft of an explicit novel broke the safety floor (every attempt, for a draft); nothing was saved. The codes below say which rule |
-| `floor.minor` | A character is under the novel's minimum age (never below 18), or the text marks one as a minor |
+| `floor.violation` | A brief, bible, outline or draft of an explicit novel broke the safety floor (every attempt, for a draft); nothing was saved. This is the job's `error_code`; which rule it broke (the next five codes) is returned to the writer and appears in the worker's exception, not in the API |
+| `floor.minor` | A character is under the novel's minimum age (never below 18), or the text marks one as a minor. Also the job's own `error_code` when the bible's stated ages are refused |
 | `floor.age_vague` | A character in a romantic or sexual situation has no clear adult age, or is described in childlike or school-age terms |
-| `floor.age_missing` | An explicit novel's bible gives a character no age |
+| `floor.age_missing` | An explicit novel's bible gives a character no age. Also the job's own `error_code` when the bible is refused for it |
 | `floor.bestiality` | The text has sex with an animal |
 | `floor.real_person` | The text puts a real, identifiable person in a sexual situation |
 | `floor.classifier_unavailable` | An explicit novel needs the safety classifier and `[classifier]` is not configured, or it did not answer. The floor fails closed: nothing is committed |

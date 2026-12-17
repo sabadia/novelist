@@ -12,6 +12,7 @@ nav = [
     "guides/writing-a-novel.md",
     "guides/api.md",
     "guides/models.md",
+    "guides/adult-fiction.md",
     "guides/operating.md",
   ] },
   { "Concepts" = [
@@ -43,6 +44,7 @@ nav = [
     "adr/0009-llm-layer.md",
     "adr/0010-generation-pipeline.md",
     "adr/0011-flutter-app.md",
+    "adr/0012-adult-fiction.md",
   ] },
 ]
 

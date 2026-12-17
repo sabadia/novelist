@@ -18,8 +18,15 @@ is built and tested today, and what is not. To report a vulnerability, see
 | Duplicate spend or conflicting publication | Spend is reserved before each call; a job's worker holds a fenced lease, so a late commit from an older holder is refused; a replayed step does not run twice; a job start with an `Idempotency-Key` creates one job. | A suite that kills real worker processes at each stage and compares with an undisturbed run |
 | Password-guessing and floods | A request budget per caller (a digest of the token, or the address without one; 600 a minute by default) and a lock-out of an address after 30 failed sign-ins in a minute, both answered `429` with `Retry-After`. `/healthz` and `/readyz` are not counted. Counters live in the API process's memory | `tests/test_ratelimit.py`; the token itself is never kept in a counter. With more than one API process each counts alone |
 | Exposure of the API | It binds to loopback by default; exposing it is an explicit choice (`--host`). | A settings test |
+| Explicit novels reaching a person or a model they should not | A server switch (off by default) and the owner's consent per token. A token without consent gets `404` for an explicit novel and every job on one, whatever it was granted. An explicit novel runs only on models the operator marked `uncensored`, never falls back to an unmarked one, and its job is refused with `409` before it starts if none exists. See [Adult fiction](guides/adult-fiction.md) | Integration tests over HTTP (list, read, jobs, streams, withdrawal at once, pairing); the routing and consent checks were each mutation-checked by the author when written (removed once to see a test fail; not recorded in the repository) |
+| Prohibited content in an explicit novel | A floor no setting turns off: no character under the minimum age (never below 18) or with a vague age, no real identifiable person, no sex with an animal. Deterministic English and Bangla checks, then a classifier model; it fails closed. Errors and logs carry codes, never text | Tests for each check and for the gate in setup, the scene loop and repair proposals; each was mutation-checked by the author when written. The classifier has been run only against a mock transport in tests |
 
 ## What is not built
+
+- **Proof that the adult-fiction floor holds against a live model.** Its word lists are blunt on
+  purpose and are the first layer; the classifier is a prompt to a chat model and can be wrong or
+  fooled; text a person writes is not checked; and classifier spend is not yet metered. See
+  [Adult fiction](guides/adult-fiction.md#what-is-not-verified).
 
 - **Transport security.** The API speaks plain HTTP. For remote use, run it behind a TLS reverse proxy.
 - **CORS and an HTTP request-size limit** (field sizes are bounded; a reverse proxy should cap bodies).
@@ -36,5 +43,7 @@ is built and tested today, and what is not. To report a vulnerability, see
 ## What you are trusting
 
 The model providers you configure receive the prompts for your novel, including your text. Choose them
-accordingly; `ollama` keeps everything on your machine. Anyone with shell access to the server can make
+accordingly; `ollama` keeps everything on your machine. For an explicit novel, the providers behind the models you mark `uncensored` receive that text: read
+their terms first. Your private genre pack, if you use one, lives in a directory you must keep out of
+version control. Anyone with shell access to the server can make
 an owner token (`novelist admin token create`) and read the database.
