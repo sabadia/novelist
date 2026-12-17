@@ -87,8 +87,15 @@ void main() {
           size: const Size(360, 780),
         );
         c.read(routerProvider).go(route);
+        // The server's answers are decoded on another isolate, in real time, so
+        // let real time pass between frames until nothing is still fading in.
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)),
+          );
+          await tester.pump(const Duration(milliseconds: 500));
+        }
         await tester.pumpAndSettle();
-        await tester.pump(const Duration(seconds: 1));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(const _MinimumTargetSize()));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
