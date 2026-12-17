@@ -815,3 +815,49 @@ async def test_a_finding_that_says_it_agrees_with_canon_costs_no_repair(sessions
     _, events = await job(sessions, job_id)
     first = next(e for e in events if e.type == "scene.committed").data
     assert first["repairs"] == 0 and first["unresolved"] == 0 and script.count(Role.EDITOR) == 0
+
+
+DEAD_KEEPER = [{"subject": "Keeper", "predicate": "status", "value": "dead"}]
+
+
+class ReportsTheDeadKeeperOnStage(Script):
+    """An extractor that reads a remembered, dead Keeper (an empty chair) as present."""
+
+    async def respond(self, role, messages, info):
+        response = await super().respond(role, messages, info)
+        if role is Role.EXTRACTOR:
+            text = "\n".join(str(getattr(p, "content", "")) for m in messages for p in m.parts)
+            ids = {n: i for i, n in re.findall(r"^([0-9a-f-]{36}): (\w+)$", text, flags=re.M)}
+            part = response.parts[0]
+            assert isinstance(part, ToolCallPart) and isinstance(part.args, dict)
+            if "Keeper" in ids:
+                part.args["delta"]["appearances"].append(
+                    {"character": ids["Keeper"], "present": True}
+                )
+        return response
+
+
+async def test_a_dead_character_the_validator_finds_only_remembered_is_noted_not_repaired(
+    sessions,
+) -> None:
+    script = ReportsTheDeadKeeperOnStage(bible_extra_facts=DEAD_KEEPER)
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    first = next(e for e in events if e.type == "scene.committed").data
+    assert first["advisory"] == 1 and first["repairs"] == 0 and first["unresolved"] == 0
+    assert script.count(Role.EDITOR) == 0
+    assert any("Keeper is dead" in p for p in script.all_prompts["validator"])  # it was asked
+
+
+async def test_a_dead_character_the_validator_confirms_on_stage_is_repaired(sessions) -> None:
+    def findings(n: int) -> list[dict[str, str]]:
+        if n != 2:  # call 1 is the open-ended check, call 2 the question about the suspicion
+            return []
+        return [{"evidence": "x", "reason": "The Keeper is dead.", "repair": "Remember him."}]
+
+    script = ReportsTheDeadKeeperOnStage(bible_extra_facts=DEAD_KEEPER, findings=findings)
+    services, novel_id = await run_setup(sessions, script)
+    job_id = await run_generate(sessions, services, novel_id, params=GenerateParams(chapters=(1,)))
+    _, events = await job(sessions, job_id)
+    assert next(e for e in events if e.type == "scene.committed").data["repairs"] == 1

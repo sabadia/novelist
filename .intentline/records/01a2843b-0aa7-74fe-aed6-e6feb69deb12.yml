@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2843b-0aa7-74fe-aed6-e6feb69deb12
+status: draft
+created_at: '2026-12-17T13:39:51Z'
+updated_at: '2026-12-17T13:39:51Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: A dead character the extractor reports as on stage is checked with one narrow question before a repair is spent, so a remembered one is not repaired
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A remembered dead character is sent to repair, or a confirmed on-stage dead character is no longer repaired
+evidence: []
+links:
+- path: src/novelist/workflows/scene.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

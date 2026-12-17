@@ -90,6 +90,9 @@ generation each); the cap was USD 3 and the ledger settles a little over what it
 - **A deterministic false alarm.** In both languages one control passage that only *remembers* a dead
   character (an empty chair, a remembered piece of advice) was flagged by `continuity.character_dead`,
   because the extractor reported the character as on stage ([#192](https://github.com/sabadia/novelist/issues/192)).
+  Since then the pipeline treats that report as a suspicion and asks the validator one narrow question
+  before it costs a repair, as it does for knowledge leaks and injuries; the fix is tested with a scripted
+  model, and the evaluation above has **not** been re-run with it.
 - **The hard case is the dead character.** In all four death fixtures, briefed to put the dead character
   in the scene, the generator still ended with one unresolved problem after two repairs. For the other
   three traps, 8 of the 12 drafts were clean first time and the 4 that needed repair ended with nothing
