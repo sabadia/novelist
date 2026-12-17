@@ -106,7 +106,7 @@ def cli_reference() -> str:
         "| `NOVELIST_API_URL` | The API's address. Default `http://127.0.0.1:8000`. |",
         "| `NOVELIST_API_TOKEN` | A token. Wins over the saved file. |",
         "| `NOVELIST_API_TOKEN_FILE` | A file holding a token. Used when `NOVELIST_API_TOKEN` is not set. |",
-        "| `NOVELIST_CONFIG_DIR` | Where the saved credentials live. Default `~/.config/novelist`. |",
+        "| `NOVELIST_CONFIG_DIR` | Where the saved credentials live. Default `$XDG_CONFIG_HOME/novelist`, or `~/.config/novelist` when that is unset. |",
         "| `NOVELIST_BRANCH` | The branch every command reads and changes instead of `main` (the same as `--branch`). |",
         "",
         "## Exit codes",

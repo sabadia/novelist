@@ -13,7 +13,7 @@ Ollama costs nothing per token.
 **Is there a hosted version?** No. You run it yourself, on a laptop, a home server or a VPS.
 
 **Which languages?** Novels in **English** and **Bangla**. The app's interface is in the same two. Other
-languages are not supported: the prompts, script checks and search handling are written per language.
+languages are not supported: the prompts and script checks are written per language, and search has been verified for these two only.
 
 **Which models?** Anthropic, Google Gemini, any OpenAI-compatible endpoint (including gateways and many hosted
 or local servers) and Ollama. You choose per tier and per role; nothing is hard-coded.

@@ -53,11 +53,10 @@ provider keys stay with you.
 
 **Writing**
 
-- **Two languages, first class.** English and Bangla have their own prompts, script checks and search
-  handling, and the app's interface is in both.
+- **Two languages, first class.** English and Bangla have their own prompts and script checks, and the app's interface is in both.
 - **Setup and generation as jobs.** A story bible and chapter outline from a brief, then a scene loop: plan,
   build a context from canon, draft, extract facts, validate, repair (up to twice), commit. Chapter summaries
-  and an editor pass follow.
+  follow, and an editor pass when a scene was committed with unresolved findings.
 - **Steer it your way.** Fully automatic, **approval gates** after each scene or chapter, or **co-write**:
   it stops before each scene so you can direct it or write it yourself.
 - **Edit anything.** Edit the bible, outline and prose; canon follows your edit, later scenes that relied on the
@@ -77,15 +76,14 @@ provider keys stay with you.
 **Operation**
 
 - **Access without accounts.** Tokens with owner, editor and viewer roles and per-novel grants; one-time
-  **pairing codes** (with a QR code) to sign a phone in.
+  **pairing codes** (shown with a QR code; the app cannot scan it yet, so you type the code) to sign a phone in.
 - **Owner's Admin area.** Providers with keys sealed in the database (AES-256-GCM), saved model configuration,
   rate limits, worker status and an audit trail, in the app, the CLI and the API.
 - **Backups with a tested restore**, a hardened Compose stack, a smoke test and a deploy script that rolls back.
 - **Private by construction.** Prose and prompts never reach logs, traces, events or error responses, and a
   test fails if they do.
 - **One contract.** A REST API under `/v1` (OpenAPI 3.1, interactive reference at `/docs`) and a command line
-  with one command per operation. CI blocks breaking API changes and checks that the generated Dart client
-  compiles.
+  with one command per operation. CI blocks breaking API changes and checks that the committed Dart client is the generated one.
 - **Adult fiction as an opt-in.** Off by default; needs the operator's switch, the owner's consent per token,
   models marked `uncensored`, and a safety floor no setting turns off.
   [Read the guide](https://novelist.slog.cloud/guides/adult-fiction/) before turning it on.
@@ -135,7 +133,7 @@ provider key (or a local Ollama model). [Install](https://novelist.slog.cloud/in
 
 ### Downloads
 
-Attached to each [release](https://github.com/sabadia/novelist/releases/latest). The five app files carry
+Attached to each [release](https://github.com/sabadia/novelist/releases/latest). The app files (six files, five platforms) carry
 `SHA256SUMS` and build attestations, and the image is attested in the registry
 ([how to verify](https://novelist.slog.cloud/releases/#verify-what-you-downloaded)); the web zip and the Python
 package are not covered by them:
@@ -204,7 +202,7 @@ One Flutter app for every platform, in English and Bangla, light and dark, with 
 </p>
 
 <sub>Rendered by the app's own tests from synthetic data (a novel called "The Lighthouse"), to show the look; not a
-recording of a real server. `flutter test test/screenshots_test.dart` with `NOVELIST_SCREENSHOTS` set remakes them.</sub>
+recording of a real server. From `app/`, `NOVELIST_SCREENSHOTS=../documentation/assets/screens flutter test test/screenshots_test.dart` remakes them (all screens, light and dark).</sub>
 
 
 - **Library and novel overview** with progress, spend and what is running.
@@ -216,7 +214,7 @@ recording of a real server. `flutter test test/screenshots_test.dart` with `NOVE
 - **Canon** search and corrections; **Review** of stale scenes and repair proposals; **Branches**; **Exports**.
 - **Spend and models** per novel.
 - **Admin** (owner): tokens and pairing, providers, models, limits, worker status, audit trail.
-- **Keyboard** reachable everywhere, a command palette (Ctrl or Cmd+K), screen-reader names, text up to 200%.
+- **Keyboard** reachable on every main screen, a command palette (Ctrl or Cmd+K), screen-reader names, text up to 200%.
 
 [The app guide](https://novelist.slog.cloud/guides/app/) describes every screen and what has not been verified.
 

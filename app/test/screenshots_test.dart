@@ -1,5 +1,5 @@
-// Renders the app's main screens to PNG files for the documentation. It does nothing
-// unless NOVELIST_SCREENSHOTS names a folder:
+// Renders the app's main screens to PNG files for the documentation. It renders and writes
+// nothing unless NOVELIST_SCREENSHOTS names a folder, and it loads no fonts then either:
 //
 //   NOVELIST_SCREENSHOTS=../documentation/assets/screens flutter test test/screenshots_test.dart
 //
@@ -58,8 +58,10 @@ Future<void> loadPackageFonts() async {
 }
 
 void main() {
-  final dir = Platform.environment['NOVELIST_SCREENSHOTS'];
+  final folder = Platform.environment['NOVELIST_SCREENSHOTS'];
+  final dir = folder == null || folder.isEmpty ? null : folder;
   setUpAll(() async {
+    if (dir == null) return;
     await loadAppFonts();
     await loadPackageFonts();
   });

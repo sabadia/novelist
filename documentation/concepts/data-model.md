@@ -24,7 +24,7 @@ erDiagram
 | Field | Meaning |
 |---|---|
 | `id`, `title` | A UUID and a title (up to 200 characters) |
-| `language` | `en` or `bn`, **fixed when the novel is created**. It selects the prompts, the script check on drafts and the search handling |
+| `language` | `en` or `bn`, **fixed when the novel is created**. It selects the prompts, the script check on drafts, the export language tag and the dialect options |
 | `premise`, `style_guide` | What the novel is about and how it should sound (up to 20,000 characters each) |
 | `world_rules` | Hard rules of the world, one sentence each (up to 200) |
 | `arcs` | The story's arcs, one sentence each (up to 200) |
@@ -106,6 +106,7 @@ stateDiagram-v2
   waiting_for_approval --> running: approved
   waiting_for_approval --> cancelled: rejected or timed out
   paused_for_budget --> running: cap raised, resumed
+  paused_for_budget --> failed
   paused_for_budget --> cancelled
   failed --> running: resumed
   failed --> cancelled
@@ -113,7 +114,7 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-(A resumed job may also go back to `queued` first.) `succeeded` and `cancelled` are final; a `failed` job can be resumed and continues from what it already
+(A job that was waiting, paused or failed may go back to `queued` before it runs again.) `succeeded` and `cancelled` are final; a `failed` job can be resumed and continues from what it already
 committed. A novel runs **one job at a time**. The event types are listed in [Events](../reference/events.md).
 
 ## Exports

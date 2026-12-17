@@ -161,8 +161,8 @@ the Play Store. Until then the warnings above apply.
 ## Keyboard and accessibility
 
 - **Everything is reachable from the keyboard.** Tab and Shift+Tab move between controls; Enter or Space presses
-  the one with focus, which shows a ring. A test visits every screen and fails if a control that answers a tap
-  has no keyboard stop.
+  the one with focus, which shows a ring. A test visits the library, Settings, every novel tab and every Admin page (not the sign-in screen or the
+  dialogs) and fails if a control that answers a tap has no keyboard stop.
 - **Ctrl+K** (Cmd+K on a Mac) opens the command palette: go to the library or Settings, change the theme,
   switch server, sign out. Arrow keys choose, Enter runs, Escape closes.
 - **Screen readers** hear a name for every button and tab (a test fails for an unnamed one), and the selected

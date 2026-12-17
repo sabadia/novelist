@@ -63,11 +63,12 @@ api_key_env = "ANTHROPIC_API_KEY"
 
 - **Providers:** `anthropic`, `openai-compatible` (OpenAI and gateways), `gemini`, `ollama`.
 - **Keys are never in the file.** An entry names the environment variable that holds its key
-  (`api_key_env`). Loading fails, naming only the variable, if it is unset, for *every* entry in the
-  file (and the `[embedding]` table), used or not: delete what you do not need. A file that fails to load does
-  not stop the worker: it logs the problem by code and runs with no models, so jobs that need one fail with
-  `models.tier_unconfigured`. The file is read when the first job starts, and again when the saved
-  configuration changes.
+  (`api_key_env`). Loading fails, naming only the variable, if it is unset (or empty) for *every* entry that
+  names an `api_key_env` (and the `[embedding]` and `[classifier]` tables), used or not: delete what you do not
+  need. A file that fails to load does not stop the worker: it logs the problem by code and keeps the last
+  configuration that worked, or, if none had loaded yet, runs with no models, so jobs that need one fail with
+  `models.tier_unconfigured`. The file is read when the first job starts and again when the saved configuration
+  changes; after a failed load it is not looked at again until then or until the worker restarts.
 - **Endpoints must be safe.** A `base_url` must be `https`, or `http` to `localhost`, with no
   credentials, query or fragment in it.
 - **Fallback is for transient failures only** (rate limits, timeouts, 5xx). A model that answers

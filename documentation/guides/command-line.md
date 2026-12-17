@@ -23,7 +23,7 @@ another server. To sign in with a pairing code instead of a token: `novelist pai
 | `NOVELIST_API_URL` | The API's address |
 | `NOVELIST_API_TOKEN` | A token. Wins over the saved file |
 | `NOVELIST_API_TOKEN_FILE` | A file holding a token |
-| `NOVELIST_CONFIG_DIR` | Where `login` keeps `credentials.json` (default `~/.config/novelist`, mode 600; `XDG_CONFIG_HOME` is not consulted) |
+| `NOVELIST_CONFIG_DIR` | Where `login` keeps `credentials.json` (default `$XDG_CONFIG_HOME/novelist`, or `~/.config/novelist` when that is unset; mode 600) |
 | `NOVELIST_BRANCH` | The same as `--branch` |
 
 No command takes a token or a key as an argument, so neither lands in your shell history or process list.
@@ -31,8 +31,9 @@ No command takes a token or a key as an argument, so neither lands in your shell
 ## How commands behave
 
 - **Output** is plain text for a person and JSON with `--json` (most client commands have it; `login`, `logout`,
-  `novel export` and `version` do not). Paged lists (`novel list`, `entity list`, `token list` and others) come back
-  as `{"items": [...], "next_cursor": ...}`; send the cursor back with `--cursor`, and `--limit` sets the page size.
+  `novel export` and `version` do not). Paged lists (`novel list`, `entity list`, `token list`, `thread list`,
+  `revision list` and others) come back as `{"items": [...], "next_cursor": ...}`; send the cursor back with
+  `--cursor`, and `--limit` sets the page size. `export list`, `repair list` and `audit` take only `--limit`;
   `canon search` pages with `--after` and `next_after`; some lists (`branch list`, `impact list`) are not paged.
 - **Ids** are printed on their own, so `NOVEL=$(novelist novel create ...)` just works. Commands that start a job
   print the job id first, so `JOB=$(... | head -1)` is the idiom.
@@ -42,7 +43,8 @@ No command takes a token or a key as an argument, so neither lands in your shell
   [exit codes](../reference/cli.md#exit-codes).
 - **Edits are versioned.** A command that changes something reads the current version first and sends it; pass
   `--if-match` to send the one you saw. A stale edit exits `4`.
-- **Branches.** `--branch NAME` (before the command) makes any command read and change that branch.
+- **Branches.** `--branch NAME` (before the command) makes any command on a novel's manuscript, canon, jobs or exports
+  read and change that branch; the `branch` commands themselves are not affected.
 - **Retries are safe.** Commands that start a job send an idempotency key (`--idempotency-key` sets your own).
 - **Errors** print the title, the stable `code`, the field paths and the request id: quote the id when you report
   one.
