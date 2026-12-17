@@ -140,6 +140,9 @@ jobs:
       - run: flutter analyze
       - run: flutter test --coverage
       - run: flutter build web --release --no-web-resources-cdn
+      - name: The web build stays within its size budget
+        run: bash scripts/check_web_size.sh app/build/web
+        working-directory: .
 
   app-client:
     name: App client is current
