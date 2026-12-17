@@ -69,6 +69,10 @@ model = "qwen3:8b"
 #   price_ref = "openai:gpt-6.2-sol"
 #   uncensored = true
 #
+# A model or endpoint that ignores tool calls (it answers in plain text, so every role fails) can return
+# its structured output as prompted JSON instead; openai-compatible and ollama entries only:
+#   structured_output = "prompted"
+#
 # A safety classifier is OPTIONAL. The floor's word checks always run and cost no tokens; this table
 # adds a model that reads each text and answers one narrow question (see the adult fiction guide and
 # ADR 0012). It sends every text to a model a second time, so leave it out to save the tokens. If you

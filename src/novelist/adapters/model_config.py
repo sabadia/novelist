@@ -4,7 +4,7 @@ import tomllib
 from collections.abc import Callable, Mapping
 from decimal import Decimal
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError, model_validator
 
@@ -40,6 +40,7 @@ class _Entry(BaseModel):
     batch_cost_factor: Decimal = Decimal(1)
     reasoning_in_output: bool | None = None
     uncensored: bool = False
+    structured_output: Literal["tool", "prompted"] = "tool"
 
 
 class _Embedding(BaseModel):
@@ -94,6 +95,7 @@ def _spec(entry: _Entry, environ: Mapping[str, str]) -> ModelSpec:
         batch_cost_factor=entry.batch_cost_factor,
         reasoning_in_output=entry.reasoning_in_output,
         uncensored=entry.uncensored,
+        structured_output=entry.structured_output,
     )
 
 
