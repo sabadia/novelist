@@ -222,9 +222,13 @@ def suspicion_check(suspects: Sequence[str], text: str, language: Language) -> s
         "states it as something they know, or acts as if they know it; investigating, asking, "
         "noticing a clue, guessing or suspecting is not knowing. For a body part: the scene shows "
         "it present, intact, working or in use; the loss itself (the stump, the empty or pinned "
-        "sleeve, remembering it, its absence) is fine. Return one finding per suspicion that is "
-        "real, quoting the exact words as evidence, with a repair that keeps the rest and makes "
-        "the character ask, suspect or notice instead, or use the other hand, written in "
+        "sleeve, remembering it, its absence) is fine. For a dead character: the scene shows them "
+        "alive and present, speaking, acting or being addressed as if there; remembering them, "
+        "mentioning them, their empty place, their things, a quoted past instruction or their "
+        "grave is fine. Return one finding per suspicion that is real, quoting the exact words as "
+        "evidence, with a repair that keeps the rest and makes the character ask, suspect or "
+        "notice instead, or use the other hand, or turns the dead character's presence into a "
+        "memory, written in "
         f"{_lang(language)}. Return no findings if none is real."
     )
 

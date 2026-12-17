@@ -277,7 +277,13 @@ HARD_PREDICATES = frozenset({"injury", "secret"})
 ADVISORY = frozenset({ViolationCode.LOCATION_MISMATCH})
 # Deterministic violations that rest on how the extractor read the scene, so a question to the
 # validator confirms them before they cost a repair.
-SUSPICIONS = frozenset({ViolationCode.KNOWLEDGE_LEAK, ViolationCode.INJURY_CONTRADICTED})
+SUSPICIONS = frozenset(
+    {
+        ViolationCode.KNOWLEDGE_LEAK,
+        ViolationCode.INJURY_CONTRADICTED,
+        ViolationCode.CHARACTER_DEAD,
+    }
+)
 MAX_FACTS = 80
 
 
@@ -369,8 +375,9 @@ async def _check(
     blocking = [v for v in violations if v.code not in ADVISORY]
     suspected = [v for v in blocking if v.code in SUSPICIONS]
     if review is not None and suspected:
-        # The extractor reports a character who studies a clue as acting on the secret, and a
-        # mention of a lost hand as using it. Treat each as a suspicion, and let one narrow
+        # The extractor reports a character who studies a clue as acting on the secret, a
+        # mention of a lost hand as using it, and a dead character who is only remembered (an empty
+        # chair, a remembered instruction) as on stage. Treat each as a suspicion, and let a narrow
         # question decide whether the scene really shows it. A confirmed one comes back as a
         # finding with its repair.
         by_id = {a.id: a for a in inputs.canon}
@@ -385,6 +392,11 @@ async def _check(
                 lines.append(
                     f"{who} does not know that {_render(canon_fact, inputs.entities)} (only "
                     f"{knowers or 'nobody'} know it); suspected of stating or acting on it"
+                )
+            elif v.code is ViolationCode.CHARACTER_DEAD:
+                lines.append(
+                    f"{who} is dead ({_render(canon_fact, inputs.entities)}); suspected of "
+                    "appearing in the scene"
                 )
             else:
                 lines.append(f"{_render(canon_fact, inputs.entities)}; suspected of {who} using it")
