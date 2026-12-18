@@ -17,7 +17,12 @@ those are refused, and you do not need them.
 - **The command line**, when there are no tools: `novelist agent playbook|bible|outline|brief|context|check|commit|summary|recall|repair-brief`, each with `--json`, and `--file -` to send JSON on standard input.
 
 Both do the same thing. The names below are the tools; the command is the same word after `novelist agent`.
-Use ids exactly as given. Never guess an id.
+Your client may show a tool under a longer name (for example with the server's name in front, such as
+`mcp__novelist__novelist_scene_brief`): it is the same tool. Use ids exactly as given. Never guess an id.
+
+If you have neither the tools nor the command, you are not connected: tell the person, and point them to
+the guide "Writing with an outside LLM agent" in Novelist's documentation. A chat that runs in a browser has
+the tools only, no command line.
 
 ## The loop
 
@@ -42,6 +47,7 @@ Use ids exactly as given. Never guess an id.
       left with `accept_unresolved`, or ask the person.
    6. `novelist_commit_scene` with the same content and `base_revision` = `head_revision_id` from the brief.
 5. **After the last scene of a chapter:** `novelist_save_chapter_summary` (a short paragraph).
+   When you finish what the person asked for, say what you wrote and offer the text or an export.
 6. **Continuing a novel:** `novelist_get_outline` shows each scene's head revision; the first without one is next.
    Use `novelist_recall(query)` to find earlier passages and `novelist_search_canon` to look up a fact.
 
@@ -66,6 +72,8 @@ body schema. `If-Match` is found for you.
 - **Use entity ids, never names,** in claims and the delta.
 - **Do not skip the check.** The server runs everything again on commit and refuses a text that breaks the
   draft guard or the safety floor. Read `references/errors.md` when something is refused.
+- **Do not work around a refusal of the safety floor** (`floor.*`). It is not a draft problem to
+  rephrase past; say what was refused and ask the person how to go on.
 - **Ask the person before deleting** a novel, a fact, an entity or a branch, and before spending the
   person's choices (genre, rating, who the characters are) on a guess.
 - **One writer at a time.** If a Novelist job is writing to the novel you get `409 novel.has_active_jobs`:
