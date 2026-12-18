@@ -20,6 +20,7 @@ from novelist.cli import (
     impact,
     job,
     manuscript,
+    mcp,
     novel,
     operator,
     provider,
@@ -61,6 +62,7 @@ app.command("secret-store")(provider.secret_store)
 app.command("audit")(provider.audit)
 system.register(app)
 operator.register(app)
+mcp.register(app)
 
 
 @app.callback()

@@ -10,6 +10,7 @@ otherwise (`uv run lint-imports`).
 
 ```text
 api | cli          the REST API (FastAPI) and the command line (Typer)
+mcp                the MCP server for outside LLM agents (tools over the REST API)
 adapters           everything that touches the outside world
 workflows          setup, the scene loop, revise, repair, export, the job lifecycle
 agents | memory    the role agents and the model runner; narrative memory and the context builder
@@ -25,6 +26,7 @@ domain             pure rules: no I/O
 | `agents/` | The role agents with English and Bangla instructions (`roles.py`), the runner (`runner.py`), batching (`batch.py`), the privacy hooks that keep prose out of errors and traces (`telemetry.py`), genre packs (`genres/`) | `roles.py`, `runner.py` |
 | `workflows/` | `setup.py` (architect, outliner), `generate.py` and `scene.py` (the per-scene loop), `revise.py`, `repair.py`, `export.py`, `lifecycle.py` (take the lease, move the job to its end status or fail it with a code), `budget.py`, `floor.py`, `prompts.py` | `scene.py` |
 | `adapters/` | `db/` (the PostgreSQL schema, repositories, migrations, the job store and spend ledger), `durable/` (the DBOS worker and job client), `embeddings/`, `model_registry.py` and `model_config.py` (tiers, providers), `pricing.py`, `metered_model.py` (reserve and settle spend), `secret_box.py` (AES-256-GCM for provider keys), `config_*` (the saved configuration), `telemetry.py` | `db/models.py`, `durable/runtime.py` |
+| `mcp/` | `server.py` (the tools, prompts and resources), `catalog.py` (the operations an outside agent may call, from the OpenAPI document), `bench.py` (calling one), `rest.py` (HTTP or in process), `remote.py` (the `/mcp` endpoint) | `server.py` |
 | `api/` | `app.py` (the application factory), `deps.py` (authentication and per-novel roles), `problems.py` (RFC 9457 errors with stable codes), `etags.py`, `ratelimit.py`, `webapp.py` (serving the web app), `limits.py`, `routers/` (one module per area) | `app.py`, `routers/` |
 | `cli/` | One module per area; `client.py` is the HTTP client every command uses; `operator.py` has the commands that work on the database directly | `client.py` |
 | `config.py` | `Settings`: every `NOVELIST_*` variable, with its default and meaning (the configuration reference is generated from it) | `config.py` |

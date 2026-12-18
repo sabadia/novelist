@@ -43,13 +43,14 @@ flowchart LR
 | Layer | Holds |
 |---|---|
 | `api`, `cli` | The REST API (FastAPI) and the command line (Typer). The command line is a client of the API, plus a few operator commands (`serve`, `worker`, `db migrate`, `admin token`). |
+| `mcp` | The Model Context Protocol server: Novelist for any LLM agent that speaks MCP, as tools, prompts and resources over the REST API ([ADR 0013](adr/0013-external-agents.md)). |
 | `adapters` | Everything that touches the outside: the PostgreSQL schema, migrations, repositories, job store and spend ledger; the embedders; the model registry, configuration file and saved configuration, metering and pricing; the secret box that seals provider keys; the DBOS worker and its job client; telemetry. |
 | `workflows` | Setup, the scene loop, the chapter loop, revise, repair, export and the job lifecycle, written against ports and two small seams (`Steps`, `Gates`) so they run with or without durability. |
 | `agents`, `memory` | The role agents with English and Bangla instructions, the role runner and the privacy hooks; the narrative memory engine (text and token handling, hybrid retrieval, the context builder). |
 | `application` | The ports (storage and model interfaces) that outer layers implement, the role-to-tier router and spend types. |
 | `domain` | Pure rules with no input or output: canon assertions and their projection, continuity validators, the manuscript, jobs and their status machine, tokens and roles, the draft guard, paragraph diffs, the safety floor's rules. |
 
-Dependencies point inward: `api | cli` → `adapters` → `workflows` → `agents | memory` → `application` → `domain`.
+Dependencies point inward: `api | cli` → `mcp` → `adapters` → `workflows` → `agents | memory` → `application` → `domain`.
 
 ## Main technologies
 
