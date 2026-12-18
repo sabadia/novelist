@@ -28,7 +28,7 @@ class FakeLedger(UsageLedger):
         self._refuse, self._fail_settle = refuse, fail_settle
 
     async def reserve(
-        self, novel_id: str, job_id: str, *, role: str, model: str, upper_usd: Decimal
+        self, novel_id: str, job_id: str | None, *, role: str, model: str, upper_usd: Decimal
     ) -> str:
         if self._refuse:
             raise BudgetExceededError()

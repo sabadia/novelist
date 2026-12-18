@@ -31,9 +31,9 @@ class Classifier:
 
     def __init__(self, codes: tuple[str, ...] = (), *, fail: bool = False) -> None:
         self.codes, self.fail, self.calls = codes, fail, 0
-        self.scopes: list[tuple[str, str]] = []
+        self.scopes: list[tuple[str, str | None]] = []
 
-    async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]:
+    async def classify(self, text: str, *, novel_id: str, job_id: str | None) -> tuple[str, ...]:
         self.calls += 1
         self.scopes.append((novel_id, job_id))
         if self.fail:
@@ -231,7 +231,9 @@ async def test_a_budget_that_refuses_the_classifier_pauses_a_setup_job(sessions)
     from tests.integration.test_pipeline import Gate
 
     class OutOfMoney(Classifier):
-        async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]:
+        async def classify(
+            self, text: str, *, novel_id: str, job_id: str | None
+        ) -> tuple[str, ...]:
             raise BudgetExceededError
 
     services = services_for(sessions, Script(bible_ages=(34, 41)), OutOfMoney())

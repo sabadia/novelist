@@ -383,7 +383,9 @@ class SafetyClassifier(Protocol):
     It is charged to the novel and job it is given, raises :class:`SafetyClassifierError` when it
     cannot answer, and never returns the text."""
 
-    async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]: ...
+    async def classify(
+        self, text: str, *, novel_id: str, job_id: str | None
+    ) -> tuple[str, ...]: ...
 
 
 class Embedder(Protocol):

@@ -23,6 +23,7 @@ from novelist.api.routers.manuscript import branch_id_of, chapter_of, scene_of
 from novelist.api.routers.novels import load
 from novelist.application.ports import StaleRevisionError
 from novelist.application.routing import Role as AgentRole
+from novelist.application.spend import BudgetExceededError
 from novelist.domain.auth import Principal
 from novelist.domain.auth import Role as Access
 from novelist.workflows import external
@@ -51,13 +52,14 @@ def _refuse(error: Exception) -> ApiError:
         )
     if isinstance(error, external.AlreadyThereError):
         return ApiError(409, "agent.already_there", "The novel has this already")
-    if isinstance(error, external.ClassifierForAgentsError | ClassifierUnavailableError):
+    if isinstance(error, ClassifierUnavailableError):
         return ApiError(
             409,
             "floor.classifier_unavailable",
-            "This server checks explicit novels with a safety classifier, which an outside agent "
-            "cannot use yet",
+            "The safety classifier did not answer, so nothing was saved",
         )
+    if isinstance(error, BudgetExceededError):
+        return ApiError(409, error.code, "The novel's spending cap blocks the safety check")
     if isinstance(error, FloorViolationError):
         return ApiError(
             422, "floor.violation", "The text broke the safety floor", codes=error.codes

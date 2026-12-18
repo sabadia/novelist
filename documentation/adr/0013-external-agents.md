@@ -50,10 +50,14 @@ An outside agent can drive a whole novel without any Novelist model spend, and t
 control: tokens can be revoked, and an agent cannot reach the internal models or their keys. The cost
 is that quality now depends on the outside agent, which is why the server re-checks everything.
 
+## The safety classifier
+On a server that has one, a commit by an outside agent to an explicit novel is checked by it, as the scene
+loop's text is. The call has no job to be charged to, so it is charged to the novel alone and stopped by the
+novel's cap (the usage ledger takes a call with no job). A dry run (`check`) leaves the classifier to the
+commit, so it costs nothing; the report says `classifier_on_commit`. A classifier that cannot answer fails
+closed: nothing is saved (`floor.classifier_unavailable`).
+
 ## What the first release leaves out
-- **The safety classifier.** It is a metered model call that needs a job to be charged to. On a server that
-  has one, an outside agent cannot write an explicit novel (`floor.classifier_unavailable`); the word
-  checks of the floor always run.
 - **Idempotency keys** on the workspace writes: the compare-and-swap on the scene's head makes a repeated
   commit fail with `412`, and a repeated bible or outline with `409`.
 - **A queued indexing job.** The API embeds the new passages after a commit, best effort, the way the

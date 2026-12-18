@@ -10,7 +10,8 @@ Errors name a stable `code`. They never repeat your text.
 | `agent.already_there` (409) | The novel has a bible (or an outline) already. Change it with `novelist_call` (entities, rules, arcs, chapters, scenes). |
 | `agent.invalid_outline` (409) | A chapter's `scene_heat` has a different number of levels than it has scenes. |
 | `floor.violation` (422) | The text broke the safety floor; `codes` says which rule (`floor.minor`, `floor.age_vague`, `floor.age_missing`, `floor.bestiality`, `floor.real_person`). Rewrite what that rule names; every adult character needs a clear age. |
-| `floor.classifier_unavailable` (409) | The server checks explicit novels with a classifier that outside agents cannot use yet. Tell the person. |
+| `floor.classifier_unavailable` (409) | The server's safety classifier did not answer, so nothing was saved. Try the commit again; if it keeps failing, tell the person. |
+| `llm.budget_exceeded` (409) | The novel's spending cap blocks the safety check. Tell the person. |
 | `auth.agent_forbidden` (403) | You tried to start or steer Novelist's own agents, or to change models. You cannot, and do not need to. |
 | `auth.forbidden` (403) | The token's role is too low for this. Tell the person. |
 | `storage.not_found` (404) | There is no such id, or the token cannot reach it. Check the id. |

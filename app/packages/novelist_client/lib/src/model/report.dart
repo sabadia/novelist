@@ -18,6 +18,7 @@ part 'report.g.dart';
 /// * [blocking] 
 /// * [claimsDropped] - Claims whose quote is not in the text, or that name an unknown entity.
 /// * [claimsFound] 
+/// * [classifierOnCommit] - The server also checks explicit text with a safety classifier. A dry run leaves it to the commit, so a text that passes here can still be refused there.
 /// * [draftProblems] 
 /// * [extract] 
 /// * [floorCodes] 
@@ -45,6 +46,10 @@ abstract class Report implements Built<Report, ReportBuilder> {
 
   @BuiltValueField(wireName: r'claims_found')
   int get claimsFound;
+
+  /// The server also checks explicit text with a safety classifier. A dry run leaves it to the commit, so a text that passes here can still be refused there.
+  @BuiltValueField(wireName: r'classifier_on_commit')
+  bool get classifierOnCommit;
 
   @BuiltValueField(wireName: r'draft_problems')
   BuiltList<String> get draftProblems;
@@ -129,6 +134,11 @@ class _$ReportSerializer implements PrimitiveSerializer<Report> {
     yield serializers.serialize(
       object.claimsFound,
       specifiedType: const FullType(int),
+    );
+    yield r'classifier_on_commit';
+    yield serializers.serialize(
+      object.classifierOnCommit,
+      specifiedType: const FullType(bool),
     );
     yield r'draft_problems';
     yield serializers.serialize(
@@ -245,6 +255,13 @@ class _$ReportSerializer implements PrimitiveSerializer<Report> {
             specifiedType: const FullType(int),
           ) as int;
           result.claimsFound = valueDes;
+          break;
+        case r'classifier_on_commit':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.classifierOnCommit = valueDes;
           break;
         case r'draft_problems':
           final valueDes = serializers.deserialize(

@@ -103,22 +103,6 @@ class NoProseError(ValueError):
     code = "manuscript.no_prose"
 
 
-class ClassifierForAgentsError(Exception):
-    """The novel is explicit and the server has a safety classifier. The classifier is a metered
-    model call that needs a job to be charged to, so an outside agent cannot use it yet, and a
-    text is never published unchecked."""
-
-    code = floor.FloorCode.CLASSIFIER_UNAVAILABLE.value
-
-
-def agent_services(services: Services, novel: Novel) -> Services:
-    """The services for an outside agent's write: no role agent can run, and the classifier is
-    refused where the floor would need it."""
-    if novel.content.explicit and services.classifier is not None:
-        raise ClassifierForAgentsError
-    return replace(services, classifier=None)
-
-
 # --- playbook, brief, context -----------------------------------------------------------------
 
 
@@ -301,6 +285,10 @@ class Report(BaseModel):
     reviews: list[Task]
     suspicion_review: Task | None
     repair: Task | None
+    classifier_on_commit: bool = Field(
+        description="The server also checks explicit text with a safety classifier. A dry run "
+        "leaves it to the commit, so a text that passes here can still be refused there."
+    )
     ready: bool
 
 
@@ -312,10 +300,17 @@ class Examined:
 
 
 async def examine(
-    services: Services, inputs: SceneInputs, sub: Submission, *, revision_id: str
+    services: Services,
+    inputs: SceneInputs,
+    sub: Submission,
+    *,
+    revision_id: str,
+    classify: bool,
 ) -> Examined:
     """Everything the server checks about a submission. ``services`` must be the agent's
-    (:func:`agent_services`)."""
+    (from the API's ``get_agent_services``: no role agent can run). The safety classifier is a paid
+    model call, so a dry run leaves it to the commit (``classify=False``); the word checks of the
+    floor always run."""
     novel, scene = inputs.novel, inputs.scene
     reading = sub.prose is None
     if sub.prose is None and inputs.head_id is None:
@@ -328,7 +323,8 @@ async def examine(
         if reading
         else [p.value for p in draft_problems(text, inputs, services.config.draft_limits, services)]
     )
-    floor_codes = [] if reading else list(await floor.inspect(services, novel, text, ""))
+    floor_services = services if classify else replace(services, classifier=None)
+    floor_codes = [] if reading else list(await floor.inspect(floor_services, novel, text, None))
     converted = convert_claims(
         sub.claims, text=text, revision_id=revision_id, ordinal=ordinal, entities=inputs.entities
     )
@@ -398,6 +394,7 @@ async def examine(
         repair=(
             Task(name="repair", task=prompts.repair(text, problems, language)) if problems else None
         ),
+        classifier_on_commit=novel.content.explicit and services.classifier is not None,
         ready=not problems_found and not floor_codes and unresolved == 0,
     )
     return Examined(report, converted.assertions, text)
@@ -408,8 +405,7 @@ async def check(
 ) -> Report:
     """A dry run: nothing is written."""
     inputs = await gather(services, novel_id, scene_id, branch_id)
-    services = agent_services(services, inputs.novel)
-    return (await examine(services, inputs, sub, revision_id=new_id())).report
+    return (await examine(services, inputs, sub, revision_id=new_id(), classify=False)).report
 
 
 class SubmissionRefusedError(Exception):
@@ -444,9 +440,8 @@ async def commit(
     """Check, then publish in one transaction. A text that fails the draft guard or the floor is
     refused; so is one with more unresolved problems than ``accept_unresolved``."""
     inputs = await gather(services, novel_id, scene_id, branch_id)
-    services = agent_services(services, inputs.novel)
     revision_id = new_id() if sub.prose is not None else (inputs.head_id or new_id())
-    examined = await examine(services, inputs, sub, revision_id=revision_id)
+    examined = await examine(services, inputs, sub, revision_id=revision_id, classify=True)
     report = examined.report
     if report.draft_problems or report.floor_codes or report.unresolved > accept_unresolved:
         raise SubmissionRefusedError(report, accept_unresolved)
@@ -508,8 +503,7 @@ async def submit_bible(services: Services, novel_id: str, bible: StoryBible) -> 
             raise NotFoundError(f"novel {novel_id} not found")
         if await uow.manuscript.entities(novel_id):
             raise AlreadyThereError
-    services = agent_services(services, novel)
-    await floor.require_clean(services, novel, floor.bible_text(bible), "")
+    await floor.require_clean(services, novel, floor.bible_text(bible), None)
     return await persist_bible(services, novel_id, bible)
 
 
@@ -521,8 +515,7 @@ async def submit_outline(services: Services, novel_id: str, outline: Outline) ->
             raise NotFoundError(f"novel {novel_id} not found")
         if await uow.manuscript.chapters(novel_id):
             raise AlreadyThereError
-    services = agent_services(services, novel)
-    await floor.require_clean(services, novel, floor.outline_text(outline), "")
+    await floor.require_clean(services, novel, floor.outline_text(outline), None)
     return await persist_outline(services, novel_id, outline)
 
 

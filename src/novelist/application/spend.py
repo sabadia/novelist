@@ -32,14 +32,14 @@ class SpendScope:
     """Whose budget a model request is charged to."""
 
     novel_id: str
-    job_id: str
+    job_id: str | None  # None: an outside agent's call, charged to the novel alone
 
 
 _SCOPE: ContextVar[SpendScope | None] = ContextVar("novelist_spend_scope", default=None)
 
 
 @contextmanager
-def spend_scope(novel_id: str, job_id: str) -> Generator[SpendScope]:
+def spend_scope(novel_id: str, job_id: str | None) -> Generator[SpendScope]:
     """Charge model requests made inside the block to this novel and job.
 
     A durable workflow registers its models before it starts, so a model cannot carry a job in its
