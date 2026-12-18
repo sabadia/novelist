@@ -7,7 +7,8 @@ from novelist.application.ports import StaleRevisionError
 from novelist.domain.canon import Assertion, EvidenceSpan
 from novelist.domain.ids import new_id
 from novelist.domain.jobs import JobKind
-from novelist.domain.manuscript import Author, EntityKind
+from novelist.domain.manuscript import Author, Entity, EntityKind
+from novelist.domain.validation import Appearance, SceneDelta, validate_scene
 from novelist.workflows.publish import (
     WritingJobActiveError,
     publish_agent_revision,
@@ -113,3 +114,75 @@ async def test_a_job_that_writes_blocks_the_agent_but_an_export_does_not(session
             sessions, novel_id, branch, scene, base=first.revision_id, text=HUMAN + " More.",
             claims=None,
         )  # fmt: skip
+
+
+async def test_an_edit_also_retracts_a_fact_a_later_scene_closed(sessions) -> None:
+    """Scene 1 puts Mara at the quay; scene 2 moves her, which closes the first fact at scene 2.
+    Editing scene 1 replaces the words that established it, so the fact goes, whether or not it
+    was closed since; keeping it would leave it beside the one the new text states."""
+    _, novel_id, branch, first = await written_novel(sessions)
+    async with SqlUnitOfWork(sessions) as uow:
+        scenes = await uow.manuscript.scenes(novel_id)
+    second = next(s for s in scenes if s.ordinal > first.ordinal)
+    who = await character(sessions, novel_id)
+    async with SqlUnitOfWork(sessions) as uow:
+        quay = next(
+            e for e in await uow.manuscript.entities(novel_id) if e.kind is EntityKind.LOCATION
+        )
+        lamp = Entity(id=new_id(), novel_id=novel_id, kind=EntityKind.LOCATION, name="Lamp House")
+        await uow.manuscript.add_entity(lamp)
+        await uow.commit()
+
+    def at(place_id: str, ordinal: int):
+        def make(revision_id: str) -> Assertion:
+            return Assertion(
+                id=new_id(),
+                subject=who,
+                predicate="located_at",
+                object_entity=place_id,
+                valid_from=ordinal,
+                evidence=(EvidenceSpan(revision_id=revision_id, start=0, end=10),),
+            )
+
+        return make
+
+    async def head(scene):
+        async with SqlUnitOfWork(sessions) as uow:
+            found = await uow.manuscript.head_revision(branch.id, scene.id)
+        assert found is not None
+        return found.id
+
+    quay, elsewhere = quay.id, lamp.id
+    await publish(
+        sessions,
+        novel_id,
+        branch,
+        first,
+        base=await head(first),
+        text=HUMAN,
+        claims=at(quay, first.ordinal),
+    )
+    await publish(
+        sessions,
+        novel_id,
+        branch,
+        second,
+        base=await head(second),
+        text=HUMAN + " Then.",
+        claims=at(elsewhere, second.ordinal),
+    )
+    edited = await publish(
+        sessions, novel_id, branch, first,
+        base=await head(first), text=HUMAN + " Changed.", claims=at(quay, first.ordinal),
+    )  # fmt: skip
+
+    async with SqlUnitOfWork(sessions) as uow:
+        canon = await uow.canon.assertions(novel_id, branch.id, predicate="located_at")
+    mine = [a for a in canon if a.subject == who and a.object_entity == quay]
+    active = [a for a in mine if a.status.value == "active"]
+    assert len(active) == 1 and active[0].id == edited.added[0]
+    assert all(a.status.value == "retracted" for a in mine if a.id != active[0].id)
+    # The new fact holds only until the scene that moved her, so no scene sees two places.
+    assert active[0].valid_to == second.ordinal
+    delta = SceneDelta(ordinal=second.ordinal + 1, appearances=(Appearance(character=who),))
+    assert not [v for v in validate_scene(canon, delta) if v.code.value.endswith("canon_conflict")]

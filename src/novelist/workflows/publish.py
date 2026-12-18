@@ -51,14 +51,14 @@ async def apply_canon(
     assertions: Sequence[Assertion],
     retire: Collection[str],
 ) -> Applied:
-    """Retract the live assertions whose evidence is in a ``retire`` revision, then record
-    ``assertions``. One call appends to the log once."""
+    """Retract the assertions whose evidence is in a ``retire`` revision, then record
+    ``assertions``. One call appends to the log once. A fact a later scene closed (a person moved
+    on) is retracted too: the words that established it are gone."""
     existing = await uow.canon.assertions(novel_id, branch_id)
     removed = [
         a
         for a in existing
         if a.status is not AssertionStatus.RETRACTED
-        and a.valid_to is None
         and any(span.revision_id in retire for span in a.evidence)
     ]
     gone = {a.id for a in removed}
