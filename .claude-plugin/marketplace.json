@@ -1,0 +1,11 @@
+{
+  "name": "novelist",
+  "owner": { "name": "Novelist" },
+  "plugins": [
+    {
+      "name": "novelist",
+      "source": "./integrations/claude-code",
+      "description": "Write and manage a whole novel with Novelist: the novelist skill and its MCP server."
+    }
+  ]
+}

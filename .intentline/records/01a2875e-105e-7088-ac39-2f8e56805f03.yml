@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2875e-105e-7088-ac39-2f8e56805f03
+status: draft
+created_at: '2026-12-18T04:16:58Z'
+updated_at: '2026-12-18T04:16:58Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Teach an outside LLM agent the loop for writing a novel with Novelist: a skill, a Claude Code plugin, an AGENTS.md snippet and setup for Claude Code, Codex, Hermes and Grok, each checked against the client''s own docs'
+constraints: []
+rejected:
+- option: 'Writing the skill twice by hand: the plugin carries a copy that a script writes and a test checks'
+  reason: ''
+assumptions: []
+falsifier: The skill names a tool, a command or an error code Novelist does not have, or the plugin's copy of the skill differs from the original
+evidence: []
+links:
+- path: integrations/skills/novelist/SKILL.md
+  start_line: null
+  end_line: null
+- path: tests/test_integrations.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
