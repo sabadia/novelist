@@ -63,6 +63,12 @@ closed: nothing is saved (`floor.classifier_unavailable`).
 - **A queued indexing job.** The API embeds the new passages after a commit, best effort, the way the
   worker does; recall by text and by entity needs no embedding.
 
-## Not built
-Signing in with OAuth, which web connectors such as claude.ai and ChatGPT need, comes after the first
-release of this milestone. It will use the same agent tokens.
+## OAuth for the web chats
+claude.ai and ChatGPT cannot be handed a token; they sign a person in with OAuth 2.1 (code flow with PKCE, a
+client that registers itself, discovery documents). With `NOVELIST_PUBLIC_URL` set the API serves that
+(the protocol endpoints come from the MCP SDK). Novelist has no accounts, so the person proves who they are
+on a consent page with an **owner** token (never an agent token), and chooses the novels the chat may reach.
+What the chat receives is an ordinary short-lived **agent token** (editor role, one hour) and a refresh token
+(30 days, used once, rotated), so `/mcp` and the API need no new rule and the boundary above holds. A
+refreshed token keeps the novels the chat made. Explicit novels are reachable only if the owner token had
+consent for them and the person ticks the box. Codes, tickets and refresh tokens are kept by digest.

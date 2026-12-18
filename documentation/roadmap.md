@@ -19,7 +19,7 @@ milestones. This page says where things stand; the issues are the source of trut
 | F0 to F7 The app | One Flutter app for web, desktop and phones: the library, outline, editor with revisions, live jobs with approvals and budgets, bible, canon, review, branches, exports, spend; pairing; the owner's Admin area (providers with sealed keys, saved model configuration, limits, audit); English and Bangla; accessibility and layout sweeps; a real-server end-to-end test in CI |
 | A1 Adult fiction (app) | Content settings, heat, the consent flow and the 18+ confirmation in the app |
 | F8 App release | Release builds for every platform with checksums and attestations, a signed Android APK, the web app inside the image, the app guide with an independent fact-check; first shipped in 1.3.0 |
-| X1 External agents | An outside LLM agent does the roles of Novelist's own agents itself, with its memory and checks: agent tokens that cannot start the internal agents, the agent workspace API and `novelist agent` commands, an MCP server (`novelist mcp` and `/mcp`), a skill, a Claude Code plugin and setup for Claude Code, Codex, Hermes and Grok ([ADR 0013](adr/0013-external-agents.md)) |
+| X1 External agents | An outside LLM agent does the roles of Novelist's own agents itself, with its memory and checks: agent tokens that cannot start the internal agents, the agent workspace API and `novelist agent` commands, an MCP server (`novelist mcp` and `/mcp`), a skill, a Claude Code plugin and the safety classifier for explicit novels, an OAuth sign-in for claude.ai and ChatGPT, and setup for Claude Code, Codex, Hermes and Grok ([ADR 0013](adr/0013-external-agents.md)) |
 | Packaging | The package is on PyPI and the image on GHCR with SBOM and provenance, published by the release workflow; releases are cut from a release-please pull request |
 
 ## In progress and next
@@ -29,7 +29,7 @@ milestones. This page says where things stand; the issues are the source of trut
 | App quality | A screen-reader pass and a person judging the tab order; Bangla wording reviewed by a native reader; measured performance on a 300-chapter novel; the Android 48 px target size (buttons meet WCAG 2.2 AA's 24 px) |
 | Adult fiction | A live red-team of the safety floor against a model, a review page for the generated scenes, tuning the register check against real output (issue #326) |
 | Providers | A test request to a provider (opt-in, with its cost shown first), and a paired comparison of a Gemini tier (needs a paid Google key) |
-| Outside agents | An OAuth sign-in, so the web connectors of claude.ai and ChatGPT can connect (they need the server at a public HTTPS address); a run against a real hosted embedding model |
+| Outside agents | Codex and Grok Build run live; claude.ai and ChatGPT connected for real (the OAuth sign-in is built and tested against the SDK's client, not yet against them); a run against a real hosted embedding model |
 | Signed apps | Developer ID and notarisation for macOS, a Windows code-signing certificate, TestFlight and the Play Store: these need paid accounts |
 
 ## Known limits today

@@ -51,6 +51,13 @@ class Settings(BaseSettings):
         description="A directory of private genre packs (for example `erotica_bn.toml`) whose "
         "text is added after the packs shipped with the app. Keep it out of version control.",
     )
+    public_url: str | None = Field(
+        default=None,
+        description="The address this server has on the internet, such as "
+        "https://novelist.example.com (HTTPS, or http on this machine). It turns on the OAuth "
+        "sign-in that the web connectors of claude.ai and ChatGPT need to reach /mcp. Without it "
+        "no sign-in endpoint exists.",
+    )
     secret_key: SecretStr | None = Field(
         default=None,
         description="The key that seals provider API keys kept in the database: 32 random bytes as "

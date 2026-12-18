@@ -37,6 +37,7 @@ from novelist.api.routers import (
 from novelist.api.routers import jobs as jobs_router
 from novelist.application.ports import JobControl
 from novelist.config import Settings, cors_origin_list, get_settings
+from novelist.mcp import oauth
 from novelist.mcp import remote as mcp_remote
 
 
@@ -135,7 +136,8 @@ def create_app(
     app.include_router(branches.router)
     app.include_router(exports.router)
     app.include_router(agent.router)
-    app.state.mcp = mcp_remote.install(app)
+    metadata = oauth.install(app, active.public_url) if active.public_url else None
+    app.state.mcp = mcp_remote.install(app, metadata)
     webapp.install(app, webapp.app_root(active.app_dir))
     return app
 

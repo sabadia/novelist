@@ -38,7 +38,10 @@ def _bearer(scope: Scope) -> str | None:
     return None
 
 
-async def _refuse(send: Send, status: int, code: str, title: str) -> None:
+async def _refuse(
+    send: Send, status: int, code: str, title: str, metadata: str | None = None
+) -> None:
+    challenge = b"Bearer" if metadata is None else f'Bearer resource_metadata="{metadata}"'.encode()
     body = json.dumps(
         {"type": f"urn:novelist:problem:{code}", "title": title, "status": status, "code": code}
     ).encode()
@@ -48,7 +51,7 @@ async def _refuse(send: Send, status: int, code: str, title: str) -> None:
             "status": status,
             "headers": [
                 (b"content-type", b"application/problem+json"),
-                (b"www-authenticate", b"Bearer"),
+                (b"www-authenticate", challenge),
                 (b"content-length", str(len(body)).encode()),
             ],
         }
@@ -60,8 +63,9 @@ class RemoteMcp:
     """The ASGI app behind ``/mcp``. The MCP machinery is built on the first request and runs in a
     task of its own, so it can be started by one request and stopped by the app's shutdown."""
 
-    def __init__(self, app: Any) -> None:
+    def __init__(self, app: Any, metadata: str | None = None) -> None:
         self._app = app
+        self._metadata = metadata
         self._lock = asyncio.Lock()
         self._asgi: ASGIApp | None = None
         self._task: asyncio.Task[None] | None = None
@@ -116,10 +120,12 @@ class RemoteMcp:
             return
         token = _bearer(scope)
         if token is None:
-            await _refuse(send, 401, "auth.missing_token", "Authentication is required")
+            await _refuse(
+                send, 401, "auth.missing_token", "Authentication is required", self._metadata
+            )
             return
         if not await self._allowed(token):
-            await _refuse(send, 401, "auth.invalid_token", "The token is not valid")
+            await _refuse(send, 401, "auth.invalid_token", "The token is not valid", self._metadata)
             return
         asgi = await self._ready()
         reset = _caller.set(token)
@@ -129,8 +135,10 @@ class RemoteMcp:
             _caller.reset(reset)
 
 
-def install(app: Any) -> RemoteMcp:
-    """Serve ``/mcp`` from ``app``. Returns the endpoint, so the app can close it at shutdown."""
-    remote = RemoteMcp(app)
+def install(app: Any, metadata: str | None = None) -> RemoteMcp:
+    """Serve ``/mcp`` from ``app``. Returns the endpoint, so the app can close it at shutdown.
+    ``metadata`` is the address of the OAuth protected-resource document, if sign-in is on: a 401
+    names it, so a chat that is not signed in knows where to start."""
+    remote = RemoteMcp(app, metadata)
     app.router.routes.append(Route(PATH, endpoint=remote))
     return remote
