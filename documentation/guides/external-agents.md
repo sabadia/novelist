@@ -9,6 +9,26 @@ Novelist's models.
 
 The decision and its limits are in [ADR 0013](../adr/0013-external-agents.md).
 
+## Connecting an agent
+
+An agent that speaks the Model Context Protocol (Claude Code, Codex, Hermes, Claude Desktop and many others) gets Novelist as
+tools, prompts and resources. There are two ways to connect, with the same tools:
+
+- **Standard input and output.** The agent starts `novelist mcp`, which signs in with the token of
+  `novelist login` or `NOVELIST_API_TOKEN` and talks to the API at that address. Use this when the agent runs
+  on the machine that can reach the API.
+- **HTTP.** The API serves MCP at `/mcp`. The agent sends `Authorization: Bearer nvl_…` with each request.
+  There is no session: every request stands alone and is served as the token that sent it.
+
+The tools are the loop below as one tool each (`novelist_get_playbook`, `novelist_submit_bible`,
+`novelist_scene_brief`, `novelist_scene_context`, `novelist_check_scene`, `novelist_commit_scene`,
+`novelist_save_chapter_summary`, `novelist_recall`, `novelist_search_canon`, and a few more), and two
+that reach everything else an agent may do: `novelist_find_operations` lists the operations and
+`novelist_call` runs one (editing the bible, forking a branch, exporting, spend, tokens). An operation
+that starts or steers Novelist's own agents is not offered at all. Prompts (`write_a_novel`,
+`continue_the_novel`, `repair_stale_scenes`) and resources (`novelist://novels/{id}/outline`, `…/bible`,
+`…/scenes/{scene_id}`) are offered too.
+
 ## What the agent can and cannot do
 
 An agent holds an **agent token**:
@@ -96,5 +116,5 @@ unchecked.
 
 ## Over HTTP
 
-Each command is one REST operation under `/v1/novels/{novel_id}/…/agent/…`; see the
+The MCP tools and the commands above call the REST API; each is one operation under `/v1/novels/{novel_id}/…/agent/…`; see the
 [REST reference](../reference/api.md) (tag `agent`).

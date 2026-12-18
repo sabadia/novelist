@@ -37,6 +37,7 @@ from novelist.api.routers import (
 from novelist.api.routers import jobs as jobs_router
 from novelist.application.ports import JobControl
 from novelist.config import Settings, cors_origin_list, get_settings
+from novelist.mcp import remote as mcp_remote
 
 
 def operation_id(route: APIRoute) -> str:
@@ -60,6 +61,7 @@ def create_app(
             app.state.sessions = session_factory(app.state.engine)
         await admin_models.apply_saved_limits(app)
         yield
+        await app.state.mcp.aclose()
         if own_engine:
             await app.state.engine.dispose()
 
@@ -133,6 +135,7 @@ def create_app(
     app.include_router(branches.router)
     app.include_router(exports.router)
     app.include_router(agent.router)
+    app.state.mcp = mcp_remote.install(app)
     webapp.install(app, webapp.app_root(active.app_dir))
     return app
 

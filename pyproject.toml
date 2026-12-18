@@ -17,6 +17,7 @@ dependencies = [
     "genai-prices>=0.3",
     "httpx2>=2.18.1",
     "logfire-sdk[httpx]>=6.2.0",
+    "mcp>=2.3",
     "pydantic-ai-slim[anthropic,dbos,google,logfire,openai]>=2.80",
     "pydantic-settings>=2.16",
     "pydantic[email,timezone]>=2.14.4",
@@ -76,6 +77,7 @@ type = "layers"
 containers = ["novelist"]
 layers = [
     "api | cli",
+    "mcp",
     "adapters",
     "workflows",
     "agents | memory",

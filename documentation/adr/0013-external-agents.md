@@ -1,8 +1,8 @@
 # 0013. External agents: an outside LLM agent does the roles itself
 
-**Status:** accepted. Implemented so far: the boundary (agent tokens), the shared publish core and the
-agent workspace API with its `novelist agent` commands. The MCP server and the skill follow in the
-same milestone (X1).
+**Status:** accepted. Implemented so far: the boundary (agent tokens), the shared publish core, the agent
+workspace API with its `novelist agent` commands, and the MCP server. The skill and the per-client
+guides follow in the same milestone (X1).
 
 ## Context
 Everything that makes Novelist more than a prompt lives outside the model: canon with evidence, the
@@ -38,7 +38,10 @@ deterministic validators again, and publishes through the same transaction as an
   job and an agent all do to canon, once. An agent's revision keeps the author `model` (a new author value
   would widen a response enum, which a generated client cannot read) and records the agent's token.
 - **One path.** The MCP server, the `novelist agent` commands and the skill all call the REST API, so
-  authorisation, the boundary, error codes and privacy exist once.
+  authorisation, the boundary, error codes and privacy exist once. The MCP server offers only the
+  operations the contract does not mark `x-novelist-agent: denied`: those are not in its catalog at all.
+  `novelist mcp` serves it over standard input and output; the API serves it at `/mcp` over HTTP, one
+  request at a time with no session, each with the caller's own token.
 - **The API still never writes prose or calls an agent.** The one new thing it may do is embed a
   recall query, which is an embedding call, not an agent.
 
