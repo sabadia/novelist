@@ -13,6 +13,7 @@ The command line prints the title, code, field paths and request id, and turns t
 | `auth.invalid_token` | 401 | The token is unknown, revoked, expired or malformed (one answer for all, on purpose) | |
 | `pair.invalid_code` | 401 | The pairing code is unknown, already used or expired (one answer for all, on purpose); it counts as a failed sign-in | |
 | `auth.forbidden` | 403 | The token's role is too low for this | |
+| `auth.agent_forbidden` | 403 | An agent token (one made for an outside LLM agent) called a route that starts or steers Novelist's own agents, or sets their models; or it tried to allow explicit novels it does not have itself | |
 | `secret_store.not_configured` | 409 | A provider key was to be stored but the server has no `NOVELIST_SECRET_KEY` | |
 | `provider.in_use` | 409 | The saved model configuration still uses this connection; delete or change the configuration first | |
 | `config.invalid` | 409 | The model configuration cannot work, so it was not saved (or imported) | `issues`: the findings with severity `error` |

@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field, SecretStr, StringConstraints, ValidationError
 
 from novelist.adapters.secret_box import provider_context
-from novelist.api.deps import Owner, Uow
+from novelist.api.deps import AGENT_DENIED, NOT_AGENT, Owner, Uow
 from novelist.api.etags import etag, if_match
 from novelist.api.models import Cursor, IdPath, Page, PageSize, RequestModel, page_of
 from novelist.api.problems import ApiError, problem_responses
@@ -178,6 +178,8 @@ async def _changed(uow: Uow, caller: Owner, action: str, target: str, fields: li
 
 @router.get(
     "/providers",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="The configured provider connections",
     responses=problem_responses(401, 403),
 )
@@ -187,6 +189,8 @@ async def list_providers(_: Owner, uow: Uow, box: Box) -> ProviderList:
 
 @router.post(
     "/providers",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=201,
     summary="Add a provider connection",
     responses=problem_responses(401, 403, 409, 422),
@@ -228,7 +232,13 @@ async def _get(uow: Uow, provider_id: str) -> ProviderRecord:
     return record
 
 
-@router.get("/providers/{provider_id}", summary="One provider connection", responses=_ERRORS)
+@router.get(
+    "/providers/{provider_id}",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
+    summary="One provider connection",
+    responses=_ERRORS,
+)
 async def get_provider(
     provider_id: IdPath, _: Owner, uow: Uow, box: Box, response: Response
 ) -> ProviderView:
@@ -239,6 +249,8 @@ async def get_provider(
 
 @router.patch(
     "/providers/{provider_id}",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Rename a connection or change where it points",
     responses=problem_responses(401, 403, 404, 409, 422),
 )
@@ -264,6 +276,8 @@ async def patch_provider(
 
 @router.delete(
     "/providers/{provider_id}",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=204,
     summary="Remove a provider connection and its stored key",
     responses=problem_responses(401, 403, 404, 409),
@@ -286,6 +300,8 @@ async def delete_provider(provider_id: IdPath, caller: Owner, uow: Uow) -> Respo
 
 @router.put(
     "/providers/{provider_id}/key",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Store or replace a connection's key",
     responses=problem_responses(401, 403, 404, 409, 422),
 )
@@ -309,6 +325,8 @@ async def set_provider_key(
 
 @router.delete(
     "/providers/{provider_id}/key",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Forget a connection's stored key",
     responses=_ERRORS,
 )

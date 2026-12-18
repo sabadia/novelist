@@ -14,6 +14,7 @@ part 'me.g.dart';
 ///
 /// Properties:
 /// * [adultContent] - This token may see and write explicit novels.
+/// * [agent] - This token is for an outside LLM agent.
 /// * [grants] 
 /// * [name] 
 /// * [role] 
@@ -23,6 +24,10 @@ abstract class Me implements Built<Me, MeBuilder> {
   /// This token may see and write explicit novels.
   @BuiltValueField(wireName: r'adult_content')
   bool get adultContent;
+
+  /// This token is for an outside LLM agent.
+  @BuiltValueField(wireName: r'agent')
+  bool get agent;
 
   @BuiltValueField(wireName: r'grants')
   BuiltMap<String, NovelistDomainAuthRole> get grants;
@@ -63,6 +68,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     yield r'adult_content';
     yield serializers.serialize(
       object.adultContent,
+      specifiedType: const FullType(bool),
+    );
+    yield r'agent';
+    yield serializers.serialize(
+      object.agent,
       specifiedType: const FullType(bool),
     );
     yield r'grants';
@@ -114,6 +124,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.adultContent = valueDes;
+          break;
+        case r'agent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.agent = valueDes;
           break;
         case r'grants':
           final valueDes = serializers.deserialize(

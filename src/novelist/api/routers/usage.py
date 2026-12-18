@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
 from novelist.adapters.reports import Usage, usage_summary
-from novelist.api.deps import Caller, Owner, Uow, novel_role
+from novelist.api.deps import AGENT_DENIED, NOT_AGENT, Caller, Owner, Uow, novel_role
 from novelist.api.etags import etag, if_match
 from novelist.api.models import IdPath, NovelBudget, RequestModel
 from novelist.api.problems import problem_responses
@@ -164,6 +164,8 @@ async def get_settings(
 
 @router.put(
     "/v1/novels/{novel_id}/settings",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Replace the novel's spending cap and model tiers",
     responses=_ERRORS,
 )

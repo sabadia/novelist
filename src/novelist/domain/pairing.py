@@ -26,6 +26,7 @@ class PairingSpec:
     expires_in_days: int | None = None
     grants: dict[str, Role] = field(default_factory=dict)
     adult_content: bool = False  # the token may see and write explicit novels
+    agent: bool = False  # the token is for an outside LLM agent
 
 
 def normalize(code: str) -> str:

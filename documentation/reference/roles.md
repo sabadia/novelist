@@ -18,6 +18,15 @@ See [People, tokens and pairing](../guides/access.md).
 | `GET /v1/models`, `GET /v1/admin/worker` | an `owner` token |
 | Server configuration: `/v1/admin/providers`, `/v1/admin/models`, `/v1/admin/system`, `/v1/admin/secret-store`, `/v1/admin/audit`, `/v1/admin/config/validate` | an `owner` token |
 
+## Agent tokens
+
+A token can be marked as an **agent token** (`--agent`), for an outside LLM agent. It has a role like any
+other token and can do everything that role allows, except use Novelist's own agents: starting setup,
+generation, repair or revision jobs, approving, resuming, cancelling or budgeting any job but an export,
+the provider and model configuration, and a novel's model tiers all answer `403`
+(`auth.agent_forbidden`). A token an agent token creates is also an agent token, and an agent token
+manages agent tokens only. See [ADR 0013](../adr/0013-external-agents.md).
+
 ## Explicit novels
 
 Whatever the role, a token without the owner's **explicit-novel consent** cannot see an explicit novel or any

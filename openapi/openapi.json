@@ -1838,6 +1838,11 @@
             "title": "Adult Content",
             "type": "boolean"
           },
+          "agent": {
+            "description": "This token is for an outside LLM agent.",
+            "title": "Agent",
+            "type": "boolean"
+          },
           "grants": {
             "additionalProperties": {
               "$ref": "#/components/schemas/novelist__domain__auth__Role"
@@ -1862,7 +1867,8 @@
           "name",
           "role",
           "grants",
-          "adult_content"
+          "adult_content",
+          "agent"
         ],
         "title": "Me",
         "type": "object"
@@ -3919,6 +3925,12 @@
             "title": "Adult Content",
             "type": "boolean"
           },
+          "agent": {
+            "default": false,
+            "description": "The token is for an outside LLM agent (Claude, Codex, Hermes and others). It can do everything a person can, but cannot start or steer Novelist's own agents. A token made with an agent token is always an agent token.",
+            "title": "Agent",
+            "type": "boolean"
+          },
           "expires_in_days": {
             "anyOf": [
               {
@@ -3976,6 +3988,11 @@
             ],
             "description": "When the owner allowed it; null if they have not.",
             "title": "Adult Content At"
+          },
+          "agent": {
+            "description": "The token is for an outside LLM agent.",
+            "title": "Agent",
+            "type": "boolean"
           },
           "created_at": {
             "anyOf": [
@@ -4039,6 +4056,7 @@
           "grants",
           "adult_content",
           "adult_content_at",
+          "agent",
           "token"
         ],
         "title": "TokenCreated",
@@ -4063,6 +4081,11 @@
             ],
             "description": "When the owner allowed it; null if they have not.",
             "title": "Adult Content At"
+          },
+          "agent": {
+            "description": "The token is for an outside LLM agent.",
+            "title": "Agent",
+            "type": "boolean"
           },
           "created_at": {
             "anyOf": [
@@ -4120,7 +4143,8 @@
           "expires_at",
           "grants",
           "adult_content",
-          "adult_content_at"
+          "adult_content_at",
+          "agent"
         ],
         "title": "TokenView",
         "type": "object"
@@ -4621,7 +4645,8 @@
         "summary": "Check a configuration without saving it",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/admin/models": {
@@ -4670,7 +4695,8 @@
         "summary": "Forget the saved configuration and go back to the models file",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       },
       "get": {
         "operationId": "admin.get_models_config",
@@ -4714,7 +4740,8 @@
         "summary": "The saved model configuration, and where the worker's models come from",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       },
       "put": {
         "operationId": "admin.put_models_config",
@@ -4832,7 +4859,8 @@
         "summary": "Save the model configuration",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/admin/models/import": {
@@ -4919,7 +4947,8 @@
         "summary": "Bring the models file into the database",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/admin/providers": {
@@ -4965,7 +4994,8 @@
         "summary": "The configured provider connections",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       },
       "post": {
         "operationId": "admin.create_provider",
@@ -5049,7 +5079,8 @@
         "summary": "Add a provider connection",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/admin/providers/{provider_id}": {
@@ -5130,7 +5161,8 @@
         "summary": "Remove a provider connection and its stored key",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       },
       "get": {
         "operationId": "admin.get_provider",
@@ -5206,7 +5238,8 @@
         "summary": "One provider connection",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       },
       "patch": {
         "operationId": "admin.patch_provider",
@@ -5344,7 +5377,8 @@
         "summary": "Rename a connection or change where it points",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/admin/providers/{provider_id}/key": {
@@ -5422,7 +5456,8 @@
         "summary": "Forget a connection's stored key",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       },
       "put": {
         "operationId": "admin.set_provider_key",
@@ -5528,7 +5563,8 @@
         "summary": "Store or replace a connection's key",
         "tags": [
           "admin"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/admin/secret-store": {
@@ -6195,7 +6231,8 @@
         "summary": "Answer a gate the job is waiting at",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "exports-only"
       }
     },
     "/v1/jobs/{job_id}/budget": {
@@ -6303,7 +6340,8 @@
         "summary": "Set a job's USD cap",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "exports-only"
       }
     },
     "/v1/jobs/{job_id}/cancel": {
@@ -6391,7 +6429,8 @@
         "summary": "Stop a job",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "exports-only"
       }
     },
     "/v1/jobs/{job_id}/events": {
@@ -6702,7 +6741,8 @@
         "summary": "Continue a job that failed, is paused for budget, or lost its worker",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "exports-only"
       }
     },
     "/v1/jobs/{job_id}/usage": {
@@ -10960,7 +11000,8 @@
         "summary": "Start generation: write the scenes of the outlined chapters",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/novels/{novel_id}/jobs/repair": {
@@ -11107,7 +11148,8 @@
         "summary": "Propose repairs for the scenes an edit left stale",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/novels/{novel_id}/jobs/setup": {
@@ -11234,7 +11276,8 @@
         "summary": "Start setup: the story bible, then the chapter outlines",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/novels/{novel_id}/outline": {
@@ -12519,7 +12562,8 @@
         "summary": "Read a scene a person changed and bring canon in line with it",
         "tags": [
           "jobs"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/novels/{novel_id}/scenes/{scene_id}/revisions": {
@@ -13467,7 +13511,8 @@
         "summary": "Replace the novel's spending cap and model tiers",
         "tags": [
           "usage"
-        ]
+        ],
+        "x-novelist-agent": "denied"
       }
     },
     "/v1/novels/{novel_id}/threads": {

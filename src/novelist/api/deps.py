@@ -22,7 +22,7 @@ from novelist.domain.auth import (
     digest,
     looks_like_a_token,
 )
-from novelist.domain.jobs import Job
+from novelist.domain.jobs import Job, JobKind
 
 _BEARER = {"WWW-Authenticate": "Bearer"}
 _scheme = HTTPBearer(auto_error=False, description="A token made with `novelist token create`.")
@@ -80,7 +80,9 @@ async def principal_for(uow: SqlUnitOfWork, record: TokenRecord) -> Principal:
     reach any of them, whatever it was granted."""
     allowed = record.adult_content_at is not None
     hidden = frozenset() if allowed else frozenset(await uow.manuscript.explicit_novels())
-    return Principal(record.id, record.name, record.role, record.grants, allowed, hidden)
+    return Principal(
+        record.id, record.name, record.role, record.grants, allowed, hidden, record.agent
+    )
 
 
 async def get_principal(
@@ -115,6 +117,36 @@ def require_owner(caller: Caller) -> Principal:
 
 
 Owner = Annotated[Principal, Depends(require_owner)]
+
+
+def forbid_agent(caller: Caller) -> Principal:
+    """The route starts or steers Novelist's own agents, or sets the models they run on. A token an
+    outside LLM agent holds does the work of those agents itself and may not use them."""
+    if caller.agent:
+        raise ApiError(
+            403,
+            "auth.agent_forbidden",
+            "This is for Novelist's own agents; an agent token does that work itself",
+        )
+    return caller
+
+
+NOT_AGENT = Depends(forbid_agent)
+"""Put ``dependencies=[NOT_AGENT]`` on a route an agent token may not call. A test lists them."""
+AGENT_DENIED = {"x-novelist-agent": "denied"}
+"""``openapi_extra`` for such a route, so a client (the MCP server) can leave it out."""
+AGENT_EXPORTS_ONLY = {"x-novelist-agent": "exports-only"}
+"""``openapi_extra`` for a route that steers a job: an agent token may steer an export only."""
+
+
+def agent_may_steer(caller: Principal, kind: JobKind) -> None:
+    """An agent token may steer only jobs that call no model: an export."""
+    if caller.agent and kind is not JobKind.EXPORT:
+        raise ApiError(
+            403,
+            "auth.agent_forbidden",
+            "This job runs Novelist's own agents; an agent token may steer only exports",
+        )
 
 
 def novel_role(need: Role):

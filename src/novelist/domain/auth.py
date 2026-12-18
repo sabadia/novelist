@@ -65,6 +65,9 @@ class TokenRecord:
     expires_at: dt.datetime | None = None
     grants: Mapping[str, Role] = field(default_factory=dict)  # novel id to the grant's role
     adult_content_at: dt.datetime | None = None  # when the owner allowed explicit novels
+    # An outside LLM agent holds this token. It does the work of Novelist's role agents itself and
+    # is never allowed to start or steer the internal ones.
+    agent: bool = False
 
     def usable(self, now: dt.datetime) -> bool:
         return not self.revoked and (self.expires_at is None or self.expires_at > now)
@@ -82,6 +85,9 @@ class Principal:
     # The explicit novels this caller must not reach: all of them, unless it may see them. A
     # novel here answers as not found, so its existence stays private.
     hidden: frozenset[str] = frozenset()
+    agent: bool = (
+        False  # an outside LLM agent: the internal agents and their jobs are not its to use
+    )
 
     @property
     def is_owner(self) -> bool:

@@ -15,6 +15,7 @@ part 'token_create.g.dart';
 ///
 /// Properties:
 /// * [adultContent] - Let this token see and write explicit novels. Without it they are hidden from the token, whatever it was granted.
+/// * [agent] - The token is for an outside LLM agent (Claude, Codex, Hermes and others). It can do everything a person can, but cannot start or steer Novelist's own agents. A token made with an agent token is always an agent token.
 /// * [expiresInDays] 
 /// * [grants] 
 /// * [name] 
@@ -24,6 +25,10 @@ abstract class TokenCreate implements Built<TokenCreate, TokenCreateBuilder> {
   /// Let this token see and write explicit novels. Without it they are hidden from the token, whatever it was granted.
   @BuiltValueField(wireName: r'adult_content')
   bool? get adultContent;
+
+  /// The token is for an outside LLM agent (Claude, Codex, Hermes and others). It can do everything a person can, but cannot start or steer Novelist's own agents. A token made with an agent token is always an agent token.
+  @BuiltValueField(wireName: r'agent')
+  bool? get agent;
 
   @BuiltValueField(wireName: r'expires_in_days')
   int? get expiresInDays;
@@ -44,7 +49,8 @@ abstract class TokenCreate implements Built<TokenCreate, TokenCreateBuilder> {
 
   @BuiltValueHook(initializeBuilder: true)
   static void _defaults(TokenCreateBuilder b) => b
-      ..adultContent = false;
+      ..adultContent = false
+      ..agent = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<TokenCreate> get serializer => _$TokenCreateSerializer();
@@ -66,6 +72,13 @@ class _$TokenCreateSerializer implements PrimitiveSerializer<TokenCreate> {
       yield r'adult_content';
       yield serializers.serialize(
         object.adultContent,
+        specifiedType: const FullType(bool),
+      );
+    }
+    if (object.agent != null) {
+      yield r'agent';
+      yield serializers.serialize(
+        object.agent,
         specifiedType: const FullType(bool),
       );
     }
@@ -123,6 +136,14 @@ class _$TokenCreateSerializer implements PrimitiveSerializer<TokenCreate> {
           ) as bool?;
           if (valueDes == null) continue;
           result.adultContent = valueDes;
+          break;
+        case r'agent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
+          result.agent = valueDes;
           break;
         case r'expires_in_days':
           final valueDes = serializers.deserialize(

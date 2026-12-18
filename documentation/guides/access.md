@@ -134,6 +134,20 @@ address, so it cannot be guessed by trying. A code carries about 50 bits of rand
 others can read it, and revoke the token if someone else redeemed it (`novelist token list --json` shows
 `created_at`).
 
+## Tokens for an outside LLM agent
+
+An LLM agent such as Claude Code, Codex or Hermes can drive Novelist itself, doing the work that
+Novelist's own agents do. Give it an **agent token**:
+
+```sh
+novelist token create "Claude Code" --role owner --agent
+```
+
+An agent token can do what its role allows, except start or steer Novelist's own agents or change the
+models they use; those answer `403` with `auth.agent_forbidden`. A token an agent token makes is also an
+agent token, and it manages agent tokens only, so it can never revoke yours. See
+[ADR 0013](../adr/0013-external-agents.md).
+
 ## Explicit novels need the owner's consent
 
 When the server allows adult fiction (`NOVELIST_ADULT_CONTENT=true`), a token still cannot see or write an

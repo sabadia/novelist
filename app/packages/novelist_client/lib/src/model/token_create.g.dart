@@ -10,6 +10,8 @@ class _$TokenCreate extends TokenCreate {
   @override
   final bool? adultContent;
   @override
+  final bool? agent;
+  @override
   final int? expiresInDays;
   @override
   final BuiltList<Grant>? grants;
@@ -23,6 +25,7 @@ class _$TokenCreate extends TokenCreate {
 
   _$TokenCreate._(
       {this.adultContent,
+      this.agent,
       this.expiresInDays,
       this.grants,
       required this.name,
@@ -40,6 +43,7 @@ class _$TokenCreate extends TokenCreate {
     if (identical(other, this)) return true;
     return other is TokenCreate &&
         adultContent == other.adultContent &&
+        agent == other.agent &&
         expiresInDays == other.expiresInDays &&
         grants == other.grants &&
         name == other.name &&
@@ -50,6 +54,7 @@ class _$TokenCreate extends TokenCreate {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, adultContent.hashCode);
+    _$hash = $jc(_$hash, agent.hashCode);
     _$hash = $jc(_$hash, expiresInDays.hashCode);
     _$hash = $jc(_$hash, grants.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
@@ -62,6 +67,7 @@ class _$TokenCreate extends TokenCreate {
   String toString() {
     return (newBuiltValueToStringHelper(r'TokenCreate')
           ..add('adultContent', adultContent)
+          ..add('agent', agent)
           ..add('expiresInDays', expiresInDays)
           ..add('grants', grants)
           ..add('name', name)
@@ -76,6 +82,10 @@ class TokenCreateBuilder implements Builder<TokenCreate, TokenCreateBuilder> {
   bool? _adultContent;
   bool? get adultContent => _$this._adultContent;
   set adultContent(bool? adultContent) => _$this._adultContent = adultContent;
+
+  bool? _agent;
+  bool? get agent => _$this._agent;
+  set agent(bool? agent) => _$this._agent = agent;
 
   int? _expiresInDays;
   int? get expiresInDays => _$this._expiresInDays;
@@ -102,6 +112,7 @@ class TokenCreateBuilder implements Builder<TokenCreate, TokenCreateBuilder> {
     final $v = _$v;
     if ($v != null) {
       _adultContent = $v.adultContent;
+      _agent = $v.agent;
       _expiresInDays = $v.expiresInDays;
       _grants = $v.grants?.toBuilder();
       _name = $v.name;
@@ -130,6 +141,7 @@ class TokenCreateBuilder implements Builder<TokenCreate, TokenCreateBuilder> {
       _$result = _$v ??
           _$TokenCreate._(
             adultContent: adultContent,
+            agent: agent,
             expiresInDays: expiresInDays,
             grants: _grants?.build(),
             name: BuiltValueNullFieldError.checkNotNull(

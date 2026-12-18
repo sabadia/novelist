@@ -97,6 +97,12 @@ def register(app: typer.Typer) -> None:
             bool,
             typer.Option("--adult-content", help="Let the token see and write explicit novels."),
         ] = False,
+        agent: Annotated[
+            bool,
+            typer.Option(
+                "--agent", help="For an outside LLM agent; it cannot start Novelist's own agents."
+            ),
+        ] = False,
         as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
     ) -> None:
         """Make a token and print it once. Only its digest is kept, so it cannot be shown again."""
@@ -113,6 +119,7 @@ def register(app: typer.Typer) -> None:
                 else dt.datetime.now(dt.UTC) + dt.timedelta(days=expires_in_days),
                 grants=grants,
                 adult_content_at=dt.datetime.now(dt.UTC) if adult_content else None,
+                agent=agent,
             )
             engine = create_engine(get_settings())
             try:

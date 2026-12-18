@@ -15,6 +15,7 @@ part 'token_created.g.dart';
 /// Properties:
 /// * [adultContent] - The owner allowed this token explicit novels.
 /// * [adultContentAt] - When the owner allowed it; null if they have not.
+/// * [agent] - The token is for an outside LLM agent.
 /// * [createdAt] 
 /// * [expiresAt] 
 /// * [grants] 
@@ -32,6 +33,10 @@ abstract class TokenCreated implements Built<TokenCreated, TokenCreatedBuilder> 
   /// When the owner allowed it; null if they have not.
   @BuiltValueField(wireName: r'adult_content_at')
   DateTime? get adultContentAt;
+
+  /// The token is for an outside LLM agent.
+  @BuiltValueField(wireName: r'agent')
+  bool get agent;
 
   @BuiltValueField(wireName: r'created_at')
   DateTime? get createdAt;
@@ -91,6 +96,11 @@ class _$TokenCreatedSerializer implements PrimitiveSerializer<TokenCreated> {
     yield object.adultContentAt == null ? null : serializers.serialize(
       object.adultContentAt,
       specifiedType: const FullType.nullable(DateTime),
+    );
+    yield r'agent';
+    yield serializers.serialize(
+      object.agent,
+      specifiedType: const FullType(bool),
     );
     yield r'created_at';
     yield object.createdAt == null ? null : serializers.serialize(
@@ -169,6 +179,13 @@ class _$TokenCreatedSerializer implements PrimitiveSerializer<TokenCreated> {
           ) as DateTime?;
           if (valueDes == null) continue;
           result.adultContentAt = valueDes;
+          break;
+        case r'agent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.agent = valueDes;
           break;
         case r'created_at':
           final valueDes = serializers.deserialize(
