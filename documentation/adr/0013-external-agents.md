@@ -1,7 +1,8 @@
 # 0013. External agents: an outside LLM agent does the roles itself
 
-**Status:** accepted. The boundary (agent tokens) is implemented; the publish core, the agent
-workspace API, the MCP server and the skill follow in the same milestone (X1).
+**Status:** accepted. Implemented so far: the boundary (agent tokens), the shared publish core and the
+agent workspace API with its `novelist agent` commands. The MCP server and the skill follow in the
+same milestone (X1).
 
 ## Context
 Everything that makes Novelist more than a prompt lives outside the model: canon with evidence, the
@@ -33,6 +34,9 @@ deterministic validators again, and publishes through the same transaction as an
   It cannot allow explicit novels the person did not allow it.
 - **Mixed use is allowed, never at once.** A novel can be written by internal jobs and by an agent, but
   an agent write is refused (`409`) while an internal writing job is active on the branch.
+- **A write by an agent is the jobs' write.** `workflows/publish.py` holds what the scene loop, the revise
+  job and an agent all do to canon, once. An agent's revision keeps the author `model` (a new author value
+  would widen a response enum, which a generated client cannot read) and records the agent's token.
 - **One path.** The MCP server, the `novelist agent` commands and the skill all call the REST API, so
   authorisation, the boundary, error codes and privacy exist once.
 - **The API still never writes prose or calls an agent.** The one new thing it may do is embed a
@@ -42,6 +46,15 @@ deterministic validators again, and publishes through the same transaction as an
 An outside agent can drive a whole novel without any Novelist model spend, and the owner stays in
 control: tokens can be revoked, and an agent cannot reach the internal models or their keys. The cost
 is that quality now depends on the outside agent, which is why the server re-checks everything.
+
+## What the first release leaves out
+- **The safety classifier.** It is a metered model call that needs a job to be charged to. On a server that
+  has one, an outside agent cannot write an explicit novel (`floor.classifier_unavailable`); the word
+  checks of the floor always run.
+- **Idempotency keys** on the workspace writes: the compare-and-swap on the scene's head makes a repeated
+  commit fail with `412`, and a repeated bible or outline with `409`.
+- **A queued indexing job.** The API embeds the new passages after a commit, best effort, the way the
+  worker does; recall by text and by entity needs no embedding.
 
 ## Not built
 Signing in with OAuth, which web connectors such as claude.ai and ChatGPT need, comes after the first

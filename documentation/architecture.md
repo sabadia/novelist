@@ -28,7 +28,9 @@ flowchart LR
   worker -->|prompts and replies| models
 ```
 
-- **The API never calls a model.** It authenticates, validates, reads and writes the database, and queues jobs.
+- **The API never runs a role agent.** It authenticates, validates, reads and writes the database, and queues
+  jobs. The one model it calls is the embedder, for an outside agent's recall query and the new passages of a
+  scene the agent commits ([ADR 0013](adr/0013-external-agents.md)).
 - **The worker takes jobs from the queue**, builds each scene's context, calls the models, validates and
   commits. It is the only process that uses a provider key to call a provider; the API sees a key only when an owner submits or imports one, and seals it at once.
 - **The database is the only thing the two share.** They can restart independently; a job survives either.

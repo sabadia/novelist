@@ -233,3 +233,58 @@ async def publish_agent_revision(
         added=applied.added,
         marked=marked,
     )
+
+
+@dataclass(frozen=True)
+class HeadRead:
+    """The result of reading a scene's current text into canon."""
+
+    head: SceneRevision
+    applied: Applied | None  # ``None``: this revision was read already, so nothing was written
+    marked: int
+
+
+async def read_head_revision(
+    uow: UnitOfWork,
+    *,
+    novel: Novel,
+    scene: Scene,
+    branch_id: str,
+    assertions: Sequence[Assertion],
+) -> HeadRead:
+    """Bring canon in line with the scene's current text, which is not rewritten: retract what the
+    earlier revisions established, record ``assertions``, mark the later scenes the change reaches
+    and index the passages. Used when a person changed the text. A revision already read is a
+    replay and writes nothing. The caller commits."""
+    head = await uow.manuscript.head_revision(branch_id, scene.id)
+    if head is None:
+        raise ValueError("The scene has no prose to read.")
+    existing = await uow.canon.assertions(novel.id, branch_id)
+    if any(span.revision_id == head.id for a in existing for span in a.evidence):
+        return HeadRead(head, None, 0)
+    earlier = {
+        r.id
+        for r in await uow.manuscript.revisions(branch_id, scene.id, limit=10_000)
+        if r.id != head.id
+    }
+    applied = await apply_canon(
+        uow,
+        novel_id=novel.id,
+        branch_id=branch_id,
+        ordinal=scene.ordinal,
+        assertions=assertions,
+        retire=earlier,
+    )
+    marked = await mark_dependents(
+        uow,
+        novel_id=novel.id,
+        language=novel.language,
+        branch_id=branch_id,
+        scene=scene,
+        cause_revision_id=head.id,
+        applied=applied,
+    )
+    await uow.passages.index(
+        passages_for_revision(head, novel_id=novel.id, scene_ordinal=scene.ordinal)
+    )
+    return HeadRead(head, applied, marked)

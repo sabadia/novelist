@@ -1,0 +1,100 @@
+# Writing with an outside LLM agent
+
+Novelist can write a novel with its own agents, which a worker runs on the models you configure. It can
+also be driven by **an outside LLM agent**: Claude, Claude Code, Codex, Hermes, Grok or any agent that can
+call an HTTP API or run a command. The outside agent does the work of Novelist's role agents itself, and
+Novelist gives it what it keeps outside the model: the story bible, canon with evidence, the context for
+each scene, recall of earlier passages and the checks. No Novelist model runs, so nothing is spent on
+Novelist's models.
+
+The decision and its limits are in [ADR 0013](../adr/0013-external-agents.md).
+
+## What the agent can and cannot do
+
+An agent holds an **agent token**:
+
+```sh
+novelist token create "Claude Code" --role owner --agent
+```
+
+It can do everything its role allows: create and edit novels, the bible, canon, the outline and the
+prose, fork branches, export, read spend and manage agent tokens. It cannot **start or steer Novelist's own
+agents**: setup, generation, repair and revision jobs, approving, resuming, cancelling or budgeting any
+job but an export, the providers and models, and a novel's model tiers all answer `403`
+(`auth.agent_forbidden`). A novel can be written by jobs and by an agent, but never at the same moment: a
+write from an agent is refused (`409`, `novel.has_active_jobs`) while a job that writes is active on the
+branch.
+
+## The roles, and how the agent plays each one
+
+| Role | The agent | Novelist gives it | Novelist keeps |
+|---|---|---|---|
+| Architect | writes the story bible | `agent playbook --role architect` | stores it after the content rules and the floor |
+| Outliner | writes the chapters and scene briefs | `agent playbook --role outliner` | creates the chapters and scenes |
+| Planner | plans a scene's beats | `agent brief` | |
+| Novelist | drafts the prose | `agent context` | the budgeted context, canon and recall |
+| Extractor | lists what the scene established, each fact with a quote | the entity table and canon in `agent check` | finds each quote, drops what it cannot find |
+| Validator | reviews the scene against canon | the review tasks in `agent check` | the deterministic continuity checks |
+| Editor | repairs what was flagged | the repair task in `agent check` | the same checks again |
+| Impact checker | | | marks the later scenes an edit leaves out of step |
+| Summarizer | summarises a finished chapter | | stores it for later scenes |
+
+## The loop for one scene
+
+```sh
+novelist agent brief NOVEL SCENE --json                   # the scene, and the planner's task
+novelist agent context NOVEL SCENE --file plan.json --json   # your plan in; context and the drafting task out
+# write the prose
+novelist agent check NOVEL SCENE --file submission.json --json   # nothing is saved
+novelist agent commit NOVEL SCENE --file submission.json --json
+```
+
+`submission.json` holds the prose and what you read out of it:
+
+```json
+{
+  "prose": "…the scene…",
+  "claims": [
+    {"subject": "<entity id>", "predicate": "located_at", "object_entity": "<place id>",
+     "quote": "words copied exactly from the prose"}
+  ],
+  "delta": {"ordinal": 0, "location": "<place id>", "appearances": [{"character": "<entity id>"}]},
+  "findings": [],
+  "suspicion_findings": null
+}
+```
+
+1. Call `check` with the **prose alone**. The report gives the extractor's task (with the entity table and the
+   canon the scene may rely on) and the validator's review tasks. It also tells you if the draft is too short
+   or long, in the wrong script, or not prose, and whether the safety floor refuses it.
+2. Do those tasks. Send `check` again with `claims`, `delta` and your `findings`. The server finds each
+   quote in the text (a claim whose quote is not there is dropped and counted in `claims_dropped`), then runs
+   the continuity checks. `blocking` lists what breaks canon; `suspicion_review` is a narrow question for
+   the cases that depend on how the scene was read. Answer it in `suspicion_findings`: an empty list dismisses
+   the suspicion, a finding confirms it.
+3. If there are problems, `repair` is the editor's task. Rewrite, then check again. The scene loop repairs at most
+   twice and then commits what is left, and you can do the same: `commit --accept-unresolved N`.
+4. `commit` runs the same checks and publishes in one transaction: the revision, the facts it establishes
+   (what the old text established is retracted), the passages for recall and, for an edit, a mark on each
+   later scene it leaves out of step. `If-Match` (the CLI fills it in) is the revision you built on; if the
+   scene has moved, you get `412`.
+
+A scene a **person** changed can be read into canon without being rewritten: `commit` with no `prose`.
+
+At a chapter's end, `agent summary NOVEL CHAPTER --file summary.txt` saves its summary for later scenes.
+`agent recall NOVEL "what to look for" --before 12` finds earlier passages, and
+`agent repair-brief NOVEL SCENE` gives the task for a scene that is **stale** after an edit; rewrite it,
+commit it, then `impact dismiss` its mark.
+
+## Explicit novels
+
+The safety floor applies to an outside agent exactly as it does to Novelist's own: the word checks run on
+every text, and a text that breaks them is refused. If the server also has a safety **classifier**
+configured, an explicit novel cannot be written by an outside agent yet (`floor.classifier_unavailable`):
+the classifier is a metered model call that needs a job to be charged to, and a text is never published
+unchecked.
+
+## Over HTTP
+
+Each command is one REST operation under `/v1/novels/{novel_id}/…/agent/…`; see the
+[REST reference](../reference/api.md) (tag `agent`).

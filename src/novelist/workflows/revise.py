@@ -16,9 +16,8 @@ from novelist.application.telemetry import span
 from novelist.domain.canon import Assertion
 from novelist.domain.jobs import Lease
 from novelist.domain.validation import Violation
-from novelist.memory.indexing import passages_for_revision
 from novelist.workflows.budget import retrying_when_funded
-from novelist.workflows.publish import apply_canon, mark_dependents
+from novelist.workflows.publish import read_head_revision
 from novelist.workflows.scene import (
     _check,
     embed_new_passages,
@@ -128,12 +127,15 @@ async def commit_revision(
     scene = inputs.scene
     async with services.uow() as uow:
         await uow.jobs.assert_lease(lease, ttl_seconds=services.config.lease_ttl_seconds)
-        head = await uow.manuscript.head_revision(inputs.branch_id, scene.id)
-        if head is None:
-            raise ValueError("The scene has no prose to read.")
-        existing = await uow.canon.assertions(inputs.novel.id, inputs.branch_id)
-        done = any(span.revision_id == head.id for a in existing for span in a.evidence)
-        if done:  # this revision was already read: a replay
+        read = await read_head_revision(
+            uow,
+            novel=inputs.novel,
+            scene=scene,
+            branch_id=inputs.branch_id,
+            assertions=assertions,
+        )
+        head, applied = read.head, read.applied
+        if applied is None:  # this revision was already read: a replay
             return RevisionOutcome(
                 scene_id=scene.id,
                 ordinal=scene.ordinal,
@@ -147,31 +149,7 @@ async def commit_revision(
                 added=(),
                 applied=False,
             )
-        earlier = {
-            r.id
-            for r in await uow.manuscript.revisions(inputs.branch_id, scene.id, limit=10_000)
-            if r.id != head.id
-        }
-        applied = await apply_canon(
-            uow,
-            novel_id=inputs.novel.id,
-            branch_id=inputs.branch_id,
-            ordinal=scene.ordinal,
-            assertions=assertions,
-            retire=earlier,
-        )
-        marks = await mark_dependents(
-            uow,
-            novel_id=inputs.novel.id,
-            language=inputs.novel.language,
-            branch_id=inputs.branch_id,
-            scene=scene,
-            cause_revision_id=head.id,
-            applied=applied,
-        )
-        await uow.passages.index(
-            passages_for_revision(head, novel_id=inputs.novel.id, scene_ordinal=scene.ordinal)
-        )
+        marks = read.marked
         outcome = RevisionOutcome(
             scene_id=scene.id,
             ordinal=scene.ordinal,

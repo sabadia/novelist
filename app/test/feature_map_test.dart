@@ -56,9 +56,9 @@ void main() {
     }
   });
 
-  test('a planned feature names no file', () {
+  test('a planned feature, or one for agents, names no file', () {
     for (final entry in featureMap.entries) {
-      if (entry.value.status == FeatureStatus.planned) {
+      if (entry.value.status != FeatureStatus.built) {
         expect(entry.value.file, isNull, reason: entry.key);
       }
     }

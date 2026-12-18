@@ -9,6 +9,7 @@ part of 'serializers.dart';
 Serializers _$serializers = (Serializers().toBuilder()
       ..add(AdultContentBody.serializer)
       ..add(AppCompatibility.serializer)
+      ..add(Appearance.serializer)
       ..add(Approval.serializer)
       ..add(AssertionCreate.serializer)
       ..add(AssertionKind.serializer)
@@ -17,6 +18,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AssertionView.serializer)
       ..add(AuditView.serializer)
       ..add(Author.serializer)
+      ..add(BibleStored.serializer)
+      ..add(BibleSubmission.serializer)
       ..add(BranchCreate.serializer)
       ..add(BranchList.serializer)
       ..add(BranchView.serializer)
@@ -26,16 +29,22 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ChangeViewOpEnum.serializer)
       ..add(ChapterCreate.serializer)
       ..add(ChapterPatch.serializer)
+      ..add(ChapterSubmission.serializer)
       ..add(ChapterView.serializer)
+      ..add(CharacterSpec.serializer)
+      ..add(Claim.serializer)
       ..add(CloseBody.serializer)
       ..add(ContentProfile.serializer)
       ..add(Dialect.serializer)
       ..add(DialogueFormat.serializer)
       ..add(DiffView.serializer)
+      ..add(Disclosure.serializer)
+      ..add(DraftPacket.serializer)
       ..add(EmbeddingEntry.serializer)
       ..add(EntityCreate.serializer)
       ..add(EntityKind.serializer)
       ..add(EntityPatch.serializer)
+      ..add(EntityRef.serializer)
       ..add(EntityView.serializer)
       ..add(EventPage.serializer)
       ..add(EventView.serializer)
@@ -43,6 +52,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ExportFormat.serializer)
       ..add(ExportRequest.serializer)
       ..add(ExportView.serializer)
+      ..add(FactSpec.serializer)
       ..add(Form.serializer)
       ..add(GenerateRequest.serializer)
       ..add(GenerateRequestGatesEnum.serializer)
@@ -66,6 +76,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(JobView.serializer)
       ..add(KeyBody.serializer)
       ..add(Lane.serializer)
+      ..add(Manifest.serializer)
+      ..add(ManifestEntry.serializer)
+      ..add(ManifestEntryOutcomeEnum.serializer)
       ..add(Me.serializer)
       ..add(ModelEntry.serializer)
       ..add(ModelEntryStructuredOutputEnum.serializer)
@@ -83,6 +96,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(NovelistDomainAuthRole.serializer)
       ..add(Origin.serializer)
       ..add(Outline.serializer)
+      ..add(OutlineStored.serializer)
+      ..add(OutlineSubmission.serializer)
       ..add(PageAuditView.serializer)
       ..add(PageEntityView.serializer)
       ..add(PageExportView.serializer)
@@ -94,6 +109,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(PageTokenView.serializer)
       ..add(PairingCreated.serializer)
       ..add(PairingRedeem.serializer)
+      ..add(PlaceSpec.serializer)
+      ..add(Playbook.serializer)
       ..add(Problem.serializer)
       ..add(ProseWrite.serializer)
       ..add(ProviderCreate.serializer)
@@ -101,20 +118,29 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ProviderList.serializer)
       ..add(ProviderPatch.serializer)
       ..add(ProviderView.serializer)
+      ..add(Published.serializer)
       ..add(Rating.serializer)
       ..add(ReasonKind.serializer)
       ..add(ReasonView.serializer)
+      ..add(RecalledPassage.serializer)
+      ..add(RepairBrief.serializer)
       ..add(RepairDetail.serializer)
       ..add(RepairRequest.serializer)
       ..add(RepairStatus.serializer)
       ..add(RepairView.serializer)
+      ..add(Report.serializer)
       ..add(Resolve.serializer)
+      ..add(ReviewFinding.serializer)
       ..add(ReviseRequest.serializer)
       ..add(RevisionInfo.serializer)
       ..add(RevisionView.serializer)
       ..add(RoleUsageView.serializer)
+      ..add(SceneBrief.serializer)
       ..add(SceneCreate.serializer)
+      ..add(SceneDelta.serializer)
       ..add(ScenePatch.serializer)
+      ..add(ScenePlan.serializer)
+      ..add(SceneSubmission.serializer)
       ..add(SceneSummary.serializer)
       ..add(SceneView.serializer)
       ..add(SecretStoreView.serializer)
@@ -122,20 +148,36 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SetupRequest.serializer)
       ..add(StaleSceneView.serializer)
       ..add(Status.serializer)
+      ..add(Submitted.serializer)
+      ..add(SummaryBody.serializer)
+      ..add(SummaryStored.serializer)
       ..add(SystemSettings.serializer)
       ..add(SystemView.serializer)
       ..add(SystemViewSource_Enum.serializer)
+      ..add(Task.serializer)
       ..add(Tier.serializer)
       ..add(TierModels.serializer)
       ..add(TokenCreate.serializer)
       ..add(TokenCreated.serializer)
       ..add(TokenView.serializer)
       ..add(UsageView.serializer)
+      ..add(Use.serializer)
       ..add(ValidateBody.serializer)
       ..add(ValidationView.serializer)
+      ..add(Violation.serializer)
+      ..add(ViolationCode.serializer)
       ..add(WordRange.serializer)
       ..add(WorkerStatus.serializer)
       ..add(WorkerView.serializer)
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Appearance)]),
+          () => ListBuilder<Appearance>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Disclosure)]),
+          () => ListBuilder<Disclosure>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Use)]),
+          () => ListBuilder<Use>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(AssertionView)]),
           () => ListBuilder<AssertionView>())
@@ -158,8 +200,39 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(ChangeView)]),
           () => ListBuilder<ChangeView>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ChapterSubmission)]),
+          () => ListBuilder<ChapterSubmission>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ChapterView)]),
           () => ListBuilder<ChapterView>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Claim)]),
+          () => ListBuilder<Claim>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ReviewFinding)]),
+          () => ListBuilder<ReviewFinding>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ReviewFinding)]),
+          () => ListBuilder<ReviewFinding>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(EntityRef)]),
+          () => ListBuilder<EntityRef>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType.nullable(JsonObject)]),
+          () => ListBuilder<JsonObject?>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(EntityRef)]),
+          () => ListBuilder<EntityRef>())
+      ..addBuilderFactory(
+          const FullType(BuiltMap, const [
+            const FullType(String),
+            const FullType.nullable(JsonObject)
+          ]),
+          () => MapBuilder<String, JsonObject?>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(EntityView)]),
           () => ListBuilder<EntityView>())
@@ -187,6 +260,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(JobView)]),
           () => ListBuilder<JobView>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ManifestEntry)]),
+          () => ListBuilder<ManifestEntry>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(NovelView)]),
           () => ListBuilder<NovelView>())
@@ -239,8 +315,56 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(CharacterSpec)]),
+          () => ListBuilder<CharacterSpec>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(FactSpec)]),
+          () => ListBuilder<FactSpec>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PlaceSpec)]),
+          () => ListBuilder<PlaceSpec>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StaleSceneView)]),
           () => ListBuilder<StaleSceneView>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
@@ -274,6 +398,24 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(TokenView)]),
           () => ListBuilder<TokenView>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Violation)]),
+          () => ListBuilder<Violation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Violation)]),
+          () => ListBuilder<Violation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Task)]),
+          () => ListBuilder<Task>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(WorkerView)]),
           () => ListBuilder<WorkerView>())
       ..addBuilderFactory(
@@ -283,6 +425,12 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(GenerateRequestGatesEnum)]),
           () => ListBuilder<GenerateRequestGatesEnum>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(int)]),
+          () => ListBuilder<int>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltMap, const [
             const FullType(String),
@@ -329,6 +477,12 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(int)]),
           () => MapBuilder<String, int>())
+      ..addBuilderFactory(
+          const FullType(BuiltMap, const [
+            const FullType(String),
+            const FullType.nullable(JsonObject)
+          ]),
+          () => MapBuilder<String, JsonObject?>())
       ..addBuilderFactory(
           const FullType(BuiltMap, const [
             const FullType(String),

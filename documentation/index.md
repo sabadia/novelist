@@ -63,6 +63,7 @@ Each release page says [what to download](releases.md).
 | Try it in ten minutes | [Getting started](getting-started.md) |
 | Choose between pip, the image, Compose and a source checkout | [Install](install.md) |
 | Write a first novel and learn the day-to-day commands | [Writing a novel](guides/writing-a-novel.md) |
+| Let Claude, Codex, Hermes or another LLM agent write a novel with Novelist's memory and checks | [Writing with an outside LLM agent](guides/external-agents.md) |
 | Use the app on a desktop, phone or browser | [The app](guides/app.md) |
 | Give other people access, pair a phone | [People, tokens and pairing](guides/access.md) |
 | Build a client or script against the API | [Using the REST API](guides/api.md), [Cookbook](guides/cookbook.md) |

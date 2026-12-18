@@ -11,6 +11,7 @@ import typer
 
 from novelist import __version__
 from novelist.cli import (
+    agent,
     bible,
     branch,
     canon,
@@ -36,6 +37,7 @@ app = typer.Typer(
     add_completion=False,
 )
 app.add_typer(novel.app, name="novel")
+app.add_typer(agent.app, name="agent")
 app.add_typer(job.app, name="job")
 app.add_typer(bible.entity, name="entity")
 app.add_typer(bible.rules, name="rules")

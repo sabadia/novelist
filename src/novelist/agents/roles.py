@@ -227,6 +227,19 @@ def _prefix(context: RunContext[RoleDeps | None]) -> str:
     return context.deps.stable_prefix if context.deps else ""
 
 
+def role_brief(role: Role, language: Language) -> tuple[str, type[RoleOutput]]:
+    """What a role is told in this language, and the typed output it returns.
+
+    An outside agent that plays the role (ADR 0013) is given exactly this."""
+    schema, english, bangla = _ROLES[role]
+    instructions = (
+        "Write human-readable fields in English. Preserve supplied IDs. " + english
+        if language == "en"
+        else "পাঠযোগ্য অংশ বাংলায় লেখো। দেওয়া আইডি অপরিবর্তিত রাখো। " + bangla
+    )
+    return instructions, schema
+
+
 def role_agent(
     role: Role,
     language: Language,
@@ -238,12 +251,7 @@ def role_agent(
 ) -> Agent[RoleDeps | None, RoleOutput]:
     """One agent per role and language (and tier, when a novel overrides it). Its name is unique,
     as a durable runtime requires."""
-    schema, english, bangla = _ROLES[role]
-    instructions = (
-        "Write human-readable fields in English. Preserve supplied IDs. " + english
-        if language == "en"
-        else "পাঠযোগ্য অংশ বাংলায় লেখো। দেওয়া আইডি অপরিবর্তিত রাখো। " + bangla
-    )
+    instructions, schema = role_brief(role, language)
     return Agent(
         model,
         name=f"{role.value}-{language}{name_suffix}",

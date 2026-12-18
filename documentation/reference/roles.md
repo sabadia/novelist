@@ -15,6 +15,8 @@ See [People, tokens and pairing](../guides/access.md).
 | Create a novel | an `editor` or `owner` token (the creator can then reach it) |
 | Delete a novel; change its spending cap and tiers | `owner` on the novel |
 | Tokens (`/v1/tokens`, `/v1/pairing-codes`, grants, explicit-novel consent) | an `owner` token |
+| Agent workspace, reads: `agent/playbook`, `agent/brief`, `agent/repair-brief`, `agent/recall` | `viewer` on the novel |
+| Agent workspace, writes: `agent/bible`, `agent/outline`, `agent/context`, `agent/check`, `agent/commit`, `agent/summary` | `editor` on the novel |
 | `GET /v1/models`, `GET /v1/admin/worker` | an `owner` token |
 | Server configuration: `/v1/admin/providers`, `/v1/admin/models`, `/v1/admin/system`, `/v1/admin/secret-store`, `/v1/admin/audit`, `/v1/admin/config/validate` | an `owner` token |
 

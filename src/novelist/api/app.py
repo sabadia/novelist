@@ -19,6 +19,7 @@ from novelist.api.requests import RequestIdMiddleware
 from novelist.api.routers import (
     admin,
     admin_models,
+    agent,
     bible,
     branches,
     canon,
@@ -83,6 +84,8 @@ def create_app(
     app.state.secret_box = AesGcmSecretBox.from_setting((settings or get_settings()).secret_key)
     app.state.adult_content = lambda: (settings or get_settings()).adult_content
     app.state.jobs_factory = lambda: _durable_jobs(app, settings)
+    app.state.agent_live = None  # the services of an outside agent's requests, built when needed
+    app.state.agent_live_factory = lambda: _agent_live(app, settings)
     active = settings or get_settings()
     app.state.rate_limits = RateLimits(
         active.rate_limit_per_minute, active.auth_failures_per_minute
@@ -129,6 +132,7 @@ def create_app(
     app.include_router(repairs.router)
     app.include_router(branches.router)
     app.include_router(exports.router)
+    app.include_router(agent.router)
     webapp.install(app, webapp.app_root(active.app_dir))
     return app
 
@@ -138,3 +142,13 @@ def _durable_jobs(app: FastAPI, settings: Settings | None) -> JobControl:
     from novelist.config import dbos_url
 
     return JobClient(app.state.sessions, dbos_url(settings or get_settings()))
+
+
+def _agent_live(app: FastAPI, settings: Settings | None):
+    import os
+
+    from novelist.adapters.durable.runtime import LiveServices
+
+    return LiveServices(
+        settings or get_settings(), app.state.sessions, None, os.environ, app.state.secret_box
+    )

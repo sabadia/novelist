@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import AsyncIterator
+from dataclasses import replace
 from decimal import Decimal
 from typing import Annotated, Any
 
@@ -11,6 +12,7 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
+from novelist.agents.runner import UnconfiguredRunner
 from novelist.api.models import IdPath
 from novelist.api.problems import ApiError
 from novelist.application.ports import JobControl
@@ -23,6 +25,7 @@ from novelist.domain.auth import (
     looks_like_a_token,
 )
 from novelist.domain.jobs import Job, JobKind
+from novelist.workflows.services import Services
 
 _BEARER = {"WWW-Authenticate": "Bearer"}
 _scheme = HTTPBearer(auto_error=False, description="A token made with `novelist token create`.")
@@ -73,6 +76,19 @@ def get_jobs(request: Request) -> JobControl:
 
 
 Jobs = Annotated[JobControl, Depends(get_jobs)]
+
+
+async def get_agent_services(request: Request) -> Services:
+    """The services an outside agent's requests use: the same storage, floor, genre packs and
+    embedder as the worker, built from the saved model configuration, but with no role agent: the
+    API never runs one (ADR 0013)."""
+    state = request.app.state
+    if state.agent_live is None:
+        state.agent_live = state.agent_live_factory()
+    return replace(await state.agent_live.current(), runner=UnconfiguredRunner())
+
+
+AgentServices = Annotated[Services, Depends(get_agent_services)]
 
 
 async def principal_for(uow: SqlUnitOfWork, record: TokenRecord) -> Principal:
