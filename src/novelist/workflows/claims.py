@@ -167,5 +167,17 @@ def canon_events(
                     and old.valid_from < ordinal
                 ):
                     events.append(Closed(assertion_id=old.id, valid_to=ordinal))
+            # An earlier scene stating the fact (an edit of it) holds only until the next scene
+            # that states another value, as the fact it replaces did.
+            later = [
+                other.valid_from
+                for other in existing
+                if other.subject == assertion.subject
+                and other.predicate == assertion.predicate
+                and other.status is not AssertionStatus.RETRACTED
+                and other.valid_from > ordinal
+            ]
+            if later and assertion.valid_to is None:
+                assertion = assertion.model_copy(update={"valid_to": min(later)})
         events.append(Asserted(assertion=assertion))
     return events

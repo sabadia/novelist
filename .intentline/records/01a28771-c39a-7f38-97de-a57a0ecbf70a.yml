@@ -1,0 +1,34 @@
+schema_version: 1
+id: 01a28771-c39a-7f38-97de-a57a0ecbf70a
+status: draft
+created_at: '2026-12-18T04:38:29Z'
+updated_at: '2026-12-18T04:38:29Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: When a scene's text is replaced, retract every fact its old words established even if a later scene closed it, and close a re-stated earlier fact where the next later fact begins, so an edit never leaves two values of a one-valued fact holding together
+constraints: []
+rejected:
+- option: 'Handling it only in the agent write: the scene loop''s edit step and the revise job share the code and had the same fault'
+  reason: ''
+assumptions: []
+falsifier: After an edit of a scene whose fact a later scene closed, two assertions of the same fact are active, or the validators report continuity.canon_conflict
+evidence: []
+links:
+- path: src/novelist/workflows/publish.py
+  start_line: null
+  end_line: null
+- path: src/novelist/workflows/claims.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_agent_publish.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
