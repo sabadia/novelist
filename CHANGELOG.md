@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/sabadia/novelist/compare/v1.4.0...v1.5.0) (2026-12-18)
+
+
+### Features
+
+* **api:** the safety classifier checks an outside agent's commit to an explicit novel ([#410](https://github.com/sabadia/novelist/issues/410)) ([dee96a8](https://github.com/sabadia/novelist/commit/dee96a89c340563e6fdb65c167ae504aa72db9feea084ce4ee3db806b9e7c317))
+* **mcp:** OAuth sign-in for the web connectors of claude.ai and ChatGPT ([#411](https://github.com/sabadia/novelist/issues/411)) ([0df6de9](https://github.com/sabadia/novelist/commit/0df6de9b313e909f06926d75ab160c399b3f3ad7f1c3bcb55f76a5a73d26c14f))
+
+
+### Documentation
+
+* **guide:** Hermes Agent setup checked against a live run ([#408](https://github.com/sabadia/novelist/issues/408)) ([e848f96](https://github.com/sabadia/novelist/commit/e848f96832ca494115bd599d30773999d794c4c14efa9a11dcc61bcaa390ccd2))
+
 ## [1.4.0](https://github.com/sabadia/novelist/compare/v1.3.1...v1.4.0) (2026-12-18)
 
 
