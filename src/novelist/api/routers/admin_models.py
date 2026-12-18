@@ -20,7 +20,7 @@ from novelist.adapters.config_check import check_models, check_system, has_error
 from novelist.adapters.config_import import import_models_file
 from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.adapters.model_config import ModelConfigError
-from novelist.api.deps import Owner, Uow
+from novelist.api.deps import AGENT_DENIED, NOT_AGENT, Owner, Uow
 from novelist.api.etags import etag, if_match
 from novelist.api.models import RequestModel
 from novelist.api.problems import ApiError, problem_responses
@@ -119,6 +119,8 @@ def _touched(config: ModelsConfig) -> list[str]:
 
 @router.get(
     "/models",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="The saved model configuration, and where the worker's models come from",
     responses=problem_responses(401, 403),
 )
@@ -135,6 +137,8 @@ async def get_models_config(
 
 @router.put(
     "/models",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Save the model configuration",
     responses=problem_responses(401, 403, 409, 422),
 )
@@ -172,6 +176,8 @@ async def put_models_config(
 
 @router.delete(
     "/models",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=204,
     summary="Forget the saved configuration and go back to the models file",
     responses=problem_responses(401, 403, 404),
@@ -193,6 +199,8 @@ async def delete_models_config(caller: Owner, uow: Uow) -> Response:
 
 @router.post(
     "/config/validate",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Check a configuration without saving it",
     responses=problem_responses(401, 403, 422),
 )
@@ -215,6 +223,8 @@ async def validate_config(
 
 @router.post(
     "/models/import",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     summary="Bring the models file into the database",
     responses=problem_responses(401, 403, 409, 422),
 )

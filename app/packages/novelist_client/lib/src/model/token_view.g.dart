@@ -12,6 +12,8 @@ class _$TokenView extends TokenView {
   @override
   final DateTime? adultContentAt;
   @override
+  final bool agent;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? expiresAt;
@@ -32,6 +34,7 @@ class _$TokenView extends TokenView {
   _$TokenView._(
       {required this.adultContent,
       this.adultContentAt,
+      required this.agent,
       this.createdAt,
       this.expiresAt,
       required this.grants,
@@ -53,6 +56,7 @@ class _$TokenView extends TokenView {
     return other is TokenView &&
         adultContent == other.adultContent &&
         adultContentAt == other.adultContentAt &&
+        agent == other.agent &&
         createdAt == other.createdAt &&
         expiresAt == other.expiresAt &&
         grants == other.grants &&
@@ -67,6 +71,7 @@ class _$TokenView extends TokenView {
     var _$hash = 0;
     _$hash = $jc(_$hash, adultContent.hashCode);
     _$hash = $jc(_$hash, adultContentAt.hashCode);
+    _$hash = $jc(_$hash, agent.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, expiresAt.hashCode);
     _$hash = $jc(_$hash, grants.hashCode);
@@ -83,6 +88,7 @@ class _$TokenView extends TokenView {
     return (newBuiltValueToStringHelper(r'TokenView')
           ..add('adultContent', adultContent)
           ..add('adultContentAt', adultContentAt)
+          ..add('agent', agent)
           ..add('createdAt', createdAt)
           ..add('expiresAt', expiresAt)
           ..add('grants', grants)
@@ -105,6 +111,10 @@ class TokenViewBuilder implements Builder<TokenView, TokenViewBuilder> {
   DateTime? get adultContentAt => _$this._adultContentAt;
   set adultContentAt(DateTime? adultContentAt) =>
       _$this._adultContentAt = adultContentAt;
+
+  bool? _agent;
+  bool? get agent => _$this._agent;
+  set agent(bool? agent) => _$this._agent = agent;
 
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
@@ -145,6 +155,7 @@ class TokenViewBuilder implements Builder<TokenView, TokenViewBuilder> {
     if ($v != null) {
       _adultContent = $v.adultContent;
       _adultContentAt = $v.adultContentAt;
+      _agent = $v.agent;
       _createdAt = $v.createdAt;
       _expiresAt = $v.expiresAt;
       _grants = $v.grants.toBuilder();
@@ -178,6 +189,8 @@ class TokenViewBuilder implements Builder<TokenView, TokenViewBuilder> {
             adultContent: BuiltValueNullFieldError.checkNotNull(
                 adultContent, r'TokenView', 'adultContent'),
             adultContentAt: adultContentAt,
+            agent: BuiltValueNullFieldError.checkNotNull(
+                agent, r'TokenView', 'agent'),
             createdAt: createdAt,
             expiresAt: expiresAt,
             grants: grants.build(),

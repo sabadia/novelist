@@ -27,6 +27,7 @@ class SqlTokens:
                 role=record.role.value,
                 expires_at=record.expires_at,
                 adult_content_at=record.adult_content_at,
+                agent=record.agent,
             )
         )
         await self._s.flush()
@@ -56,6 +57,7 @@ class SqlTokens:
                 expires_at=r.expires_at,
                 grants=grants[r.id],
                 adult_content_at=r.adult_content_at,
+                agent=r.agent,
             )
             for r in rows
         ]
@@ -68,8 +70,12 @@ class SqlTokens:
         row = await self._s.get(ApiTokenRow, token_id)
         return (await self._records([row]))[0] if row else None
 
-    async def page(self, *, after: str | None = None, limit: int = 50) -> list[TokenRecord]:
+    async def page(
+        self, *, after: str | None = None, limit: int = 50, agent_only: bool = False
+    ) -> list[TokenRecord]:
         query = select(ApiTokenRow).order_by(ApiTokenRow.id).limit(limit)
+        if agent_only:
+            query = query.where(ApiTokenRow.agent.is_(True))
         if after is not None:
             query = query.where(ApiTokenRow.id > after)
         rows = list((await self._s.execute(query)).scalars())

@@ -12,7 +12,7 @@ from novelist.api.models import Cursor, Id, IdPath, Page, PageSize, RequestModel
 from novelist.api.problems import ApiError, problem_responses
 from novelist.application.ports import NotFoundError
 from novelist.domain import pairing
-from novelist.domain.auth import Role, TokenRecord, new_token
+from novelist.domain.auth import Principal, Role, TokenRecord, new_token
 from novelist.domain.ids import new_id
 from novelist.domain.pairing import PairingSpec
 
@@ -35,6 +35,12 @@ class TokenCreate(RequestModel):
         description="Let this token see and write explicit novels. Without it they are hidden "
         "from the token, whatever it was granted.",
     )
+    agent: StrictBool = Field(
+        default=False,
+        description="The token is for an outside LLM agent (Claude, Codex, Hermes and others). It "
+        "can do everything a person can, but cannot start or steer Novelist's own agents. A token "
+        "made with an agent token is always an agent token.",
+    )
 
 
 class TokenView(BaseModel):
@@ -49,6 +55,7 @@ class TokenView(BaseModel):
     adult_content_at: dt.datetime | None = Field(
         description="When the owner allowed it; null if they have not."
     )
+    agent: bool = Field(description="The token is for an outside LLM agent.")
 
 
 class TokenCreated(TokenView):
@@ -87,6 +94,7 @@ class Me(BaseModel):
     role: Role
     grants: dict[str, Role]
     adult_content: bool = Field(description="This token may see and write explicit novels.")
+    agent: bool = Field(description="This token is for an outside LLM agent.")
 
 
 def view(record: TokenRecord) -> TokenView:
@@ -100,7 +108,27 @@ def view(record: TokenRecord) -> TokenView:
         grants=dict(record.grants),
         adult_content=record.adult_content_at is not None,
         adult_content_at=record.adult_content_at,
+        agent=record.agent,
     )
+
+
+def _check_adult(owner: Principal, allowed: bool) -> None:
+    """An agent token may pass on explicit-novel access it has, but never widen it: that is the
+    person's decision."""
+    if allowed and owner.agent and not owner.adult:
+        raise ApiError(
+            403,
+            "auth.agent_forbidden",
+            "An agent token cannot allow explicit novels the person did not",
+        )
+
+
+def _reaches(owner: Principal, record: TokenRecord) -> TokenRecord:
+    """An agent token manages agent tokens only, so it cannot lock the person out. Any other
+    token answers as not found."""
+    if owner.agent and not record.agent:
+        raise ApiError(404, "storage.not_found", "Not found")
+    return record
 
 
 async def _must_get(uow, token_id: str) -> TokenRecord:
@@ -118,6 +146,7 @@ async def me(caller: Caller) -> Me:
         role=caller.role,
         grants=dict(caller.grants),
         adult_content=caller.adult,
+        agent=caller.agent,
     )
 
 
@@ -133,6 +162,7 @@ async def create_token(
     for grant in body.grants:
         if await uow.manuscript.get_novel(grant.novel_id) is None:
             raise NotFoundError(f"novel {grant.novel_id} not found")
+    _check_adult(owner, body.adult_content)
     secret, digest = new_token()
     expires = (
         None
@@ -146,6 +176,7 @@ async def create_token(
         expires_at=expires,
         grants={g.novel_id: g.role for g in body.grants},
         adult_content_at=dt.datetime.now(dt.UTC) if body.adult_content else None,
+        agent=body.agent or owner.agent,
     )
     await uow.tokens.create(record, digest)
     await uow.commit()
@@ -165,6 +196,7 @@ async def create_pairing(body: TokenCreate, owner: Owner, uow: Uow) -> PairingCr
     for grant in body.grants:
         if await uow.manuscript.get_novel(grant.novel_id) is None:
             raise NotFoundError(f"novel {grant.novel_id} not found")
+    _check_adult(owner, body.adult_content)
     code, digest = pairing.new_code()
     now = dt.datetime.now(dt.UTC)
     expires = now + pairing.LIFETIME
@@ -174,6 +206,7 @@ async def create_pairing(body: TokenCreate, owner: Owner, uow: Uow) -> PairingCr
         expires_in_days=body.expires_in_days,
         grants={g.novel_id: g.role for g in body.grants},
         adult_content=body.adult_content,
+        agent=body.agent or owner.agent,
     )
     await uow.pairing.create(digest, spec, created_by=owner.token_id, expires_at=expires, now=now)
     await uow.commit()
@@ -213,6 +246,7 @@ async def redeem_pairing(body: PairingRedeem, uow: Uow, response: Response) -> T
         expires_at=expires,
         grants=grants,
         adult_content_at=now if spec.adult_content else None,
+        agent=spec.agent,
     )
     await uow.tokens.create(record, token_digest)
     await uow.commit()
@@ -228,7 +262,7 @@ async def list_tokens(
     cursor: Cursor = None,
     limit: PageSize = 50,
 ) -> Page[TokenView]:
-    rows = await uow.tokens.page(after=cursor, limit=limit + 1)
+    rows = await uow.tokens.page(after=cursor, limit=limit + 1, agent_only=owner.agent)
     return page_of([view(r) for r in rows], limit, lambda item: item.id)
 
 
@@ -237,7 +271,7 @@ async def get_token(token_id: IdPath, owner: Owner, uow: Uow) -> TokenView:
     record = await uow.tokens.get(token_id)
     if record is None:
         raise ApiError(404, "storage.not_found", "Not found")
-    return view(record)
+    return view(_reaches(owner, record))
 
 
 @router.put(
@@ -250,7 +284,8 @@ async def set_adult_content(
 ) -> TokenView:
     """Without this a token cannot see or write an explicit novel: they are hidden from it. It is
     the owner's decision, per token, and can be taken back at any time."""
-    await _must_get(uow, token_id)
+    _reaches(owner, await _must_get(uow, token_id))
+    _check_adult(owner, body.allowed)
     await uow.tokens.set_adult_content(token_id, dt.datetime.now(dt.UTC) if body.allowed else None)
     await uow.commit()
     return view(await _must_get(uow, token_id))
@@ -258,6 +293,8 @@ async def set_adult_content(
 
 @router.delete("/tokens/{token_id}", status_code=204, summary="Revoke a token", responses=_ERRORS)
 async def revoke_token(token_id: IdPath, owner: Owner, uow: Uow) -> Response:
+    if owner.agent:
+        _reaches(owner, await _must_get(uow, token_id))
     await uow.tokens.revoke(token_id)
     await uow.commit()
     return Response(status_code=204)
@@ -271,8 +308,10 @@ async def revoke_token(token_id: IdPath, owner: Owner, uow: Uow) -> Response:
 async def grant_novel(
     token_id: IdPath, novel_id: IdPath, body: GrantBody, owner: Owner, uow: Uow
 ) -> TokenView:
-    if await uow.tokens.get(token_id) is None or await uow.manuscript.get_novel(novel_id) is None:
+    target = await uow.tokens.get(token_id)
+    if target is None or await uow.manuscript.get_novel(novel_id) is None:
         raise ApiError(404, "storage.not_found", "Not found")
+    _reaches(owner, target)
     await uow.tokens.grant(token_id, novel_id, body.role)
     await uow.commit()
     return view(await _must_get(uow, token_id))
@@ -285,8 +324,10 @@ async def grant_novel(
     responses=_ERRORS,
 )
 async def ungrant_novel(token_id: IdPath, novel_id: IdPath, owner: Owner, uow: Uow) -> Response:
-    if await uow.tokens.get(token_id) is None:
+    target = await uow.tokens.get(token_id)
+    if target is None:
         raise ApiError(404, "storage.not_found", "Not found")
+    _reaches(owner, target)
     await uow.tokens.ungrant(token_id, novel_id)
     await uow.commit()
     return Response(status_code=204)

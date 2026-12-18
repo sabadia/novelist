@@ -1,0 +1,48 @@
+# 0013. External agents: an outside LLM agent does the roles itself
+
+**Status:** accepted. The boundary (agent tokens) is implemented; the publish core, the agent
+workspace API, the MCP server and the skill follow in the same milestone (X1).
+
+## Context
+Everything that makes Novelist more than a prompt lives outside the model: canon with evidence, the
+context builder, recall, the continuity validators, the draft guard, the safety floor and the fenced
+commit. Today only Novelist's own nine role agents (architect, outliner, planner, novelist,
+extractor, validator, impact checker, summarizer, editor), run by the worker, can use it.
+
+An outside LLM agent (Claude, Claude Code, Codex, Hermes, ChatGPT, Grok and others) should be able to
+use all of it too, and to do the work of those roles itself, so that it can build and manage a whole
+novel. It must never start or steer Novelist's own agents or their workflows.
+
+## Decision
+**The outside agent plays the roles; Novelist keeps the state and the guards.** For each role the
+server gives the agent what the internal agent would have been shown (the task text in the novel's
+language, the context built within the token budget, the entity table, the canon, the genre guidance
+and the output schema), and takes back the same typed output. The server never trusts it: a commit
+runs the draft guard, the safety floor, claim conversion (the program finds each quote) and the
+deterministic validators again, and publishes through the same transaction as an internal job.
+
+- **A token is marked as an agent token** (`tokens.agent`). An agent token can do everything a person
+  can, with one exception: it gets `403 auth.agent_forbidden` on every route that starts or steers an
+  internal agent or sets the models they run on. These are the setup, generate, repair and revise jobs;
+  approving, resuming, cancelling or setting the budget of any job except an export (an export calls
+  no model); the provider and model configuration under `/v1/admin`; and a novel's model tiers and cap.
+  A test walks every router and fails if the set of refused routes differs from the listed one, and
+  the contract marks each with `x-novelist-agent`.
+- **An agent token cannot make its way past the line.** A token or pairing code it creates is always an
+  agent token. It manages agent tokens only, so it cannot lock the person out by revoking their tokens.
+  It cannot allow explicit novels the person did not allow it.
+- **Mixed use is allowed, never at once.** A novel can be written by internal jobs and by an agent, but
+  an agent write is refused (`409`) while an internal writing job is active on the branch.
+- **One path.** The MCP server, the `novelist agent` commands and the skill all call the REST API, so
+  authorisation, the boundary, error codes and privacy exist once.
+- **The API still never writes prose or calls an agent.** The one new thing it may do is embed a
+  recall query, which is an embedding call, not an agent.
+
+## Consequences
+An outside agent can drive a whole novel without any Novelist model spend, and the owner stays in
+control: tokens can be revoked, and an agent cannot reach the internal models or their keys. The cost
+is that quality now depends on the outside agent, which is why the server re-checks everything.
+
+## Not built
+Signing in with OAuth, which web connectors such as claude.ai and ChatGPT need, comes after the first
+release of this milestone. It will use the same agent tokens.

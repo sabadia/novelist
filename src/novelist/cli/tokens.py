@@ -29,6 +29,14 @@ def create(
     adult_content: Annotated[
         bool, typer.Option("--adult-content", help="Let the token see and write explicit novels.")
     ] = False,
+    agent: Annotated[
+        bool,
+        typer.Option(
+            "--agent",
+            help="For an outside LLM agent (Claude, Codex, Hermes...): it can do everything a "
+            "person can, except start or steer Novelist's own agents.",
+        ),
+    ] = False,
     json: Json = False,
 ) -> None:
     """Make a token. The secret is printed once and cannot be shown again."""
@@ -42,6 +50,7 @@ def create(
         "grants": grants,
         "expires_in_days": expires_in_days,
         "adult_content": adult_content,
+        "agent": agent,
     }
     emit(
         api().request("POST", "/v1/tokens", body=body).json(),
@@ -67,6 +76,14 @@ def pair(
     adult_content: Annotated[
         bool, typer.Option("--adult-content", help="Let the token see and write explicit novels.")
     ] = False,
+    agent: Annotated[
+        bool,
+        typer.Option(
+            "--agent",
+            help="For an outside LLM agent (Claude, Codex, Hermes...): it can do everything a "
+            "person can, except start or steer Novelist's own agents.",
+        ),
+    ] = False,
     json: Json = False,
 ) -> None:
     """Make a one-time pairing code (ten minutes, works once) for a new token.
@@ -84,6 +101,7 @@ def pair(
         "grants": grants,
         "expires_in_days": expires_in_days,
         "adult_content": adult_content,
+        "agent": agent,
     }
     emit(
         api().request("POST", "/v1/pairing-codes", body=body).json(),

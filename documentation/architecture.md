@@ -63,6 +63,7 @@ Dependencies point inward: `api | cli` → `adapters` → `workflows` → `agent
 | Generation | A per-scene loop: plan, draft, extract, validate, repair, commit | [0010](adr/0010-generation-pipeline.md) |
 | The app | Flutter, Riverpod, `go_router`, a shadcn look, a generated Dart client | [0011](adr/0011-flutter-app.md) |
 | Adult fiction | An opt-in with a safety floor | [0012](adr/0012-adult-fiction.md) |
+| External agents | An outside LLM agent does the roles itself, behind a token boundary | [0013](adr/0013-external-agents.md) |
 
 ## Configuration and secrets
 

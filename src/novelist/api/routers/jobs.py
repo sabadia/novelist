@@ -19,7 +19,16 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
 from novelist.adapters.db.repositories import SqlUnitOfWork
-from novelist.api.deps import Caller, Jobs, Uow, principal_for
+from novelist.api.deps import (
+    AGENT_DENIED,
+    AGENT_EXPORTS_ONLY,
+    NOT_AGENT,
+    Caller,
+    Jobs,
+    Uow,
+    agent_may_steer,
+    principal_for,
+)
 from novelist.api.models import (
     BranchName,
     Cursor,
@@ -232,6 +241,8 @@ def editor_on(caller: Principal, novel_id: str) -> None:
 
 @router.post(
     "/v1/novels/{novel_id}/jobs/setup",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=202,
     response_model=JobView,
     summary="Start setup: the story bible, then the chapter outlines",
@@ -270,6 +281,8 @@ async def start_setup(
 
 @router.post(
     "/v1/novels/{novel_id}/jobs/generate",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=202,
     response_model=JobView,
     summary="Start generation: write the scenes of the outlined chapters",
@@ -356,6 +369,8 @@ class RepairRequest(RequestModel):
 
 @router.post(
     "/v1/novels/{novel_id}/jobs/repair",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=202,
     response_model=JobView,
     summary="Propose repairs for the scenes an edit left stale",
@@ -395,6 +410,8 @@ class ReviseRequest(RequestModel):
 
 @router.post(
     "/v1/novels/{novel_id}/scenes/{scene_id}/revise",
+    dependencies=[NOT_AGENT],
+    openapi_extra=AGENT_DENIED,
     status_code=202,
     response_model=JobView,
     summary="Read a scene a person changed and bring canon in line with it",
@@ -562,21 +579,27 @@ async def stream_events(
         await asyncio.sleep(POLL_SECONDS)
 
 
-@router.post("/v1/jobs/{job_id}/cancel", summary="Stop a job", responses=_ERRORS)
+@router.post(
+    "/v1/jobs/{job_id}/cancel",
+    openapi_extra=AGENT_EXPORTS_ONLY,
+    summary="Stop a job",
+    responses=_ERRORS,
+)
 async def cancel_job(job_id: IdPath, caller: Caller, uow: Uow, jobs: Jobs) -> JobView:
-    await job_for(caller, uow, job_id, Role.EDITOR)
+    agent_may_steer(caller, (await job_for(caller, uow, job_id, Role.EDITOR)).kind)
     await jobs.cancel(job_id)
     return view(await uow.jobs.get(job_id))
 
 
 @router.post(
     "/v1/jobs/{job_id}/resume",
+    openapi_extra=AGENT_EXPORTS_ONLY,
     status_code=202,
     summary="Continue a job that failed, is paused for budget, or lost its worker",
     responses=_ERRORS,
 )
 async def resume_job(job_id: IdPath, caller: Caller, uow: Uow, jobs: Jobs) -> JobView:
-    await job_for(caller, uow, job_id, Role.EDITOR)
+    agent_may_steer(caller, (await job_for(caller, uow, job_id, Role.EDITOR)).kind)
     try:
         await jobs.resume(job_id)
     except ValueError as error:
@@ -586,6 +609,7 @@ async def resume_job(job_id: IdPath, caller: Caller, uow: Uow, jobs: Jobs) -> Jo
 
 @router.post(
     "/v1/jobs/{job_id}/approve",
+    openapi_extra=AGENT_EXPORTS_ONLY,
     status_code=202,
     summary="Answer a gate the job is waiting at",
     responses=_ERRORS,
@@ -593,7 +617,7 @@ async def resume_job(job_id: IdPath, caller: Caller, uow: Uow, jobs: Jobs) -> Jo
 async def approve_job(
     job_id: IdPath, body: Approval, caller: Caller, uow: Uow, jobs: Jobs
 ) -> JobView:
-    await job_for(caller, uow, job_id, Role.EDITOR)
+    agent_may_steer(caller, (await job_for(caller, uow, job_id, Role.EDITOR)).kind)
     try:
         await jobs.approve(job_id, body.gate, approved=body.approved)
     except LookupError as error:
@@ -601,10 +625,15 @@ async def approve_job(
     return view(await uow.jobs.get(job_id))
 
 
-@router.put("/v1/jobs/{job_id}/budget", summary="Set a job's USD cap", responses=_ERRORS)
+@router.put(
+    "/v1/jobs/{job_id}/budget",
+    openapi_extra=AGENT_EXPORTS_ONLY,
+    summary="Set a job's USD cap",
+    responses=_ERRORS,
+)
 async def set_budget(
     job_id: IdPath, body: BudgetBody, caller: Caller, uow: Uow, jobs: Jobs
 ) -> JobView:
-    await job_for(caller, uow, job_id, Role.EDITOR)
+    agent_may_steer(caller, (await job_for(caller, uow, job_id, Role.EDITOR)).kind)
     await jobs.set_budget(job_id, body.usd)
     return view(await uow.jobs.get(job_id))

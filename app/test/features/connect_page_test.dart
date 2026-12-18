@@ -30,6 +30,7 @@ FakeServer server() => FakeServer.healthy()
         'grants': <String, Object?>{},
         'adult_content': false,
         'adult_content_at': null,
+        'agent': false,
       });
     }
     return Reply.problem(401, 'pair.invalid_code');

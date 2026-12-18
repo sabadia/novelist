@@ -19,5 +19,6 @@ Status **provisional** means the decision rests on a small sample and is meant t
 | [0010](0010-generation-pipeline.md) | The generation pipeline: durable jobs, a fenced commit and a scene loop |
 | [0011](0011-flutter-app.md) | The Flutter app: one code base, a shadcn look, bundled fonts |
 | [0012](0012-adult-fiction.md) | Adult fiction: a content profile, a floor, allowed models and consent |
+| [0013](0013-external-agents.md) | External agents: an outside LLM agent does the roles itself, behind a boundary |
 
 The [threat model](../threat-model.md) lists what the design defends against.

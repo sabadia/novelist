@@ -38,6 +38,7 @@ Map<String, Object?> tokenJson(
   'grants': grants,
   'adult_content': adult,
   'adult_content_at': adult ? '2026-12-16T10:00:00Z' : null,
+  'agent': false,
 };
 
 FakeServer accessServer({
@@ -190,6 +191,7 @@ void main() {
       'role': 'editor',
       'expires_in_days': 30,
       'adult_content': false,
+      'agent': false,
     });
     expect(find.text('Copy the token now'), findsOneWidget);
     expect(find.text('nvl_secret_value_once'), findsOneWidget);
