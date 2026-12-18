@@ -87,7 +87,12 @@ mcp_servers:
 
 or `hermes mcp add novelist --command novelist --args mcp`. Hermes starts a standard-input-and-output server with
 a filtered environment, so give it `env:` with `NOVELIST_API_URL` and `NOVELIST_API_TOKEN`, or use HTTP.
-Run `/reload mcp` in a session after editing. The skill goes in `~/.hermes/skills/novelist`.
+Hermes serves its MCP servers through its gateway, which picks up an edited config after about a minute,
+and only a session that starts afterwards sees the tools (or run `/reload mcp` in a running one). A session
+that starts too soon finds the server `not_connected` and an agent may then fall back to calling the server
+with `curl`, which works but is not what you want. Check with `hermes mcp test novelist`. The skill goes in
+`~/.hermes/skills/novelist` (`hermes skills list` shows it). This setup was run with Hermes Agent 1.0.6: the
+HTTP form above connected, and Hermes wrote a two-scene Bangla novel through the native `novelist_*` tools.
 
 ### Grok Build
 
