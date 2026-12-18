@@ -391,6 +391,7 @@ class SqlManuscript:
                     language=revision.language,
                     author=revision.author.value,
                     job_id=revision.job_id,
+                    token_id=revision.token_id,
                     step=revision.step,
                 )
             )
@@ -541,6 +542,7 @@ def _revision(row: SceneRevisionRow) -> SceneRevision:
             "language": row.language,
             "author": Author(row.author),
             "job_id": row.job_id,
+            "token_id": row.token_id,
             "step": row.step,
         }
     )

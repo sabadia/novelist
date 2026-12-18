@@ -17,7 +17,7 @@ from novelist.agents.roles import Draft, Extraction, Review, ScenePlan
 from novelist.application.ports import NotFoundError, UnitOfWork
 from novelist.application.routing import Role
 from novelist.application.telemetry import span
-from novelist.domain.canon import Assertion, CanonEvent, Retracted
+from novelist.domain.canon import Assertion
 from novelist.domain.content import DialogueFormat
 from novelist.domain.drafts import (
     REGISTER_HITS,
@@ -49,7 +49,8 @@ from novelist.memory.context import Passage as ContextPassage
 from novelist.memory.indexing import embed_pending, passages_for_revision
 from novelist.memory.retrieval import RecallRequest, Retriever
 from novelist.workflows import floor, genre, prompts
-from novelist.workflows.claims import canon_events, clean_delta, convert_claims
+from novelist.workflows.claims import clean_delta, convert_claims
+from novelist.workflows.publish import apply_canon
 from novelist.workflows.services import Services, Steps, embedder_for
 
 TAIL_WORDS = 600
@@ -603,20 +604,15 @@ async def commit_scene(
             step=step_no,
         )
         await uow.manuscript.add_revision(revision)
-        existing = await uow.canon.assertions(inputs.novel.id, inputs.branch_id)
-        events: list[CanonEvent] = []
-        if head is not None:  # an edit: what the old text established is replaced by the new
-            for old in existing:
-                if (
-                    any(span.revision_id == head.id for span in old.evidence)
-                    and old.valid_to is None
-                ):
-                    events.append(Retracted(assertion_id=old.id))
-            retracted = {e.assertion_id for e in events if isinstance(e, Retracted)}
-            existing = [a for a in existing if a.id not in retracted]
-        events.extend(canon_events(existing, refined.assertions, ordinal=scene.ordinal))
-        if events:
-            await uow.canon.append(inputs.novel.id, inputs.branch_id, events)
+        # An edit replaces what the old text established with what the new text does.
+        await apply_canon(
+            uow,
+            novel_id=inputs.novel.id,
+            branch_id=inputs.branch_id,
+            ordinal=scene.ordinal,
+            assertions=refined.assertions,
+            retire={head.id} if head else set(),
+        )
         await uow.passages.index(
             passages_for_revision(revision, novel_id=inputs.novel.id, scene_ordinal=scene.ordinal)
         )

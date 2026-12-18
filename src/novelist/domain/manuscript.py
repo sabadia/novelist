@@ -94,6 +94,7 @@ class SceneRevision(_Frozen):
     language: Language
     author: Author = Author.MODEL
     job_id: str | None = None  # the job that wrote it
+    token_id: str | None = None  # the outside agent's token that wrote it, if one did
     step: int = (
         0  # 0 is the scene loop's commit; 1 is the chapter editor pass. One per job and step.
     )
