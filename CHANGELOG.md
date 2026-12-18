@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/sabadia/novelist/compare/v1.5.0...v1.5.1) (2026-12-18)
+
+
+### Documentation
+
+* **integrations:** the novelist skill says what to do with no tools, long tool names and a floor refusal ([#412](https://github.com/sabadia/novelist/issues/412)) ([b337e5f](https://github.com/sabadia/novelist/commit/b337e5f078ff23c28fd062267881b0cab7ff6cd4e9850cb3e637427ee0970fba))
+
 ## [1.5.0](https://github.com/sabadia/novelist/compare/v1.4.0...v1.5.0) (2026-12-18)
 
 

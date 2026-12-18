@@ -1,6 +1,6 @@
 [project]
 name = "novelist"
-version = "1.5.0"
+version = "1.5.1"
 description = "Open-source AI novelist for long, consistent novels in English and Bangla: a self-hosted server with a REST API, a command line, and an app for web, desktop and phones."
 readme = "README.md"
 license = "Apache-2.0"
