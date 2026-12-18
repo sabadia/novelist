@@ -15127,7 +15127,7 @@
     },
     "/v1/novels/{novel_id}/scenes/{scene_id}/agent/repair-brief": {
       "get": {
-        "description": "For a scene an edit elsewhere left out of step. Rewrite it, commit it, then clear the mark\nwith ``DELETE /impact/{scene_id}``.",
+        "description": "For a scene an edit elsewhere left out of step. Rewrite it and commit it: a new revision\nclears the mark. A scene that is fine as it is is cleared with ``DELETE /impact/{scene_id}``.",
         "operationId": "agent.get_repair_brief",
         "parameters": [
           {

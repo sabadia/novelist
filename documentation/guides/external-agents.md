@@ -186,7 +186,7 @@ A scene a **person** changed can be read into canon without being rewritten: `co
 At a chapter's end, `agent summary NOVEL CHAPTER --file summary.txt` saves its summary for later scenes.
 `agent recall NOVEL "what to look for" --before 12` finds earlier passages, and
 `agent repair-brief NOVEL SCENE` gives the task for a scene that is **stale** after an edit; rewrite it,
-commit it, then `impact dismiss` its mark.
+commit it (a new revision clears its mark). If it is fine as it is, `impact dismiss` clears the mark.
 
 ## Explicit novels
 

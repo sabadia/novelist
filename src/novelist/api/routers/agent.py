@@ -312,8 +312,8 @@ async def get_repair_brief(
     services: AgentServices,
     branch_name: BranchName = None,
 ) -> external.RepairBrief:
-    """For a scene an edit elsewhere left out of step. Rewrite it, commit it, then clear the mark
-    with ``DELETE /impact/{scene_id}``."""
+    """For a scene an edit elsewhere left out of step. Rewrite it and commit it: a new revision
+    clears the mark. A scene that is fine as it is is cleared with ``DELETE /impact/{scene_id}``."""
     await scene_of(uow, novel_id, scene_id)
     branch_id = await branch_id_of(uow, novel_id, branch_name)
     inputs = await gather(services, novel_id, scene_id, branch_id)

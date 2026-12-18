@@ -49,7 +49,8 @@ Use ids exactly as given. Never guess an id.
 
 A committed edit retracts what the old text established and marks later scenes that may now be out of
 step. `novelist_get_impact` lists them. For each: `novelist_repair_brief` says what changed; rewrite only
-the sentences that conflict, `novelist_commit_scene`, then `novelist_dismiss_impact`. A scene a person
+the sentences that conflict and `novelist_commit_scene` (a new revision clears the mark). If a scene is
+fine as it is, `novelist_dismiss_impact` clears its mark without a rewrite. A scene a person
 changed by hand is read into canon with `novelist_commit_scene` and **no** `prose`.
 
 ## Everything else

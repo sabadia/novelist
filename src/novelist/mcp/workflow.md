@@ -17,7 +17,8 @@ To write a novel:
    e. novelist_commit_scene with the same content and base_revision from the brief. It publishes the scene.
 4. After the last scene of a chapter, write its summary: novelist_save_chapter_summary.
 5. When you change a scene, later scenes may be left out of step: novelist_get_impact lists them,
-   novelist_repair_brief says what changed, rewrite and commit, then novelist_dismiss_impact.
+   novelist_repair_brief says what changed; rewrite and commit (a new revision clears the mark), or, if the
+   scene is fine as it is, novelist_dismiss_impact.
 Use novelist_recall to find earlier passages and novelist_search_canon to look up facts. Use entity ids,
 never names, in claims and the delta. Never invent a quote. Ask the person before deleting anything.
 novelist_find_operations and novelist_call reach every other operation (the bible, branches, exports,

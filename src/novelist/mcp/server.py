@@ -320,8 +320,8 @@ def build_server(bench: Callable[[], Workbench], *, name: str = "novelist") -> M
     async def novelist_repair_brief(
         novel_id: NovelId, scene_id: SceneId, branch: Branch = None
     ) -> dict[str, Any]:
-        """What changed under a stale scene and the task to repair it. Rewrite the scene, commit
-        it, then call novelist_dismiss_impact."""
+        """What changed under a stale scene and the task to repair it. Rewrite the scene and
+        commit it: a new revision clears the stale mark."""
         return await run(
             "agent.get_repair_brief",
             path={"novel_id": novel_id, "scene_id": scene_id},
@@ -332,7 +332,7 @@ def build_server(bench: Callable[[], Workbench], *, name: str = "novelist") -> M
     async def novelist_dismiss_impact(
         novel_id: NovelId, scene_id: SceneId, branch: Branch = None
     ) -> dict[str, Any]:
-        """Say a scene was looked at and is fine as it is (or has been rewritten)."""
+        """Mark a stale scene as fine as it is. Committing a rewrite clears the mark too."""
         return await run(
             "impact.dismiss",
             path={"novel_id": novel_id, "scene_id": scene_id},
@@ -429,7 +429,8 @@ def build_server(bench: Callable[[], Workbench], *, name: str = "novelist") -> M
         return (
             f"In the Novelist novel {novel_id}, call novelist_get_impact. For each stale scene, "
             "call novelist_repair_brief, rewrite only what conflicts, check and commit it with "
-            "novelist_commit_scene, then call novelist_dismiss_impact."
+            "novelist_commit_scene (that clears its mark); if a scene is fine as it is, call "
+            "novelist_dismiss_impact instead."
         )
 
     # --- resources ----------------------------------------------------------------------------
