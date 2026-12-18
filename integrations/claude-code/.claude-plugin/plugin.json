@@ -1,0 +1,9 @@
+{
+  "name": "novelist",
+  "description": "Write and manage a whole novel, in English or Bangla, with Novelist: the story bible, canon with evidence and continuity checks live outside the model, and Claude plays the writing roles.",
+  "author": { "name": "Novelist" },
+  "homepage": "https://github.com/sabadia/novelist",
+  "repository": "https://github.com/sabadia/novelist",
+  "license": "Apache-2.0",
+  "keywords": ["novel", "writing", "fiction", "bangla", "mcp"]
+}

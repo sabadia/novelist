@@ -29,6 +29,9 @@ past any model's context window without a dead character speaking again or a los
 
 You host it yourself and use it from an **app** (web, Windows, macOS, Linux, Android, iOS), a **command line**,
 or your own code through a **REST API**. All three are the same system, so anything you can click you can script.
+An outside LLM agent (Claude Code, Codex, Hermes, Grok and others) can also write a novel with it, through **MCP**, the
+`novelist agent` commands or a skill, doing the work of Novelist's own agents itself. See
+[Writing with an outside LLM agent](documentation/guides/external-agents.md).
 
 ## Contents
 

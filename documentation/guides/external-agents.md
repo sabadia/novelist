@@ -11,23 +11,105 @@ The decision and its limits are in [ADR 0013](../adr/0013-external-agents.md).
 
 ## Connecting an agent
 
-An agent that speaks the Model Context Protocol (Claude Code, Codex, Hermes, Claude Desktop and many others) gets Novelist as
-tools, prompts and resources. There are two ways to connect, with the same tools:
+An agent that speaks the Model Context Protocol (MCP) gets Novelist as tools, prompts and resources. There
+are two ways to connect, with the same tools:
 
 - **Standard input and output.** The agent starts `novelist mcp`, which signs in with the token of
-  `novelist login` or `NOVELIST_API_TOKEN` and talks to the API at that address. Use this when the agent runs
-  on the machine that can reach the API.
+  `novelist login` or `NOVELIST_API_TOKEN` (and `NOVELIST_API_URL`) and talks to the API at that address. Use
+  this when the agent runs on a machine that can reach the API.
 - **HTTP.** The API serves MCP at `/mcp`. The agent sends `Authorization: Bearer nvl_…` with each request.
   There is no session: every request stands alone and is served as the token that sent it.
 
 The tools are the loop below as one tool each (`novelist_get_playbook`, `novelist_submit_bible`,
 `novelist_scene_brief`, `novelist_scene_context`, `novelist_check_scene`, `novelist_commit_scene`,
-`novelist_save_chapter_summary`, `novelist_recall`, `novelist_search_canon`, and a few more), and two
+`novelist_save_chapter_summary`, `novelist_recall`, `novelist_search_canon` and a few more), and two
 that reach everything else an agent may do: `novelist_find_operations` lists the operations and
 `novelist_call` runs one (editing the bible, forking a branch, exporting, spend, tokens). An operation
 that starts or steers Novelist's own agents is not offered at all. Prompts (`write_a_novel`,
 `continue_the_novel`, `repair_stale_scenes`) and resources (`novelist://novels/{id}/outline`, `…/bible`,
 `…/scenes/{scene_id}`) are offered too.
+
+### Give the agent a token of its own
+
+```sh
+novelist token create "Claude Code" --role editor --novel NOVEL_ID:editor --agent
+```
+
+An `editor` agent token reaches only the novels it is granted, and can create novels of its own. Use
+`--role owner` only if the agent should also manage tokens. The agent's token is shown once; keep it in an
+environment variable (`NOVELIST_API_TOKEN`), not in a file you commit.
+
+### Claude Code
+
+```sh
+# standard input and output (the agent runs where `novelist login` was done)
+claude mcp add --transport stdio novelist -- novelist mcp
+
+# or over HTTP
+claude mcp add --transport http novelist https://YOUR-HOST/mcp \
+  --header "Authorization: Bearer $NOVELIST_API_TOKEN"
+```
+
+The plugin in `integrations/claude-code` carries the skill and the standard-input-and-output server. Add the
+repository as a marketplace and install it (`/plugin marketplace add ./path/to/novelist`, then
+`/plugin install novelist@novelist`). To use only the skill, copy `integrations/skills/novelist` to
+`~/.claude/skills/novelist`.
+
+### Codex
+
+```sh
+codex mcp add novelist -- novelist mcp
+```
+
+or in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.novelist]
+url = "https://YOUR-HOST/mcp"
+bearer_token_env_var = "NOVELIST_API_TOKEN"
+```
+
+(for standard input and output, `command = "novelist"` and `args = ["mcp"]` instead of `url`). Copy
+`integrations/skills/novelist` to `~/.agents/skills/novelist` (or `.agents/skills/novelist` in the project) for
+the skill.
+
+### Hermes Agent
+
+In `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  novelist:
+    url: "https://YOUR-HOST/mcp"
+    headers:
+      Authorization: "Bearer ${NOVELIST_API_TOKEN}"
+```
+
+or `hermes mcp add novelist --command novelist --args mcp`. Hermes starts a standard-input-and-output server with
+a filtered environment, so give it `env:` with `NOVELIST_API_URL` and `NOVELIST_API_TOKEN`, or use HTTP.
+Run `/reload mcp` in a session after editing. The skill goes in `~/.hermes/skills/novelist`.
+
+### Grok Build
+
+```sh
+grok mcp add novelist -- novelist mcp
+grok mcp add --transport http novelist https://YOUR-HOST/mcp --header "Authorization: Bearer ${NOVELIST_API_TOKEN}"
+```
+
+or `[mcp_servers.novelist]` in `~/.grok/config.toml` with `command = "novelist"` and `args = ["mcp"]`, or
+`url` and a `[mcp_servers.novelist.headers]` table with `Authorization`. Where Grok Build reads skills is not
+in the pages this guide was checked against; use the tools and the `AGENTS.md` snippet.
+
+### Any other agent
+
+Any MCP client that can run a command or send a bearer header can use the two forms above. An agent with a
+shell and no MCP can use `novelist agent … --json` (below). Put `integrations/AGENTS.md` in the agent's
+instructions file (for example `AGENTS.md`) to teach it the loop in a few lines.
+
+### ChatGPT, claude.ai and other web chats
+
+Not yet. Their connectors sign in with OAuth, which Novelist does not offer yet, and they need the server
+at a public HTTPS address. Until then, use an agent that runs on your computer.
 
 ## What the agent can and cannot do
 
@@ -104,7 +186,7 @@ A scene a **person** changed can be read into canon without being rewritten: `co
 At a chapter's end, `agent summary NOVEL CHAPTER --file summary.txt` saves its summary for later scenes.
 `agent recall NOVEL "what to look for" --before 12` finds earlier passages, and
 `agent repair-brief NOVEL SCENE` gives the task for a scene that is **stale** after an edit; rewrite it,
-commit it, then `impact dismiss` its mark.
+commit it (a new revision clears its mark). If it is fine as it is, `impact dismiss` clears the mark.
 
 ## Explicit novels
 
