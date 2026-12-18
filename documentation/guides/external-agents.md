@@ -111,10 +111,37 @@ Any MCP client that can run a command or send a bearer header can use the two fo
 shell and no MCP can use `novelist agent … --json` (below). Put `integrations/AGENTS.md` in the agent's
 instructions file (for example `AGENTS.md`) to teach it the loop in a few lines.
 
-### ChatGPT, claude.ai and other web chats
+### claude.ai, ChatGPT and other web chats
 
-Not yet. Their connectors sign in with OAuth, which Novelist does not offer yet, and they need the server
-at a public HTTPS address. Until then, use an agent that runs on your computer.
+These chats connect from their own cloud, not from your computer, so they need two things: your Novelist
+reachable on the internet over **HTTPS on port 443**, and a sign-in (OAuth) in place of a token you paste.
+
+1. **Give Novelist a public address.** Put a reverse proxy or a tunnel service in front of the API so that
+   `https://novelist.example.com` reaches it, then tell Novelist its own address:
+
+   ```sh
+   NOVELIST_PUBLIC_URL=https://novelist.example.com
+   ```
+
+   With that set, the API serves the sign-in (`/authorize`, `/token`, `/register`, `/revoke`, and the
+   discovery documents under `/.well-known/`). Without it none of those exist.
+2. **Add the connector.**
+   - **claude.ai** (Free, Pro and Max): *Customize → Connectors → + Add → Add custom connector*, enter
+     `https://novelist.example.com/mcp`, and leave the sign-in method on OAuth with automatic registration
+     (DCR). On Team and Enterprise an owner adds it under *Organization settings → Connectors*.
+   - **ChatGPT** (on the web): *Plugins → + → Add custom MCP server*, enter
+     `https://novelist.example.com/mcp`, and choose OAuth.
+3. **Sign in.** The chat sends you to a Novelist page. It asks for your **owner token** (checked once, not
+   kept), then which novels the chat may work on and, if the server allows explicit novels, whether it may
+   see them. Choose, and press Allow.
+
+The chat then holds an **agent token** named `OAuth: <the chat>`. It lasts an hour and the chat renews it
+(the renewal lasts 30 days); the novels it creates stay its own across renewals. See and revoke it with
+`novelist token list` and `novelist token revoke`. It can do everything an agent can and nothing Novelist's
+own agents can, like any agent token. It never gets the owner role.
+
+These steps follow Anthropic's and OpenAI's documentation and the OAuth tests in this repository; a real
+claude.ai or ChatGPT connection has not been run.
 
 ## What the agent can and cannot do
 

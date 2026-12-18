@@ -312,6 +312,38 @@ class ApiTokenRow(Base):
     __table_args__ = (CheckConstraint("role in ('owner', 'editor', 'viewer')", name="tokens_role"),)
 
 
+class OAuthClientRow(Base):
+    """A client (claude.ai, ChatGPT...) that registered itself to sign people in."""
+
+    __tablename__ = "oauth_clients"
+
+    client_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    info: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[dt.datetime] = _created()
+
+
+class OAuthGrantRow(Base):
+    """A step of a sign-in, kept by digest: the request the client made, the ticket a person's
+    approval earns, the code the client swaps for a token, and the refresh token."""
+
+    __tablename__ = "oauth_grants"
+
+    id: Mapped[str] = mapped_column(ID, primary_key=True)
+    kind: Mapped[str] = mapped_column(Text)
+    digest: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    client_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("oauth_clients.client_id", ondelete="CASCADE")
+    )
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[dt.datetime] = _created()
+
+    __table_args__ = (
+        CheckConstraint("kind in ('request', 'ticket', 'code', 'refresh')", name="oauth_kind"),
+    )
+
+
 class PairingCodeRow(Base):
     """A one-time code, kept as a digest, that an app swaps for a token while it is still fresh."""
 
