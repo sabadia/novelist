@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a28730-b659-7613-ae0c-c591a2865149
+status: draft
+created_at: '2026-12-18T03:27:26Z'
+updated_at: '2026-12-18T03:27:26Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Move the canon part of the scene commit and of the revise commit into one module, and add the write an outside agent uses, so an agent publishes prose and canon through exactly the code the jobs use
+constraints: []
+rejected:
+- option: 'Author.AGENT: widening the author enum in responses counts as a breaking change for generated clients; the revision records the agent''s token instead'
+  reason: ''
+assumptions: []
+falsifier: An agent write leaves an old fact active, writes over a head that moved, writes while a job writes to the branch, or the pipeline, revise or repair tests change behaviour
+evidence: []
+links:
+- path: src/novelist/workflows/publish.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_agent_publish.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
