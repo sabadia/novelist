@@ -3,8 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:novelist_client/src/model/chapter_submission.dart';
 import 'package:built_collection/built_collection.dart';
-import 'package:novelist_client/src/model/chapter_outline.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -17,7 +17,7 @@ part 'outline_submission.g.dart';
 @BuiltValue()
 abstract class OutlineSubmission implements Built<OutlineSubmission, OutlineSubmissionBuilder> {
   @BuiltValueField(wireName: r'chapters')
-  BuiltList<ChapterOutline> get chapters;
+  BuiltList<ChapterSubmission> get chapters;
 
   OutlineSubmission._();
 
@@ -45,7 +45,7 @@ class _$OutlineSubmissionSerializer implements PrimitiveSerializer<OutlineSubmis
     yield r'chapters';
     yield serializers.serialize(
       object.chapters,
-      specifiedType: const FullType(BuiltList, [FullType(ChapterOutline)]),
+      specifiedType: const FullType(BuiltList, [FullType(ChapterSubmission)]),
     );
   }
 
@@ -73,8 +73,8 @@ class _$OutlineSubmissionSerializer implements PrimitiveSerializer<OutlineSubmis
         case r'chapters':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(BuiltList, [FullType(ChapterOutline)]),
-          ) as BuiltList<ChapterOutline>;
+            specifiedType: const FullType(BuiltList, [FullType(ChapterSubmission)]),
+          ) as BuiltList<ChapterSubmission>;
           result.chapters.replace(valueDes);
           break;
         default:

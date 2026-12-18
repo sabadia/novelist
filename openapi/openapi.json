@@ -477,6 +477,71 @@
         "title": "BibleStored",
         "type": "object"
       },
+      "BibleSubmission": {
+        "additionalProperties": false,
+        "description": "The architect's answer, as the API takes it (text with a NUL character is refused).",
+        "properties": {
+          "arcs": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Arcs",
+            "type": "array"
+          },
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterSpec"
+            },
+            "minItems": 1,
+            "title": "Characters",
+            "type": "array"
+          },
+          "facts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FactSpec"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceSpec"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "premise": {
+            "minLength": 1,
+            "title": "Premise",
+            "type": "string"
+          },
+          "style_guide": {
+            "minLength": 1,
+            "title": "Style Guide",
+            "type": "string"
+          },
+          "world_rules": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "World Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "premise",
+          "style_guide",
+          "characters",
+          "locations",
+          "world_rules",
+          "arcs"
+        ],
+        "title": "BibleSubmission",
+        "type": "object"
+      },
       "BranchCreate": {
         "properties": {
           "at_scene": {
@@ -704,8 +769,39 @@
         "title": "ChapterCreate",
         "type": "object"
       },
-      "ChapterOutline": {
+      "ChapterPatch": {
+        "properties": {
+          "outline": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ChapterPatch",
+        "type": "object"
+      },
+      "ChapterSubmission": {
         "additionalProperties": false,
+        "description": "A chapter as an outside agent outlines it. The rule that ``scene_heat`` has a level per scene\ncannot be written in the contract, so the route checks it.",
         "properties": {
           "scene_heat": {
             "anyOf": [
@@ -748,37 +844,7 @@
           "summary",
           "scenes"
         ],
-        "title": "ChapterOutline",
-        "type": "object"
-      },
-      "ChapterPatch": {
-        "properties": {
-          "outline": {
-            "anyOf": [
-              {
-                "maxLength": 20000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Outline"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          }
-        },
-        "title": "ChapterPatch",
+        "title": "ChapterSubmission",
         "type": "object"
       },
       "ChapterView": {
@@ -1643,39 +1709,6 @@
           "value"
         ],
         "title": "FactSpec",
-        "type": "object"
-      },
-      "Finding": {
-        "additionalProperties": false,
-        "properties": {
-          "contradicts": {
-            "default": true,
-            "description": "false if the evidence is consistent with canon",
-            "title": "Contradicts",
-            "type": "boolean"
-          },
-          "evidence": {
-            "minLength": 1,
-            "title": "Evidence",
-            "type": "string"
-          },
-          "reason": {
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          },
-          "repair": {
-            "minLength": 1,
-            "title": "Repair",
-            "type": "string"
-          }
-        },
-        "required": [
-          "evidence",
-          "reason",
-          "repair"
-        ],
-        "title": "Finding",
         "type": "object"
       },
       "Form": {
@@ -2851,13 +2884,13 @@
         "type": "object"
       },
       "OutlineSubmission": {
-        "additionalProperties": false,
         "description": "The outliner's answer. Named apart from the outline the API returns.",
         "properties": {
           "chapters": {
             "items": {
-              "$ref": "#/components/schemas/ChapterOutline"
+              "$ref": "#/components/schemas/ChapterSubmission"
             },
+            "maxItems": 200,
             "minItems": 1,
             "title": "Chapters",
             "type": "array"
@@ -4111,6 +4144,40 @@
         "title": "Resolve",
         "type": "object"
       },
+      "ReviewFinding": {
+        "additionalProperties": false,
+        "description": "A validator's finding, as an outside agent sends it. Named apart from the app's own.",
+        "properties": {
+          "contradicts": {
+            "default": true,
+            "description": "false if the evidence is consistent with canon",
+            "title": "Contradicts",
+            "type": "boolean"
+          },
+          "evidence": {
+            "minLength": 1,
+            "title": "Evidence",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "repair": {
+            "minLength": 1,
+            "title": "Repair",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence",
+          "reason",
+          "repair"
+        ],
+        "title": "ReviewFinding",
+        "type": "object"
+      },
       "ReviseRequest": {
         "properties": {
           "budget_usd": {
@@ -4554,6 +4621,79 @@
         "title": "ScenePlan",
         "type": "object"
       },
+      "SceneSubmission": {
+        "additionalProperties": false,
+        "description": "An outside agent's prose and what it read from it (a NUL character is refused).",
+        "properties": {
+          "claims": {
+            "description": "The extractor's answer: new facts, each with a quote copied from the text.",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "maxItems": 500,
+            "title": "Claims",
+            "type": "array"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SceneDelta"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The extractor's account of who appears and what is used."
+          },
+          "findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReviewFinding"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The validator's answer to the review tasks; leave out if not reviewed.",
+            "title": "Findings"
+          },
+          "prose": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The scene's text. Leave it out to read the scene's current text (one a person changed) into canon without rewriting it.",
+            "title": "Prose"
+          },
+          "suspicion_findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReviewFinding"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer to the suspicion task. An answer with no contradicting finding dismisses the suspicions.",
+            "title": "Suspicion Findings"
+          }
+        },
+        "title": "SceneSubmission",
+        "type": "object"
+      },
       "SceneSummary": {
         "properties": {
           "brief": {
@@ -4900,143 +5040,6 @@
           "status"
         ],
         "title": "Status",
-        "type": "object"
-      },
-      "StoryBible": {
-        "additionalProperties": false,
-        "properties": {
-          "arcs": {
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "title": "Arcs",
-            "type": "array"
-          },
-          "characters": {
-            "items": {
-              "$ref": "#/components/schemas/CharacterSpec"
-            },
-            "minItems": 1,
-            "title": "Characters",
-            "type": "array"
-          },
-          "facts": {
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/FactSpec"
-            },
-            "title": "Facts",
-            "type": "array"
-          },
-          "locations": {
-            "items": {
-              "$ref": "#/components/schemas/PlaceSpec"
-            },
-            "title": "Locations",
-            "type": "array"
-          },
-          "premise": {
-            "minLength": 1,
-            "title": "Premise",
-            "type": "string"
-          },
-          "style_guide": {
-            "minLength": 1,
-            "title": "Style Guide",
-            "type": "string"
-          },
-          "world_rules": {
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "title": "World Rules",
-            "type": "array"
-          }
-        },
-        "required": [
-          "premise",
-          "style_guide",
-          "characters",
-          "locations",
-          "world_rules",
-          "arcs"
-        ],
-        "title": "StoryBible",
-        "type": "object"
-      },
-      "Submission": {
-        "additionalProperties": false,
-        "description": "The agent's answers for one scene: the prose, and what it read out of it.",
-        "properties": {
-          "claims": {
-            "description": "The extractor's answer: new facts, each with a quote copied from the text.",
-            "items": {
-              "$ref": "#/components/schemas/Claim"
-            },
-            "maxItems": 500,
-            "title": "Claims",
-            "type": "array"
-          },
-          "delta": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SceneDelta"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The extractor's account of who appears and what is used."
-          },
-          "findings": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/Finding"
-                },
-                "maxItems": 200,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The validator's answer to the review tasks; leave out if not reviewed.",
-            "title": "Findings"
-          },
-          "prose": {
-            "anyOf": [
-              {
-                "maxLength": 200000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The scene's text. Leave it out to read the scene's current text (one a person changed) into canon without rewriting it.",
-            "title": "Prose"
-          },
-          "suspicion_findings": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/Finding"
-                },
-                "maxItems": 200,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The answer to the suspicion task. An answer with no contradicting finding dismisses the suspicions.",
-            "title": "Suspicion Findings"
-          }
-        },
-        "title": "Submission",
         "type": "object"
       },
       "Submitted": {
@@ -8844,7 +8847,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StoryBible"
+                "$ref": "#/components/schemas/BibleSubmission"
               }
             }
           },
@@ -14669,7 +14672,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Submission"
+                "$ref": "#/components/schemas/SceneSubmission"
               }
             }
           },
@@ -14854,7 +14857,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Submission"
+                "$ref": "#/components/schemas/SceneSubmission"
               }
             }
           },

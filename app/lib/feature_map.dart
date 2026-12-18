@@ -9,6 +9,9 @@ enum FeatureStatus {
 
   /// Not yet; [FeatureEntry.issue] is the tracked work.
   planned,
+
+  /// Made for an outside LLM agent (ADR 0013), not for a person: the app does not show it.
+  forAgents,
 }
 
 class FeatureEntry {
@@ -626,5 +629,55 @@ const featureMap = <String, FeatureEntry>{
     status: FeatureStatus.built,
     issue: 243,
     file: 'lib/features/spend/spend_repository.dart',
+  ),
+  'agent.build_context': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.check_scene': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.commit_scene': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.get_playbook': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.get_repair_brief': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.get_scene_brief': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.put_chapter_summary': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.recall_passages': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.submit_bible': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
+  ),
+  'agent.submit_outline': FeatureEntry(
+    area: 'Outside agents',
+    status: FeatureStatus.forAgents,
+    issue: 391,
   ),
 };

@@ -3,76 +3,77 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'chapter_outline.g.dart';
+part 'review_finding.g.dart';
 
-/// ChapterOutline
+/// A validator's finding, as an outside agent sends it. Named apart from the app's own.
 ///
 /// Properties:
-/// * [sceneHeat] 
-/// * [scenes] 
-/// * [summary] 
-/// * [title] 
+/// * [contradicts] - false if the evidence is consistent with canon
+/// * [evidence] 
+/// * [reason] 
+/// * [repair] 
 @BuiltValue()
-abstract class ChapterOutline implements Built<ChapterOutline, ChapterOutlineBuilder> {
-  @BuiltValueField(wireName: r'scene_heat')
-  BuiltList<int>? get sceneHeat;
+abstract class ReviewFinding implements Built<ReviewFinding, ReviewFindingBuilder> {
+  /// false if the evidence is consistent with canon
+  @BuiltValueField(wireName: r'contradicts')
+  bool? get contradicts;
 
-  @BuiltValueField(wireName: r'scenes')
-  BuiltList<String> get scenes;
+  @BuiltValueField(wireName: r'evidence')
+  String get evidence;
 
-  @BuiltValueField(wireName: r'summary')
-  String get summary;
+  @BuiltValueField(wireName: r'reason')
+  String get reason;
 
-  @BuiltValueField(wireName: r'title')
-  String get title;
+  @BuiltValueField(wireName: r'repair')
+  String get repair;
 
-  ChapterOutline._();
+  ReviewFinding._();
 
-  factory ChapterOutline([void updates(ChapterOutlineBuilder b)]) = _$ChapterOutline;
+  factory ReviewFinding([void updates(ReviewFindingBuilder b)]) = _$ReviewFinding;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(ChapterOutlineBuilder b) => b;
+  static void _defaults(ReviewFindingBuilder b) => b
+      ..contradicts = true;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<ChapterOutline> get serializer => _$ChapterOutlineSerializer();
+  static Serializer<ReviewFinding> get serializer => _$ReviewFindingSerializer();
 }
 
-class _$ChapterOutlineSerializer implements PrimitiveSerializer<ChapterOutline> {
+class _$ReviewFindingSerializer implements PrimitiveSerializer<ReviewFinding> {
   @override
-  final Iterable<Type> types = const [ChapterOutline, _$ChapterOutline];
+  final Iterable<Type> types = const [ReviewFinding, _$ReviewFinding];
 
   @override
-  final String wireName = r'ChapterOutline';
+  final String wireName = r'ReviewFinding';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    ChapterOutline object, {
+    ReviewFinding object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    if (object.sceneHeat != null) {
-      yield r'scene_heat';
+    if (object.contradicts != null) {
+      yield r'contradicts';
       yield serializers.serialize(
-        object.sceneHeat,
-        specifiedType: const FullType.nullable(BuiltList, [FullType(int)]),
+        object.contradicts,
+        specifiedType: const FullType(bool),
       );
     }
-    yield r'scenes';
+    yield r'evidence';
     yield serializers.serialize(
-      object.scenes,
-      specifiedType: const FullType(BuiltList, [FullType(String)]),
-    );
-    yield r'summary';
-    yield serializers.serialize(
-      object.summary,
+      object.evidence,
       specifiedType: const FullType(String),
     );
-    yield r'title';
+    yield r'reason';
     yield serializers.serialize(
-      object.title,
+      object.reason,
+      specifiedType: const FullType(String),
+    );
+    yield r'repair';
+    yield serializers.serialize(
+      object.repair,
       specifiedType: const FullType(String),
     );
   }
@@ -80,7 +81,7 @@ class _$ChapterOutlineSerializer implements PrimitiveSerializer<ChapterOutline> 
   @override
   Object serialize(
     Serializers serializers,
-    ChapterOutline object, {
+    ReviewFinding object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
@@ -91,41 +92,41 @@ class _$ChapterOutlineSerializer implements PrimitiveSerializer<ChapterOutline> 
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required ChapterOutlineBuilder result,
+    required ReviewFindingBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'scene_heat':
+        case r'contradicts':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(BuiltList, [FullType(int)]),
-          ) as BuiltList<int>?;
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
           if (valueDes == null) continue;
-          result.sceneHeat.replace(valueDes);
+          result.contradicts = valueDes;
           break;
-        case r'scenes':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(BuiltList, [FullType(String)]),
-          ) as BuiltList<String>;
-          result.scenes.replace(valueDes);
-          break;
-        case r'summary':
+        case r'evidence':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.summary = valueDes;
+          result.evidence = valueDes;
           break;
-        case r'title':
+        case r'reason':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.title = valueDes;
+          result.reason = valueDes;
+          break;
+        case r'repair':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.repair = valueDes;
           break;
         default:
           unhandled.add(key);
@@ -136,12 +137,12 @@ class _$ChapterOutlineSerializer implements PrimitiveSerializer<ChapterOutline> 
   }
 
   @override
-  ChapterOutline deserialize(
+  ReviewFinding deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = ChapterOutlineBuilder();
+    final result = ReviewFindingBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

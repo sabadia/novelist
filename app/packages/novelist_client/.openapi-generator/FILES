@@ -39,6 +39,7 @@ lib/src/model/assertion_view.dart
 lib/src/model/audit_view.dart
 lib/src/model/author.dart
 lib/src/model/bible_stored.dart
+lib/src/model/bible_submission.dart
 lib/src/model/branch_create.dart
 lib/src/model/branch_list.dart
 lib/src/model/branch_view.dart
@@ -46,8 +47,8 @@ lib/src/model/budget_body.dart
 lib/src/model/cause_view.dart
 lib/src/model/change_view.dart
 lib/src/model/chapter_create.dart
-lib/src/model/chapter_outline.dart
 lib/src/model/chapter_patch.dart
+lib/src/model/chapter_submission.dart
 lib/src/model/chapter_view.dart
 lib/src/model/character_spec.dart
 lib/src/model/claim.dart
@@ -72,7 +73,6 @@ lib/src/model/export_format.dart
 lib/src/model/export_request.dart
 lib/src/model/export_view.dart
 lib/src/model/fact_spec.dart
-lib/src/model/finding.dart
 lib/src/model/form.dart
 lib/src/model/generate_request.dart
 lib/src/model/genre.dart
@@ -141,6 +141,7 @@ lib/src/model/repair_status.dart
 lib/src/model/repair_view.dart
 lib/src/model/report.dart
 lib/src/model/resolve.dart
+lib/src/model/review_finding.dart
 lib/src/model/revise_request.dart
 lib/src/model/revision_info.dart
 lib/src/model/revision_view.dart
@@ -150,6 +151,7 @@ lib/src/model/scene_create.dart
 lib/src/model/scene_delta.dart
 lib/src/model/scene_patch.dart
 lib/src/model/scene_plan.dart
+lib/src/model/scene_submission.dart
 lib/src/model/scene_summary.dart
 lib/src/model/scene_view.dart
 lib/src/model/secret_store_view.dart
@@ -157,8 +159,6 @@ lib/src/model/settings_view.dart
 lib/src/model/setup_request.dart
 lib/src/model/stale_scene_view.dart
 lib/src/model/status.dart
-lib/src/model/story_bible.dart
-lib/src/model/submission.dart
 lib/src/model/submitted.dart
 lib/src/model/summary_body.dart
 lib/src/model/summary_stored.dart

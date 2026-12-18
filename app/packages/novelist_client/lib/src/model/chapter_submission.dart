@@ -3,77 +3,76 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'finding.g.dart';
+part 'chapter_submission.g.dart';
 
-/// Finding
+/// A chapter as an outside agent outlines it. The rule that ``scene_heat`` has a level per scene cannot be written in the contract, so the route checks it.
 ///
 /// Properties:
-/// * [contradicts] - false if the evidence is consistent with canon
-/// * [evidence] 
-/// * [reason] 
-/// * [repair] 
+/// * [sceneHeat] 
+/// * [scenes] 
+/// * [summary] 
+/// * [title] 
 @BuiltValue()
-abstract class Finding implements Built<Finding, FindingBuilder> {
-  /// false if the evidence is consistent with canon
-  @BuiltValueField(wireName: r'contradicts')
-  bool? get contradicts;
+abstract class ChapterSubmission implements Built<ChapterSubmission, ChapterSubmissionBuilder> {
+  @BuiltValueField(wireName: r'scene_heat')
+  BuiltList<int>? get sceneHeat;
 
-  @BuiltValueField(wireName: r'evidence')
-  String get evidence;
+  @BuiltValueField(wireName: r'scenes')
+  BuiltList<String> get scenes;
 
-  @BuiltValueField(wireName: r'reason')
-  String get reason;
+  @BuiltValueField(wireName: r'summary')
+  String get summary;
 
-  @BuiltValueField(wireName: r'repair')
-  String get repair;
+  @BuiltValueField(wireName: r'title')
+  String get title;
 
-  Finding._();
+  ChapterSubmission._();
 
-  factory Finding([void updates(FindingBuilder b)]) = _$Finding;
+  factory ChapterSubmission([void updates(ChapterSubmissionBuilder b)]) = _$ChapterSubmission;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(FindingBuilder b) => b
-      ..contradicts = true;
+  static void _defaults(ChapterSubmissionBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<Finding> get serializer => _$FindingSerializer();
+  static Serializer<ChapterSubmission> get serializer => _$ChapterSubmissionSerializer();
 }
 
-class _$FindingSerializer implements PrimitiveSerializer<Finding> {
+class _$ChapterSubmissionSerializer implements PrimitiveSerializer<ChapterSubmission> {
   @override
-  final Iterable<Type> types = const [Finding, _$Finding];
+  final Iterable<Type> types = const [ChapterSubmission, _$ChapterSubmission];
 
   @override
-  final String wireName = r'Finding';
+  final String wireName = r'ChapterSubmission';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    Finding object, {
+    ChapterSubmission object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    if (object.contradicts != null) {
-      yield r'contradicts';
+    if (object.sceneHeat != null) {
+      yield r'scene_heat';
       yield serializers.serialize(
-        object.contradicts,
-        specifiedType: const FullType(bool),
+        object.sceneHeat,
+        specifiedType: const FullType.nullable(BuiltList, [FullType(int)]),
       );
     }
-    yield r'evidence';
+    yield r'scenes';
     yield serializers.serialize(
-      object.evidence,
+      object.scenes,
+      specifiedType: const FullType(BuiltList, [FullType(String)]),
+    );
+    yield r'summary';
+    yield serializers.serialize(
+      object.summary,
       specifiedType: const FullType(String),
     );
-    yield r'reason';
+    yield r'title';
     yield serializers.serialize(
-      object.reason,
-      specifiedType: const FullType(String),
-    );
-    yield r'repair';
-    yield serializers.serialize(
-      object.repair,
+      object.title,
       specifiedType: const FullType(String),
     );
   }
@@ -81,7 +80,7 @@ class _$FindingSerializer implements PrimitiveSerializer<Finding> {
   @override
   Object serialize(
     Serializers serializers,
-    Finding object, {
+    ChapterSubmission object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
@@ -92,41 +91,41 @@ class _$FindingSerializer implements PrimitiveSerializer<Finding> {
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required FindingBuilder result,
+    required ChapterSubmissionBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'contradicts':
+        case r'scene_heat':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(bool),
-          ) as bool?;
+            specifiedType: const FullType.nullable(BuiltList, [FullType(int)]),
+          ) as BuiltList<int>?;
           if (valueDes == null) continue;
-          result.contradicts = valueDes;
+          result.sceneHeat.replace(valueDes);
           break;
-        case r'evidence':
+        case r'scenes':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(String)]),
+          ) as BuiltList<String>;
+          result.scenes.replace(valueDes);
+          break;
+        case r'summary':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.evidence = valueDes;
+          result.summary = valueDes;
           break;
-        case r'reason':
+        case r'title':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.reason = valueDes;
-          break;
-        case r'repair':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.repair = valueDes;
+          result.title = valueDes;
           break;
         default:
           unhandled.add(key);
@@ -137,12 +136,12 @@ class _$FindingSerializer implements PrimitiveSerializer<Finding> {
   }
 
   @override
-  Finding deserialize(
+  ChapterSubmission deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = FindingBuilder();
+    final result = ChapterSubmissionBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

@@ -1,27 +1,27 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'submission.dart';
+part of 'scene_submission.dart';
 
 // **************************************************************************
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$Submission extends Submission {
+class _$SceneSubmission extends SceneSubmission {
   @override
   final BuiltList<Claim>? claims;
   @override
   final SceneDelta? delta;
   @override
-  final BuiltList<Finding>? findings;
+  final BuiltList<ReviewFinding>? findings;
   @override
   final String? prose;
   @override
-  final BuiltList<Finding>? suspicionFindings;
+  final BuiltList<ReviewFinding>? suspicionFindings;
 
-  factory _$Submission([void Function(SubmissionBuilder)? updates]) =>
-      (SubmissionBuilder()..update(updates))._build();
+  factory _$SceneSubmission([void Function(SceneSubmissionBuilder)? updates]) =>
+      (SceneSubmissionBuilder()..update(updates))._build();
 
-  _$Submission._(
+  _$SceneSubmission._(
       {this.claims,
       this.delta,
       this.findings,
@@ -29,16 +29,16 @@ class _$Submission extends Submission {
       this.suspicionFindings})
       : super._();
   @override
-  Submission rebuild(void Function(SubmissionBuilder) updates) =>
+  SceneSubmission rebuild(void Function(SceneSubmissionBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  SubmissionBuilder toBuilder() => SubmissionBuilder()..replace(this);
+  SceneSubmissionBuilder toBuilder() => SceneSubmissionBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is Submission &&
+    return other is SceneSubmission &&
         claims == other.claims &&
         delta == other.delta &&
         findings == other.findings &&
@@ -60,7 +60,7 @@ class _$Submission extends Submission {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'Submission')
+    return (newBuiltValueToStringHelper(r'SceneSubmission')
           ..add('claims', claims)
           ..add('delta', delta)
           ..add('findings', findings)
@@ -70,8 +70,9 @@ class _$Submission extends Submission {
   }
 }
 
-class SubmissionBuilder implements Builder<Submission, SubmissionBuilder> {
-  _$Submission? _$v;
+class SceneSubmissionBuilder
+    implements Builder<SceneSubmission, SceneSubmissionBuilder> {
+  _$SceneSubmission? _$v;
 
   ListBuilder<Claim>? _claims;
   ListBuilder<Claim> get claims => _$this._claims ??= ListBuilder<Claim>();
@@ -81,26 +82,27 @@ class SubmissionBuilder implements Builder<Submission, SubmissionBuilder> {
   SceneDeltaBuilder get delta => _$this._delta ??= SceneDeltaBuilder();
   set delta(SceneDeltaBuilder? delta) => _$this._delta = delta;
 
-  ListBuilder<Finding>? _findings;
-  ListBuilder<Finding> get findings =>
-      _$this._findings ??= ListBuilder<Finding>();
-  set findings(ListBuilder<Finding>? findings) => _$this._findings = findings;
+  ListBuilder<ReviewFinding>? _findings;
+  ListBuilder<ReviewFinding> get findings =>
+      _$this._findings ??= ListBuilder<ReviewFinding>();
+  set findings(ListBuilder<ReviewFinding>? findings) =>
+      _$this._findings = findings;
 
   String? _prose;
   String? get prose => _$this._prose;
   set prose(String? prose) => _$this._prose = prose;
 
-  ListBuilder<Finding>? _suspicionFindings;
-  ListBuilder<Finding> get suspicionFindings =>
-      _$this._suspicionFindings ??= ListBuilder<Finding>();
-  set suspicionFindings(ListBuilder<Finding>? suspicionFindings) =>
+  ListBuilder<ReviewFinding>? _suspicionFindings;
+  ListBuilder<ReviewFinding> get suspicionFindings =>
+      _$this._suspicionFindings ??= ListBuilder<ReviewFinding>();
+  set suspicionFindings(ListBuilder<ReviewFinding>? suspicionFindings) =>
       _$this._suspicionFindings = suspicionFindings;
 
-  SubmissionBuilder() {
-    Submission._defaults(this);
+  SceneSubmissionBuilder() {
+    SceneSubmission._defaults(this);
   }
 
-  SubmissionBuilder get _$this {
+  SceneSubmissionBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _claims = $v.claims?.toBuilder();
@@ -114,23 +116,23 @@ class SubmissionBuilder implements Builder<Submission, SubmissionBuilder> {
   }
 
   @override
-  void replace(Submission other) {
-    _$v = other as _$Submission;
+  void replace(SceneSubmission other) {
+    _$v = other as _$SceneSubmission;
   }
 
   @override
-  void update(void Function(SubmissionBuilder)? updates) {
+  void update(void Function(SceneSubmissionBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  Submission build() => _build();
+  SceneSubmission build() => _build();
 
-  _$Submission _build() {
-    _$Submission _$result;
+  _$SceneSubmission _build() {
+    _$SceneSubmission _$result;
     try {
       _$result = _$v ??
-          _$Submission._(
+          _$SceneSubmission._(
             claims: _claims?.build(),
             delta: _delta?.build(),
             findings: _findings?.build(),
@@ -151,7 +153,7 @@ class SubmissionBuilder implements Builder<Submission, SubmissionBuilder> {
         _suspicionFindings?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
-            r'Submission', _$failedField, e.toString());
+            r'SceneSubmission', _$failedField, e.toString());
       }
       rethrow;
     }

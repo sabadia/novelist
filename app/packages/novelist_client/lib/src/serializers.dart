@@ -26,6 +26,7 @@ import 'package:novelist_client/src/model/assertion_view.dart';
 import 'package:novelist_client/src/model/audit_view.dart';
 import 'package:novelist_client/src/model/author.dart';
 import 'package:novelist_client/src/model/bible_stored.dart';
+import 'package:novelist_client/src/model/bible_submission.dart';
 import 'package:novelist_client/src/model/branch_create.dart';
 import 'package:novelist_client/src/model/branch_list.dart';
 import 'package:novelist_client/src/model/branch_view.dart';
@@ -33,8 +34,8 @@ import 'package:novelist_client/src/model/budget_body.dart';
 import 'package:novelist_client/src/model/cause_view.dart';
 import 'package:novelist_client/src/model/change_view.dart';
 import 'package:novelist_client/src/model/chapter_create.dart';
-import 'package:novelist_client/src/model/chapter_outline.dart';
 import 'package:novelist_client/src/model/chapter_patch.dart';
+import 'package:novelist_client/src/model/chapter_submission.dart';
 import 'package:novelist_client/src/model/chapter_view.dart';
 import 'package:novelist_client/src/model/character_spec.dart';
 import 'package:novelist_client/src/model/claim.dart';
@@ -58,7 +59,6 @@ import 'package:novelist_client/src/model/export_format.dart';
 import 'package:novelist_client/src/model/export_request.dart';
 import 'package:novelist_client/src/model/export_view.dart';
 import 'package:novelist_client/src/model/fact_spec.dart';
-import 'package:novelist_client/src/model/finding.dart';
 import 'package:novelist_client/src/model/form.dart';
 import 'package:novelist_client/src/model/generate_request.dart';
 import 'package:novelist_client/src/model/genre.dart';
@@ -127,6 +127,7 @@ import 'package:novelist_client/src/model/repair_status.dart';
 import 'package:novelist_client/src/model/repair_view.dart';
 import 'package:novelist_client/src/model/report.dart';
 import 'package:novelist_client/src/model/resolve.dart';
+import 'package:novelist_client/src/model/review_finding.dart';
 import 'package:novelist_client/src/model/revise_request.dart';
 import 'package:novelist_client/src/model/revision_info.dart';
 import 'package:novelist_client/src/model/revision_view.dart';
@@ -136,6 +137,7 @@ import 'package:novelist_client/src/model/scene_create.dart';
 import 'package:novelist_client/src/model/scene_delta.dart';
 import 'package:novelist_client/src/model/scene_patch.dart';
 import 'package:novelist_client/src/model/scene_plan.dart';
+import 'package:novelist_client/src/model/scene_submission.dart';
 import 'package:novelist_client/src/model/scene_summary.dart';
 import 'package:novelist_client/src/model/scene_view.dart';
 import 'package:novelist_client/src/model/secret_store_view.dart';
@@ -143,8 +145,6 @@ import 'package:novelist_client/src/model/settings_view.dart';
 import 'package:novelist_client/src/model/setup_request.dart';
 import 'package:novelist_client/src/model/stale_scene_view.dart';
 import 'package:novelist_client/src/model/status.dart';
-import 'package:novelist_client/src/model/story_bible.dart';
-import 'package:novelist_client/src/model/submission.dart';
 import 'package:novelist_client/src/model/submitted.dart';
 import 'package:novelist_client/src/model/summary_body.dart';
 import 'package:novelist_client/src/model/summary_stored.dart';
@@ -181,6 +181,7 @@ part 'serializers.g.dart';
   AuditView,
   Author,
   BibleStored,
+  BibleSubmission,
   BranchCreate,
   BranchList,
   BranchView,
@@ -188,8 +189,8 @@ part 'serializers.g.dart';
   CauseView,
   ChangeView,
   ChapterCreate,
-  ChapterOutline,
   ChapterPatch,
+  ChapterSubmission,
   ChapterView,
   CharacterSpec,
   Claim,
@@ -213,7 +214,6 @@ part 'serializers.g.dart';
   ExportRequest,
   ExportView,
   FactSpec,
-  Finding,
   Form,
   GenerateRequest,
   Genre,
@@ -282,6 +282,7 @@ part 'serializers.g.dart';
   RepairView,
   Report,
   Resolve,
+  ReviewFinding,
   ReviseRequest,
   RevisionInfo,
   RevisionView,
@@ -291,6 +292,7 @@ part 'serializers.g.dart';
   SceneDelta,
   ScenePatch,
   ScenePlan,
+  SceneSubmission,
   SceneSummary,
   SceneView,
   SecretStoreView,
@@ -298,8 +300,6 @@ part 'serializers.g.dart';
   SetupRequest,
   StaleSceneView,
   Status,
-  StoryBible,
-  Submission,
   Submitted,
   SummaryBody,
   SummaryStored,
@@ -355,32 +355,32 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<ChangeView>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(AssertionView)]),
-        () => ListBuilder<AssertionView>(),
+        const FullType(BuiltList, [FullType(ReviewFinding)]),
+        () => ListBuilder<ReviewFinding>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(ItemView)]),
-        () => ListBuilder<ItemView>(),
+        const FullType(BuiltList, [FullType(AssertionView)]),
+        () => ListBuilder<AssertionView>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CharacterSpec)]),
         () => ListBuilder<CharacterSpec>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ItemView)]),
+        () => ListBuilder<ItemView>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(EventView)]),
         () => ListBuilder<EventView>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(ChapterOutline)]),
-        () => ListBuilder<ChapterOutline>(),
+        const FullType(BuiltList, [FullType(PlaceSpec)]),
+        () => ListBuilder<PlaceSpec>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Task)]),
         () => ListBuilder<Task>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(PlaceSpec)]),
-        () => ListBuilder<PlaceSpec>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(WorkerView)]),
@@ -419,6 +419,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<FactSpec>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ChapterSubmission)]),
+        () => ListBuilder<ChapterSubmission>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ModelEntry)]),
         () => ListBuilder<ModelEntry>(),
       )
@@ -433,10 +437,6 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(RevisionInfo)]),
         () => ListBuilder<RevisionInfo>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Finding)]),
-        () => ListBuilder<Finding>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(EvidenceView)]),

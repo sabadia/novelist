@@ -12,9 +12,9 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-from novelist.agents.roles import Outline, ScenePlan, StoryBible
+from novelist.agents.roles import ChapterOutline, Outline, ScenePlan, StoryBible
 from novelist.api.deps import AgentServices, Uow, novel_role
 from novelist.api.etags import if_match_revision, revision_tag
 from novelist.api.models import BranchName, IdPath, RequestModel
@@ -64,7 +64,7 @@ def _refuse(error: Exception) -> ApiError:
         )
     if isinstance(error, BibleRejectedError):
         return ApiError(
-            422, "content.bible_rejected", "The bible breaks the content rules", codes=error.codes
+            422, "floor.violation", "The bible breaks the content rules", codes=error.codes
         )
     if isinstance(error, external.SubmissionRefusedError):
         return ApiError(
@@ -103,6 +103,14 @@ async def get_playbook(
     )
 
 
+class BibleSubmission(RequestModel, StoryBible):
+    """The architect's answer, as the API takes it (text with a NUL character is refused)."""
+
+
+class SceneSubmission(RequestModel, external.Submission):
+    """An outside agent's prose and what it read from it (a NUL character is refused)."""
+
+
 class BibleStored(BaseModel):
     facts: int = Field(description="Author facts recorded in canon.")
 
@@ -114,7 +122,7 @@ class BibleStored(BaseModel):
     responses=_ERRORS,
 )
 async def submit_bible(
-    novel_id: IdPath, body: StoryBible, _: Editor, uow: Uow, services: AgentServices
+    novel_id: IdPath, body: BibleSubmission, _: Editor, uow: Uow, services: AgentServices
 ) -> BibleStored:
     """The architect's answer: premise, voice, characters, places, rules, arcs and hard facts.
     Refused if the novel has a bible already, or the content rules or the floor refuse it."""
@@ -125,8 +133,19 @@ async def submit_bible(
         raise _refuse(error) from None
 
 
-class OutlineSubmission(Outline):
+class ChapterSubmission(ChapterOutline):
+    """A chapter as an outside agent outlines it. The rule that ``scene_heat`` has a level per scene
+    cannot be written in the contract, so the route checks it."""
+
+    @model_validator(mode="after")
+    def _one_heat_per_scene(self) -> ChapterSubmission:  # replaces the parent's check
+        return self
+
+
+class OutlineSubmission(RequestModel):
     """The outliner's answer. Named apart from the outline the API returns."""
+
+    chapters: Annotated[list[ChapterSubmission], Field(min_length=1, max_length=200)]
 
 
 class OutlineStored(BaseModel):
@@ -145,8 +164,11 @@ async def submit_outline(
     """The outliner's answer. Refused if the novel has chapters already (add more with the
     chapter and scene endpoints)."""
     await load(uow, novel_id)
+    if any(c.scene_heat is not None and len(c.scene_heat) != len(c.scenes) for c in body.chapters):
+        raise ApiError(409, "agent.invalid_outline", "scene_heat needs one level per scene")
     try:
-        return OutlineStored(scenes=await external.submit_outline(services, novel_id, body))
+        outline = Outline.model_validate(body.model_dump())
+        return OutlineStored(scenes=await external.submit_outline(services, novel_id, outline))
     except Exception as error:
         raise _refuse(error) from None
 
@@ -203,7 +225,7 @@ async def build_context(
 async def check_scene(
     novel_id: IdPath,
     scene_id: IdPath,
-    body: external.Submission,
+    body: SceneSubmission,
     _: Editor,
     uow: Uow,
     services: AgentServices,
@@ -227,7 +249,7 @@ async def check_scene(
 async def commit_scene(
     novel_id: IdPath,
     scene_id: IdPath,
-    body: external.Submission,
+    body: SceneSubmission,
     principal: Editor,
     uow: Uow,
     services: AgentServices,

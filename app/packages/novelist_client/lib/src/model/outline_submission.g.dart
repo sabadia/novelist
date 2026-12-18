@@ -8,7 +8,7 @@ part of 'outline_submission.dart';
 
 class _$OutlineSubmission extends OutlineSubmission {
   @override
-  final BuiltList<ChapterOutline> chapters;
+  final BuiltList<ChapterSubmission> chapters;
 
   factory _$OutlineSubmission(
           [void Function(OutlineSubmissionBuilder)? updates]) =>
@@ -49,10 +49,10 @@ class OutlineSubmissionBuilder
     implements Builder<OutlineSubmission, OutlineSubmissionBuilder> {
   _$OutlineSubmission? _$v;
 
-  ListBuilder<ChapterOutline>? _chapters;
-  ListBuilder<ChapterOutline> get chapters =>
-      _$this._chapters ??= ListBuilder<ChapterOutline>();
-  set chapters(ListBuilder<ChapterOutline>? chapters) =>
+  ListBuilder<ChapterSubmission>? _chapters;
+  ListBuilder<ChapterSubmission> get chapters =>
+      _$this._chapters ??= ListBuilder<ChapterSubmission>();
+  set chapters(ListBuilder<ChapterSubmission>? chapters) =>
       _$this._chapters = chapters;
 
   OutlineSubmissionBuilder() {

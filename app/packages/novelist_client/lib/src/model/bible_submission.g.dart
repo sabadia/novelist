@@ -1,12 +1,12 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'story_bible.dart';
+part of 'bible_submission.dart';
 
 // **************************************************************************
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$StoryBible extends StoryBible {
+class _$BibleSubmission extends BibleSubmission {
   @override
   final BuiltList<String> arcs;
   @override
@@ -22,10 +22,10 @@ class _$StoryBible extends StoryBible {
   @override
   final BuiltList<String> worldRules;
 
-  factory _$StoryBible([void Function(StoryBibleBuilder)? updates]) =>
-      (StoryBibleBuilder()..update(updates))._build();
+  factory _$BibleSubmission([void Function(BibleSubmissionBuilder)? updates]) =>
+      (BibleSubmissionBuilder()..update(updates))._build();
 
-  _$StoryBible._(
+  _$BibleSubmission._(
       {required this.arcs,
       required this.characters,
       this.facts,
@@ -35,16 +35,16 @@ class _$StoryBible extends StoryBible {
       required this.worldRules})
       : super._();
   @override
-  StoryBible rebuild(void Function(StoryBibleBuilder) updates) =>
+  BibleSubmission rebuild(void Function(BibleSubmissionBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  StoryBibleBuilder toBuilder() => StoryBibleBuilder()..replace(this);
+  BibleSubmissionBuilder toBuilder() => BibleSubmissionBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is StoryBible &&
+    return other is BibleSubmission &&
         arcs == other.arcs &&
         characters == other.characters &&
         facts == other.facts &&
@@ -70,7 +70,7 @@ class _$StoryBible extends StoryBible {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'StoryBible')
+    return (newBuiltValueToStringHelper(r'BibleSubmission')
           ..add('arcs', arcs)
           ..add('characters', characters)
           ..add('facts', facts)
@@ -82,8 +82,9 @@ class _$StoryBible extends StoryBible {
   }
 }
 
-class StoryBibleBuilder implements Builder<StoryBible, StoryBibleBuilder> {
-  _$StoryBible? _$v;
+class BibleSubmissionBuilder
+    implements Builder<BibleSubmission, BibleSubmissionBuilder> {
+  _$BibleSubmission? _$v;
 
   ListBuilder<String>? _arcs;
   ListBuilder<String> get arcs => _$this._arcs ??= ListBuilder<String>();
@@ -119,11 +120,11 @@ class StoryBibleBuilder implements Builder<StoryBible, StoryBibleBuilder> {
   set worldRules(ListBuilder<String>? worldRules) =>
       _$this._worldRules = worldRules;
 
-  StoryBibleBuilder() {
-    StoryBible._defaults(this);
+  BibleSubmissionBuilder() {
+    BibleSubmission._defaults(this);
   }
 
-  StoryBibleBuilder get _$this {
+  BibleSubmissionBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _arcs = $v.arcs.toBuilder();
@@ -139,31 +140,31 @@ class StoryBibleBuilder implements Builder<StoryBible, StoryBibleBuilder> {
   }
 
   @override
-  void replace(StoryBible other) {
-    _$v = other as _$StoryBible;
+  void replace(BibleSubmission other) {
+    _$v = other as _$BibleSubmission;
   }
 
   @override
-  void update(void Function(StoryBibleBuilder)? updates) {
+  void update(void Function(BibleSubmissionBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  StoryBible build() => _build();
+  BibleSubmission build() => _build();
 
-  _$StoryBible _build() {
-    _$StoryBible _$result;
+  _$BibleSubmission _build() {
+    _$BibleSubmission _$result;
     try {
       _$result = _$v ??
-          _$StoryBible._(
+          _$BibleSubmission._(
             arcs: arcs.build(),
             characters: characters.build(),
             facts: _facts?.build(),
             locations: locations.build(),
             premise: BuiltValueNullFieldError.checkNotNull(
-                premise, r'StoryBible', 'premise'),
+                premise, r'BibleSubmission', 'premise'),
             styleGuide: BuiltValueNullFieldError.checkNotNull(
-                styleGuide, r'StoryBible', 'styleGuide'),
+                styleGuide, r'BibleSubmission', 'styleGuide'),
             worldRules: worldRules.build(),
           );
     } catch (_) {
@@ -182,7 +183,7 @@ class StoryBibleBuilder implements Builder<StoryBible, StoryBibleBuilder> {
         worldRules.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
-            r'StoryBible', _$failedField, e.toString());
+            r'BibleSubmission', _$failedField, e.toString());
       }
       rethrow;
     }

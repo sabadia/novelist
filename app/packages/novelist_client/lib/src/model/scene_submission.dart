@@ -4,15 +4,15 @@
 
 // ignore_for_file: unused_element
 import 'package:novelist_client/src/model/claim.dart';
-import 'package:novelist_client/src/model/finding.dart';
 import 'package:built_collection/built_collection.dart';
+import 'package:novelist_client/src/model/review_finding.dart';
 import 'package:novelist_client/src/model/scene_delta.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'submission.g.dart';
+part 'scene_submission.g.dart';
 
-/// The agent's answers for one scene: the prose, and what it read out of it.
+/// An outside agent's prose and what it read from it (a NUL character is refused).
 ///
 /// Properties:
 /// * [claims] - The extractor's answer: new facts, each with a quote copied from the text.
@@ -21,7 +21,7 @@ part 'submission.g.dart';
 /// * [prose] - The scene's text. Leave it out to read the scene's current text (one a person changed) into canon without rewriting it.
 /// * [suspicionFindings] - The answer to the suspicion task. An answer with no contradicting finding dismisses the suspicions.
 @BuiltValue()
-abstract class Submission implements Built<Submission, SubmissionBuilder> {
+abstract class SceneSubmission implements Built<SceneSubmission, SceneSubmissionBuilder> {
   /// The extractor's answer: new facts, each with a quote copied from the text.
   @BuiltValueField(wireName: r'claims')
   BuiltList<Claim>? get claims;
@@ -32,7 +32,7 @@ abstract class Submission implements Built<Submission, SubmissionBuilder> {
 
   /// The validator's answer to the review tasks; leave out if not reviewed.
   @BuiltValueField(wireName: r'findings')
-  BuiltList<Finding>? get findings;
+  BuiltList<ReviewFinding>? get findings;
 
   /// The scene's text. Leave it out to read the scene's current text (one a person changed) into canon without rewriting it.
   @BuiltValueField(wireName: r'prose')
@@ -40,29 +40,29 @@ abstract class Submission implements Built<Submission, SubmissionBuilder> {
 
   /// The answer to the suspicion task. An answer with no contradicting finding dismisses the suspicions.
   @BuiltValueField(wireName: r'suspicion_findings')
-  BuiltList<Finding>? get suspicionFindings;
+  BuiltList<ReviewFinding>? get suspicionFindings;
 
-  Submission._();
+  SceneSubmission._();
 
-  factory Submission([void updates(SubmissionBuilder b)]) = _$Submission;
+  factory SceneSubmission([void updates(SceneSubmissionBuilder b)]) = _$SceneSubmission;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(SubmissionBuilder b) => b;
+  static void _defaults(SceneSubmissionBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<Submission> get serializer => _$SubmissionSerializer();
+  static Serializer<SceneSubmission> get serializer => _$SceneSubmissionSerializer();
 }
 
-class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
+class _$SceneSubmissionSerializer implements PrimitiveSerializer<SceneSubmission> {
   @override
-  final Iterable<Type> types = const [Submission, _$Submission];
+  final Iterable<Type> types = const [SceneSubmission, _$SceneSubmission];
 
   @override
-  final String wireName = r'Submission';
+  final String wireName = r'SceneSubmission';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    Submission object, {
+    SceneSubmission object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
     if (object.claims != null) {
@@ -83,7 +83,7 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
       yield r'findings';
       yield serializers.serialize(
         object.findings,
-        specifiedType: const FullType.nullable(BuiltList, [FullType(Finding)]),
+        specifiedType: const FullType.nullable(BuiltList, [FullType(ReviewFinding)]),
       );
     }
     if (object.prose != null) {
@@ -97,7 +97,7 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
       yield r'suspicion_findings';
       yield serializers.serialize(
         object.suspicionFindings,
-        specifiedType: const FullType.nullable(BuiltList, [FullType(Finding)]),
+        specifiedType: const FullType.nullable(BuiltList, [FullType(ReviewFinding)]),
       );
     }
   }
@@ -105,7 +105,7 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
   @override
   Object serialize(
     Serializers serializers,
-    Submission object, {
+    SceneSubmission object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
@@ -116,7 +116,7 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required SubmissionBuilder result,
+    required SceneSubmissionBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
@@ -142,8 +142,8 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
         case r'findings':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(BuiltList, [FullType(Finding)]),
-          ) as BuiltList<Finding>?;
+            specifiedType: const FullType.nullable(BuiltList, [FullType(ReviewFinding)]),
+          ) as BuiltList<ReviewFinding>?;
           if (valueDes == null) continue;
           result.findings.replace(valueDes);
           break;
@@ -158,8 +158,8 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
         case r'suspicion_findings':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(BuiltList, [FullType(Finding)]),
-          ) as BuiltList<Finding>?;
+            specifiedType: const FullType.nullable(BuiltList, [FullType(ReviewFinding)]),
+          ) as BuiltList<ReviewFinding>?;
           if (valueDes == null) continue;
           result.suspicionFindings.replace(valueDes);
           break;
@@ -172,12 +172,12 @@ class _$SubmissionSerializer implements PrimitiveSerializer<Submission> {
   }
 
   @override
-  Submission deserialize(
+  SceneSubmission deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = SubmissionBuilder();
+    final result = SceneSubmissionBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

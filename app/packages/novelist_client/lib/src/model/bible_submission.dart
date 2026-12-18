@@ -10,9 +10,9 @@ import 'package:novelist_client/src/model/place_spec.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'story_bible.g.dart';
+part 'bible_submission.g.dart';
 
-/// StoryBible
+/// The architect's answer, as the API takes it (text with a NUL character is refused).
 ///
 /// Properties:
 /// * [arcs] 
@@ -23,7 +23,7 @@ part 'story_bible.g.dart';
 /// * [styleGuide] 
 /// * [worldRules] 
 @BuiltValue()
-abstract class StoryBible implements Built<StoryBible, StoryBibleBuilder> {
+abstract class BibleSubmission implements Built<BibleSubmission, BibleSubmissionBuilder> {
   @BuiltValueField(wireName: r'arcs')
   BuiltList<String> get arcs;
 
@@ -45,28 +45,28 @@ abstract class StoryBible implements Built<StoryBible, StoryBibleBuilder> {
   @BuiltValueField(wireName: r'world_rules')
   BuiltList<String> get worldRules;
 
-  StoryBible._();
+  BibleSubmission._();
 
-  factory StoryBible([void updates(StoryBibleBuilder b)]) = _$StoryBible;
+  factory BibleSubmission([void updates(BibleSubmissionBuilder b)]) = _$BibleSubmission;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(StoryBibleBuilder b) => b
+  static void _defaults(BibleSubmissionBuilder b) => b
       ..facts = ListBuilder();
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<StoryBible> get serializer => _$StoryBibleSerializer();
+  static Serializer<BibleSubmission> get serializer => _$BibleSubmissionSerializer();
 }
 
-class _$StoryBibleSerializer implements PrimitiveSerializer<StoryBible> {
+class _$BibleSubmissionSerializer implements PrimitiveSerializer<BibleSubmission> {
   @override
-  final Iterable<Type> types = const [StoryBible, _$StoryBible];
+  final Iterable<Type> types = const [BibleSubmission, _$BibleSubmission];
 
   @override
-  final String wireName = r'StoryBible';
+  final String wireName = r'BibleSubmission';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    StoryBible object, {
+    BibleSubmission object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
     yield r'arcs';
@@ -111,7 +111,7 @@ class _$StoryBibleSerializer implements PrimitiveSerializer<StoryBible> {
   @override
   Object serialize(
     Serializers serializers,
-    StoryBible object, {
+    BibleSubmission object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
@@ -122,7 +122,7 @@ class _$StoryBibleSerializer implements PrimitiveSerializer<StoryBible> {
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required StoryBibleBuilder result,
+    required BibleSubmissionBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
@@ -188,12 +188,12 @@ class _$StoryBibleSerializer implements PrimitiveSerializer<StoryBible> {
   }
 
   @override
-  StoryBible deserialize(
+  BibleSubmission deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = StoryBibleBuilder();
+    final result = BibleSubmissionBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

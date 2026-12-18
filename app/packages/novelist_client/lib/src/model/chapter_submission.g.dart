@@ -1,12 +1,12 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'chapter_outline.dart';
+part of 'chapter_submission.dart';
 
 // **************************************************************************
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$ChapterOutline extends ChapterOutline {
+class _$ChapterSubmission extends ChapterSubmission {
   @override
   final BuiltList<int>? sceneHeat;
   @override
@@ -16,26 +16,28 @@ class _$ChapterOutline extends ChapterOutline {
   @override
   final String title;
 
-  factory _$ChapterOutline([void Function(ChapterOutlineBuilder)? updates]) =>
-      (ChapterOutlineBuilder()..update(updates))._build();
+  factory _$ChapterSubmission(
+          [void Function(ChapterSubmissionBuilder)? updates]) =>
+      (ChapterSubmissionBuilder()..update(updates))._build();
 
-  _$ChapterOutline._(
+  _$ChapterSubmission._(
       {this.sceneHeat,
       required this.scenes,
       required this.summary,
       required this.title})
       : super._();
   @override
-  ChapterOutline rebuild(void Function(ChapterOutlineBuilder) updates) =>
+  ChapterSubmission rebuild(void Function(ChapterSubmissionBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  ChapterOutlineBuilder toBuilder() => ChapterOutlineBuilder()..replace(this);
+  ChapterSubmissionBuilder toBuilder() =>
+      ChapterSubmissionBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is ChapterOutline &&
+    return other is ChapterSubmission &&
         sceneHeat == other.sceneHeat &&
         scenes == other.scenes &&
         summary == other.summary &&
@@ -55,7 +57,7 @@ class _$ChapterOutline extends ChapterOutline {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'ChapterOutline')
+    return (newBuiltValueToStringHelper(r'ChapterSubmission')
           ..add('sceneHeat', sceneHeat)
           ..add('scenes', scenes)
           ..add('summary', summary)
@@ -64,9 +66,9 @@ class _$ChapterOutline extends ChapterOutline {
   }
 }
 
-class ChapterOutlineBuilder
-    implements Builder<ChapterOutline, ChapterOutlineBuilder> {
-  _$ChapterOutline? _$v;
+class ChapterSubmissionBuilder
+    implements Builder<ChapterSubmission, ChapterSubmissionBuilder> {
+  _$ChapterSubmission? _$v;
 
   ListBuilder<int>? _sceneHeat;
   ListBuilder<int> get sceneHeat => _$this._sceneHeat ??= ListBuilder<int>();
@@ -84,11 +86,11 @@ class ChapterOutlineBuilder
   String? get title => _$this._title;
   set title(String? title) => _$this._title = title;
 
-  ChapterOutlineBuilder() {
-    ChapterOutline._defaults(this);
+  ChapterSubmissionBuilder() {
+    ChapterSubmission._defaults(this);
   }
 
-  ChapterOutlineBuilder get _$this {
+  ChapterSubmissionBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _sceneHeat = $v.sceneHeat?.toBuilder();
@@ -101,29 +103,29 @@ class ChapterOutlineBuilder
   }
 
   @override
-  void replace(ChapterOutline other) {
-    _$v = other as _$ChapterOutline;
+  void replace(ChapterSubmission other) {
+    _$v = other as _$ChapterSubmission;
   }
 
   @override
-  void update(void Function(ChapterOutlineBuilder)? updates) {
+  void update(void Function(ChapterSubmissionBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  ChapterOutline build() => _build();
+  ChapterSubmission build() => _build();
 
-  _$ChapterOutline _build() {
-    _$ChapterOutline _$result;
+  _$ChapterSubmission _build() {
+    _$ChapterSubmission _$result;
     try {
       _$result = _$v ??
-          _$ChapterOutline._(
+          _$ChapterSubmission._(
             sceneHeat: _sceneHeat?.build(),
             scenes: scenes.build(),
             summary: BuiltValueNullFieldError.checkNotNull(
-                summary, r'ChapterOutline', 'summary'),
+                summary, r'ChapterSubmission', 'summary'),
             title: BuiltValueNullFieldError.checkNotNull(
-                title, r'ChapterOutline', 'title'),
+                title, r'ChapterSubmission', 'title'),
           );
     } catch (_) {
       late String _$failedField;
@@ -134,7 +136,7 @@ class ChapterOutlineBuilder
         scenes.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
-            r'ChapterOutline', _$failedField, e.toString());
+            r'ChapterSubmission', _$failedField, e.toString());
       }
       rethrow;
     }

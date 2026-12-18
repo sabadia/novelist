@@ -64,6 +64,10 @@ class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ReviewFinding(Finding):
+    """A validator's finding, as an outside agent sends it. Named apart from the app's own."""
+
+
 class Task(BaseModel):
     """Instructions to carry out, written out in full."""
 
@@ -263,12 +267,12 @@ class Submission(_Model):
     delta: SceneDelta | None = Field(
         default=None, description="The extractor's account of who appears and what is used."
     )
-    findings: list[Finding] | None = Field(
+    findings: list[ReviewFinding] | None = Field(
         default=None,
         max_length=200,
         description="The validator's answer to the review tasks; leave out if not reviewed.",
     )
-    suspicion_findings: list[Finding] | None = Field(
+    suspicion_findings: list[ReviewFinding] | None = Field(
         default=None,
         max_length=200,
         description="The answer to the suspicion task. An answer with no contradicting finding "

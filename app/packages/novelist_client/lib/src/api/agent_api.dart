@@ -11,6 +11,7 @@ import 'package:dio/dio.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:novelist_client/src/api_util.dart';
 import 'package:novelist_client/src/model/bible_stored.dart';
+import 'package:novelist_client/src/model/bible_submission.dart';
 import 'package:novelist_client/src/model/draft_packet.dart';
 import 'package:novelist_client/src/model/novelist_application_routing_role.dart';
 import 'package:novelist_client/src/model/outline_stored.dart';
@@ -22,8 +23,7 @@ import 'package:novelist_client/src/model/repair_brief.dart';
 import 'package:novelist_client/src/model/report.dart';
 import 'package:novelist_client/src/model/scene_brief.dart';
 import 'package:novelist_client/src/model/scene_plan.dart';
-import 'package:novelist_client/src/model/story_bible.dart';
-import 'package:novelist_client/src/model/submission.dart';
+import 'package:novelist_client/src/model/scene_submission.dart';
 import 'package:novelist_client/src/model/submitted.dart';
 import 'package:novelist_client/src/model/summary_body.dart';
 import 'package:novelist_client/src/model/summary_stored.dart';
@@ -155,7 +155,7 @@ class AgentApi {
   /// Parameters:
   /// * [novelId] 
   /// * [sceneId] 
-  /// * [submission] 
+  /// * [sceneSubmission] 
   /// * [branch] - The branch to read or change, by name. Default: main.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -169,7 +169,7 @@ class AgentApi {
   Future<Response<Report>> agentCheckScene({ 
     required String novelId,
     required String sceneId,
-    required Submission submission,
+    required SceneSubmission sceneSubmission,
     String? branch,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -205,8 +205,8 @@ class AgentApi {
     dynamic _bodyData;
 
     try {
-      const _type = FullType(Submission);
-      _bodyData = _serializers.serialize(submission, specifiedType: _type);
+      const _type = FullType(SceneSubmission);
+      _bodyData = _serializers.serialize(sceneSubmission, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(
@@ -269,7 +269,7 @@ class AgentApi {
   /// * [novelId] 
   /// * [sceneId] 
   /// * [ifMatch] - The prose ETag last read, or `\"none\"` for a scene with no prose.
-  /// * [submission] 
+  /// * [sceneSubmission] 
   /// * [branch] - The branch to read or change, by name. Default: main.
   /// * [acceptUnresolved] - Commit with up to this many unresolved problems, as the scene loop does after its repairs. Default: none.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -285,7 +285,7 @@ class AgentApi {
     required String novelId,
     required String sceneId,
     required String ifMatch,
-    required Submission submission,
+    required SceneSubmission sceneSubmission,
     String? branch,
     int? acceptUnresolved = 0,
     CancelToken? cancelToken,
@@ -324,8 +324,8 @@ class AgentApi {
     dynamic _bodyData;
 
     try {
-      const _type = FullType(Submission);
-      _bodyData = _serializers.serialize(submission, specifiedType: _type);
+      const _type = FullType(SceneSubmission);
+      _bodyData = _serializers.serialize(sceneSubmission, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(
@@ -870,7 +870,7 @@ class AgentApi {
   ///
   /// Parameters:
   /// * [novelId] 
-  /// * [storyBible] 
+  /// * [bibleSubmission] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -882,7 +882,7 @@ class AgentApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BibleStored>> agentSubmitBible({ 
     required String novelId,
-    required StoryBible storyBible,
+    required BibleSubmission bibleSubmission,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -913,8 +913,8 @@ class AgentApi {
     dynamic _bodyData;
 
     try {
-      const _type = FullType(StoryBible);
-      _bodyData = _serializers.serialize(storyBible, specifiedType: _type);
+      const _type = FullType(BibleSubmission);
+      _bodyData = _serializers.serialize(bibleSubmission, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(

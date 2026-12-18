@@ -1,12 +1,12 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'finding.dart';
+part of 'review_finding.dart';
 
 // **************************************************************************
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$Finding extends Finding {
+class _$ReviewFinding extends ReviewFinding {
   @override
   final bool? contradicts;
   @override
@@ -16,26 +16,26 @@ class _$Finding extends Finding {
   @override
   final String repair;
 
-  factory _$Finding([void Function(FindingBuilder)? updates]) =>
-      (FindingBuilder()..update(updates))._build();
+  factory _$ReviewFinding([void Function(ReviewFindingBuilder)? updates]) =>
+      (ReviewFindingBuilder()..update(updates))._build();
 
-  _$Finding._(
+  _$ReviewFinding._(
       {this.contradicts,
       required this.evidence,
       required this.reason,
       required this.repair})
       : super._();
   @override
-  Finding rebuild(void Function(FindingBuilder) updates) =>
+  ReviewFinding rebuild(void Function(ReviewFindingBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  FindingBuilder toBuilder() => FindingBuilder()..replace(this);
+  ReviewFindingBuilder toBuilder() => ReviewFindingBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is Finding &&
+    return other is ReviewFinding &&
         contradicts == other.contradicts &&
         evidence == other.evidence &&
         reason == other.reason &&
@@ -55,7 +55,7 @@ class _$Finding extends Finding {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'Finding')
+    return (newBuiltValueToStringHelper(r'ReviewFinding')
           ..add('contradicts', contradicts)
           ..add('evidence', evidence)
           ..add('reason', reason)
@@ -64,8 +64,9 @@ class _$Finding extends Finding {
   }
 }
 
-class FindingBuilder implements Builder<Finding, FindingBuilder> {
-  _$Finding? _$v;
+class ReviewFindingBuilder
+    implements Builder<ReviewFinding, ReviewFindingBuilder> {
+  _$ReviewFinding? _$v;
 
   bool? _contradicts;
   bool? get contradicts => _$this._contradicts;
@@ -83,11 +84,11 @@ class FindingBuilder implements Builder<Finding, FindingBuilder> {
   String? get repair => _$this._repair;
   set repair(String? repair) => _$this._repair = repair;
 
-  FindingBuilder() {
-    Finding._defaults(this);
+  ReviewFindingBuilder() {
+    ReviewFinding._defaults(this);
   }
 
-  FindingBuilder get _$this {
+  ReviewFindingBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _contradicts = $v.contradicts;
@@ -100,28 +101,28 @@ class FindingBuilder implements Builder<Finding, FindingBuilder> {
   }
 
   @override
-  void replace(Finding other) {
-    _$v = other as _$Finding;
+  void replace(ReviewFinding other) {
+    _$v = other as _$ReviewFinding;
   }
 
   @override
-  void update(void Function(FindingBuilder)? updates) {
+  void update(void Function(ReviewFindingBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  Finding build() => _build();
+  ReviewFinding build() => _build();
 
-  _$Finding _build() {
+  _$ReviewFinding _build() {
     final _$result = _$v ??
-        _$Finding._(
+        _$ReviewFinding._(
           contradicts: contradicts,
           evidence: BuiltValueNullFieldError.checkNotNull(
-              evidence, r'Finding', 'evidence'),
+              evidence, r'ReviewFinding', 'evidence'),
           reason: BuiltValueNullFieldError.checkNotNull(
-              reason, r'Finding', 'reason'),
+              reason, r'ReviewFinding', 'reason'),
           repair: BuiltValueNullFieldError.checkNotNull(
-              repair, r'Finding', 'repair'),
+              repair, r'ReviewFinding', 'repair'),
         );
     replace(_$result);
     return _$result;

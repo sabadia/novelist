@@ -19,6 +19,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AuditView.serializer)
       ..add(Author.serializer)
       ..add(BibleStored.serializer)
+      ..add(BibleSubmission.serializer)
       ..add(BranchCreate.serializer)
       ..add(BranchList.serializer)
       ..add(BranchView.serializer)
@@ -27,8 +28,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ChangeView.serializer)
       ..add(ChangeViewOpEnum.serializer)
       ..add(ChapterCreate.serializer)
-      ..add(ChapterOutline.serializer)
       ..add(ChapterPatch.serializer)
+      ..add(ChapterSubmission.serializer)
       ..add(ChapterView.serializer)
       ..add(CharacterSpec.serializer)
       ..add(Claim.serializer)
@@ -52,7 +53,6 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ExportRequest.serializer)
       ..add(ExportView.serializer)
       ..add(FactSpec.serializer)
-      ..add(Finding.serializer)
       ..add(Form.serializer)
       ..add(GenerateRequest.serializer)
       ..add(GenerateRequestGatesEnum.serializer)
@@ -130,6 +130,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RepairView.serializer)
       ..add(Report.serializer)
       ..add(Resolve.serializer)
+      ..add(ReviewFinding.serializer)
       ..add(ReviseRequest.serializer)
       ..add(RevisionInfo.serializer)
       ..add(RevisionView.serializer)
@@ -139,6 +140,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SceneDelta.serializer)
       ..add(ScenePatch.serializer)
       ..add(ScenePlan.serializer)
+      ..add(SceneSubmission.serializer)
       ..add(SceneSummary.serializer)
       ..add(SceneView.serializer)
       ..add(SecretStoreView.serializer)
@@ -146,8 +148,6 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SetupRequest.serializer)
       ..add(StaleSceneView.serializer)
       ..add(Status.serializer)
-      ..add(StoryBible.serializer)
-      ..add(Submission.serializer)
       ..add(Submitted.serializer)
       ..add(SummaryBody.serializer)
       ..add(SummaryStored.serializer)
@@ -200,8 +200,8 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(ChangeView)]),
           () => ListBuilder<ChangeView>())
       ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(ChapterOutline)]),
-          () => ListBuilder<ChapterOutline>())
+          const FullType(BuiltList, const [const FullType(ChapterSubmission)]),
+          () => ListBuilder<ChapterSubmission>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ChapterView)]),
           () => ListBuilder<ChapterView>())
@@ -209,11 +209,11 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(Claim)]),
           () => ListBuilder<Claim>())
       ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(Finding)]),
-          () => ListBuilder<Finding>())
+          const FullType(BuiltList, const [const FullType(ReviewFinding)]),
+          () => ListBuilder<ReviewFinding>())
       ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(Finding)]),
-          () => ListBuilder<Finding>())
+          const FullType(BuiltList, const [const FullType(ReviewFinding)]),
+          () => ListBuilder<ReviewFinding>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(EntityRef)]),
           () => ListBuilder<EntityRef>())
