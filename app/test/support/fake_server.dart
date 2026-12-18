@@ -90,6 +90,7 @@ class FakeServer implements HttpClientAdapter {
     'role': role,
     'grants': grants,
     'adult_content': adultContent,
+    'agent': false,
   };
 
   @override
