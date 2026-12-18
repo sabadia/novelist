@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.4.0](https://github.com/sabadia/novelist/compare/v1.3.1...v1.4.0) (2026-12-18)
+
+
+### Features
+
+* **api:** agent tokens and the internal-agent boundary ([#394](https://github.com/sabadia/novelist/issues/394)) ([2f63e25](https://github.com/sabadia/novelist/commit/2f63e253680929ff2456fe544d12d590b903b4bb2b2b42355ea257b0c785c56d))
+* **api:** the agent workspace, for an outside LLM agent to do the roles itself ([#396](https://github.com/sabadia/novelist/issues/396)) ([156ee0f](https://github.com/sabadia/novelist/commit/156ee0f74848582e66773fdba22266cb4bc2a836e819919d7f8a905b20813474))
+* **mcp:** the MCP server, over standard input and output and at /mcp ([#398](https://github.com/sabadia/novelist/issues/398)) ([464447a](https://github.com/sabadia/novelist/commit/464447a5417cc3d5a76666326457ed0256891a4b04ecc72a6c04011a7ac1c1ff))
+
+
+### Bug Fixes
+
+* **memory:** an edit retracts a fact a later scene closed, and a re-stated fact stops where the next begins ([#401](https://github.com/sabadia/novelist/issues/401)) ([361f4ec](https://github.com/sabadia/novelist/commit/361f4ec042681bbb45279422017515ede30edec085763ddc237ae5c6b10db8cd))
+
+
+### Documentation
+
+* **integrations:** the novelist skill, a Claude Code plugin and setup for each agent ([#400](https://github.com/sabadia/novelist/issues/400)) ([5caf5d8](https://github.com/sabadia/novelist/commit/5caf5d8c725ffba618f6fd6fd359b5828f19cfabffce57ed82f0697bbb3be6f0))
+* mention the app in the package, site and module descriptions ([#387](https://github.com/sabadia/novelist/issues/387)) ([525cdb9](https://github.com/sabadia/novelist/commit/525cdb9d98f613073fb9f53849e9f63aca57f1dee39ba7f533cf280f4322a787))
+
 ## [1.3.1](https://github.com/sabadia/novelist/compare/v1.3.0...v1.3.1) (2026-12-17)
 
 
