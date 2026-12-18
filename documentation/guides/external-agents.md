@@ -192,9 +192,10 @@ commit it (a new revision clears its mark). If it is fine as it is, `impact dism
 
 The safety floor applies to an outside agent exactly as it does to Novelist's own: the word checks run on
 every text, and a text that breaks them is refused. If the server also has a safety **classifier**
-configured, an explicit novel cannot be written by an outside agent yet (`floor.classifier_unavailable`):
-the classifier is a metered model call that needs a job to be charged to, and a text is never published
-unchecked.
+configured, a commit to an explicit novel is checked by it too. That is a paid model call, charged to the
+novel and stopped by its spending cap, so a dry run (`check`) leaves it to the commit (the report says
+`classifier_on_commit`). A classifier that does not answer means nothing is saved
+(`floor.classifier_unavailable`): try again.
 
 ## Over HTTP
 

@@ -16,6 +16,8 @@ class _$Report extends Report {
   @override
   final int claimsFound;
   @override
+  final bool classifierOnCommit;
+  @override
   final BuiltList<String> draftProblems;
   @override
   final Task extract;
@@ -50,6 +52,7 @@ class _$Report extends Report {
       required this.blocking,
       required this.claimsDropped,
       required this.claimsFound,
+      required this.classifierOnCommit,
       required this.draftProblems,
       required this.extract,
       required this.floorCodes,
@@ -79,6 +82,7 @@ class _$Report extends Report {
         blocking == other.blocking &&
         claimsDropped == other.claimsDropped &&
         claimsFound == other.claimsFound &&
+        classifierOnCommit == other.classifierOnCommit &&
         draftProblems == other.draftProblems &&
         extract == other.extract &&
         floorCodes == other.floorCodes &&
@@ -101,6 +105,7 @@ class _$Report extends Report {
     _$hash = $jc(_$hash, blocking.hashCode);
     _$hash = $jc(_$hash, claimsDropped.hashCode);
     _$hash = $jc(_$hash, claimsFound.hashCode);
+    _$hash = $jc(_$hash, classifierOnCommit.hashCode);
     _$hash = $jc(_$hash, draftProblems.hashCode);
     _$hash = $jc(_$hash, extract.hashCode);
     _$hash = $jc(_$hash, floorCodes.hashCode);
@@ -125,6 +130,7 @@ class _$Report extends Report {
           ..add('blocking', blocking)
           ..add('claimsDropped', claimsDropped)
           ..add('claimsFound', claimsFound)
+          ..add('classifierOnCommit', classifierOnCommit)
           ..add('draftProblems', draftProblems)
           ..add('extract', extract)
           ..add('floorCodes', floorCodes)
@@ -163,6 +169,11 @@ class ReportBuilder implements Builder<Report, ReportBuilder> {
   int? _claimsFound;
   int? get claimsFound => _$this._claimsFound;
   set claimsFound(int? claimsFound) => _$this._claimsFound = claimsFound;
+
+  bool? _classifierOnCommit;
+  bool? get classifierOnCommit => _$this._classifierOnCommit;
+  set classifierOnCommit(bool? classifierOnCommit) =>
+      _$this._classifierOnCommit = classifierOnCommit;
 
   ListBuilder<String>? _draftProblems;
   ListBuilder<String> get draftProblems =>
@@ -233,6 +244,7 @@ class ReportBuilder implements Builder<Report, ReportBuilder> {
       _blocking = $v.blocking.toBuilder();
       _claimsDropped = $v.claimsDropped;
       _claimsFound = $v.claimsFound;
+      _classifierOnCommit = $v.classifierOnCommit;
       _draftProblems = $v.draftProblems.toBuilder();
       _extract = $v.extract.toBuilder();
       _floorCodes = $v.floorCodes.toBuilder();
@@ -275,6 +287,8 @@ class ReportBuilder implements Builder<Report, ReportBuilder> {
                 claimsDropped, r'Report', 'claimsDropped'),
             claimsFound: BuiltValueNullFieldError.checkNotNull(
                 claimsFound, r'Report', 'claimsFound'),
+            classifierOnCommit: BuiltValueNullFieldError.checkNotNull(
+                classifierOnCommit, r'Report', 'classifierOnCommit'),
             draftProblems: draftProblems.build(),
             extract: extract.build(),
             floorCodes: floorCodes.build(),

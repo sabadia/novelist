@@ -1,0 +1,34 @@
+schema_version: 1
+id: 01a2884c-f02d-7200-85c1-25117321fbc3
+status: draft
+created_at: '2026-12-18T08:37:53Z'
+updated_at: '2026-12-18T08:37:53Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: 'Let an outside agent write explicit novels on a server that has a safety classifier: the classifier checks its commits, charged to the novel and stopped by its cap, with no accounting job'
+constraints: []
+rejected:
+- option: 'A hidden accounting job per call: it would widen the job kind enum in the contract and show in job lists'
+  reason: ''
+assumptions: []
+falsifier: A commit to an explicit novel skips the classifier, a dry run calls it, a classifier that cannot answer lets the text through, or the call is not charged to the novel
+evidence: []
+links:
+- path: src/novelist/workflows/external.py
+  start_line: null
+  end_line: null
+- path: src/novelist/adapters/db/usage.py
+  start_line: null
+  end_line: null
+- path: tests/integration/test_api_agent.py
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

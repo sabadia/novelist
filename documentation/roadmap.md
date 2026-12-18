@@ -29,7 +29,7 @@ milestones. This page says where things stand; the issues are the source of trut
 | App quality | A screen-reader pass and a person judging the tab order; Bangla wording reviewed by a native reader; measured performance on a 300-chapter novel; the Android 48 px target size (buttons meet WCAG 2.2 AA's 24 px) |
 | Adult fiction | A live red-team of the safety floor against a model, a review page for the generated scenes, tuning the register check against real output (issue #326) |
 | Providers | A test request to a provider (opt-in, with its cost shown first), and a paired comparison of a Gemini tier (needs a paid Google key) |
-| Outside agents | An OAuth sign-in, so the web connectors of claude.ai and ChatGPT can connect (they need the server at a public HTTPS address); a safety classifier an outside agent can use for explicit novels (issue #397); a run against a real hosted embedding model |
+| Outside agents | An OAuth sign-in, so the web connectors of claude.ai and ChatGPT can connect (they need the server at a public HTTPS address); a run against a real hosted embedding model |
 | Signed apps | Developer ID and notarisation for macOS, a Windows code-signing certificate, TestFlight and the Play Store: these need paid accounts |
 
 ## Known limits today

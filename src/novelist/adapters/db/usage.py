@@ -16,9 +16,12 @@ class UsageLedger:
         self._sessions = sessions
 
     async def reserve(
-        self, novel_id: str, job_id: str, *, role: str, model: str, upper_usd: Decimal
+        self, novel_id: str, job_id: str | None, *, role: str, model: str, upper_usd: Decimal
     ) -> str:
-        """Commit the reservation before I/O. Caller supplies a worst-case cost for one attempt."""
+        """Commit the reservation before I/O. Caller supplies a worst-case cost for one attempt.
+
+        Without a job (an outside agent's safety check) only the novel's cap applies, and nothing
+        pauses: the call is refused."""
         amount = usd(upper_usd)
         attempt_id = new_id()
         blocked = False
@@ -29,15 +32,17 @@ class UsageLedger:
             )
             if novel is None:
                 raise NotFoundError("Novel not found.")
-            job = await session.scalar(
-                select(JobRow)
-                .where(JobRow.id == job_id, JobRow.novel_id == novel_id)
-                .with_for_update()
-            )
-            if job is None:
-                raise NotFoundError("Job not found in novel.")
-            if job.status not in {"queued", "running", PAUSED_FOR_BUDGET}:
-                raise ValueError("Job cannot reserve model spend in its current state.")
+            job = None
+            if job_id is not None:
+                job = await session.scalar(
+                    select(JobRow)
+                    .where(JobRow.id == job_id, JobRow.novel_id == novel_id)
+                    .with_for_update()
+                )
+                if job is None:
+                    raise NotFoundError("Job not found in novel.")
+                if job.status not in {"queued", "running", PAUSED_FOR_BUDGET}:
+                    raise ValueError("Job cannot reserve model spend in its current state.")
             cost = func.coalesce(UsageEntryRow.usd_settled, UsageEntryRow.usd_reserved)
             novel_total, job_total = (
                 await session.execute(
@@ -47,13 +52,15 @@ class UsageLedger:
                     ).where(UsageEntryRow.novel_id == novel_id)
                 )
             ).one()
-            blocked = (
-                (novel.usd_budget is not None and novel_total + amount > novel.usd_budget)
-                or (job.usd_budget is not None and job_total + amount > job.usd_budget)
-                or job.status == PAUSED_FOR_BUDGET
-            )
+            blocked = novel.usd_budget is not None and novel_total + amount > novel.usd_budget
+            if job is not None:
+                blocked = (
+                    blocked
+                    or (job.usd_budget is not None and job_total + amount > job.usd_budget)
+                    or job.status == PAUSED_FOR_BUDGET
+                )
             if blocked:
-                if job.status != PAUSED_FOR_BUDGET:
+                if job is not None and job.status != PAUSED_FOR_BUDGET:
                     job.status = PAUSED_FOR_BUDGET
                     session.add(JobEventRow(job_id=job_id, type=PAUSED_FOR_BUDGET))
             else:

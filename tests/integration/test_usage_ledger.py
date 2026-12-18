@@ -103,3 +103,21 @@ async def test_jobs_cannot_charge_another_novel_or_reserve_invalid_amounts(sessi
     for amount in ("NaN", "Infinity", "-0.005"):
         with pytest.raises(ValueError, match="USD amount"):
             await reserve(ledger, novel, job, amount)
+
+
+async def test_a_call_with_no_job_is_charged_to_the_novel_and_stopped_by_its_cap(sessions) -> None:
+    """An outside agent's safety check has no job: the novel's cap alone applies; no job pauses."""
+    novel, job, _ = await seed(sessions, novel_cap="1", job_cap="0.40")
+    ledger = UsageLedger(sessions)
+    attempt = await ledger.reserve(
+        novel, None, role="classifier", model="test", upper_usd=Decimal("0.60")
+    )
+    async with sessions() as session:
+        row = await session.get(UsageEntryRow, attempt)
+        assert row is not None and row.job_id is None and row.usd_reserved == Decimal("0.60")
+    with pytest.raises(BudgetExceededError):  # 0.60 + 0.50 passes the novel's cap of 1
+        await ledger.reserve(
+            novel, None, role="classifier", model="test", upper_usd=Decimal("0.50")
+        )
+    async with sessions() as session:
+        assert (await session.scalar(select(JobRow.status).where(JobRow.id == job))) == "running"

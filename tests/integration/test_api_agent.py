@@ -7,6 +7,7 @@ runs anywhere, and the server checks everything the agent sends.
 import httpx2
 import pytest
 
+from novelist.adapters.db.repositories import SqlUnitOfWork
 from novelist.api.app import create_app
 from novelist.domain.jobs import JobKind
 from tests.integration.test_agent_boundary import make_token
@@ -337,28 +338,121 @@ async def test_the_floor_applies_to_an_agent_writing_an_explicit_novel(engine, s
         assert plain.status_code == 404  # nothing was written
 
 
-async def test_a_classifier_the_server_has_is_refused_for_agents_not_skipped() -> None:
-    from novelist.agents.runner import UnconfiguredRunner
-    from novelist.domain.content import ContentProfile, Genre, Rating
-    from novelist.domain.manuscript import Novel
-    from novelist.workflows.external import ClassifierForAgentsError, agent_services
-    from novelist.workflows.services import Services
+class FakeClassifier:
+    """What the server's safety classifier does: it answers with floor codes, and it is asked with
+    no job, because an outside agent's call is charged to the novel."""
 
-    class Classifier:
-        async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]:
-            return ()
+    def __init__(self, codes: tuple[str, ...] = (), fail: bool = False) -> None:
+        self.codes, self.fail = codes, fail
+        self.calls: list[tuple[str, str | None]] = []
 
-    def no_unit_of_work():
-        raise AssertionError("not used")
+    async def classify(self, text: str, *, novel_id: str, job_id: str | None) -> tuple[str, ...]:
+        from novelist.application.ports import SafetyClassifierError
 
-    services = Services(uow=no_unit_of_work, runner=UnconfiguredRunner(), classifier=Classifier())
-    plain = Novel(id="n", title="T", language="en")
-    explicit = Novel(
-        id="n",
-        title="T",
-        language="en",
-        content=ContentProfile(genre=Genre.EROTICA, rating=Rating.EXPLICIT),
-    )
-    assert agent_services(services, plain).classifier is None
-    with pytest.raises(ClassifierForAgentsError):
-        agent_services(services, explicit)
+        self.calls.append((novel_id, job_id))
+        if self.fail:
+            raise SafetyClassifierError("no verdict")
+        return self.codes
+
+
+class Live:
+    """Stands in for the saved model configuration: the server's services with a classifier."""
+
+    def __init__(self, classifier: FakeClassifier, sessions) -> None:
+        from dataclasses import replace
+
+        from novelist.agents.runner import UnconfiguredRunner
+        from novelist.workflows.services import Services
+
+        self._services = Services(
+            uow=lambda: SqlUnitOfWork(sessions), runner=UnconfiguredRunner(), classifier=classifier
+        )
+        self._replace = replace
+
+    async def current(self):
+        return self._services
+
+
+async def explicit_scene(client, agent):
+    novel = (
+        await client.post(
+            "/v1/novels",
+            json={
+                "title": "T",
+                "language": "en",
+                "content": {"genre": "erotica", "rating": "explicit", "lanes": ["swap"]},
+            },
+            headers=agent,
+        )
+    ).json()["id"]
+    chapter = (
+        await client.post(f"/v1/novels/{novel}/chapters", json={"title": "One"}, headers=agent)
+    ).json()["id"]
+    scene = (
+        await client.post(
+            f"/v1/novels/{novel}/chapters/{chapter}/scenes", json={"brief": "x"}, headers=agent
+        )
+    ).json()["id"]
+    return novel, scene
+
+
+async def with_classifier(engine, sessions, classifier):
+    from novelist.config import Settings
+
+    app = create_app(Settings(adult_content=True), engine=engine)
+    app.state.agent_live = Live(classifier, sessions)
+    transport = httpx2.ASGITransport(app=app, raise_app_exceptions=False)
+    client = httpx2.AsyncClient(transport=transport, base_url="http://test")
+    agent, _ = await make_token(sessions, agent=True, adult=True)
+    return client, agent
+
+
+PLAIN = " ".join(["Mara carried the lamp up the stair and counted the ropes by the quay."] * 40)
+
+
+async def test_the_safety_classifier_checks_an_agents_commit_and_is_charged_to_the_novel(
+    engine, sessions
+) -> None:
+    classifier = FakeClassifier()
+    client, agent = await with_classifier(engine, sessions, classifier)
+    async with client:
+        novel, scene = await explicit_scene(client, agent)
+        url = f"/v1/novels/{novel}/scenes/{scene}/agent"
+        checked = await client.post(f"{url}/check", json={"prose": PLAIN}, headers=agent)
+        assert checked.json()["classifier_on_commit"] is True
+        assert classifier.calls == []  # a dry run costs no model call
+        done = await client.post(
+            f"{url}/commit", json={"prose": PLAIN}, headers={**agent, "If-Match": '"none"'}
+        )
+        assert done.status_code == 200, done.text
+        assert classifier.calls == [(novel, None)]  # asked once, for the novel, with no job
+
+
+async def test_a_text_the_classifier_refuses_is_not_saved(engine, sessions) -> None:
+    client, agent = await with_classifier(engine, sessions, FakeClassifier(("floor.minor",)))
+    async with client:
+        novel, scene = await explicit_scene(client, agent)
+        refused = await client.post(
+            f"/v1/novels/{novel}/scenes/{scene}/agent/commit",
+            json={"prose": PLAIN},
+            headers={**agent, "If-Match": '"none"'},
+        )
+        assert refused.status_code == 422
+        assert refused.json()["floor_codes"] == ["floor.minor"]
+        text = await client.get(f"/v1/novels/{novel}/scenes/{scene}/text", headers=agent)
+        assert text.status_code == 404
+
+
+async def test_a_classifier_that_cannot_answer_fails_closed(engine, sessions) -> None:
+    client, agent = await with_classifier(engine, sessions, FakeClassifier(fail=True))
+    async with client:
+        novel, scene = await explicit_scene(client, agent)
+        refused = await client.post(
+            f"/v1/novels/{novel}/scenes/{scene}/agent/commit",
+            json={"prose": PLAIN},
+            headers={**agent, "If-Match": '"none"'},
+        )
+        assert refused.status_code == 409
+        assert refused.json()["code"] == "floor.classifier_unavailable"
+        text = await client.get(f"/v1/novels/{novel}/scenes/{scene}/text", headers=agent)
+        assert text.status_code == 404

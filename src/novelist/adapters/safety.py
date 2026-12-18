@@ -73,7 +73,7 @@ class PromptClassifier:
             capabilities=[private_errors(), private_instrumentation()],
         )
 
-    async def classify(self, text: str, *, novel_id: str, job_id: str) -> tuple[str, ...]:
+    async def classify(self, text: str, *, novel_id: str, job_id: str | None) -> tuple[str, ...]:
         prompt = f"<text>\n{text}\n</text>\n\nFill in the verdict for the text above."
         try:
             with spend_scope(novel_id, job_id):

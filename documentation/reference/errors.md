@@ -72,7 +72,7 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `floor.age_missing` | An explicit novel's bible gives a character no age. Also the job's own `error_code` when the bible is refused for it |
 | `floor.bestiality` | The text has sex with an animal |
 | `floor.real_person` | The text puts a real, identifiable person in a sexual situation |
-| `floor.classifier_unavailable` | A `[classifier]` is configured and did not answer. The floor fails closed: nothing is committed. With no classifier configured this never happens. Also answered to an outside agent that writes an explicit novel on a server that has a classifier, which it cannot use yet |
+| `floor.classifier_unavailable` | A `[classifier]` is configured and did not answer. The floor fails closed: nothing is committed. With no classifier configured this never happens. An outside agent's commit gets it too (`409`) |
 | `agent.submission_refused` | 422 | An outside agent's commit failed the draft guard or the floor, or has more unresolved problems than `accept_unresolved`. Carries `draft_problems`, `floor_codes`, `unresolved` and `accept_unresolved`, never the text | |
 | `agent.invalid_outline` | 409 | An outside agent's outline gave a chapter a different number of `scene_heat` levels than scenes | |
 | `agent.already_there` | 409 | The novel has a bible (or chapters) already, so the agent's bible (or outline) was not stored | |

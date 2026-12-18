@@ -4029,6 +4029,11 @@
             "title": "Claims Found",
             "type": "integer"
           },
+          "classifier_on_commit": {
+            "description": "The server also checks explicit text with a safety classifier. A dry run leaves it to the commit, so a text that passes here can still be refused there.",
+            "title": "Classifier On Commit",
+            "type": "boolean"
+          },
           "draft_problems": {
             "items": {
               "type": "string"
@@ -4124,6 +4129,7 @@
           "reviews",
           "suspicion_review",
           "repair",
+          "classifier_on_commit",
           "ready"
         ],
         "title": "Report",
