@@ -13,7 +13,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict
 
-from novelist.agents.roles import Draft, Extraction, Review, ScenePlan
+from novelist.agents.roles import Draft, Extraction, Finding, Review, ScenePlan
 from novelist.application.ports import NotFoundError, UnitOfWork
 from novelist.application.routing import Role
 from novelist.application.telemetry import span
@@ -44,7 +44,13 @@ from novelist.domain.validation import (
     ViolationCode,
     validate_scene,
 )
-from novelist.memory.context import Budget, SceneContextInputs, Summary, build_scene_context
+from novelist.memory.context import (
+    Budget,
+    BuiltContext,
+    SceneContextInputs,
+    Summary,
+    build_scene_context,
+)
 from novelist.memory.context import Passage as ContextPassage
 from novelist.memory.indexing import embed_pending, passages_for_revision
 from novelist.memory.retrieval import RecallRequest, Retriever
@@ -288,6 +294,70 @@ SUSPICIONS = frozenset(
 MAX_FACTS = 80
 
 
+def suspicion_lines(inputs: SceneInputs, suspected: Sequence[Violation]) -> list[str]:
+    """One line per suspicion, for the narrow question that confirms or dismisses it."""
+    by_id = {a.id: a for a in inputs.canon}
+    lines = []
+    for v in suspected:
+        canon_fact = next((by_id[i] for i in v.assertion_ids if i in by_id), None)
+        if canon_fact is None:
+            continue
+        who = inputs.entities.get(v.character or "", "")
+        if v.code is ViolationCode.KNOWLEDGE_LEAK:
+            knowers = ", ".join(inputs.entities.get(k, k) for k in canon_fact.known_to or ())
+            lines.append(
+                f"{who} does not know that {_render(canon_fact, inputs.entities)} (only "
+                f"{knowers or 'nobody'} know it); suspected of stating or acting on it"
+            )
+        elif v.code is ViolationCode.CHARACTER_DEAD:
+            lines.append(
+                f"{who} is dead ({_render(canon_fact, inputs.entities)}); suspected of "
+                "appearing in the scene"
+            )
+        else:
+            lines.append(f"{_render(canon_fact, inputs.entities)}; suspected of {who} using it")
+    return lines
+
+
+def validation_prompts(inputs: SceneInputs, text: str, ids: Sequence[str]) -> list[str]:
+    """What the validator is asked about a scene's text: an open question about the canon of the
+    characters on stage and of anything else the scene names, and, when the text names a body part
+    that is out of action, a narrow question per sentence. The scene loop sends them to its
+    validator; an outside agent (ADR 0013) answers them itself."""
+    language = inputs.novel.language
+    watched = _watched_injuries(inputs, ids)
+    focus = {*ids, *_named_ids(inputs, f"{inputs.scene.brief}\n{text}")}
+    holding = [
+        a
+        for a in inputs.canon
+        if a.holds_at(entering(inputs.scene.ordinal))
+        and (a.subject in focus or a.kind.value == "rule")
+    ]
+    hard = [a for a in holding if a.predicate in HARD_PREDICATES or a.kind.value == "rule"]
+    facts = [_render(a, inputs.entities) for a in holding if a not in hard]
+    asked = [
+        prompts.validate(
+            text,
+            facts[:MAX_FACTS],
+            language,
+            constraints=[_render(a, inputs.entities) for a in hard],
+        )
+    ]
+    mentions = injury_mentions(text, watched)
+    if mentions:
+        # A narrow question per sentence: the open-ended check above does not catch these.
+        asked.append(
+            prompts.injury_check(
+                [
+                    (inputs.entities.get(m.character, ""), m.part, m.condition, m.sentence)
+                    for m in mentions
+                ],
+                language,
+            )
+        )
+    return asked
+
+
 async def _check(
     services: Services,
     inputs: SceneInputs,
@@ -332,46 +402,18 @@ async def _check(
     violations = list(validate_scene(inputs.canon, delta))
     review: Review | None = None
     if services.config.llm_validation:
-        focus = {*ids, *_named_ids(inputs, f"{inputs.scene.brief}\n{text}")}
-        holding = [
-            a
-            for a in inputs.canon
-            if a.holds_at(entering(inputs.scene.ordinal))
-            and (a.subject in focus or a.kind.value == "rule")
-        ]
-        hard = [a for a in holding if a.predicate in HARD_PREDICATES or a.kind.value == "rule"]
-        facts = [_render(a, inputs.entities) for a in holding if a not in hard]
-        mentions = injury_mentions(text, watched)
-        review = await services.runner.run_as(
-            Review,
-            Role.VALIDATOR,
-            language,
-            prompts.validate(
-                text,
-                facts[:MAX_FACTS],
-                language,
-                constraints=[_render(a, inputs.entities) for a in hard],
-            ),
-            novel_id=novel_id,
-            job_id=job_id,
-        )
-        if mentions:
-            # A narrow question per sentence: the open-ended check above does not catch these.
+        findings: list[Finding] = []
+        for question in validation_prompts(inputs, text, ids):
             asked = await services.runner.run_as(
                 Review,
                 Role.VALIDATOR,
                 language,
-                prompts.injury_check(
-                    [
-                        (inputs.entities.get(m.character, ""), m.part, m.condition, m.sentence)
-                        for m in mentions
-                    ],
-                    language,
-                ),
+                question,
                 novel_id=novel_id,
                 job_id=job_id,
             )
-            review = Review(findings=[*review.findings, *asked.findings])
+            findings.extend(asked.findings)
+        review = Review(findings=findings)
     advisory = [v for v in violations if v.code in ADVISORY]
     blocking = [v for v in violations if v.code not in ADVISORY]
     suspected = [v for v in blocking if v.code in SUSPICIONS]
@@ -381,26 +423,7 @@ async def _check(
         # chair, a remembered instruction) as on stage. Treat each as a suspicion, and let a narrow
         # question decide whether the scene really shows it. A confirmed one comes back as a
         # finding with its repair.
-        by_id = {a.id: a for a in inputs.canon}
-        lines = []
-        for v in suspected:
-            canon_fact = next((by_id[i] for i in v.assertion_ids if i in by_id), None)
-            if canon_fact is None:
-                continue
-            who = inputs.entities.get(v.character or "", "")
-            if v.code is ViolationCode.KNOWLEDGE_LEAK:
-                knowers = ", ".join(inputs.entities.get(k, k) for k in canon_fact.known_to or ())
-                lines.append(
-                    f"{who} does not know that {_render(canon_fact, inputs.entities)} (only "
-                    f"{knowers or 'nobody'} know it); suspected of stating or acting on it"
-                )
-            elif v.code is ViolationCode.CHARACTER_DEAD:
-                lines.append(
-                    f"{who} is dead ({_render(canon_fact, inputs.entities)}); suspected of "
-                    "appearing in the scene"
-                )
-            else:
-                lines.append(f"{_render(canon_fact, inputs.entities)}; suspected of {who} using it")
+        lines = suspicion_lines(inputs, suspected)
         if lines:
             asked = await services.runner.run_as(
                 Review,
@@ -499,6 +522,36 @@ async def refine(
             text = revised.prose  # a repair that is not a scene, or breaks the floor, is dropped
 
 
+def plan_and_context(
+    inputs: SceneInputs, plan: ScenePlan, context_tokens: int
+) -> tuple[str, list[str], BuiltContext]:
+    """The scene plan as text, the characters on stage, and the context built within the budget.
+
+    The scene loop and an outside agent (ADR 0013) both ask for exactly this."""
+    plan_text = prompts.render_plan(plan)
+    ids = on_stage(inputs, f"{inputs.scene.brief}\n{plan_text}")
+    context = build_scene_context(
+        SceneContextInputs(
+            premise=inputs.novel.premise,
+            style_guide=inputs.novel.style_guide,
+            world_rules=inputs.novel.world_rules,
+            ordinal=inputs.scene.ordinal,
+            plan=plan_text,
+            on_stage=tuple(ids),
+            pov=next(iter(on_stage(inputs, plan.pov)), None),
+            canon=inputs.canon,
+            names=inputs.entities,
+            recalled=inputs.recalled,
+            summaries=tuple(
+                Summary(level="chapter", label="Earlier", text=s) for s in inputs.summaries
+            ),
+            previous_scene_tail=inputs.previous_tail,
+        ),
+        Budget(total_tokens=context_tokens),
+    )
+    return plan_text, ids, context
+
+
 async def draft_scene(
     services: Services, inputs: SceneInputs, job_id: str
 ) -> tuple[str, list[str]]:
@@ -521,27 +574,7 @@ async def draft_scene(
         job_id=job_id,
         addendum=genre.addendum(services, inputs.novel, Role.PLANNER),
     )
-    plan_text = prompts.render_plan(plan)
-    ids = on_stage(inputs, f"{inputs.scene.brief}\n{plan_text}")
-    context = build_scene_context(
-        SceneContextInputs(
-            premise=inputs.novel.premise,
-            style_guide=inputs.novel.style_guide,
-            world_rules=inputs.novel.world_rules,
-            ordinal=inputs.scene.ordinal,
-            plan=plan_text,
-            on_stage=tuple(ids),
-            pov=next(iter(on_stage(inputs, plan.pov)), None),
-            canon=inputs.canon,
-            names=inputs.entities,
-            recalled=inputs.recalled,
-            summaries=tuple(
-                Summary(level="chapter", label="Earlier", text=s) for s in inputs.summaries
-            ),
-            previous_scene_tail=inputs.previous_tail,
-        ),
-        Budget(total_tokens=cfg.context_tokens),
-    )
+    plan_text, ids, context = plan_and_context(inputs, plan, cfg.context_tokens)
     problems: list[str] = []
     refused: tuple[str, ...] = ()  # the floor codes of the last draft, never its text
     for _ in range(cfg.draft_attempts):

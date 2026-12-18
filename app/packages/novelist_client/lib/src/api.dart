@@ -10,6 +10,7 @@ import 'package:novelist_client/src/auth/basic_auth.dart';
 import 'package:novelist_client/src/auth/bearer_auth.dart';
 import 'package:novelist_client/src/auth/oauth.dart';
 import 'package:novelist_client/src/api/admin_api.dart';
+import 'package:novelist_client/src/api/agent_api.dart';
 import 'package:novelist_client/src/api/bible_api.dart';
 import 'package:novelist_client/src/api/branches_api.dart';
 import 'package:novelist_client/src/api/canon_api.dart';
@@ -123,6 +124,12 @@ class NovelistClient {
   /// by doing that all interceptors will not be executed
   AdminApi getAdminApi() {
     return AdminApi(dio, serializers);
+  }
+
+  /// Get AgentApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AgentApi getAgentApi() {
+    return AgentApi(dio, serializers);
   }
 
   /// Get BibleApi instance, base route and serializer can be overridden by a given but be careful,

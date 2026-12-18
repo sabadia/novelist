@@ -11,6 +11,7 @@ nav = [
   "install.md",
   { "Guides" = [
     "guides/writing-a-novel.md",
+    "guides/external-agents.md",
     "guides/app.md",
     "guides/access.md",
     "guides/command-line.md",

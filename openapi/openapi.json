@@ -42,6 +42,30 @@
         "title": "AppCompatibility",
         "type": "object"
       },
+      "Appearance": {
+        "description": "A character in the scene. ``present`` means on stage; a mention is only remembered.",
+        "properties": {
+          "arrives": {
+            "default": false,
+            "title": "Arrives",
+            "type": "boolean"
+          },
+          "character": {
+            "title": "Character",
+            "type": "string"
+          },
+          "present": {
+            "default": true,
+            "title": "Present",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "character"
+        ],
+        "title": "Appearance",
+        "type": "object"
+      },
       "Approval": {
         "properties": {
           "approved": {
@@ -439,6 +463,20 @@
         "title": "Author",
         "type": "string"
       },
+      "BibleStored": {
+        "properties": {
+          "facts": {
+            "description": "Author facts recorded in canon.",
+            "title": "Facts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "facts"
+        ],
+        "title": "BibleStored",
+        "type": "object"
+      },
       "BranchCreate": {
         "properties": {
           "at_scene": {
@@ -666,6 +704,53 @@
         "title": "ChapterCreate",
         "type": "object"
       },
+      "ChapterOutline": {
+        "additionalProperties": false,
+        "properties": {
+          "scene_heat": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 4.0,
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene Heat"
+          },
+          "scenes": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Scenes",
+            "type": "array"
+          },
+          "summary": {
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "scenes"
+        ],
+        "title": "ChapterOutline",
+        "type": "object"
+      },
       "ChapterPatch": {
         "properties": {
           "outline": {
@@ -746,6 +831,114 @@
           "scenes"
         ],
         "title": "ChapterView",
+        "type": "object"
+      },
+      "CharacterSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "maximum": 130.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "aliases": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "description": {
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "CharacterSpec",
+        "type": "object"
+      },
+      "Claim": {
+        "additionalProperties": false,
+        "description": "One fact the draft establishes, with the exact words that show it.\n\n``quote`` is copied from the draft; the program finds its position, so the model never has to\ncount characters. ``subject`` and ``object_entity`` are entity ids from the supplied table.",
+        "properties": {
+          "known_to": {
+            "anyOf": [
+              {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known To"
+          },
+          "object_entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Entity"
+          },
+          "object_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Value"
+          },
+          "predicate": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Predicate",
+            "type": "string"
+          },
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "subject": {
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "predicate",
+          "quote"
+        ],
+        "title": "Claim",
         "type": "object"
       },
       "CloseBody": {
@@ -889,6 +1082,112 @@
         "title": "DiffView",
         "type": "object"
       },
+      "Disclosure": {
+        "description": "A character states, or acts on, a fact that canon already holds.",
+        "properties": {
+          "assertion_id": {
+            "title": "Assertion Id",
+            "type": "string"
+          },
+          "character": {
+            "title": "Character",
+            "type": "string"
+          },
+          "learned_here": {
+            "default": false,
+            "title": "Learned Here",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "character",
+          "assertion_id"
+        ],
+        "title": "Disclosure",
+        "type": "object"
+      },
+      "DraftPacket": {
+        "properties": {
+          "addendum": {
+            "title": "Addendum",
+            "type": "string"
+          },
+          "context_body": {
+            "title": "Context Body",
+            "type": "string"
+          },
+          "context_prefix": {
+            "description": "The novel's stable foundation.",
+            "title": "Context Prefix",
+            "type": "string"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/Task",
+            "description": "The novelist's task. Answer with the scene's prose."
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityRef"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "heat": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          },
+          "on_stage": {
+            "description": "Entity ids of the characters on stage.",
+            "items": {
+              "type": "string"
+            },
+            "title": "On Stage",
+            "type": "array"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "words": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan",
+          "on_stage",
+          "context_prefix",
+          "context_body",
+          "manifest",
+          "draft",
+          "words",
+          "heat",
+          "addendum",
+          "entities"
+        ],
+        "title": "DraftPacket",
+        "type": "object"
+      },
       "EmbeddingEntry": {
         "additionalProperties": false,
         "properties": {
@@ -1017,6 +1316,36 @@
           }
         },
         "title": "EntityPatch",
+        "type": "object"
+      },
+      "EntityRef": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntityKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "aliases"
+        ],
+        "title": "EntityRef",
         "type": "object"
       },
       "EntityView": {
@@ -1271,6 +1600,82 @@
           "expired"
         ],
         "title": "ExportView",
+        "type": "object"
+      },
+      "FactSpec": {
+        "additionalProperties": false,
+        "description": "A hard fact the story must keep, such as an injury or a secret, in the validators' terms.\n\n``subject`` and ``known_to`` are character or place names from the same bible. A fact with no\n``known_to`` is known to everyone; a secret lists who knows it. An injury has the predicate\n``injury`` and a value like ``right_hand:lost``.",
+        "properties": {
+          "known_to": {
+            "anyOf": [
+              {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known To"
+          },
+          "predicate": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Predicate",
+            "type": "string"
+          },
+          "subject": {
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          },
+          "value": {
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "predicate",
+          "value"
+        ],
+        "title": "FactSpec",
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "contradicts": {
+            "default": true,
+            "description": "false if the evidence is consistent with canon",
+            "title": "Contradicts",
+            "type": "boolean"
+          },
+          "evidence": {
+            "minLength": 1,
+            "title": "Evidence",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "repair": {
+            "minLength": 1,
+            "title": "Repair",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence",
+          "reason",
+          "repair"
+        ],
+        "title": "Finding",
         "type": "object"
       },
       "Form": {
@@ -1831,6 +2236,94 @@
         "title": "Lane",
         "type": "string"
       },
+      "Manifest": {
+        "properties": {
+          "budget_tokens": {
+            "title": "Budget Tokens",
+            "type": "integer"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "prefix_digest": {
+            "title": "Prefix Digest",
+            "type": "string"
+          },
+          "prefix_tokens": {
+            "title": "Prefix Tokens",
+            "type": "integer"
+          },
+          "used_tokens": {
+            "title": "Used Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "budget_tokens",
+          "used_tokens",
+          "prefix_tokens",
+          "prefix_digest",
+          "digest",
+          "entries"
+        ],
+        "title": "Manifest",
+        "type": "object"
+      },
+      "ManifestEntry": {
+        "description": "What happened to one packet. No prose.",
+        "properties": {
+          "items_available": {
+            "title": "Items Available",
+            "type": "integer"
+          },
+          "items_included": {
+            "title": "Items Included",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "included",
+              "trimmed",
+              "omitted"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "packet": {
+            "title": "Packet",
+            "type": "string"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "packet",
+          "tokens",
+          "items_included",
+          "items_available",
+          "outcome"
+        ],
+        "title": "ManifestEntry",
+        "type": "object"
+      },
       "Me": {
         "properties": {
           "adult_content": {
@@ -2344,6 +2837,38 @@
         "title": "Outline",
         "type": "object"
       },
+      "OutlineStored": {
+        "properties": {
+          "scenes": {
+            "title": "Scenes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenes"
+        ],
+        "title": "OutlineStored",
+        "type": "object"
+      },
+      "OutlineSubmission": {
+        "additionalProperties": false,
+        "description": "The outliner's answer. Named apart from the outline the API returns.",
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOutline"
+            },
+            "minItems": 1,
+            "title": "Chapters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chapters"
+        ],
+        "title": "OutlineSubmission",
+        "type": "object"
+      },
       "Page_AuditView_": {
         "properties": {
           "items": {
@@ -2630,6 +3155,76 @@
           "code"
         ],
         "title": "PairingRedeem",
+        "type": "object"
+      },
+      "PlaceSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "PlaceSpec",
+        "type": "object"
+      },
+      "Playbook": {
+        "properties": {
+          "addendum": {
+            "description": "Craft guidance for this novel's genre; may be empty.",
+            "title": "Addendum",
+            "type": "string"
+          },
+          "instructions": {
+            "description": "What the role is told, in the novel's language.",
+            "title": "Instructions",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "output_schema": {
+            "additionalProperties": true,
+            "description": "The JSON Schema of the role's answer.",
+            "title": "Output Schema",
+            "type": "object"
+          },
+          "role": {
+            "$ref": "#/components/schemas/novelist__application__routing__Role"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The task text for the roles that need nothing but the novel; the scene roles get theirs from the scene endpoints.",
+            "title": "Task"
+          }
+        },
+        "required": [
+          "role",
+          "language",
+          "instructions",
+          "addendum",
+          "task",
+          "output_schema"
+        ],
+        "title": "Playbook",
         "type": "object"
       },
       "Problem": {
@@ -2919,6 +3514,60 @@
         "title": "ProviderView",
         "type": "object"
       },
+      "Published": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "claims": {
+            "title": "Claims",
+            "type": "integer"
+          },
+          "marked": {
+            "title": "Marked",
+            "type": "integer"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "retracted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Retracted",
+            "type": "array"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scene_id",
+          "ordinal",
+          "revision_id",
+          "words",
+          "claims",
+          "retracted",
+          "added",
+          "marked"
+        ],
+        "title": "Published",
+        "type": "object"
+      },
       "Rating": {
         "enum": [
           "general",
@@ -2977,6 +3626,109 @@
           "predicate"
         ],
         "title": "ReasonView",
+        "type": "object"
+      },
+      "RecalledPassage": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "revision_id",
+          "ordinal",
+          "start",
+          "end",
+          "text",
+          "score",
+          "channels"
+        ],
+        "title": "RecalledPassage",
+        "type": "object"
+      },
+      "RepairBrief": {
+        "properties": {
+          "changes": {
+            "description": "What changed: what holds now, what no longer does.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "head_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Revision Id"
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Task"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The editor's task; answer with the full scene."
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "stale": {
+            "description": "An edit elsewhere left this scene out of step with canon.",
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scene_id",
+          "stale",
+          "head_revision_id",
+          "changes",
+          "repair"
+        ],
+        "title": "RepairBrief",
         "type": "object"
       },
       "RepairDetail": {
@@ -3218,6 +3970,132 @@
         "title": "RepairView",
         "type": "object"
       },
+      "Report": {
+        "description": "What the server found, and what to do next. ``ready`` means a commit would be accepted.",
+        "properties": {
+          "advisory": {
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "title": "Advisory",
+            "type": "array"
+          },
+          "blocking": {
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "title": "Blocking",
+            "type": "array"
+          },
+          "claims_dropped": {
+            "description": "Claims whose quote is not in the text, or that name an unknown entity.",
+            "title": "Claims Dropped",
+            "type": "integer"
+          },
+          "claims_found": {
+            "title": "Claims Found",
+            "type": "integer"
+          },
+          "draft_problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Draft Problems",
+            "type": "array"
+          },
+          "extract": {
+            "$ref": "#/components/schemas/Task"
+          },
+          "floor_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Floor Codes",
+            "type": "array"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "reading": {
+            "description": "True when the scene's current text is being read.",
+            "title": "Reading",
+            "type": "boolean"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Task"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          },
+          "suspicion_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Task"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unresolved": {
+            "description": "Blocking violations plus contradicting findings.",
+            "title": "Unresolved",
+            "type": "integer"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scene_id",
+          "ordinal",
+          "reading",
+          "words",
+          "draft_problems",
+          "floor_codes",
+          "claims_found",
+          "claims_dropped",
+          "blocking",
+          "advisory",
+          "unresolved",
+          "problems",
+          "extract",
+          "reviews",
+          "suspicion_review",
+          "repair",
+          "ready"
+        ],
+        "title": "Report",
+        "type": "object"
+      },
       "Resolve": {
         "properties": {
           "at": {
@@ -3429,6 +4307,98 @@
         "title": "RoleUsageView",
         "type": "object"
       },
+      "SceneBrief": {
+        "properties": {
+          "addendum": {
+            "title": "Addendum",
+            "type": "string"
+          },
+          "chapter_outline": {
+            "title": "Chapter Outline",
+            "type": "string"
+          },
+          "chapter_title": {
+            "title": "Chapter Title",
+            "type": "string"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityRef"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "has_prose": {
+            "title": "Has Prose",
+            "type": "boolean"
+          },
+          "head_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Send as If-Match when you write the scene.",
+            "title": "Head Revision Id"
+          },
+          "heat": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Task",
+            "description": "The planner's task. Answer with a ScenePlan."
+          },
+          "plan_schema": {
+            "additionalProperties": true,
+            "title": "Plan Schema",
+            "type": "object"
+          },
+          "scene_brief": {
+            "title": "Scene Brief",
+            "type": "string"
+          },
+          "scene_id": {
+            "title": "Scene Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene_id",
+          "ordinal",
+          "language",
+          "chapter_title",
+          "chapter_outline",
+          "scene_brief",
+          "heat",
+          "head_revision_id",
+          "has_prose",
+          "entities",
+          "plan",
+          "plan_schema",
+          "addendum"
+        ],
+        "title": "SceneBrief",
+        "type": "object"
+      },
       "SceneCreate": {
         "properties": {
           "brief": {
@@ -3453,6 +4423,72 @@
           }
         },
         "title": "SceneCreate",
+        "type": "object"
+      },
+      "SceneDelta": {
+        "description": "What a draft says happened, in the form the validators check.",
+        "properties": {
+          "appearances": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Appearance"
+            },
+            "title": "Appearances",
+            "type": "array"
+          },
+          "disclosures": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Disclosure"
+            },
+            "title": "Disclosures",
+            "type": "array"
+          },
+          "flashback": {
+            "default": false,
+            "title": "Flashback",
+            "type": "boolean"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "ordinal": {
+            "minimum": 0.0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "story_time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story Time"
+          },
+          "uses": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Use"
+            },
+            "title": "Uses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "title": "SceneDelta",
         "type": "object"
       },
       "ScenePatch": {
@@ -3485,6 +4521,37 @@
           }
         },
         "title": "ScenePatch",
+        "type": "object"
+      },
+      "ScenePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "beats": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Beats",
+            "type": "array"
+          },
+          "goal": {
+            "minLength": 1,
+            "title": "Goal",
+            "type": "string"
+          },
+          "pov": {
+            "minLength": 1,
+            "title": "Pov",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "pov",
+          "beats"
+        ],
+        "title": "ScenePlan",
         "type": "object"
       },
       "SceneSummary": {
@@ -3835,6 +4902,188 @@
         "title": "Status",
         "type": "object"
       },
+      "StoryBible": {
+        "additionalProperties": false,
+        "properties": {
+          "arcs": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Arcs",
+            "type": "array"
+          },
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterSpec"
+            },
+            "minItems": 1,
+            "title": "Characters",
+            "type": "array"
+          },
+          "facts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FactSpec"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceSpec"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "premise": {
+            "minLength": 1,
+            "title": "Premise",
+            "type": "string"
+          },
+          "style_guide": {
+            "minLength": 1,
+            "title": "Style Guide",
+            "type": "string"
+          },
+          "world_rules": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "World Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "premise",
+          "style_guide",
+          "characters",
+          "locations",
+          "world_rules",
+          "arcs"
+        ],
+        "title": "StoryBible",
+        "type": "object"
+      },
+      "Submission": {
+        "additionalProperties": false,
+        "description": "The agent's answers for one scene: the prose, and what it read out of it.",
+        "properties": {
+          "claims": {
+            "description": "The extractor's answer: new facts, each with a quote copied from the text.",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "maxItems": 500,
+            "title": "Claims",
+            "type": "array"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SceneDelta"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The extractor's account of who appears and what is used."
+          },
+          "findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Finding"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The validator's answer to the review tasks; leave out if not reviewed.",
+            "title": "Findings"
+          },
+          "prose": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The scene's text. Leave it out to read the scene's current text (one a person changed) into canon without rewriting it.",
+            "title": "Prose"
+          },
+          "suspicion_findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Finding"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer to the suspicion task. An answer with no contradicting finding dismisses the suspicions.",
+            "title": "Suspicion Findings"
+          }
+        },
+        "title": "Submission",
+        "type": "object"
+      },
+      "Submitted": {
+        "properties": {
+          "published": {
+            "$ref": "#/components/schemas/Published"
+          },
+          "report": {
+            "$ref": "#/components/schemas/Report"
+          }
+        },
+        "required": [
+          "published",
+          "report"
+        ],
+        "title": "Submitted",
+        "type": "object"
+      },
+      "SummaryBody": {
+        "properties": {
+          "summary": {
+            "description": "The chapter in a short paragraph.",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "SummaryBody",
+        "type": "object"
+      },
+      "SummaryStored": {
+        "properties": {
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chapter_id"
+        ],
+        "title": "SummaryStored",
+        "type": "object"
+      },
       "SystemSettings": {
         "additionalProperties": false,
         "description": "Limits the API process applies to every caller.",
@@ -3884,6 +5133,25 @@
           "source"
         ],
         "title": "SystemView",
+        "type": "object"
+      },
+      "Task": {
+        "description": "Instructions to carry out, written out in full.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "task"
+        ],
+        "title": "Task",
         "type": "object"
       },
       "Tier": {
@@ -4239,6 +5507,25 @@
         "title": "UsageView",
         "type": "object"
       },
+      "Use": {
+        "description": "A character uses a body part or an item, for example ``right_hand``.",
+        "properties": {
+          "character": {
+            "title": "Character",
+            "type": "string"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "string"
+          }
+        },
+        "required": [
+          "character",
+          "uses"
+        ],
+        "title": "Use",
+        "type": "object"
+      },
       "ValidateBody": {
         "properties": {
           "models": {
@@ -4288,6 +5575,58 @@
         ],
         "title": "ValidationView",
         "type": "object"
+      },
+      "Violation": {
+        "description": "One broken continuity rule. Ids only: no prose.",
+        "properties": {
+          "assertion_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Assertion Ids",
+            "type": "array"
+          },
+          "character": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ViolationCode"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Violation",
+        "type": "object"
+      },
+      "ViolationCode": {
+        "description": "Stable identifiers for the checks. These are part of the public contract.",
+        "enum": [
+          "continuity.character_dead",
+          "continuity.character_absent",
+          "continuity.location_mismatch",
+          "continuity.injury_contradicted",
+          "continuity.timeline_order",
+          "continuity.knowledge_leak",
+          "continuity.unknown_assertion",
+          "continuity.canon_conflict"
+        ],
+        "title": "ViolationCode",
+        "type": "string"
       },
       "WordRange": {
         "additionalProperties": false,
@@ -7485,6 +8824,581 @@
         ]
       }
     },
+    "/v1/novels/{novel_id}/agent/bible": {
+      "post": {
+        "description": "The architect's answer: premise, voice, characters, places, rules, arcs and hard facts.\nRefused if the novel has a bible already, or the content rules or the floor refuse it.",
+        "operationId": "agent.submit_bible",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryBible"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BibleStored"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Store the story bible you wrote",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/agent/outline": {
+      "post": {
+        "description": "The outliner's answer. Refused if the novel has chapters already (add more with the\nchapter and scene endpoints).",
+        "operationId": "agent.submit_outline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutlineSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlineStored"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create the chapters and scenes you outlined",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/agent/playbook": {
+      "get": {
+        "description": "What the internal agent of this role is told, in the novel's language. The architect and\noutliner also get their task; the scene roles get theirs from the scene endpoints.",
+        "operationId": "agent.get_playbook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role to play.",
+            "in": "query",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/novelist__application__routing__Role",
+              "description": "The role to play."
+            }
+          },
+          {
+            "description": "For the outliner.",
+            "in": "query",
+            "name": "chapters",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "description": "For the outliner.",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Chapters",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For the outliner.",
+            "in": "query",
+            "name": "scenes_per_chapter",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "For the outliner.",
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Scenes Per Chapter",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Playbook"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A role's instructions, genre guidance and output schema",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/agent/recall": {
+      "get": {
+        "operationId": "agent.recall_passages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "What to look for.",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "What to look for.",
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only scenes with an ordinal before this one.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "default": 1000000,
+              "description": "Only scenes with an ordinal before this one.",
+              "minimum": 0,
+              "title": "Before",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecalledPassage"
+                  },
+                  "title": "Response Agent.Recall Passages",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Earlier passages that bear on a question",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
     "/v1/novels/{novel_id}/arcs": {
       "get": {
         "operationId": "bible.get_arcs",
@@ -9090,6 +11004,165 @@
         "summary": "Change a chapter's title or outline",
         "tags": [
           "manuscript"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/chapters/{chapter_id}/agent/summary": {
+      "put": {
+        "description": "The summarizer's answer: what later scenes are told about this chapter.",
+        "operationId": "agent.put_chapter_summary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummaryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryStored"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save the summary of a finished chapter",
+        "tags": [
+          "agent"
         ]
       }
     },
@@ -12405,6 +14478,786 @@
         "summary": "Change a scene's brief or heat",
         "tags": [
           "manuscript"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/scenes/{scene_id}/agent/brief": {
+      "get": {
+        "operationId": "agent.get_scene_brief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scene_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Scene Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SceneBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What the planner is told about a scene",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/scenes/{scene_id}/agent/check": {
+      "post": {
+        "description": "A dry run. Send the prose alone to get the extractor and validator tasks; send what you read\nfrom it to get the violations. ``ready`` says a commit would be accepted.",
+        "operationId": "agent.check_scene",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scene_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Scene Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check a scene's prose and what you read from it, without saving",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/scenes/{scene_id}/agent/commit": {
+      "post": {
+        "description": "Runs the same checks as ``check`` and publishes in one transaction: the revision, the\nfacts it establishes (what the old text established is retracted), the passages for recall and,\nfor an edit, the marks on later scenes it leaves out of step. ``If-Match`` is the revision you\nbuilt on. Without ``prose`` it reads the scene's current text into canon and rewrites\nnothing.",
+        "operationId": "agent.commit_scene",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scene_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Scene Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          },
+          {
+            "description": "Commit with up to this many unresolved problems, as the scene loop does after its repairs. Default: none.",
+            "in": "query",
+            "name": "accept_unresolved",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "Commit with up to this many unresolved problems, as the scene loop does after its repairs. Default: none.",
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Accept Unresolved",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The prose ETag last read, or `\"none\"` for a scene with no prose.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "description": "The prose ETag last read, or `\"none\"` for a scene with no prose.",
+              "pattern": "^(?:W/)?\"?(?:[0-9a-fA-F-]{36}|none)\"?$",
+              "title": "If-Match",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submitted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish a scene's prose and the facts it establishes",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/scenes/{scene_id}/agent/context": {
+      "post": {
+        "description": "Send the plan you made. The context is built within the token budget, most important\nfirst: canon for the characters on stage, due rules, recalled passages, summaries and the end of\nthe previous scene.",
+        "operationId": "agent.build_context",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scene_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Scene Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenePlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftPacket"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The context and the task for drafting a planned scene",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/v1/novels/{novel_id}/scenes/{scene_id}/agent/repair-brief": {
+      "get": {
+        "description": "For a scene an edit elsewhere left out of step. Rewrite it, commit it, then clear the mark\nwith ``DELETE /impact/{scene_id}``.",
+        "operationId": "agent.get_repair_brief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "novel_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Novel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scene_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Scene Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The branch to read or change, by name. Default: main.",
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The branch to read or change, by name. Default: main.",
+              "title": "Branch"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What changed under a stale scene, and the task to repair it",
+        "tags": [
+          "agent"
         ]
       }
     },

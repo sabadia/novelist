@@ -72,7 +72,9 @@ A job that ends `failed` records one of these in its `error_code` (shown by `nov
 | `floor.age_missing` | An explicit novel's bible gives a character no age. Also the job's own `error_code` when the bible is refused for it |
 | `floor.bestiality` | The text has sex with an animal |
 | `floor.real_person` | The text puts a real, identifiable person in a sexual situation |
-| `floor.classifier_unavailable` | A `[classifier]` is configured and did not answer. The floor fails closed: nothing is committed. With no classifier configured this never happens |
+| `floor.classifier_unavailable` | A `[classifier]` is configured and did not answer. The floor fails closed: nothing is committed. With no classifier configured this never happens. Also answered to an outside agent that writes an explicit novel on a server that has a classifier, which it cannot use yet |
+| `agent.submission_refused` | 422 | An outside agent's commit failed the draft guard or the floor, or has more unresolved problems than `accept_unresolved`. Carries `draft_problems`, `floor_codes`, `unresolved` and `accept_unresolved`, never the text | |
+| `agent.already_there` | 409 | The novel has a bible (or chapters) already, so the agent's bible (or outline) was not stored | |
 | `model.no_uncensored_route` | An explicit novel's job needs a model marked `uncensored` on a tier that has none. The runner never falls back to an unmarked model |
 | `models.tier_unconfigured` | A novel asked for a tier the models file does not have |
 | `embedding.request_failed` | The embedding model failed while recalling earlier passages. (A failure while *indexing* a committed scene is ignored: the scene is kept and recall falls back to text.) |
