@@ -476,7 +476,7 @@ class AgentApi {
   }
 
   /// What changed under a stale scene, and the task to repair it
-  /// For a scene an edit elsewhere left out of step. Rewrite it, commit it, then clear the mark with &#x60;&#x60;DELETE /impact/{scene_id}&#x60;&#x60;.
+  /// For a scene an edit elsewhere left out of step. Rewrite it and commit it: a new revision clears the mark. A scene that is fine as it is is cleared with &#x60;&#x60;DELETE /impact/{scene_id}&#x60;&#x60;.
   ///
   /// Parameters:
   /// * [novelId] 
